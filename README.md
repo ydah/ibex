@@ -1,9 +1,31 @@
+<div align="center">
+
 # Ibex
 
-[![Gem](https://badge.fury.io/rb/ibex.svg)](https://rubygems.org/gems/ibex)
-[![CI](https://github.com/ydah/ibex/actions/workflows/main.yml/badge.svg)](https://github.com/ydah/ibex/actions/workflows/main.yml)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-4ade80)](https://ydah.github.io/ibex/)
-[![License](https://img.shields.io/badge/license-MIT-4ade80.svg)](LICENSE.txt)
+<p align="center">
+  <a href="https://rubygems.org/gems/ibex"><img src="https://img.shields.io/gem/v/ibex?style=flat-square&amp;label=ibex&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="ibex version"></a>
+  <a href="https://rubygems.org/gems/ibex"><img src="https://img.shields.io/gem/dt/ibex?style=flat-square&amp;label=ibex+downloads&amp;color=4d69af" alt="ibex total downloads"></a>
+  <a href="https://rubygems.org/gems/ibex-runtime"><img src="https://img.shields.io/gem/v/ibex-runtime?style=flat-square&amp;label=ibex-runtime&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="ibex-runtime version"></a>
+  <a href="https://rubygems.org/gems/ibex-runtime"><img src="https://img.shields.io/gem/dt/ibex-runtime?style=flat-square&amp;label=ibex-runtime+downloads&amp;color=4d69af" alt="ibex-runtime total downloads"></a>
+  <a href="ibex.gemspec"><img src="https://img.shields.io/badge/Ruby-3.0%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.0.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ydah/ibex/actions/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/ibex/main.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
+  <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-MIT-356aa0?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ydah/ibex/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/ibex/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
+  <a href="https://ydah.github.io/ibex/api/"><img src="https://img.shields.io/badge/documentation-reference-317a66?style=flat-square" alt="Documentation"></a>
+  <a href="https://github.com/ydah/ibex/issues"><img src="https://img.shields.io/github/issues/ydah/ibex?style=flat-square&amp;label=issues" alt="Open issues"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> · <a href="#development">Development</a>
+</p>
+
+</div>
 
 Ibex is a Pure Ruby LR parser generator. It reads racc-compatible grammar
 files, generates parsers with the familiar `do_parse` / `yyparse` API, and
