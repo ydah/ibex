@@ -18,11 +18,11 @@ group :types do
 end
 
 group :docs do
-  gem "yard", "0.9.45", require: false
+  gem "yard", "0.9.46", require: false
 end
 
 group :mutation do
-  gem "mutant-minitest", "0.17.0", require: false
+  gem "mutant-minitest", "0.17.1", require: false
 end
 
 group :profile do
