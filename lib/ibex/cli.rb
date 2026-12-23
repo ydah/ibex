@@ -850,7 +850,6 @@ module Ibex
     def normalize_grammar_path(path)
       source = File.binread(path)
       if bison_source?(source)
-        require_relative "bison_import"
         imported = BisonImport::Importer.new(source, file: path).run
         ast = Frontend::Parser.new(imported.source, file: path, mode: :extended).parse
         return Normalizer.new(ast, mode: :extended).normalize
@@ -866,8 +865,6 @@ module Ibex
 
     # @rbs (String path) -> Integer
     def process_ir(path)
-      require_relative "ir/validator"
-
       begin_artifact_generation
       report_status("reading #{path}")
       source = File.binread(path)
@@ -1194,5 +1191,8 @@ module Ibex
     "    config                    explain effective configuration without running user code"
   ].join("\n").freeze #: String
   autoload :CLIConfig, File.join(CLI_FEATURE_ROOT, "config")
+  autoload :BisonImport, File.expand_path("../bison_import", CLI_FEATURE_ROOT)
+  Frontend.autoload :DiagnosticRecovery, File.expand_path("../frontend/diagnostic_recovery", CLI_FEATURE_ROOT)
+  IR.autoload :Validator, File.expand_path("../ir/validator", CLI_FEATURE_ROOT)
   # rubocop:enable Metrics/ClassLength
 end
