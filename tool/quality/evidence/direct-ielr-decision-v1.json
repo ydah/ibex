@@ -7,8 +7,8 @@
     "status": "final_no_go",
     "basis": "repository_evidence",
     "review_state": "validated",
-    "date": "2026-08-19",
-    "revision": "5c569ceaf06e9fb217ea5211194d605bbbc3e2ff",
+    "date": "2026-12-23",
+    "revision": "82141ea3094fdfd51a3d3525ea989435df297ab2",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -80,11 +80,11 @@
     "semantically_reviewed_conflict_removals": 0,
     "current_real_workload": {
       "id": "ibex-frontend",
-      "lr0_states": 227,
-      "lr0_items": 633,
-      "canonical_states": 456,
-      "canonical_items": 10482,
-      "final_states": 227,
+      "lr0_states": 228,
+      "lr0_items": 653,
+      "canonical_states": 536,
+      "canonical_items": 13398,
+      "final_states": 228,
       "unresolved_ielr_conflicts": 0
     },
     "canonical_scale_cost": {
@@ -136,21 +136,21 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "2a5e48aa8008e33f7bb30ccdbd0417141a71e68b",
-    "profile_bound_paths_sha256": "422bae34d6893296c4a4c8c0317cedf5b155a3f220368ce6b4550838553fd83c",
-    "profile_implementation_sha256": "91160673bb0d540a738a698781b283d332729c5afafee6a601b14928b1ed3239",
+    "profile_capture_base_revision": "3956dde6b5896ac997c18b5fbd1781bcd7ab61e5",
+    "profile_bound_paths_sha256": "fe7e29fdbabade248c5f1030976ef2eb3773129207fb9e28b51623bd8123a244",
+    "profile_implementation_sha256": "b10b64261b68aada93ec89965a028846edefed85ebde0c9534cf5ecd9d6d7311",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
       {
         "id": "h005-human-report",
         "path": "docs/records/profiles/construction-profiling.md",
-        "sha256": "e69e88b9a474fb07b30d1e29a353e0d80edcced7d538b9ca3cf47413d087034c",
+        "sha256": "fe8027187312e6ab08bf0ac4f6c4be29df384a6f9aaae7f726227387b92d4b00",
         "role": "H005 thresholds, observations, NO-GO rationale, and reconsideration evidence"
       },
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "5ea9321d3ae2278882367fe212677647eeb316ef786cecdedfa67fcda126e223",
+        "sha256": "7b180cd7412a7e9f0e71dfc394763b002a3906b30acfc62f6accb078200abfb6",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -178,6 +178,6 @@
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "a01b664cdd9b77a417105872dfc78efafbc4256d374a97814813419dd3de7549"
+    "sources_sha256": "87e5a9f089e2804124021fc384a9509affebc5c9e6ea0cb14a2643442c6d34fd"
   }
 }
