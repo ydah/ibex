@@ -35,6 +35,7 @@ module Ibex
       # @rbs () -> void
       def initialize_item_encoding: () -> void
 
+      # A kernel determines its closure, so states are identified before closing them.
       # @rbs () -> [Array[core_set], transitions]
       def lr0_collection: () -> [ Array[core_set], transitions ]
 
@@ -44,26 +45,24 @@ module Ibex
       # @rbs (core_set items) -> Hash[Integer, core_set]
       def shifted_kernels: (core_set items) -> Hash[Integer, core_set]
 
-      # @rbs (Array[core_set] states) -> Array[packed_items]
-      def empty_lookaheads: (Array[core_set] states) -> Array[packed_items]
+      # Items with equal lookaheads share one frozen set.
+      # @rbs (Array[core_set] states, Hash[Integer, Integer] lookahead_bits) -> Array[packed_items]
+      def unpack_lookaheads: (Array[core_set] states, Hash[Integer, Integer] lookahead_bits) -> Array[packed_items]
 
-      # @rbs (Array[core_set] states, transitions transitions, Array[packed_items] lookaheads) ->
+      # @rbs (Array[core_set] states, transitions transitions, Hash[Integer, Integer] lookahead_bits) ->
       #   Hash[Integer, Array[Integer]]
-      def propagation_graph: (Array[core_set] states, transitions transitions, Array[packed_items] lookaheads) -> Hash[Integer, Array[Integer]]
+      def propagation_graph: (Array[core_set] states, transitions transitions, Hash[Integer, Integer] lookahead_bits) -> Hash[Integer, Array[Integer]]
 
       # @rbs (Hash[Integer, Array[Integer]] edges, transitions transitions,
       #   Integer state_id, Integer production_id, Integer dot) -> void
       def add_transition_edge: (Hash[Integer, Array[Integer]] edges, transitions transitions, Integer state_id, Integer production_id, Integer dot) -> void
 
-      # @rbs (Hash[Integer, Array[Integer]] edges, Array[packed_items] lookaheads,
+      # @rbs (Hash[Integer, Array[Integer]] edges, Hash[Integer, Integer] lookahead_bits,
       #   Integer state_id, Integer production_id, Integer dot) -> void
-      def add_closure_relations: (Hash[Integer, Array[Integer]] edges, Array[packed_items] lookaheads, Integer state_id, Integer production_id, Integer dot) -> void
+      def add_closure_relations: (Hash[Integer, Array[Integer]] edges, Hash[Integer, Integer] lookahead_bits, Integer state_id, Integer production_id, Integer dot) -> void
 
-      # @rbs (Array[packed_items] lookaheads, Hash[Integer, Array[Integer]] edges) -> void
-      def propagate: (Array[packed_items] lookaheads, Hash[Integer, Array[Integer]] edges) -> void
-
-      # @rbs (Array[packed_items] lookaheads, Integer node) -> Set[Integer]
-      def node_set: (Array[packed_items] lookaheads, Integer node) -> Set[Integer]
+      # @rbs (Hash[Integer, Integer] lookahead_bits, Hash[Integer, Array[Integer]] edges) -> void
+      def propagate: (Hash[Integer, Integer] lookahead_bits, Hash[Integer, Array[Integer]] edges) -> void
 
       # @rbs (Integer state_id, Integer production_id, Integer dot) -> Integer
       def node_id: (Integer state_id, Integer production_id, Integer dot) -> Integer

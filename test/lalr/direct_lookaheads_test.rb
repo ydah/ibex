@@ -229,7 +229,7 @@ class DirectLookaheadsTest < Minitest::Test
     GRAMMAR
     lookaheads = Ibex::LALR::DirectLookaheads.new(grammar, Ibex::Analysis::Sets.new(grammar))
     states, = lookaheads.send(:lr0_collection)
-    maps = lookaheads.send(:empty_lookaheads, states)
+    maps = lookaheads.send(:unpack_lookaheads, states, Hash.new(0))
 
     states.zip(maps).each do |state, items|
       state.each do |item|

@@ -47,7 +47,6 @@ module Ibex
         end.freeze
         initialize_item_encoding
         @terminal_ids = grammar.terminals.map(&:id).freeze
-        @terminal_masks = @terminal_ids.map { |id| 1 << id }.freeze
         @terminal_ids_by_bits = {} #: Hash[Integer, Array[Integer]]
         @lr0_state_count = nil
         @lr0_item_count = nil
@@ -60,18 +59,18 @@ module Ibex
         states, transitions = lr0_collection
         @states = states
         @transitions = transitions
-        lookaheads = empty_lookaheads(states)
-        propagation = propagation_graph(states, transitions, lookaheads)
+        lookahead_bits = Hash.new(0) #: Hash[Integer, Integer]
+        propagation = propagation_graph(states, transitions, lookahead_bits)
         if @profile
           @lr0_state_count = states.length
           @lr0_item_count = states.sum(&:length)
           @propagation_edge_count = propagation.values.sum(&:length)
         end
         @starts.each_with_index do |_name, index|
-          lookaheads.fetch(index).fetch(item_core(augmented_production(index), 0)) << 0
+          lookahead_bits[node_id(index, augmented_production(index), 0)] |= 1
         end
-        propagate(lookaheads, propagation)
-        [lookaheads, transitions]
+        propagate(lookahead_bits, propagation)
+        [unpack_lookaheads(states, lookahead_bits), transitions]
       end
 
       # @rbs (Integer index) -> Integer
@@ -90,21 +89,22 @@ module Ibex
         @node_stride = (@production_offset + @production_rhs.length) * @item_key_stride
       end
 
+      # A kernel determines its closure, so states are identified before closing them.
       # @rbs () -> [Array[core_set], transitions]
       def lr0_collection
-        states = @starts.each_index.map { |index| closure(Set[item_core(augmented_production(index), 0)]) }
+        starts = @starts.each_index.map { |index| Set[item_core(augmented_production(index), 0)] }
+        states = starts.map { |kernel| closure(kernel) }
         transitions = [] #: transitions
         indexes = {} #: Hash[Array[Integer], Integer]
-        states.each_with_index { |items, index| indexes[item_key(items)] = index }
+        starts.each_with_index { |kernel, index| indexes[item_key(kernel)] = index }
         cursor = 0
         while cursor < states.length
           transitions[cursor] = {}
           kernels = shifted_kernels(states.fetch(cursor))
           kernels.keys.sort.each do |symbol_id|
-            target = closure(kernels.fetch(symbol_id))
-            key = item_key(target)
-            target_id = indexes[key] ||= begin
-              states << target
+            kernel = kernels.fetch(symbol_id)
+            target_id = indexes[item_key(kernel)] ||= begin
+              states << closure(kernel)
               states.length - 1
             end
             transitions.fetch(cursor)[symbol_id] = target_id
@@ -118,14 +118,16 @@ module Ibex
       def closure(seed)
         items = seed.dup
         queue = seed.to_a
+        expanded = {} #: Hash[Integer, bool]
         cursor = 0
         while cursor < queue.length
           production_id, dot = queue.fetch(cursor)
           cursor += 1
-          symbol = @grammar.symbol_by_id(rhs_for(production_id)[dot])
-          next unless symbol&.nonterminal?
+          symbol_id = rhs_for(production_id)[dot]
+          next if symbol_id.nil? || expanded[symbol_id]
 
-          @productions_by_lhs.fetch(symbol.id, EMPTY_PRODUCTIONS).each do |production|
+          expanded[symbol_id] = true
+          @productions_by_lhs.fetch(symbol_id, EMPTY_PRODUCTIONS).each do |production|
             item = item_core(production.id, 0)
             queue << item if items.add?(item)
           end
@@ -145,19 +147,26 @@ module Ibex
         kernels
       end
 
-      # @rbs (Array[core_set] states) -> Array[packed_items]
-      def empty_lookaheads(states)
-        states.map { |items| items.to_h { |item| [item, Set.new] } }
+      # Items with equal lookaheads share one frozen set.
+      # @rbs (Array[core_set] states, Hash[Integer, Integer] lookahead_bits) -> Array[packed_items]
+      def unpack_lookaheads(states, lookahead_bits)
+        shared = {} #: Hash[Integer, Set[Integer]]
+        states.each_with_index.map do |items, state_id|
+          items.to_h do |item|
+            bits = lookahead_bits[node_id(state_id, item.fetch(0), item.fetch(1))]
+            [item, shared[bits] ||= Set.new(terminal_ids(bits)).freeze]
+          end
+        end
       end
 
-      # @rbs (Array[core_set] states, transitions transitions, Array[packed_items] lookaheads) ->
+      # @rbs (Array[core_set] states, transitions transitions, Hash[Integer, Integer] lookahead_bits) ->
       #   Hash[Integer, Array[Integer]]
-      def propagation_graph(states, transitions, lookaheads)
+      def propagation_graph(states, transitions, lookahead_bits)
         edges = Hash.new { |hash, key| hash[key] = [] } #: Hash[Integer, Array[Integer]]
         states.each_with_index do |items, state_id|
           items.each do |production_id, dot|
             add_transition_edge(edges, transitions, state_id, production_id, dot)
-            add_closure_relations(edges, lookaheads, state_id, production_id, dot)
+            add_closure_relations(edges, lookahead_bits, state_id, production_id, dot)
           end
         end
         edges.each_value(&:uniq!)
@@ -174,56 +183,46 @@ module Ibex
         edges[node_id(state_id, production_id, dot)] << node_id(target_state, production_id, dot + 1)
       end
 
-      # @rbs (Hash[Integer, Array[Integer]] edges, Array[packed_items] lookaheads,
+      # @rbs (Hash[Integer, Array[Integer]] edges, Hash[Integer, Integer] lookahead_bits,
       #   Integer state_id, Integer production_id, Integer dot) -> void
-      def add_closure_relations(edges, lookaheads, state_id, production_id, dot)
+      def add_closure_relations(edges, lookahead_bits, state_id, production_id, dot)
         rhs = rhs_for(production_id)
         symbol = @grammar.symbol_by_id(rhs[dot])
         return unless symbol&.nonterminal?
 
         suffix = rhs.drop(dot + 1)
-        spontaneous = terminal_ids(@sets.first_of_sequence(suffix))
+        spontaneous = @sets.first_of_sequence(suffix)
+        nullable = @sets.sequence_nullable?(suffix)
         source = node_id(state_id, production_id, dot)
         @productions_by_lhs.fetch(symbol.id, EMPTY_PRODUCTIONS).each do |production|
-          target_item = item_core(production.id, 0)
-          lookaheads.fetch(state_id).fetch(target_item).merge(spontaneous)
-          edges[source] << node_id(state_id, production.id, 0) if @sets.sequence_nullable?(suffix)
+          target = node_id(state_id, production.id, 0)
+          lookahead_bits[target] |= spontaneous
+          edges[source] << target if nullable
         end
       end
 
-      # @rbs (Array[packed_items] lookaheads, Hash[Integer, Array[Integer]] edges) -> void
-      def propagate(lookaheads, edges)
-        queue = lookaheads.each_with_index.flat_map do |items, state_id|
-          items.filter_map do |(production_id, dot), tokens|
-            node_id(state_id, production_id, dot) unless tokens.empty?
-          end
-        end
+      # @rbs (Hash[Integer, Integer] lookahead_bits, Hash[Integer, Array[Integer]] edges) -> void
+      def propagate(lookahead_bits, edges)
+        queue = lookahead_bits.filter_map { |node, bits| node unless bits.zero? }
         queued = queue.to_h { |node| [node, true] }
         cursor = 0
         while cursor < queue.length
           source = queue.fetch(cursor)
           cursor += 1
           queued.delete(source)
-          source_set = node_set(lookaheads, source)
+          source_bits = lookahead_bits[source]
           edges.fetch(source, EMPTY_NODES).each do |target|
-            target_set = node_set(lookaheads, target)
-            previous_size = target_set.size
-            target_set.merge(source_set)
-            next if target_set.size == previous_size || queued[target]
+            previous = lookahead_bits[target]
+            merged = previous | source_bits
+            next if merged == previous
+
+            lookahead_bits[target] = merged
+            next if queued[target]
 
             queue << target
             queued[target] = true
           end
         end
-      end
-
-      # @rbs (Array[packed_items] lookaheads, Integer node) -> Set[Integer]
-      def node_set(lookaheads, node)
-        state_id = node / @node_stride
-        item = node % @node_stride
-        production_id = ((item / @item_key_stride) - @production_offset).to_i
-        dot = (item % @item_key_stride).to_i
-        lookaheads.fetch(state_id).fetch(item_core(production_id, dot))
       end
 
       # @rbs (Integer state_id, Integer production_id, Integer dot) -> Integer
@@ -234,7 +233,7 @@ module Ibex
       # @rbs (Integer bits) -> Array[Integer]
       def terminal_ids(bits)
         @terminal_ids_by_bits.fetch(bits) do
-          selected = @terminal_ids.select { |id| bits.anybits?(@terminal_masks[@terminal_ids.index(id)]) }
+          selected = @terminal_ids.select { |id| bits[id] == 1 }
           @terminal_ids_by_bits[bits] = selected.freeze
         end
       end

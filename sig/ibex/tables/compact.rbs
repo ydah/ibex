@@ -45,8 +45,9 @@ module Ibex
       #   ?dense_width: Integer?) -> Compact
       def self.packed: (String offsets, String values, String checks, row_count: Integer, ?dense_width: Integer?) -> Compact
 
-      # @rbs (Array[Integer] columns, Array[Integer?] checks, Hash[Array[Integer], Integer] next_offsets) -> Integer
-      private def self.find_offset: (Array[Integer] columns, Array[Integer?] checks, Hash[Array[Integer], Integer] next_offsets) -> Integer
+      # Bit n of `rejected` is set when some column already owns cell start + n + column.
+      # @rbs (Array[Integer] columns, Integer occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
+      private def self.find_offset: (Array[Integer] columns, Integer occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
 
       # @rbs (offsets: Array[Integer], values: Array[Object?], checks: Array[Integer?],
       #   row_count: Integer, ?dense_width: Integer?) -> void

@@ -14,7 +14,7 @@ module Ibex
       def initialize(production:, dot:, lookaheads:)
         @production = production
         @dot = dot
-        @lookaheads = lookaheads.sort.dup.freeze
+        @lookaheads = lookaheads.sort.freeze
         freeze
       end
 

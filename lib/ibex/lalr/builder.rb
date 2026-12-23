@@ -382,10 +382,11 @@ module Ibex
       # @rbs (Array[packed_items] states) -> void
       def apply_slr_lookaheads(states)
         states.each do |items|
-          items.each do |(production_id, dot), lookaheads|
+          items.each_key do |item|
+            production_id, dot = item
             next unless dot == rhs_for(production_id).length
 
-            lookaheads.replace(slr_lookaheads(production_id))
+            items[item] = Set.new(slr_lookaheads(production_id))
           end
         end
       end

@@ -81,10 +81,13 @@ module Ibex
           offsets = Array.new(rows.length, 0)
           values = [] #: Array[Object?]
           checks = [] #: Array[Integer?]
+          occupied = 0
           next_offsets = {} #: Hash[Array[Integer], Integer]
           rows.each_index.sort_by { |row| [-rows[row].length, row] }.each do |row|
-            offset = find_offset(rows[row].keys, checks, next_offsets)
+            columns = rows[row].keys
+            offset = find_offset(columns, occupied, next_offsets)
             offsets[row] = offset
+            occupied |= columns.sum { |column| 1 << column } << offset
             rows[row].each do |column, value|
               index = offset + column
               values[index] = value
@@ -113,13 +116,15 @@ module Ibex
 
         private
 
-        # @rbs (Array[Integer] columns, Array[Integer?] checks, Hash[Array[Integer], Integer] next_offsets) -> Integer
-        def find_offset(columns, checks, next_offsets)
+        # Bit n of `rejected` is set when some column already owns cell start + n + column.
+        # @rbs (Array[Integer] columns, Integer occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
+        def find_offset(columns, occupied, next_offsets)
           return 0 if columns.empty?
 
           signature = columns.sort
-          offset = next_offsets.fetch(signature, 0)
-          offset += 1 while columns.any? { |column| checks[offset + column] }
+          start = next_offsets.fetch(signature, 0)
+          rejected = columns.reduce(0) { |bits, column| bits | (occupied >> (start + column)) }
+          offset = start + (~rejected & (rejected + 1)).bit_length - 1
           next_offsets[signature] = offset + 1
           offset
         end
