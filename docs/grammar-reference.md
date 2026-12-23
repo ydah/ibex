@@ -571,7 +571,10 @@ are ignored.
 option to select another destination or automaton. It keeps IDs and message bodies, and reports three review classes on stdout:
 `unreachable` when a saved sentence is no longer an error, `uncovered` for a new error state, and `moved` when a sentence now
 reaches a different state. An existing v1 numeric-state file is accepted and migrated on update. Use `--max-tokens=N` and
-`--max-configurations=N` to bound the shortest-sentence search; both default to the counterexample search limits.
+`--max-configurations=N` to bound the shortest-sentence search; both default to the counterexample search limits. If the search
+spends its configurations, a second search with the same limit treats stacks that share their top states as one. It reaches
+longer sentences, but they may not be the shortest. States that still have no sentence are listed in a note on stderr; some of
+them may be impossible to reach. A v1 file is not migrated while one of those states has a message.
 
 Pass the reviewed file to Ruby generation with `--messages=grammar.messages`. Each matching message replaces only the generic
 syntax-error sentence. `ParseError#error_id` exposes its stable `E00xx` identifier, and structured token, location,

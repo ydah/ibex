@@ -53,13 +53,16 @@ module Ibex
       attr_reader :uncovered #: Array[String]
       attr_reader :unreachable #: Array[String]
       attr_reader :moved #: Array[String]
+      attr_reader :unresolved #: Array[Integer]
 
-      # @rbs (source: String, uncovered: Array[String], unreachable: Array[String], moved: Array[String]) -> void
-      def initialize(source:, uncovered:, unreachable:, moved:)
+      # @rbs (source: String, uncovered: Array[String], unreachable: Array[String], moved: Array[String],
+      #   ?unresolved: Array[Integer]) -> void
+      def initialize(source:, uncovered:, unreachable:, moved:, unresolved: [])
         @source = source.freeze
         @uncovered = uncovered.freeze
         @unreachable = unreachable.freeze
         @moved = moved.freeze
+        @unresolved = unresolved.freeze
         freeze
       end
     end

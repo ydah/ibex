@@ -138,6 +138,61 @@ class ErrorMessagesTest < Minitest::Test
     )
   end
 
+  def test_recursive_grammars_list_a_sentence_for_every_error_state
+    automaton = automaton_for("class P\nrule\nstart: expr\nexpr: expr PLUS expr | LPAREN expr RPAREN | NUM\nend\n")
+    search = Ibex::ErrorMessages::SentenceSearch.new(automaton)
+
+    witnesses = search.all
+
+    assert_equal search.targets, witnesses.keys
+    assert_equal %w[NUM PLUS NUM LPAREN], witnesses.values.map(&:tokens).max_by(&:length)
+    accept_state = automaton.states.find { |state| state.actions[0]&.fetch(:type) == :accept }.id
+    refute_includes search.targets, accept_state
+  end
+
+  def test_merged_stacks_reach_sentences_that_exhaust_the_exact_search
+    nested = "LPAREN expr RPAREN | LBRACKET expr RBRACKET | NUM"
+    automaton = automaton_for("class P\nrule\nstart: expr\nexpr: #{nested} | A B C D E F G H\nend\n")
+    search = Ibex::ErrorMessages::SentenceSearch.new(automaton, max_configurations: 60)
+
+    witnesses = search.all
+
+    assert_equal search.targets, witnesses.keys
+    witnesses.each { |state, witness| assert_equal state, search.state_for(witness.tokens, entry: witness.entry) }
+  end
+
+  def test_search_stops_when_empty_reductions_never_read_a_token
+    automaton = automaton_for(<<~GRAMMAR)
+      class P
+      rule
+      s: C | q s B |
+      p: C | q p A | q p r A | q q A
+      q: B | s s s C | p r p A |
+      r: A | C | B C C | B C B
+      end
+    GRAMMAR
+    search = Ibex::ErrorMessages::SentenceSearch.new(automaton, max_configurations: 200)
+
+    witnesses = search.all
+
+    refute_empty witnesses
+    witnesses.each { |state, witness| assert_equal state, search.state_for(witness.tokens, entry: witness.entry) }
+  end
+
+  def test_an_exhausted_search_reports_unresolved_states_and_keeps_legacy_messages
+    automaton = automaton_for("class P\nrule\nstart: A B C D\nend\n")
+    update = Ibex::ErrorMessages.update(automaton, max_configurations: 1)
+    assert_equal ["E0001 state 0: B"], update.uncovered
+    refute_empty update.unresolved
+
+    state = update.unresolved.last
+    legacy = Ibex::ErrorMessages.parse("# ibex-messages v1\nstate #{state}\n| Keep me.\nend\n", file: "g.messages")
+    error = assert_raises(Ibex::Error) do
+      Ibex::ErrorMessages.update(automaton, existing: legacy, max_configurations: 1)
+    end
+    assert_includes error.message, "states with messages: #{state};"
+  end
+
   def test_v2_parser_preserves_quoted_sentence_tokens_and_metadata
     document = Ibex::ErrorMessages.parse(<<~MESSAGES, file: "grammar.messages")
       # ibex-messages v2
@@ -176,7 +231,10 @@ class ErrorMessagesTest < Minitest::Test
   private
 
   def build_automaton
-    source = "class MessageParser\nrule\nstart: TOKEN\nend\n"
+    automaton_for("class MessageParser\nrule\nstart: TOKEN\nend\n")
+  end
+
+  def automaton_for(source)
     ast = Ibex::Frontend::Parser.new(source, file: "grammar.y").parse
     grammar = Ibex::Normalizer.new(ast).normalize
     Ibex::LALR::Builder.new(grammar).build

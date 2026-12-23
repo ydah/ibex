@@ -39,7 +39,7 @@ module Ibex
       input = input_path(remaining)
       automaton = automaton_for_error_messages(input)
       if @options[:messages_list]
-        @stdout.write(ErrorMessages.render(automaton, **error_message_search_limits))
+        list_error_messages(automaton)
       else
         write_error_messages(automaton, input)
       end
@@ -175,6 +175,21 @@ module Ibex
       classifications.each do |label, items|
         items.each { |item| @stdout.puts("#{label}: #{item}") }
       end
+      note_unresolved_error_states(update)
+    end
+
+    # @rbs (IR::Automaton automaton) -> void
+    def list_error_messages(automaton)
+      update = ErrorMessages.update(automaton, **error_message_search_limits)
+      @stdout.write(update.source)
+      note_unresolved_error_states(update)
+    end
+
+    # @rbs (ErrorMessages::Update update) -> void
+    def note_unresolved_error_states(update)
+      return if update.unresolved.empty?
+
+      @stderr.puts("note: no error sentence found within the search limits for states: #{update.unresolved.join(', ')}")
     end
 
     # @rbs (String path) -> Integer

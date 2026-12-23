@@ -58,6 +58,12 @@ module Ibex
     # @rbs (ErrorMessages::Update update) -> void
     def write_error_message_update_report: (ErrorMessages::Update update) -> void
 
+    # @rbs (IR::Automaton automaton) -> void
+    def list_error_messages: (IR::Automaton automaton) -> void
+
+    # @rbs (ErrorMessages::Update update) -> void
+    def note_unresolved_error_states: (ErrorMessages::Update update) -> void
+
     # @rbs (String path) -> Integer
     def messages_file_mode: (String path) -> Integer
 

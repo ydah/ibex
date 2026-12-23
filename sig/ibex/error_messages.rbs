@@ -49,8 +49,11 @@ module Ibex
 
       attr_reader moved: Array[String]
 
-      # @rbs (source: String, uncovered: Array[String], unreachable: Array[String], moved: Array[String]) -> void
-      def initialize: (source: String, uncovered: Array[String], unreachable: Array[String], moved: Array[String]) -> void
+      attr_reader unresolved: Array[Integer]
+
+      # @rbs (source: String, uncovered: Array[String], unreachable: Array[String], moved: Array[String],
+      #   ?unresolved: Array[Integer]) -> void
+      def initialize: (source: String, uncovered: Array[String], unreachable: Array[String], moved: Array[String], ?unresolved: Array[Integer]) -> void
     end
 
     # @rbs (String source, file: String) -> Document

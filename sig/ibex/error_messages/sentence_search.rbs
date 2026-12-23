@@ -9,6 +9,8 @@ module Ibex
 
       DEFAULT_MAX_CONFIGURATIONS: Integer
 
+      CYCLE_CHECK_REDUCTIONS: Integer
+
       class Witness < Struct[String | Array[String] | Integer]
         attr_accessor entry(): String
 
@@ -20,11 +22,13 @@ module Ibex
                     | ({ ?entry: String, ?tokens: Array[String], ?state: Integer }) -> instance
       end
 
+      type step = [ IR::GrammarSymbol, Symbol, Array[Integer] | Integer | nil ]
+
       @eager_reductions: Hash[Integer, IR::reduce_action]
 
-      @explored: Integer
+      @targets: Array[Integer]?
 
-      @input_candidates: Array[IR::GrammarSymbol]
+      @explored: Integer
 
       @candidates: Array[IR::GrammarSymbol]
 
@@ -39,8 +43,14 @@ module Ibex
       # @rbs (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
       def initialize: (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
 
+      # Search every stack first, which gives shortest sentences. If that spends the budget, search again while treating
+      # stacks with the same top states as one, which reaches further but may not give the shortest sentence.
       # @rbs () -> Hash[Integer, Witness]
       def all: () -> Hash[Integer, Witness]
+
+      # Error states that may be reachable, including any that `all` finds no sentence for.
+      # @rbs () -> Array[Integer]
+      def targets: () -> Array[Integer]
 
       # @rbs (Array[String] tokens, ?entry: String?) -> Integer?
       def state_for: (Array[String] tokens, ?entry: String?) -> Integer?
@@ -57,26 +67,27 @@ module Ibex
       # @rbs () -> Array[IR::GrammarSymbol]
       def grammar_terminals: () -> Array[IR::GrammarSymbol]
 
-      # @rbs (String entry, Integer initial_state, Hash[Integer, bool] targets,
-      #   Hash[Integer, Witness] witnesses) -> void
-      def search_entry: (String entry, Integer initial_state, Hash[Integer, bool] targets, Hash[Integer, Witness] witnesses) -> void
+      # @rbs (Hash[Integer, Witness] witnesses, Integer? depth) -> void
+      def search_entries: (Hash[Integer, Witness] witnesses, Integer? depth) -> void
 
-      # @rbs (String entry, Array[Integer] states, Array[String] prefix, Hash[Integer, bool] targets,
-      #   Hash[Integer, Witness] witnesses) -> void
-      def collect_errors: (String entry, Array[Integer] states, Array[String] prefix, Hash[Integer, bool] targets, Hash[Integer, Witness] witnesses) -> void
+      # @rbs (String entry, Integer initial_state, Hash[Integer, Witness] witnesses, Integer? depth) -> void
+      def search_entry: (String entry, Integer initial_state, Hash[Integer, Witness] witnesses, Integer? depth) -> void
+
+      # @rbs (String entry, Array[step] steps, Array[String] prefix, Hash[Integer, Witness] witnesses) -> void
+      def collect_errors: (String entry, Array[step] steps, Array[String] prefix, Hash[Integer, Witness] witnesses) -> void
 
       # @rbs (Array[[Array[Integer], Array[String]]] queue, Hash[Array[Integer], bool] visited,
-      #   Array[Integer] states, Array[String] prefix) -> void
-      def enqueue_shifts: (Array[[ Array[Integer], Array[String] ]] queue, Hash[Array[Integer], bool] visited, Array[Integer] states, Array[String] prefix) -> void
+      #   Array[step] steps, Array[String] prefix, Integer? depth) -> void
+      def enqueue_shifts: (Array[[ Array[Integer], Array[String] ]] queue, Hash[Array[Integer], bool] visited, Array[step] steps, Array[String] prefix, Integer? depth) -> void
 
       # @rbs (Array[Integer] initial, Integer token_id) -> [Symbol, Array[Integer] | Integer | nil]
       def advance: (Array[Integer] initial, Integer token_id) -> [ Symbol, Array[Integer] | Integer | nil ]
 
+      # @rbs (Array[Integer] states, Hash[Array[Integer], bool] visited, Integer height_limit) -> bool
+      def endless?: (Array[Integer] states, Hash[Array[Integer], bool] visited, Integer height_limit) -> bool
+
       # @rbs (Array[Integer] states, Integer production_id) -> Array[Integer]?
       def reduce_stack: (Array[Integer] states, Integer production_id) -> Array[Integer]?
-
-      # @rbs () -> void
-      def count_configuration!: () -> void
     end
   end
 end

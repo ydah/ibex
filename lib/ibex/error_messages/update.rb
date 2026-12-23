@@ -23,6 +23,8 @@ module Ibex
         automaton, max_tokens: max_tokens, max_configurations: max_configurations
       )
       witnesses = search.all
+      unresolved = search.targets - witnesses.keys
+      reject_unresolved_legacy_entries(document, unresolved)
       classifications = { uncovered: [], unreachable: [], moved: [] } #: Hash[Symbol, Array[String]]
       next_id = next_error_id(document)
       entries, covered, next_id = update_existing_entries(
@@ -34,7 +36,8 @@ module Ibex
         source: render_entries(automaton, entries),
         uncovered: classifications[:uncovered],
         unreachable: classifications[:unreachable],
-        moved: classifications[:moved]
+        moved: classifications[:moved],
+        unresolved: unresolved - covered.keys
       )
     end
     module_function :update
@@ -130,6 +133,18 @@ module Ibex
       [entries, covered, next_id]
     end
 
+    # Migration marks a state without a sentence as removed, which would retire a message that may still apply.
+    # @rbs (Document document, Array[Integer] unresolved) -> void
+    def reject_unresolved_legacy_entries(document, unresolved)
+      return unless document.version == 1
+
+      states = document.entries.filter_map { |entry| entry.state if entry.status == :active } & unresolved
+      return if states.empty?
+
+      raise Ibex::Error, "(messages):1:1: no error sentence found for states with messages: #{states.join(', ')}; " \
+                         "raise --max-configurations or --max-tokens"
+    end
+
     # @rbs (Entry entry, Integer next_id) -> Entry
     def with_error_id(entry, next_id)
       Entry.new(
@@ -159,11 +174,12 @@ module Ibex
     end
 
     module_function :add_uncovered_entries, :update_existing_entries, :update_sentence_entry, :migrate_legacy_entries,
-                    :with_error_id, :next_error_id, :format_error_id, :entry_sort_key
+                    :reject_unresolved_legacy_entries, :with_error_id, :next_error_id, :format_error_id,
+                    :entry_sort_key
 
     class << self
       private :add_uncovered_entries, :update_existing_entries, :update_sentence_entry, :migrate_legacy_entries,
-              :with_error_id, :next_error_id, :format_error_id, :entry_sort_key
+              :reject_unresolved_legacy_entries, :with_error_id, :next_error_id, :format_error_id, :entry_sort_key
     end
   end
 end

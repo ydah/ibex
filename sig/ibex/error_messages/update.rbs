@@ -28,6 +28,10 @@ module Ibex
     #   [Array[Entry], Hash[Integer, bool], Integer]
     def migrate_legacy_entries: (Document document, Hash[Integer, SentenceSearch::Witness] witnesses, Hash[Symbol, Array[String]] classifications, Integer next_id) -> [ Array[Entry], Hash[Integer, bool], Integer ]
 
+    # Migration marks a state without a sentence as removed, which would retire a message that may still apply.
+    # @rbs (Document document, Array[Integer] unresolved) -> void
+    def reject_unresolved_legacy_entries: (Document document, Array[Integer] unresolved) -> void
+
     # @rbs (Entry entry, Integer next_id) -> Entry
     def with_error_id: (Entry entry, Integer next_id) -> Entry
 

@@ -1,0 +1,48 @@
+# Generated from lib/ibex/error_messages/reachable_errors.rb with RBS::Inline
+
+module Ibex
+  module ErrorMessages
+    # Finds the states that can report a syntax error. It joins stacks that end in the same state, so it may keep a
+    # state that no sentence reaches, but it never drops one that a sentence does reach.
+    class ReachableErrors
+      @automaton: IR::Automaton
+
+      @eager_reductions: Hash[Integer, IR::reduce_action]
+
+      @terminals: Array[Integer]
+
+      @predecessors: Hash[Integer, Array[Integer]]
+
+      @lookaheads: Hash[Integer, Integer]
+
+      @returns: Hash[Integer, Hash[Integer, Integer]]
+
+      @work: Array[[ Integer, Integer ]]
+
+      # @rbs (IR::Automaton automaton, eager_reductions: Hash[Integer, IR::reduce_action],
+      #   terminals: Array[Integer]) -> void
+      def initialize: (IR::Automaton automaton, eager_reductions: Hash[Integer, IR::reduce_action], terminals: Array[Integer]) -> void
+
+      # @rbs () -> Array[Integer]
+      def states: () -> Array[Integer]
+
+      private
+
+      # @rbs () -> Hash[Integer, Array[Integer]]
+      def predecessors: () -> Hash[Integer, Array[Integer]]
+
+      # @rbs (Integer state, Integer lookaheads) -> void
+      def reach: (Integer state, Integer lookaheads) -> void
+
+      # @rbs (Integer state, Integer lookaheads, Integer every_terminal, Hash[Integer, bool] errors) ->
+      #   Hash[Integer, Integer]
+      def step: (Integer state, Integer lookaheads, Integer every_terminal, Hash[Integer, bool] errors) -> Hash[Integer, Integer]
+
+      # @rbs (Integer state, Integer production_id, Integer lookaheads) -> void
+      def reduce: (Integer state, Integer production_id, Integer lookaheads) -> void
+
+      # @rbs (Integer state, Integer lhs, Integer lookaheads) -> void
+      def follow_goto: (Integer state, Integer lhs, Integer lookaheads) -> void
+    end
+  end
+end
