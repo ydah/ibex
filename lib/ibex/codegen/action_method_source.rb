@@ -8,6 +8,10 @@ module Ibex
   module Codegen
     # Builds semantic method source shared by runtime and static shadow output.
     class ActionMethodSource
+      SEMANTIC_LOCATIONS =
+        "_ibex_locations = @semantic_locations || []; _ibex_location = @semantic_result_location" #: String
+      private_constant :SEMANTIC_LOCATIONS
+
       # @rbs @grammar: IR::Grammar
       # @rbs @generated_action_abi: GeneratedActionABI::Cache
 
@@ -48,6 +52,8 @@ module Ibex
         append_parameter_values(source, production: production)
         return "#{source}#{default_value_expression(production)}\nend" unless action
 
+        source << "#{SEMANTIC_LOCATIONS}; " if captures_locations?(production, action)
+
         if action.context_length.positive?
           source << "val = _values.last(#{action.context_length}); "
           source << "_ibex_locations = _ibex_location_stack.last(#{action.context_length}); "
@@ -67,6 +73,7 @@ module Ibex
           "private def _ibex_action_#{production.id}#{action_parameters(production)}"
         ]
         append_direct_parameter_values(lines, production: production)
+        lines << "  #{SEMANTIC_LOCATIONS}" if action && captures_locations?(production, action)
         if action&.context_length&.positive?
           lines << "  val = _values.last(#{action.context_length})"
           lines << "  _ibex_locations = _ibex_location_stack.last(#{action.context_length})"
@@ -112,6 +119,12 @@ module Ibex
         return "(val)" if @generated_action_abi.values_only?(production)
 
         "(val, _values, _ibex_locations, _ibex_location_stack, _ibex_location)"
+      end
+
+      # @rbs (IR::Production production, IR::Action action) -> bool
+      def captures_locations?(production, action)
+        @generated_action_abi.values_only?(production) &&
+          ActionLocations.new(action.code, maximum: production.rhs.length, location: action.location).rewrites?
       end
 
       # @rbs (IR::Production production, Integer index) -> String

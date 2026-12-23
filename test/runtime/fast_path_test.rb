@@ -506,7 +506,7 @@ class RuntimeFastPathTest < Minitest::Test
 
     assert_equal 11, second.do_parse
     assert second.instance_variable_get(:@class_hook_called)
-    assert_operator second.generic_reductions, :>, 0
+    assert_operator second.location_builds, :>, 0
   end
 
   def test_undefining_relevant_singleton_hook_disables_active_fast_path
@@ -766,8 +766,8 @@ class RuntimeFastPathTest < Minitest::Test
     location = { file: "input.txt", line: 1, column: 1 }
     pull = CompactActionlessProbe.new([[:ITEM, "pull", location], false])
     assert_equal "pull", pull.do_parse
-    assert_operator pull.generic_shifts, :>, 0
-    assert_operator pull.generic_reductions, :>, 0
+    assert_operator pull.location_builds, :>, 0
+    assert_result_span(pull, location)
 
     push = ActionlessProbe.new
     assert_equal :need_more, push.push(:ITEM, "push", location)
@@ -793,8 +793,7 @@ class RuntimeFastPathTest < Minitest::Test
     assert location.nil?
     refute nil.equal?(location)
     assert_equal "pull", parser.do_parse
-    assert_operator parser.generic_shifts, :>, 0
-    assert_operator parser.generic_reductions, :>, 0
+    assert_operator parser.location_builds, :>, 0
     assert_result_span(parser, location)
   end
 

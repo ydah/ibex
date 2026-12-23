@@ -270,7 +270,7 @@ module Ibex
 
       @trace_value_printer: (^(runtime_value) -> runtime_value)?
 
-      @semantic_result_location: runtime_value
+      @semantic_result_location: LocationSpan?
 
       @semantic_location_names: Hash[Symbol, Integer]?
 
@@ -486,6 +486,9 @@ module Ibex
       # @rbs (runtime_value source, ?initial_state: Integer?) -> runtime_value
       def drive_parser: (runtime_value source, ?initial_state: Integer?) -> runtime_value
 
+      # @rbs (Hash[Symbol, runtime_value]? tables) -> runtime_value
+      def run_parser_steps: (Hash[Symbol, runtime_value]? tables) -> runtime_value
+
       # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
       def run_compact_fast_parser: (Hash[Symbol, runtime_value] tables) -> runtime_value
 
@@ -500,8 +503,22 @@ module Ibex
       # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
       def drive_compact_fast_parser: (Hash[Symbol, runtime_value] tables) -> runtime_value
 
+      # Run compact-table steps that the fast driver cannot take because the parser has locations or hooks.
+      # Every step commits the same state and calls the same hooks as the generic driver. Returning nil hands the
+      # next step to the generic driver.
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength
+      # rubocop:disable Metrics/PerceivedComplexity
+      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
+      def drive_compact_parser: (Hash[Symbol, runtime_value] tables) -> runtime_value
+
       # @rbs (Hash[Symbol, runtime_value]? tables) -> bool
       def compact_fast_driver_eligible?: (Hash[Symbol, runtime_value]? tables) -> bool
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> bool
+      def compact_driver_eligible?: (Hash[Symbol, runtime_value] tables) -> bool
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> bool
+      def compact_tables?: (Hash[Symbol, runtime_value] tables) -> bool
 
       # @rbs () -> void
       def start_push_session: () -> void

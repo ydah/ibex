@@ -77,9 +77,7 @@ module Ibex
         return true unless action
         return false if action.context_length.positive?
 
-        maximum = production.rhs.length
-        locations = ActionLocations.new(action.code, maximum: maximum, location: action.location)
-        !locations.references? && !references_legacy_parameter?(action.code)
+        !references_legacy_parameter?(action.code)
       end
 
       # The direct runtime can share one reduction-values array with an action

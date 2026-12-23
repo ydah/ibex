@@ -271,7 +271,7 @@ class RubyCodegenTest < Minitest::Test
     assert_equal 5, parser_class.instance_method(:_ibex_action_0).arity # rubocop:disable Naming/VariableNumber
   end
 
-  def test_location_helpers_and_references_retain_the_five_argument_abi
+  def test_location_helpers_and_references_use_the_positional_abi
     source = <<~GRAMMAR
       class LocationABIParser
       rule
@@ -281,9 +281,9 @@ class RubyCodegenTest < Minitest::Test
     parser_class = evaluate(generate(source), "LocationABIParser")
     production = parser_class::PRODUCTIONS.fetch(0)
 
-    assert_equal true, production[:location_action]
-    refute production.key?(:values_action)
-    assert_equal 5, parser_class.instance_method(:_ibex_action_0).arity # rubocop:disable Naming/VariableNumber
+    assert_equal true, production[:positional_action]
+    refute production.key?(:location_action)
+    assert_equal 1, parser_class.instance_method(:_ibex_action_0).arity # rubocop:disable Naming/VariableNumber
   end
 
   def test_default_line_mapping_points_to_grammar

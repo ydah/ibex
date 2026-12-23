@@ -33,8 +33,13 @@ module Ibex
       end
 
       # @rbs () -> bool
+      def rewrites?
+        @source.match?(/@(?:\$|\d+)/) && !semantic_references.empty?
+      end
+
+      # @rbs () -> bool
       def references?
-        return true if @source.match?(/@(?:\$|\d+)/) && !semantic_references.empty?
+        return true if rewrites?
         return false unless @source.match?(/\b(?:loc|result_loc)\b/)
 
         require "ripper"

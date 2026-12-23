@@ -68,6 +68,20 @@ class DefaultReductionsCodegenTest < Minitest::Test
     end
   end
 
+  def test_plain_and_compact_drivers_agree_on_hooks_locations_and_recovery
+    classes = %i[plain compact].map { |table| generate_parser(observed_source, "ObservedParser", table) }
+    random = Random.new(20)
+    600.times do
+      tokens = Array.new(random.rand(0..9)) do |index|
+        type = [:A, :A, :B, ";", ";", :STOP, :FAIL, :LONE, :UNKNOWN].sample(random: random)
+        [type, "#{type}#{index}", ({ line: 1, column: index } if random.rand(4).positive?)]
+      end
+      plain, compact = classes.map { |parser_class| parser_class.new.observe(tokens) }
+      assert_equal plain, compact, tokens.inspect
+      refute_empty plain
+    end
+  end
+
   def test_plain_and_compact_parsers_reject_declared_tokens_without_table_actions
     source = <<~GRAMMAR
       class UnusedTokenParser
@@ -121,6 +135,39 @@ class DefaultReductionsCodegenTest < Minitest::Test
       def parse_tokens(tokens) = (@tokens = tokens; do_parse)
       def next_token = @tokens.shift
       def on_reduce(production_id, _values, _result) = @reductions << production_id
+    GRAMMAR
+  end
+
+  def observed_source
+    <<~GRAMMAR
+      class ObservedParser
+      token A B ';' STOP FAIL LONE
+      rule
+      list: { note(:empty, @$) } | list item ';' { note(:list, @2, val[1]); result = val[1] }
+          | list error ';' { note(:error, @2, val) }
+      item: A { note(:a, loc(1), result_loc.to_h) } | A opt B { result = [val[0], val[2], @3] }
+          | STOP { yyaccept } | FAIL { yyerror } | item B A B A { note(:long, @5, val) }
+      opt: { note(:opt, result_loc) }
+      end
+      ---- inner
+      def observe(tokens)
+        @log = []
+        @tokens = tokens.dup
+        note(:result, nil, do_parse)
+        @log
+      rescue Ibex::ParseError => e
+        note(:raised, nil, e.message)
+        @log
+      end
+      def note(name, location, value = nil)
+        @log << [name, location.respond_to?(:to_h) ? location.to_h : location, value.dup]
+      end
+      def next_token = @tokens.shift
+      def on_error(token, value, stack) = (super if value.to_s.end_with?("7"); note(token, nil, [value, stack.dup]))
+      def on_shift_location(token, value, state, location) = note(:shift, location, [token, value, state])
+      def on_reduce_location(id, values, result, locations, location)
+        note(:reduce, location, [id, values.dup, result, locations.map { |entry| entry&.to_h }])
+      end
     GRAMMAR
   end
 

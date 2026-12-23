@@ -7,7 +7,7 @@ class SemanticLocationsCodegenTest < Minitest::Test
     [true, false].each do |line_convert|
       parser_class = build_parser(line_convert: line_convert)
       parser_class::PRODUCTIONS.each do |production|
-        assert_equal true, production[:location_action] if production[:action]
+        assert_equal production.key?(:location_context_length), production.key?(:location_action)
       end
 
       %i[pull yyparse push].each do |driver|

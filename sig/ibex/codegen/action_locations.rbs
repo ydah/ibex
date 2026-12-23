@@ -20,6 +20,9 @@ module Ibex
       def rewrite: () -> String
 
       # @rbs () -> bool
+      def rewrites?: () -> bool
+
+      # @rbs () -> bool
       def references?: () -> bool
 
       private

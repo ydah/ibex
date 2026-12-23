@@ -330,7 +330,7 @@ module Ibex
       # @rbs @repair_selected: bool
       # @rbs @semantic_locations: Array[runtime_value]?
       # @rbs @semantic_location_names: Hash[Symbol, Integer]?
-      # @rbs @semantic_result_location: runtime_value
+      # @rbs @semantic_result_location: LocationSpan?
       # @rbs @trace_value_printer: (^(runtime_value) -> runtime_value)?
       # @rbs @sync_recovery_context: Hash[Symbol, runtime_value]?
       # @rbs @sync_recovery_token_data: Hash[String, runtime_value]?
@@ -1008,17 +1008,24 @@ module Ibex
             return fast_outcome.fetch(1) if fast_outcome.is_a?(Array) &&
                                             TERMINAL_OUTCOMES.include?(fast_outcome[0])
           end
-          loop do
-            outcome = perform(action_for_current_state)
-            case outcome[0]
-            when :accepted, :done then return outcome[1]
-            end
-          end
+          run_parser_steps(tables)
         ensure
           @source = nil
           @runtime_parser_tables = nil
           @runtime_fast_path = false
           release_driver
+        end
+      end
+
+      # @rbs (Hash[Symbol, runtime_value]? tables) -> runtime_value
+      def run_parser_steps(tables)
+        compact_tables = tables if tables && compact_driver_eligible?(tables)
+        loop do
+          outcome = drive_compact_parser(compact_tables) if compact_tables
+          outcome ||= perform(action_for_current_state)
+          case outcome[0]
+          when :accepted, :done then return outcome[1]
+          end
         end
       end
 
@@ -1284,16 +1291,144 @@ module Ibex
       # rubocop:enable Metrics/MethodLength, Metrics/PerceivedComplexity
       # rubocop:enable Style/BitwisePredicate, Style/NumericPredicate
 
+      # Run compact-table steps that the fast driver cannot take because the parser has locations or hooks.
+      # Every step commits the same state and calls the same hooks as the generic driver. Returning nil hands the
+      # next step to the generic driver.
+      # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength
+      # rubocop:disable Metrics/PerceivedComplexity
+      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
+      def drive_compact_parser(tables)
+        return if @yydebug || @runtime_observers
+
+        action_codes = tables.fetch(:actions).dense_codes
+        action_columns = tables.fetch(:actions).column_count
+        goto_states = tables.fetch(:gotos).dense_values
+        goto_columns = tables.fetch(:gotos).dense_width
+        productions = tables.fetch(:productions)
+        default_codes = tables.fetch(:compact_default_actions)
+        eager_reductions = tables.fetch(:eager_reductions, EMPTY_ROW)
+        shift_base = Ibex::Tables::CompactActions::SHIFT_BASE
+        reduce_base = Ibex::Tables::CompactActions::REDUCE_BASE
+        states = @state_stack
+        values = @value_stack
+        stack_limit = @resource_limits.max_stack_depth
+        remaining_tokens = COMPACT_TOKENS_PER_CALL
+
+        until @yydebug || @runtime_observers || @repair_policy || @sync_recovery_context
+          state = states[-1]
+          if @lookahead.equal?(NO_LOOKAHEAD)
+            eager = eager_reductions[state]
+            unless eager
+              return if remaining_tokens.zero?
+
+              remaining_tokens -= 1
+              read_lookahead
+              next
+            end
+            code = reduce_base - eager[1]
+          else
+            token_id = @lookahead #: Integer
+            return if token_id == @unknown_token_id || token_id >= action_columns
+
+            code = action_codes[(state * action_columns) + token_id] || default_codes[state]
+            return unless code
+          end
+
+          if code >= shift_base
+            token_id = @lookahead #: Integer
+            value = @lookahead_value
+            location = @lookahead_location
+            next_state = code - shift_base
+            token_to_str(token_id)
+            ensure_stack_capacity! if states.length >= stack_limit
+            states << next_state
+            push_location(location)
+            values << value
+            @lookahead = NO_LOOKAHEAD
+            @lookahead_location = nil
+            @runtime_lookahead_token_display = nil
+            @recovery_shifts -= 1 if @recovery_shifts.positive?
+            on_shift(token_id, value, next_state)
+            on_shift_location(token_id, value, next_state, location)
+            next
+          end
+          return if code > reduce_base
+
+          production_id = reduce_base - code
+          production = productions[production_id]
+          length = production[:length]
+          return unless length <= values.length && length < states.length
+
+          reduction_values = values.last(length)
+          locations = pop_reduction_locations(length)
+          remaining = length
+          while remaining.positive?
+            states.pop
+            values.pop
+            remaining -= 1
+          end
+          location = LocationSpan.for_reduction(locations, lookahead: @lookahead_location)
+          action = production[:action]
+          positional = production[:positional_action]
+          hook_values = positional ? reduction_values : reduction_values.dup
+          if action.nil?
+            result = reduction_values[0]
+          elsif positional || production[:values_action]
+            @semantic_locations = locations
+            @semantic_location_names = production[:location_names]
+            @semantic_result_location = location
+            begin
+              result = positional ? __send__(action, *reduction_values) : __send__(action, reduction_values)
+            ensure
+              @semantic_locations = nil
+              @semantic_location_names = nil
+              @semantic_result_location = nil
+            end
+          else
+            result = reduction_value(production_id, production, reduction_values, locations, location)
+          end
+          refresh_runtime_fast_path_after_user_code!
+          next_state = goto_states[(states[-1] * goto_columns) + production[:lhs]]
+          raise ParseError, "(tables):1:1: missing goto for production #{production_id}" if next_state.nil?
+
+          ensure_stack_capacity! if states.length >= stack_limit
+          states << next_state
+          push_location(location)
+          values << result
+          trace_reduction(production_id, length, production[:lhs], result, next_state) if @yydebug
+          on_reduce(production_id, hook_values, result)
+          on_reduce_location(production_id, hook_values, result, locations, location)
+          return accept_reduction(result) if @accept_requested
+          return recover(report: false) if @semantic_error
+        end
+        nil
+      end
+      # rubocop:enable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/MethodLength
+      # rubocop:enable Metrics/PerceivedComplexity
+
       # @rbs (Hash[Symbol, runtime_value]? tables) -> bool
       def compact_fast_driver_eligible?(tables)
         return false unless @runtime_fast_path && tables
+
+        compact_tables?(tables) && tables.fetch(:productions).direct_values?
+      end
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> bool
+      def compact_driver_eligible?(tables)
+        return false if @syntax_only || tables[:cst] || !compact_tables?(tables)
+
+        !tables.fetch(:actions).dense_codes.nil? && !tables.fetch(:gotos).dense_values.nil? &&
+          (tables[:compact_action_encoding] == :signed || tables.fetch(:compact_default_actions).empty?)
+      end
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> bool
+      def compact_tables?(tables)
         return false unless tables[:compact_fast_driver] == true
         return false unless defined?(Ibex::Tables::Compact)
 
         tables.fetch(:actions).instance_of?(Ibex::Tables::CompactActions) &&
           tables.fetch(:gotos).instance_of?(Ibex::Tables::Compact) &&
-          tables.fetch(:productions).instance_of?(Ibex::Tables::CompactProductions) &&
-          tables.fetch(:productions).direct_values?
+          tables.fetch(:productions).instance_of?(Ibex::Tables::CompactProductions)
       end
 
       # @rbs () -> void
@@ -1575,25 +1710,18 @@ module Ibex
 
       # @rbs () -> runtime_value
       def action_for_current_state
-        loop do
-          if @lookahead.equal?(NO_LOOKAHEAD)
-            state = @state_stack.last
-            eager = parser_tables.fetch(:eager_reductions, EMPTY_ROW)[state]
-            return eager if eager
+        tables = parser_tables
+        while @lookahead.equal?(NO_LOOKAHEAD)
+          eager = tables.fetch(:eager_reductions, EMPTY_ROW)[@state_stack.last]
+          return eager if eager
 
-            read_lookahead
-            next if @lookahead.equal?(NO_LOOKAHEAD)
-          end
-          return SYNC_RECOVER_ACTION if sync_recovery_active?
-
-          state = @state_stack.last
-          return ERROR_ACTION unless parser_tables.fetch(:token_names).key?(@lookahead)
-
-          explicit = table_lookup(parser_tables.fetch(:actions), state, @lookahead)
-          return explicit if explicit
-
-          return default_action(state) || ERROR_ACTION
+          read_lookahead
         end
+        return SYNC_RECOVER_ACTION if sync_recovery_active?
+        return ERROR_ACTION unless tables.fetch(:token_names).key?(@lookahead)
+
+        state = @state_stack.last
+        table_lookup(tables.fetch(:actions), state, @lookahead) || default_action(state) || ERROR_ACTION
       end
 
       # @rbs (runtime_value action) -> runtime_value
@@ -1724,7 +1852,7 @@ module Ibex
         @state_stack << next_state
         push_location(location)
         @value_stack << value
-        shift_green_token(token_id, value, location, from_state)
+        shift_green_token(token_id, value, location, from_state) if @green_builder
         @lookahead = NO_LOOKAHEAD
         @lookahead_location = nil
         @runtime_lookahead_token_display = nil
@@ -1737,7 +1865,8 @@ module Ibex
 
       # @rbs (Integer production_id, ?Hash[Symbol, runtime_value]? prefetched_production) -> runtime_value
       def reduce(production_id, prefetched_production = nil) # rubocop:disable Metrics -- allocation-free hot path.
-        production = prefetched_production || parser_tables.fetch(:productions).fetch(production_id)
+        tables = parser_tables
+        production = prefetched_production || tables.fetch(:productions).fetch(production_id)
         length = production.fetch(:length)
         event_observers = runtime_observer_snapshot if @runtime_observers
         pre_state = @state_stack.last if event_observers
@@ -1761,16 +1890,18 @@ module Ibex
         location = LocationSpan.for_reduction(locations, lookahead: @lookahead_location)
         result = reduction_value(production_id, production, values, locations, location)
         refresh_runtime_fast_path_after_user_code!
-        reduce_green(production_id, production, length, @state_stack.last)
-        next_state = table_lookup(parser_tables.fetch(:gotos), @state_stack.last, production.fetch(:lhs))
+        reduce_green(production_id, production, length, @state_stack.last) if @green_builder
+        next_state = table_lookup(tables.fetch(:gotos), @state_stack.last, production.fetch(:lhs))
         raise ParseError, "(tables):1:1: missing goto for production #{production_id}" if next_state.nil?
 
         ensure_stack_capacity!
         push_reduction_result(next_state, result, location)
-        trace_reduction(production_id, length, production.fetch(:lhs), result, next_state)
-        event_data = build_reduce_event_data(
-          event_observers, production_id, production, length, pre_state, post_state, next_state, result, location
-        )
+        trace_reduction(production_id, length, production.fetch(:lhs), result, next_state) if @yydebug
+        if event_observers
+          event_data = build_reduce_event_data(
+            event_observers, production_id, production, length, pre_state, post_state, next_state, result, location
+          )
+        end
         on_reduce(production_id, hook_values, result)
         on_reduce_location(production_id, hook_values, result, locations, location)
         emit_runtime_event(:reduce, event_data, observers: event_observers) if event_data

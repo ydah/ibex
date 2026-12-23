@@ -5,6 +5,7 @@ require "open3"
 require "ripper"
 require "tmpdir"
 
+# rubocop:disable Metrics/ClassLength -- source and typing checks share the shadow fixtures.
 class ActionSourceCodegenTest < Minitest::Test
   TYPE_GEMFILE = File.expand_path("../../Gemfile", __dir__)
   GOLDEN = File.expand_path("../fixtures/codegen/action-source.golden", __dir__)
@@ -110,6 +111,13 @@ class ActionSourceCodegenTest < Minitest::Test
     assert_steep_result(invalid, success: false, message: /Integer|String/)
   end
 
+  def test_generated_location_action_passes_steep_and_reports_a_missing_nil_check
+    skip "the optional Steep toolchain is not installed" unless type_toolchain_available?
+
+    assert_steep_result(typed_location_shadow("result = [@1.line, @$&.line, val[0]]"), success: true)
+    assert_steep_result(typed_location_shadow("result = @$.line"), success: false, message: /LocationSpan \| nil/)
+  end
+
   private
 
   def build(source, file:, mode: :default)
@@ -182,6 +190,11 @@ class ActionSourceCodegenTest < Minitest::Test
     [source, Ibex::Codegen::RBS.new(automaton).generate]
   end
 
+  def typed_location_shadow(action)
+    automaton = build("class TypedShadow\nrule\nstart: NUM { #{action} }\nend\n", file: "typed-location.y")
+    [Ibex::Codegen::ActionSource.new(automaton).generate, Ibex::Codegen::RBS.new(automaton).generate]
+  end
+
   def type_toolchain_available?
     system({ "BUNDLE_GEMFILE" => TYPE_GEMFILE }, "bundle", "exec", "steep", "--version",
            out: File::NULL, err: File::NULL)
@@ -210,12 +223,17 @@ class ActionSourceCodegenTest < Minitest::Test
       end
     STEEP
     File.write(File.join(directory, "lib", "typed_shadow.actions.rb"), source)
+    runtime_signature = File.readlines(File.expand_path("../../sig/ibex/runtime/parser.rbs", __dir__))
+    locations = runtime_signature.grep(/^ +@semantic_(?:locations|result_location):/)
     File.write(File.join(directory, "sig", "runtime.rbs"), <<~RBS)
       module Ibex
         module Runtime
+          type runtime_value = untyped
           class LocationSpan
+            def line: () -> untyped
           end
           class Parser
+            #{locations.map(&:strip).join("\n      ")}
           end
         end
       end
@@ -223,3 +241,4 @@ class ActionSourceCodegenTest < Minitest::Test
     File.write(File.join(directory, "sig", "generated.rbs"), signature)
   end
 end
+# rubocop:enable Metrics/ClassLength

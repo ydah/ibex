@@ -4,6 +4,8 @@ module Ibex
   module Codegen
     # Builds semantic method source shared by runtime and static shadow output.
     class ActionMethodSource
+      SEMANTIC_LOCATIONS: String
+
       @generated_action_abi: GeneratedActionABI::Cache
 
       @grammar: IR::Grammar
@@ -33,6 +35,9 @@ module Ibex
 
       # @rbs (IR::Production production) -> String
       def action_parameters: (IR::Production production) -> String
+
+      # @rbs (IR::Production production, IR::Action action) -> bool
+      def captures_locations?: (IR::Production production, IR::Action action) -> bool
 
       # @rbs (IR::Production production, Integer index) -> String
       def value_expression: (IR::Production production, Integer index) -> String
