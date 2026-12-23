@@ -230,7 +230,9 @@ module Ibex
         end
       end
 
-      def initialize(root: ROOT, registry: nil, narrative: nil, stability: nil, today: Date.today)
+      # Dates come from the reviewer's timezone, so a day counts once it has begun anywhere.
+      def initialize(root: ROOT, registry: nil, narrative: nil, stability: nil,
+                     today: Time.now.getlocal("+14:00").to_date)
         @root = File.expand_path(root)
         @registry = registry || path("docs/registry/maturity.yml")
         @narrative = narrative || path("docs/policy/maturity.md")
