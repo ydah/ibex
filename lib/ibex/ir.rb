@@ -60,7 +60,7 @@ module Ibex
     #     ?plan: action_composition_plan
     #   }
     #   type user_code_chunks = Hash[String, Array[UserCodeChunk]]
-    #   type grammar_options = { result_var: bool, omit_action_call: bool, ?cst: bool }
+    #   type grammar_options = { result_var: bool, omit_action_call: bool, ?cst: bool, ?error_on_expect_mismatch: bool }
     #   type grammar_mode = :default | :extended
     #   type grammar_warning = {
     #     type: Symbol,

@@ -113,9 +113,12 @@ module Ibex
         # @rbs () -> void
         def validate_options
           path = "#{@path}.options"
-          options = record(@data["options"], path, %w[result_var omit_action_call], %w[cst])
+          options = record(@data["options"], path, %w[result_var omit_action_call],
+                           %w[cst error_on_expect_mismatch])
           boolean(options["result_var"], "#{path}.result_var")
           boolean(options["omit_action_call"], "#{path}.omit_action_call")
+          literal(options["error_on_expect_mismatch"], "#{path}.error_on_expect_mismatch", true) if
+            options.key?("error_on_expect_mismatch")
           return unless options.key?("cst")
 
           literal(options["cst"], "#{path}.cst", true)

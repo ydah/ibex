@@ -1,6 +1,6 @@
 class Ibex::Frontend::ShadowGeneratedParser < Ibex::Frontend::GeneratedParserBase
 pragma extended
-token CLASS FRAGMENT INCLUDE IMPORT TOKEN PRECHIGH PRECLOW OPTIONS EXPECT EXPECT_RR START RECOVER ON_ERROR_REDUCE TEST LEXER
+token CLASS FRAGMENT INCLUDE IMPORT TOKEN PRECHIGH PRECLOW OPTIONS EXPECT EXPECT_RR ERROR_ON_EXPECT_MISMATCH START RECOVER ON_ERROR_REDUCE TEST LEXER
 token CONVERT DISPLAY TYPE PARAM PRINTER PARSER PRAGMA RULE END
 token LEFT RIGHT NONASSOC PRECEDENCE IDENTIFIER LITERAL INTEGER ACTION USER_CODE INLINE EMPTY LHS
 token PARAMETERIZED_REFERENCE TOKEN_ALIAS NODE
@@ -100,6 +100,7 @@ rule
 
   options_declaration
     : OPTIONS identifiers                { result = build_options(val[0], val[1]) }
+    | ERROR_ON_EXPECT_MISMATCH           { result = build_options(val[0], [val[0].value]) }
 
   expect_declaration
     : EXPECT INTEGER                     { result = build_expect(val[0], val[1]) }

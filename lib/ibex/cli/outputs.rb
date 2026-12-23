@@ -2,6 +2,7 @@
 
 module Ibex
   # Files, warnings, and progress emitted by CLI pipeline stages.
+  # rubocop:disable Metrics/ModuleLength -- every pipeline output shares one reporting surface.
   module CLIOutputs
     # @rbs!
     #   private def register_artifact: (Symbol, String, String, ?mode: Integer?, ?status: bool) -> Artifact
@@ -78,8 +79,17 @@ module Ibex
         end
         raise Ibex::Error, promoted.join("\n")
       end
+      raise Ibex::Error, messages.fetch(0) if fatal_expect_mismatch?(automaton)
 
       messages.each { |message| @stderr.puts(message) }
+    end
+
+    # racc ignores the directive when the grammar has no shift/reduce conflict.
+    # @rbs (IR::Automaton automaton) -> bool
+    def fatal_expect_mismatch?(automaton)
+      summary = automaton.conflict_summary
+      automaton.grammar.options.fetch(:error_on_expect_mismatch, false) &&
+        !summary[:expectation_met] && summary[:sr].positive?
     end
 
     # @rbs (IR::conflict_summary summary, String input_path) -> Array[String]
@@ -195,4 +205,5 @@ module Ibex
       0o666 & ~File.umask
     end
   end
+  # rubocop:enable Metrics/ModuleLength
 end

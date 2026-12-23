@@ -107,6 +107,16 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
     end
   end
 
+  def test_error_on_expect_mismatch_status_matches
+    conflicted = "s: s s | A"
+    [["", conflicted], ["expect 1\n", conflicted], ["expect 3\n", conflicted], ["expect 5\n", "s: A"],
+     ["", "s: a | b\na: A\nb: A"]].each do |expectation, rules|
+      source = "class CompatExpect\n#{expectation}error_on_expect_mismatch\nrule\n#{rules}\nend\n"
+      racc_status, ibex_status = generation_statuses(source)
+      assert_equal racc_status, ibex_status, source
+    end
+  end
+
   def test_large_generated_grammar_matches
     rules = (0...500).map { |index| "n#{index}: #{index == 499 ? 'TOKEN' : "n#{index + 1}"}" }
     source = <<~GRAMMAR
@@ -248,6 +258,18 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
       assert racc_status.success?, racc_errors
       assert ibex_status.success?, ibex_errors
       yield racc_parser, ibex_parser, racc_errors, ibex_errors
+    end
+  end
+
+  def generation_statuses(source)
+    Dir.mktmpdir("ibex-compat") do |directory|
+      grammar = File.join(directory, "grammar.y")
+      File.write(grammar, source)
+      ibex = [RbConfig.ruby, "-I#{File.expand_path('../../lib', __dir__)}", File.expand_path("../../exe/ibex", __dir__)]
+      [["racc"], ibex].map do |command|
+        _out, _errors, status = Open3.capture3(*command, "-o", File.join(directory, "parser.rb"), grammar)
+        status.exitstatus
+      end
     end
   end
 

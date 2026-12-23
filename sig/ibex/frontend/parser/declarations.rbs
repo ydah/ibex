@@ -39,6 +39,9 @@ module Ibex
       # @rbs () -> AST::Options
       def parse_options: () -> AST::Options
 
+      # @rbs () -> AST::Options
+      def parse_error_on_expect_mismatch: () -> AST::Options
+
       # @rbs () -> AST::Expect
       def parse_expect: () -> AST::Expect
 

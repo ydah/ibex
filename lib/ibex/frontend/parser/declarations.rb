@@ -7,8 +7,8 @@ module Ibex
     # Bootstrap declarations intentionally mirror the generated frontend's complete declaration vocabulary.
     module BootstrapParserDeclarations
       DECLARATIONS = %w[
-        include import token prechigh preclow options expect expect_rr start recover on_error_reduce
-        test lexer convert display type param printer parser pragma rule
+        include import token prechigh preclow options expect expect_rr error_on_expect_mismatch start recover
+        on_error_reduce test lexer convert display type param printer parser pragma rule
       ].freeze #: Array[String]
       ASSOCIATIVITIES = %w[left right nonassoc precedence].freeze #: Array[String]
 
@@ -48,6 +48,7 @@ module Ibex
         when "options" then parse_options
         when "expect" then parse_expect
         when "expect_rr" then parse_expect_rr
+        when "error_on_expect_mismatch" then parse_error_on_expect_mismatch
         when "start" then parse_start
         when "recover" then parse_recovery
         when "on_error_reduce" then parse_on_error_reduce
@@ -150,6 +151,13 @@ module Ibex
         names = [] #: Array[String]
         names << token_string(expect(:identifier)) until declaration_start?
         AST::Options.new(names: names, loc: location)
+      end
+
+      # @rbs () -> AST::Options
+      def parse_error_on_expect_mismatch
+        # @type self: BootstrapParser
+        keyword = advance
+        AST::Options.new(names: [token_string(keyword)], loc: keyword.location)
       end
 
       # @rbs () -> AST::Expect

@@ -88,8 +88,10 @@ keep their existing explicit rejection path. Structured failures remain availabl
 - An undeclared invalid token was observed to enter racc's `error` production without `on_error`. Ibex intentionally reports the
   unknown lookahead through `on_error` first, then recovers if the callback returns. Declared invalid tokens match in the
   black-box recovery probe.
-- `expect` mismatches are warnings. racc's `error_on_expect_mismatch` option is not supported; run
-  `ibex --warnings=error` to fail on them.
+- `expect` mismatches are warnings unless the grammar declares `error_on_expect_mismatch`. The declaration follows racc: it
+  covers shift/reduce conflicts only and is ignored when the grammar has none. Unlike racc, Ibex writes no parser when it
+  fails. `ibex --warnings=error` fails on every mismatch.
+- Racc silently ignores an undeclared symbol in a precedence override such as `= LOW`. Ibex reports it as an error.
 - A user-code marker cannot name an external file. `---- header = file.rb` is an error; move the code into the section.
 - In compatible mode, `name:value` with no surrounding spaces is reported as an extended-mode named reference. Put a space
   after the colon when `name` starts a rule on the same line as the previous one.

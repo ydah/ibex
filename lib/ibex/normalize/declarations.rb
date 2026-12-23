@@ -188,6 +188,7 @@ module Ibex
       when "result_var" then @options[:result_var] = true
       when "omit_action_call" then @options[:omit_action_call] = true
       when "no_omit_action_call" then @options[:omit_action_call] = false
+      when "error_on_expect_mismatch" then @options[:error_on_expect_mismatch] = true
       else fail_at(location, "unknown option #{name}")
       end
     end

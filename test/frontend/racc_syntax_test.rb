@@ -32,6 +32,18 @@ class FrontendRaccSyntaxTest < Minitest::Test
     assert_match(/\Aracc\.y:3:/, error.message)
   end
 
+  def test_error_on_expect_mismatch_is_a_standalone_declaration
+    source = "class P\ntoken A\nerror_on_expect_mismatch\nexpect 1\nrule\ns: A\nend\n"
+    ast = parse(source)
+
+    assert_equal ["error_on_expect_mismatch"], ast.declarations[1].names
+    grammar = Ibex::Normalizer.new(ast).normalize
+    assert grammar.options.fetch(:error_on_expect_mismatch)
+    dumped = Ibex::IR::Serialize.dump(grammar)
+    assert_equal dumped, Ibex::IR::Serialize.dump(Ibex::IR::Serialize.load(dumped))
+    assert_includes Ibex::Frontend::Formatter.format(source), "\nerror_on_expect_mismatch\n"
+  end
+
   def test_external_user_code_files_are_reported_explicitly
     error = assert_raises(Ibex::Error) { parse("class P\nrule\ns: A\nend\n---- header = lib.rb\n") }
 

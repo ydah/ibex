@@ -2,6 +2,7 @@
 
 module Ibex
   # Files, warnings, and progress emitted by CLI pipeline stages.
+  # rubocop:disable Metrics/ModuleLength -- every pipeline output shares one reporting surface.
   module CLIOutputs
     private def register_artifact: (Symbol, String, String, ?mode: Integer?, ?status: bool) -> Artifact
 
@@ -25,6 +26,10 @@ module Ibex
 
     # @rbs (IR::Automaton automaton, String input_path) -> void
     def report_conflicts: (IR::Automaton automaton, String input_path) -> void
+
+    # racc ignores the directive when the grammar has no shift/reduce conflict.
+    # @rbs (IR::Automaton automaton) -> bool
+    def fatal_expect_mismatch?: (IR::Automaton automaton) -> bool
 
     # @rbs (IR::conflict_summary summary, String input_path) -> Array[String]
     def conflict_messages: (IR::conflict_summary summary, String input_path) -> Array[String]

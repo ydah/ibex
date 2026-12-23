@@ -18,6 +18,7 @@ module Ibex
           "token" => %i[TOKEN token_symbols], "options" => %i[OPTIONS options_identifiers],
           "expect" => %i[EXPECT expect_integer], "start" => %i[START start_first_symbol],
           "expect_rr" => %i[EXPECT_RR expect_rr_integer],
+          "error_on_expect_mismatch" => %i[ERROR_ON_EXPECT_MISMATCH declaration],
           "recover" => %i[RECOVER recover_kind],
           "on_error_reduce" => %i[ON_ERROR_REDUCE on_error_reduce_first_symbol],
           "test" => %i[TEST test_expectation],

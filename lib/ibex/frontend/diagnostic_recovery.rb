@@ -5,8 +5,8 @@ module Ibex
     # Re-runs the generated parser after suppressing only conservative source regions.
     class DiagnosticRecovery
       DECLARATION_STARTS = %w[
-        pragma include import token prechigh preclow options expect expect_rr start recover on_error_reduce test lexer
-        convert display type param printer
+        pragma include import token prechigh preclow options expect expect_rr error_on_expect_mismatch start recover
+        on_error_reduce test lexer convert display type param printer
       ].freeze #: Array[String]
 
       # @rbs @tokens: Array[Token]

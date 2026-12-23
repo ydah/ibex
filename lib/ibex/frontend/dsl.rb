@@ -48,6 +48,11 @@ module Ibex
           @declarations << AST::Expect.new(conflicts: conflicts, loc: next_location)
         end
 
+        # @rbs () -> void
+        def error_on_expect_mismatch
+          options(:error_on_expect_mismatch)
+        end
+
         # @rbs (*Object names) -> void
         def start(*names)
           @declarations << AST::Start.new(names: names.map(&:to_s), loc: next_location)
