@@ -261,8 +261,12 @@ module Ibex
         queue = [[initial, forced_action]] #: Array[[Configuration, IR::parser_action?]]
         visited = {} #: Hash[[Array[Integer], bool], bool]
         results = [] #: Array[search_entry]
+        # A cycle of empty reductions pushes at most every state once, and each useful repeat needs a later token.
+        height_limit = initial.states.length + (@automaton.states.length * (@max_tokens + 1))
         until queue.empty? || exhausted?
           current, forced = queue.shift
+          next if current.states.length > height_limit
+
           if stop_at == current.states.last
             results << [:conflict, current]
             next

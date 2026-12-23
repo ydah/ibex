@@ -3,6 +3,7 @@
 require_relative "test_helper"
 require "json_schemer"
 require "stringio"
+require "timeout"
 require "tmpdir"
 
 # rubocop:disable Metrics/ClassLength -- cases exercise one CLI analysis contract.
@@ -230,6 +231,14 @@ class CLIExplainTest < Minitest::Test
     assert_equal 1, invalid_budget.fetch(:status)
     assert_empty invalid_budget.fetch(:stdout)
     assert_equal "(cli):1:1: --counterexample-max-tokens must be positive\n", invalid_budget.fetch(:stderr)
+  end
+
+  def test_explain_finishes_when_empty_reductions_can_repeat_without_reading
+    with_grammar("class P\nrule\ns: q s A | B\nq: | C\nend\n") do |path|
+      result = Timeout.timeout(60) { invoke(["explain", "--format=json", path]) }
+
+      assert_equal 0, result.fetch(:status)
+    end
   end
 
   private
