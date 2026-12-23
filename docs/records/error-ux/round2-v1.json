@@ -347,7 +347,7 @@
       },
       {
         "path": "lib/ibex/lalr.rb",
-        "sha256": "8b1d0ae0e3dd291ab4d9ee484b9097df68db814c5a98b2362e1dbcbfc3f97d85"
+        "sha256": "e39ec2a41ed08e7e0fb61315953707e52b4823b2bc498227d2b1c03fcbf9ff54"
       },
       {
         "path": "lib/ibex/lalr/build_metrics.rb",
@@ -355,7 +355,7 @@
       },
       {
         "path": "lib/ibex/lalr/builder.rb",
-        "sha256": "0c1de012d199472503d60eab6039a89611e0b6f123dfb5495f14cc2a857a9be7"
+        "sha256": "7a09757306ac78f8b3f6c592c6cc103689d6167d946f9bdf5787bb94dd697370"
       },
       {
         "path": "lib/ibex/lalr/conflict.rb",
@@ -379,7 +379,7 @@
       },
       {
         "path": "lib/ibex/lalr/direct_lookaheads.rb",
-        "sha256": "86d9695128b243e20375278b4b33bee4f8fb8dfed6908cac1fddbf3654afb164"
+        "sha256": "92833437db91a1c09c2d3c077757c523041ece42264c211ae63a9e8c3960068b"
       },
       {
         "path": "lib/ibex/lalr/eager_reductions.rb",
@@ -387,7 +387,7 @@
       },
       {
         "path": "lib/ibex/lalr/goto_follows.rb",
-        "sha256": "45afbbbc0242b5129e832c3078e77542e42cb7707792d653f582bf8fe4d6f22f"
+        "sha256": "14de52324e739fa1d606b85c4608eaa521e9cbe481a3bf58e843def4685f3e75"
       },
       {
         "path": "lib/ibex/lalr/ielr/annotator.rb",
@@ -407,7 +407,7 @@
       },
       {
         "path": "lib/ibex/lalr/ielr/pipeline.rb",
-        "sha256": "c5dd215e3ab13482d11fb4ef7b5aa49d170dbb5456e396b57b74fe8baa1aea0b"
+        "sha256": "1777ce3d9a4bf218c4add18e25f1e1303abcbc52640ffd1f837107aaa2180601"
       },
       {
         "path": "lib/ibex/lalr/ielr/split_stability.rb",
@@ -419,7 +419,7 @@
       },
       {
         "path": "lib/ibex/lalr/ielr/state_splitter.rb",
-        "sha256": "75c3cef68be399e893a1a160027fb9abc6410e0f12adaed8acbad09c8093568c"
+        "sha256": "8047aa52695c4edfff3cb276ac81f0c668b4b42d1b9fd8c5972657fc1e5da062"
       },
       {
         "path": "lib/ibex/lalr/ielr_partition.rb",
@@ -428,10 +428,6 @@
       {
         "path": "lib/ibex/lalr/lookahead_propagation.rb",
         "sha256": "08ebf8de10e734242f719d6d0dcd7ce658d2d222c74049d33f580b124eb0c189"
-      },
-      {
-        "path": "lib/ibex/lalr/lr0_collection.rb",
-        "sha256": "abfcca1bd7da9006be889a092af35083a8211cce4655a7c893bee91109ddd1d8"
       },
       {
         "path": "lib/ibex/lalr/on_error_reductions.rb",
