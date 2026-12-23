@@ -368,7 +368,7 @@ A named reference or `?`, `*`, or `+` after the closing parenthesis applies to t
 Templates are not standalone nonterminals and cannot be the start symbol. Repeated definitions must use the same ordered
 formals. Duplicate formals, mixed plain/template definitions, terminal collisions, undefined templates, and arity mismatches
 are positioned errors. Formal occurrences are replaced structurally through nested calls, groups, suffixes, and separated
-lists. `X:value` applies `value` to the substituted symbol or call. A formal `= X` precedence override requires that invocation
+lists. `X:value` applies `value` to the value of the substituted argument. A formal `= X` precedence override requires that invocation
 to pass one plain symbol for `X`; ordinary precedence overrides are retained unchanged. Named references inside arguments and
 using a formal as a callee are rejected to avoid ambiguous capture.
 

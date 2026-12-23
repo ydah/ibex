@@ -381,6 +381,25 @@ class RubyCodegenTest < Minitest::Test
     assert_equal [["z"], [], nil, []], parser.parse_tokens([[:ID, "z"], [";", nil]])
   end
 
+  def test_named_formals_bind_group_list_and_suffixed_arguments
+    source = <<~GRAMMAR
+      class NamedFormalsParser
+      rule
+      start: wrap((A | B)) wrap(A*) wrap(separated_list(A, ',')) wrap((A B)+) { result = val }
+      wrap(X): '<' X:value '>' { result = value }
+      end
+      ---- inner
+      def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+      def next_token = @tokens.shift
+    GRAMMAR
+    parser = evaluate(generate(source, mode: :extended), "NamedFormalsParser").new
+    tokens = "<B><AA><A,A><ABAB>".chars.each_with_index.map do |char, index|
+      [char.match?(/[AB]/) ? char.to_sym : char, index]
+    end
+
+    assert_equal [1, [4, 5], [8, 10], [[13, 14], [15, 16]]], parser.parse_tokens(tokens)
+  end
+
   def test_nested_grouped_ebnf_preserves_group_values
     source = <<~GRAMMAR
       class GroupedParser

@@ -52,8 +52,17 @@ module Ibex
         Frontend::AST::ParameterizedReference.new(
           name: argument.name, arguments: argument.arguments, named_reference: name, loc: argument.loc
         )
+      when Frontend::AST::Group
+        Frontend::AST::Group.new(alternatives: argument.alternatives, named_reference: name, loc: argument.loc)
+      when Frontend::AST::SeparatedList
+        Frontend::AST::SeparatedList.new(
+          item: argument.item, separator: argument.separator, nonempty: argument.nonempty,
+          named_reference: name, loc: argument.loc
+        )
+      when Frontend::AST::Optional, Frontend::AST::Star, Frontend::AST::Plus
+        argument.class.new(item: substitute_formal_reference(formal, argument.item), loc: argument.loc)
       else
-        fail_at(formal.loc, "named formal #{formal.name} requires a plain symbol or parameterized argument")
+        fail_at(formal.loc, "named formal #{formal.name} cannot bind this argument")
       end
     end
 
