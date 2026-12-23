@@ -139,7 +139,7 @@
       },
       {
         "path": "lib/ibex/error_messages.rb",
-        "sha256": "901869074dcb9409cfe3f28f2f5e5d005d7100e867b7a433c2d3df0a424a689c"
+        "sha256": "fc61698e96a8bfd393347e2b49706a8c853d51b5b6e195085a3be77a7e1241af"
       },
       {
         "path": "lib/ibex/error_messages/parser.rb",
@@ -150,16 +150,20 @@
         "sha256": "50df0e76ceaea93a11ca662e1015f7ec68050ddbda58e8302c74f32d7e5c67bb"
       },
       {
+        "path": "lib/ibex/error_messages/reachable_errors.rb",
+        "sha256": "3d1f7d21dd46e46aa8580799d265816f192818d58a6f7880862ceb031c734669"
+      },
+      {
         "path": "lib/ibex/error_messages/renderer.rb",
         "sha256": "ace98678c537f6e42b88bfafd978400bb71f40703f441bf987d0d4300101edaf"
       },
       {
         "path": "lib/ibex/error_messages/sentence_search.rb",
-        "sha256": "abbd733f490fbe6b77c0eac668f60c0de7e3dd86861110565d6369094347b81e"
+        "sha256": "fb1bab932ee4cec9155c14d1a21c897cb183a8e41d8e966cb0f190674c037bd5"
       },
       {
         "path": "lib/ibex/error_messages/update.rb",
-        "sha256": "64df37e83ae380a57a7e15a663772b1c81a117722da60be344bb4f1a277d79ab"
+        "sha256": "c3422a1029ac910b5cfb0d61de80d1071ef02125f58346266e6ea7d9639caf30"
       },
       {
         "path": "lib/ibex/frontend.rb",
@@ -355,7 +359,7 @@
       },
       {
         "path": "lib/ibex/lalr/builder.rb",
-        "sha256": "7a09757306ac78f8b3f6c592c6cc103689d6167d946f9bdf5787bb94dd697370"
+        "sha256": "b9295d3451581b122653cc18f18fc266693c2cc98b2addcf8b4ea83547371c88"
       },
       {
         "path": "lib/ibex/lalr/conflict.rb",
@@ -363,7 +367,7 @@
       },
       {
         "path": "lib/ibex/lalr/conflict_search.rb",
-        "sha256": "85654e7cf34ac28ef6d51ebd15fbf596fc4ede3d01dde0b833489a0e8c0be265"
+        "sha256": "dd9963cf088a37d8b0ff25c7d32495755b8b032131dc0e2ce970892dc6c3b9c7"
       },
       {
         "path": "lib/ibex/lalr/conflict_search_limits.rb",
