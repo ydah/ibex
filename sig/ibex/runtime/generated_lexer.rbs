@@ -97,7 +97,6 @@ module Ibex
       def ensure_lexer_data?: (LexerInput input) -> bool
 
       # @rbs (LexerInput input) -> [Hash[Symbol, untyped]?, String?]
-      # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def select_lexer_match: (LexerInput input) -> [ Hash[Symbol, untyped]?, String? ]
 
       # @rbs () -> Array[Hash[Symbol, untyped]]
@@ -171,6 +170,9 @@ module Ibex
 
       # @rbs (String lexeme) -> void
       def advance_lexer_position: (String lexeme) -> void
+
+      # @rbs (String lexeme) -> void
+      def advance_ascii_lexer_position: (String lexeme) -> void
     end
   end
 end

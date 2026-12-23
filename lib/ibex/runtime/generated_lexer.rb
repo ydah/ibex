@@ -220,31 +220,29 @@ module Ibex
 
       # @rbs (LexerInput input) -> bool
       def ensure_lexer_data?(input)
-        input.read_more? while input.buffer.empty? && !input.eof?
-        !input.buffer.empty?
+        input.read_more? while input.buffer_bytesize.zero? && !input.eof?
+        input.buffer_bytesize.positive?
       end
 
       # @rbs (LexerInput input) -> [Hash[Symbol, untyped]?, String?]
-      # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       def select_lexer_match(input)
         loop do
-          matches = lexer_rules.filter_map do |rule|
-            match = rule.fetch(:regexp).match(input.buffer)
-            [rule, match[0]] if match&.begin(0)&.zero?
-          end #: Array[[Hash[Symbol, untyped], String]]
-          boundary_match = matches.any? { |_rule, lexeme| lexeme.length == input.buffer.length }
-          if !input.eof? && (matches.empty? || boundary_match)
-            input.read_more?
-            next
+          selected = nil #: Hash[Symbol, untyped]?
+          longest = -1
+          lexer_rules.each do |rule|
+            length = input.match_bytesize(rule.fetch(:regexp))
+            next unless length && length > longest
+
+            selected = rule
+            longest = length
+          end
+          if input.eof? || (selected && longest < input.buffer_bytesize)
+            return [selected, selected && input.peek(longest)]
           end
 
-          selected = matches.max_by { |rule, lexeme| [lexeme.bytesize, -rule.fetch(:id)] }
-          return [nil, nil] unless selected
-
-          return selected
+          input.read_more?
         end
       end
-      # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
       # @rbs () -> Array[Hash[Symbol, untyped]]
       def lexer_rules
@@ -503,6 +501,8 @@ module Ibex
 
       # @rbs (String lexeme) -> void
       def advance_lexer_position(lexeme)
+        return advance_ascii_lexer_position(lexeme) if lexeme.ascii_only?
+
         lexeme.scan(/\X/).each do |value|
           grapheme = value.is_a?(String) ? value : value.join
           @lexer_byte_offset += grapheme.bytesize
@@ -514,6 +514,19 @@ module Ibex
             @lexer_column += 1
             @lexer_byte_column += grapheme.bytesize
           end
+        end
+      end
+
+      # @rbs (String lexeme) -> void
+      def advance_ascii_lexer_position(lexeme)
+        @lexer_byte_offset += lexeme.bytesize
+        newline = lexeme.rindex("\n")
+        if newline
+          @lexer_line += lexeme.count("\n")
+          @lexer_column = @lexer_byte_column = lexeme.bytesize - newline
+        else
+          @lexer_column += lexeme.bytesize
+          @lexer_byte_column += lexeme.bytesize
         end
       end
     end

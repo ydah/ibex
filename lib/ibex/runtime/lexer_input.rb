@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require "strscan"
+
 module Ibex
   module Runtime
     # Incremental String, IO, or Fiber input used by generated lexers.
     class LexerInput
       DEFAULT_CHUNK_SIZE = 16 * 1024 #: Integer
-
-      attr_reader :buffer #: String
 
       # @rbs (String | IO | Fiber source, ?chunk_size: Integer) -> void
       def initialize(source, chunk_size: DEFAULT_CHUNK_SIZE)
@@ -18,8 +18,10 @@ module Ibex
 
         @source = source
         @chunk_size = chunk_size
-        @buffer = +""
+        @scanner = StringScanner.new("")
         @archive = +""
+        @line_starts = [0]
+        @current_line = [0, ""]
         @eof = false
         return unless source.is_a?(String)
 
@@ -34,19 +36,34 @@ module Ibex
       # @rbs () -> String
       def source_bytes = @archive.dup
 
+      # Return the source text that was read but not consumed.
+      # @rbs () -> String
+      def buffer = @scanner.rest
+
+      # @rbs () -> Integer
+      def buffer_bytesize = @scanner.rest_size
+
+      # Return the byte length that the pattern matches at the start of the buffer.
+      # @rbs (Regexp pattern) -> Integer?
+      def match_bytesize(pattern) = @scanner.scan_full(pattern, false, false)
+
+      # @rbs (Integer bytesize) -> String
+      def peek(bytesize) = @scanner.peek(bytesize)
+
       # Read until at least one byte is added or EOF is observed.
       # @rbs () -> bool
       def read_more?
-        before = @buffer.bytesize
-        read_chunk until @eof || @buffer.bytesize > before
-        @buffer.bytesize > before
+        before = buffer_bytesize
+        read_chunk until @eof || buffer_bytesize > before
+        buffer_bytesize > before
       end
 
       # @rbs (String prefix) -> void
       def consume(prefix)
-        raise ArgumentError, "lexer input prefix does not match the buffer" unless @buffer.start_with?(prefix)
+        raise ArgumentError, "lexer input prefix does not match the buffer" unless peek(prefix.bytesize) == prefix
 
-        @buffer.slice!(0, prefix.length)
+        @scanner.pos += prefix.bytesize
+        discard_consumed_text unless prefix.ascii_only? || @scanner.string.encoding == Encoding::UTF_8
       end
 
       # Return one source line, reading ahead only to its line boundary.
@@ -54,11 +71,27 @@ module Ibex
       def source_line(line)
         raise ArgumentError, "source line must be positive" unless line.positive?
 
-        read_more? while !@eof && @archive.count("\n") < line
-        (@archive.lines[line - 1] || "").delete_suffix("\n").delete_suffix("\r")
+        @current_line = [line, read_source_line(line)] unless @current_line.fetch(0) == line
+        @current_line.fetch(1).dup
       end
 
       private
+
+      # @rbs (Integer line) -> String
+      def read_source_line(line)
+        read_more? while !@eof && @line_starts.length <= line
+        start = @line_starts[line - 1]
+        return "" unless start
+
+        finish = @line_starts[line] || @archive.bytesize
+        (@archive.byteslice(start, finish - start) || "").delete_suffix("\n").delete_suffix("\r")
+      end
+
+      # A Unicode pattern rejects the whole string while consumed bytes in another encoding remain in it.
+      # @rbs () -> void
+      def discard_consumed_text
+        @scanner.string = buffer
+      end
 
       # @rbs () -> void
       def read_chunk
@@ -99,8 +132,13 @@ module Ibex
 
       # @rbs (String chunk) -> void
       def append(chunk)
-        @buffer << chunk
+        offset = @archive.bytesize
+        @scanner.string = buffer << chunk
         @archive << chunk
+        chunk.each_line do |text|
+          offset += text.bytesize
+          @line_starts << offset if text.end_with?("\n")
+        end
       end
     end
   end

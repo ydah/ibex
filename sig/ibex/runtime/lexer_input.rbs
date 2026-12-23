@@ -6,8 +6,6 @@ module Ibex
     class LexerInput
       DEFAULT_CHUNK_SIZE: Integer
 
-      attr_reader buffer: String
-
       # @rbs (String | IO | Fiber source, ?chunk_size: Integer) -> void
       def initialize: (String | IO | Fiber source, ?chunk_size: Integer) -> void
 
@@ -17,6 +15,20 @@ module Ibex
       # Return every source byte read so far, including the unconsumed buffer.
       # @rbs () -> String
       def source_bytes: () -> String
+
+      # Return the source text that was read but not consumed.
+      # @rbs () -> String
+      def buffer: () -> String
+
+      # @rbs () -> Integer
+      def buffer_bytesize: () -> Integer
+
+      # Return the byte length that the pattern matches at the start of the buffer.
+      # @rbs (Regexp pattern) -> Integer?
+      def match_bytesize: (Regexp pattern) -> Integer?
+
+      # @rbs (Integer bytesize) -> String
+      def peek: (Integer bytesize) -> String
 
       # Read until at least one byte is added or EOF is observed.
       # @rbs () -> bool
@@ -30,6 +42,13 @@ module Ibex
       def source_line: (Integer line) -> String
 
       private
+
+      # @rbs (Integer line) -> String
+      def read_source_line: (Integer line) -> String
+
+      # A Unicode pattern rejects the whole string while consumed bytes in another encoding remain in it.
+      # @rbs () -> void
+      def discard_consumed_text: () -> void
 
       # @rbs () -> void
       def read_chunk: () -> void

@@ -10,6 +10,7 @@ target :library do
   library "optparse"
   library "open3"
   library "shellwords"
+  library "strscan"
   library "tempfile"
   library "timeout"
   library "tmpdir"
