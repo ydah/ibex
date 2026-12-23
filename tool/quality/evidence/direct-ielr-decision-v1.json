@@ -8,7 +8,7 @@
     "basis": "repository_evidence",
     "review_state": "validated",
     "date": "2026-12-23",
-    "revision": "a2a521e7ab9b5c182598d4e48ccdc2a7dad0f4de",
+    "revision": "87b2634936d2c4f1a9f0ac0fd297e564fa502868",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -80,11 +80,11 @@
     "semantically_reviewed_conflict_removals": 0,
     "current_real_workload": {
       "id": "ibex-frontend",
-      "lr0_states": 228,
-      "lr0_items": 653,
-      "canonical_states": 536,
-      "canonical_items": 13398,
-      "final_states": 228,
+      "lr0_states": 229,
+      "lr0_items": 656,
+      "canonical_states": 537,
+      "canonical_items": 13674,
+      "final_states": 229,
       "unresolved_ielr_conflicts": 0
     },
     "canonical_scale_cost": {
@@ -136,21 +136,21 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "e79ef431eb2ecb18e244d2a401c2ae57f8454d73",
-    "profile_bound_paths_sha256": "20f0591c0a9f6f617249b0c5cfbc44da220a8c7b70333d4db7e4597182a4d534",
+    "profile_capture_base_revision": "bf6bcd113f54c2844db518d721efc4c8803cb500",
+    "profile_bound_paths_sha256": "4cbdc56a01bc9a404c9ff4003ecdc5d261bd974894e7ce48980a6b1ef88bfd76",
     "profile_implementation_sha256": "b10b64261b68aada93ec89965a028846edefed85ebde0c9534cf5ecd9d6d7311",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
       {
         "id": "h005-human-report",
         "path": "docs/records/profiles/construction-profiling.md",
-        "sha256": "fe8027187312e6ab08bf0ac4f6c4be29df384a6f9aaae7f726227387b92d4b00",
+        "sha256": "8d51feac02e75fb5972593fba1b74c95fc0c70d7e8a799765e89797c2284b629",
         "role": "H005 thresholds, observations, NO-GO rationale, and reconsideration evidence"
       },
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "0d6a335c6121d394359db3b64a6711d1d9e3aa86fe0cce9405537362e81729d9",
+        "sha256": "5e25a57e58793ca2c13f8aa078fdeca2c9b461f9d667a66ead731edceff1716a",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -178,6 +178,6 @@
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "9aba5a918dc51d10f306abdc0f244e09dffb7f9f8d469f0f4370614f2f910cc3"
+    "sources_sha256": "65d03b2ae1db5adaf9f64ebdf4ec1da901f1800c34656b620feef903d527a7dd"
   }
 }

@@ -81,11 +81,11 @@
           ],
           "properties": {
             "id": { "const": "ibex-frontend" },
-            "lr0_states": { "const": 228 },
-            "lr0_items": { "const": 653 },
-            "canonical_states": { "const": 536 },
-            "canonical_items": { "const": 13398 },
-            "final_states": { "const": 228 },
+            "lr0_states": { "const": 229 },
+            "lr0_items": { "const": 656 },
+            "canonical_states": { "const": 537 },
+            "canonical_items": { "const": 13674 },
+            "final_states": { "const": 229 },
             "unresolved_ielr_conflicts": { "const": 0 }
           }
         },
