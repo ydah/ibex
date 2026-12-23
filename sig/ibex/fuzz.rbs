@@ -65,6 +65,9 @@ module Ibex
     #   outcomes: Hash[Symbol, fuzz_outcome]) -> bool
     def mismatch_reproduced?: (Array[String] tokens, kind: Symbol, sentence: Integer, outcomes: Hash[Symbol, fuzz_outcome]) -> bool
 
+    # @rbs () -> Analysis::Recognizer
+    def recognizer: () -> Analysis::Recognizer
+
     # @rbs (Ibex::Error error) -> bool
     def budget_error?: (Ibex::Error error) -> bool
   end

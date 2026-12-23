@@ -1,0 +1,48 @@
+# Generated from lib/ibex/analysis/recognizer.rb with RBS::Inline
+
+module Ibex
+  module Analysis
+    # Decides whether the grammar derives a token sequence, before precedence and conflict resolution (Earley 1970).
+    class Recognizer
+      type item = [ Integer, Integer, Integer ]
+
+      type chart_set = { items: Array[item], seen: Set[item], waiting: Hash[Integer, Array[item]], empty: Set[Integer] }
+
+      @grammar: IR::Grammar
+
+      @start: Integer
+
+      @productions: Hash[Integer, Array[IR::Production]]
+
+      # @rbs (IR::Grammar grammar, ?start: String) -> void
+      def initialize: (IR::Grammar grammar, ?start: String) -> void
+
+      # @rbs (Array[String] tokens) -> bool
+      def accept?: (Array[String] tokens) -> bool
+
+      private
+
+      # @rbs (String name) -> Integer?
+      def symbol_id: (String name) -> Integer?
+
+      # @rbs () -> chart_set
+      def new_set: () -> chart_set
+
+      # @rbs (chart_set set, item item) -> void
+      def add: (chart_set set, item item) -> void
+
+      # @rbs (chart_set set, Integer symbol, Integer position) -> void
+      def predict: (chart_set set, Integer symbol, Integer position) -> void
+
+      # The item list grows while it is walked, so each item is handled once.
+      # @rbs (Array[chart_set] chart, Integer position) -> void
+      def close: (Array[chart_set] chart, Integer position) -> void
+
+      # @rbs (Array[chart_set] chart, Integer position, Integer symbol, Integer origin) -> void
+      def complete: (Array[chart_set] chart, Integer position, Integer symbol, Integer origin) -> void
+
+      # @rbs (chart_set set, Integer? token) -> chart_set
+      def scan: (chart_set set, Integer? token) -> chart_set
+    end
+  end
+end

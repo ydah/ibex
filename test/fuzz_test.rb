@@ -64,6 +64,24 @@ class FuzzTest < Minitest::Test
     end
   end
 
+  def test_minimized_generated_mismatches_stay_sentences_of_the_grammar
+    grammar = normalize(<<~GRAMMAR)
+      class Lost
+      preclow
+      left 'a'
+      prechigh
+      rule
+      s: C s | t
+      t: 'a' x 'a'
+      x: 'a' | 'a' 'a'
+      end
+    GRAMMAR
+    fuzz = Ibex::Fuzz.new(grammar, count: 50)
+    mismatch = assert_raises(Ibex::Fuzz::Mismatch) { fuzz.run }
+
+    assert_equal ["'a'"] * 4, fuzz.minimize(mismatch).items
+  end
+
   private
 
   def normalize(source)

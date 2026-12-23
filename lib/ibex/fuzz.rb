@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require_relative "analysis/recognizer"
 require_relative "samples"
 require_relative "table_simulation"
 require_relative "delta_reducer"
@@ -206,8 +207,12 @@ module Ibex
       false
     rescue Mismatch => e
       e.details[:kind].to_sym == kind &&
-        e.details[:outcomes] == outcomes
+        e.details[:outcomes] == outcomes &&
+        (kind != :generated || recognizer.accept?(tokens))
     end
+
+    # @rbs () -> Analysis::Recognizer
+    def recognizer = @recognizer ||= Analysis::Recognizer.new(@grammar) #: Analysis::Recognizer
 
     # @rbs (Ibex::Error error) -> bool
     def budget_error?(error)
