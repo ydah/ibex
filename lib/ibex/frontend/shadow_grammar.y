@@ -250,12 +250,11 @@ rule
     | separated_item                     { result = val[0] }
 
   symbol_item
-    : grammar_symbol named_reference suffixes
-      { result = build_symbol_reference(val[0], val[1], val[2]) }
+    : grammar_symbol item_tail           { result = build_symbol_reference(val[0], val[1]) }
 
   parameterized_item
-    : PARAMETERIZED_REFERENCE '(' parameter_arguments ')' named_reference suffixes
-      { result = build_parameterized_reference(val[0], val[1], val[2], val[4], val[5]) }
+    : PARAMETERIZED_REFERENCE '(' parameter_arguments ')' item_tail
+      { result = build_parameterized_reference(val[0], val[1], val[2], val[4]) }
 
   parameter_arguments
     :                                    { result = Array.new(0) }
@@ -276,6 +275,10 @@ rule
     :                                    { result = nil }
     | ':' IDENTIFIER                     { result = [val[0], val[1]] }
 
+  item_tail
+    : suffixes                           { result = [nil, val[0]] }
+    | suffixes ':' IDENTIFIER suffixes   { result = [[val[1], val[2]], val[0] + val[3]] }
+
   suffixes
     :                                    { result = Array.new(0) }
     | suffixes '?'                       { result = val[0] + [val[1]] }
@@ -283,7 +286,7 @@ rule
     | suffixes '+'                       { result = val[0] + [val[1]] }
 
   group_item
-    : '(' group_alternatives ')' suffixes
+    : '(' group_alternatives ')' item_tail
       { result = build_group(val[0], val[1], val[3]) }
 
   group_alternatives
@@ -300,10 +303,10 @@ rule
     | separated_item                     { result = val[0] }
 
   separated_item
-    : SEPARATED_LIST '(' item ',' item ')'
-      { result = build_separated_list(val[0], val[2], val[4]) }
-    | SEPARATED_NONEMPTY_LIST '(' item ',' item ')'
-      { result = build_separated_list(val[0], val[2], val[4]) }
+    : SEPARATED_LIST '(' item ',' item ')' named_reference
+      { result = build_separated_list(val[0], val[2], val[4], val[6]) }
+    | SEPARATED_NONEMPTY_LIST '(' item ',' item ')' named_reference
+      { result = build_separated_list(val[0], val[2], val[4], val[6]) }
 
   user_code
     :                                    { result = empty_user_code }

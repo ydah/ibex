@@ -6,7 +6,6 @@ module Ibex
     class TokenAdapter
       attr_reader :eof_token #: Token?
       attr_reader :last_token #: Token?
-      attr_reader :previous_external #: external_token?
 
       # @rbs @tokens: Array[Token]
       # @rbs @index: Integer
@@ -35,7 +34,6 @@ module Ibex
 
         external = classify(token)
         enter_rules if @classifier == @declarations && @declarations.rules?
-        @previous_external = @last_external
         @last_external = external
         [external, token]
       end
@@ -109,8 +107,7 @@ module Ibex
         rules = @rules
         return @declarations.classify(token, remaining) unless rules
 
-        rules.classify(token, remaining, last_external: @last_external,
-                                         previous_external: @previous_external)
+        rules.classify(token, remaining, last_external: @last_external)
       end
 
       # @rbs () -> void

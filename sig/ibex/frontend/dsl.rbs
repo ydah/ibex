@@ -89,11 +89,11 @@ module Ibex
         # @rbs (Object item) -> AST::Plus
         def plus: (Object item) -> AST::Plus
 
-        # @rbs (*Object alternatives) -> AST::Group
-        def group: (*Object alternatives) -> AST::Group
+        # @rbs (*Object alternatives, ?as: Object?) -> AST::Group
+        def group: (*Object alternatives, ?as: Object?) -> AST::Group
 
-        # @rbs (Object item, Object separator, ?nonempty: bool) -> AST::SeparatedList
-        def separated_list: (Object item, Object separator, ?nonempty: bool) -> AST::SeparatedList
+        # @rbs (Object item, Object separator, ?nonempty: bool, ?as: Object?) -> AST::SeparatedList
+        def separated_list: (Object item, Object separator, ?nonempty: bool, ?as: Object?) -> AST::SeparatedList
 
         # @rbs (Object code) -> AST::InlineAction
         def inline: (Object code) -> AST::InlineAction

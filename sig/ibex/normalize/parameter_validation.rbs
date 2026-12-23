@@ -26,11 +26,11 @@ module Ibex
     # @rbs (Frontend::AST::item item, Array[String] formals, inside_argument: bool) -> void
     def validate_parameter_item: (Frontend::AST::item item, Array[String] formals, inside_argument: bool) -> void
 
-    # @rbs (Frontend::AST::ParameterizedReference item, Array[String] formals, inside_argument: bool) -> void
-    def validate_parameterized_item: (Frontend::AST::ParameterizedReference item, Array[String] formals, inside_argument: bool) -> void
+    # @rbs (Frontend::AST::ParameterizedReference item, Array[String] formals) -> void
+    def validate_parameterized_item: (Frontend::AST::ParameterizedReference item, Array[String] formals) -> void
 
-    # @rbs (Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference item) -> bot
-    def reject_argument_named_reference: (Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference item) -> bot
+    # @rbs (Frontend::AST::item item) -> void
+    def reject_argument_named_reference: (Frontend::AST::item item) -> void
 
     # @rbs (Frontend::AST::ParameterizedReference reference) -> void
     def validate_parameter_call: (Frontend::AST::ParameterizedReference reference) -> void

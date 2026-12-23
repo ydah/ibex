@@ -40,8 +40,7 @@ module Ibex
         when Frontend::AST::Plus
           pending.push("+", item.item)
         when Frontend::AST::SeparatedList
-          name = item.nonempty ? "separated_nonempty_list" : "separated_list"
-          pending.push(")", item.separator, ", ", item.item, "(", name)
+          push_render_separated_list(pending, item)
         else
           raise Ibex::Error, "#{item.loc}: cannot render unsupported EBNF expression"
         end
@@ -55,8 +54,16 @@ module Ibex
         pending.push("(", item.name)
       end
 
+      # @rbs (Array[pending_item] pending, Frontend::AST::SeparatedList item) -> void
+      def push_render_separated_list(pending, item)
+        name = item.nonempty ? "separated_nonempty_list" : "separated_list"
+        pending << ":#{item.named_reference}" if item.named_reference
+        pending.push(")", item.separator, ", ", item.item, "(", name)
+      end
+
       # @rbs (Array[pending_item] pending, Frontend::AST::Group item) -> void
       def push_render_group(pending, item)
+        pending << ":#{item.named_reference}" if item.named_reference
         pending << ")"
         (item.alternatives.length - 1).downto(0) do |index|
           pending << " | " if index < item.alternatives.length - 1

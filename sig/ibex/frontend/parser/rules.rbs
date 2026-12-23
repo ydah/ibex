@@ -29,8 +29,14 @@ module Ibex
       # @rbs () -> String?
       def parse_named_reference: () -> String?
 
-      # @rbs (AST::item item) -> AST::item
-      def parse_suffix: (AST::item item) -> AST::item
+      # @rbs () -> [String?, Array[Token]]
+      def parse_item_tail: () -> [ String?, Array[Token] ]
+
+      # @rbs () -> Array[Token]
+      def parse_suffixes: () -> Array[Token]
+
+      # @rbs (AST::item item, Array[Token] suffixes) -> AST::item
+      def apply_suffixes: (AST::item item, Array[Token] suffixes) -> AST::item
 
       # @rbs () -> AST::item
       def parse_group: () -> AST::item

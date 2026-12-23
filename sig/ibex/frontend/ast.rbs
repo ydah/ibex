@@ -35,6 +35,8 @@ module Ibex
       # Adds deterministic, recursively serializable hashes to Struct nodes.
       # @rbs module-self Struct[Object?]
       module Node : Struct[Object?]
+        OMITTED_WHEN_ABSENT: Hash[String, Array[Symbol]]
+
         # @rbs () -> Hash[Symbol, untyped]
         def to_h: () -> Hash[Symbol, untyped]
 
@@ -401,26 +403,30 @@ module Ibex
                     | ({ ?item: item, ?loc: Location }) -> instance
       end
 
-      class Group < Struct[Array[Array[item]] | Location]
+      class Group < Struct[Array[Array[item]] | String? | Location]
         attr_accessor alternatives(): Array[Array[item]]
+
+        attr_accessor named_reference(): String?
 
         attr_accessor loc(): Location
 
-        def self.new: (?alternatives: Array[Array[item]], ?loc: Location) -> instance
-                    | ({ ?alternatives: Array[Array[item]], ?loc: Location }) -> instance
+        def self.new: (?alternatives: Array[Array[item]], ?named_reference: String?, ?loc: Location) -> instance
+                    | ({ ?alternatives: Array[Array[item]], ?named_reference: String?, ?loc: Location }) -> instance
       end
 
-      class SeparatedList < Struct[item | bool | Location]
+      class SeparatedList < Struct[item | bool | String? | Location]
         attr_accessor item(): item
 
         attr_accessor separator(): item
 
         attr_accessor nonempty(): bool
 
+        attr_accessor named_reference(): String?
+
         attr_accessor loc(): Location
 
-        def self.new: (?item: item, ?separator: item, ?nonempty: bool, ?loc: Location) -> instance
-                    | ({ ?item: item, ?separator: item, ?nonempty: bool, ?loc: Location }) -> instance
+        def self.new: (?item: item, ?separator: item, ?nonempty: bool, ?named_reference: String?, ?loc: Location) -> instance
+                    | ({ ?item: item, ?separator: item, ?nonempty: bool, ?named_reference: String?, ?loc: Location }) -> instance
       end
 
       class UserCode < Struct[String | Location]

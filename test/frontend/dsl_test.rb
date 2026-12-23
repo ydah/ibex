@@ -38,12 +38,14 @@ class FrontendDSLTest < Minitest::Test
     ast = Ibex::Frontend::DSL.grammar(class_name: "DSLList") do |grammar|
       grammar.rule(:start) do |rule|
         items = grammar.star(grammar.ref(:ITEM, as: :items))
-        rule.alt(items, action: " result = items ")
+        rule.alt(items, grammar.group(%i[A B], as: :pair), grammar.separated_list(:C, :D, as: :list),
+                 action: " result = items ")
       end
     end
     grammar = Ibex::Normalizer.new(ast, mode: :extended).normalize
     user = grammar.productions.last
-    assert_equal [{ name: "items", index: 0 }], user.action.named_refs
+    assert_equal [{ name: "items", index: 0 }, { name: "pair", index: 1 }, { name: "list", index: 2 }],
+                 user.action.named_refs
     assert(grammar.productions.any? { |production| production.origin[:kind] == :star_expansion })
   end
 

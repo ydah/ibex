@@ -8,8 +8,6 @@ module Ibex
 
       attr_reader last_token: Token?
 
-      attr_reader previous_external: external_token?
-
       @last_external: external_token?
 
       @rules: RuleState?

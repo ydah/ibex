@@ -121,8 +121,8 @@ module Ibex
       # @rbs (AST::item? item) -> Location?
       def item_start_location: (AST::item? item) -> Location?
 
-      # @rbs (Token token, [Token, Token]? named_reference, Array[Token] suffixes) -> AST::item
-      def build_symbol_reference: (Token token, [ Token, Token ]? named_reference, Array[Token] suffixes) -> AST::item
+      # @rbs (Token token, [[Token, Token]?, Array[Token]] tail) -> AST::item
+      def build_symbol_reference: (Token token, [ [ Token, Token ]?, Array[Token] ] tail) -> AST::item
 
       # @rbs ([Token, Token]? named_reference) -> String?
       def named_reference_value: ([ Token, Token ]? named_reference) -> String?
@@ -130,11 +130,12 @@ module Ibex
       # @rbs (Token token) -> AST::InlineAction
       def build_action: (Token token) -> AST::InlineAction
 
-      # @rbs (Token opening, Array[Array[AST::item]] alternatives, Array[Token] suffixes) -> AST::item
-      def build_group: (Token opening, Array[Array[AST::item]] alternatives, Array[Token] suffixes) -> AST::item
+      # @rbs (Token opening, Array[Array[AST::item]] alternatives,
+      #   [[Token, Token]?, Array[Token]] tail) -> AST::item
+      def build_group: (Token opening, Array[Array[AST::item]] alternatives, [ [ Token, Token ]?, Array[Token] ] tail) -> AST::item
 
-      # @rbs (Token function, AST::item item, AST::item separator) -> AST::SeparatedList
-      def build_separated_list: (Token function, AST::item item, AST::item separator) -> AST::SeparatedList
+      # @rbs (Token function, AST::item item, AST::item separator, [Token, Token]? named_reference) -> AST::SeparatedList
+      def build_separated_list: (Token function, AST::item item, AST::item separator, [ Token, Token ]? named_reference) -> AST::SeparatedList
 
       # @rbs (AST::item item, Array[Token] suffixes) -> AST::item
       def apply_suffixes: (AST::item item, Array[Token] suffixes) -> AST::item

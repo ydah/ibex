@@ -30,11 +30,12 @@ module Ibex
       end
 
       # @rbs (Token callee, Token opening, Array[AST::item] arguments,
-      #   [Token, Token]? named_reference, Array[Token] suffixes) -> AST::item
-      def build_parameterized_reference(callee, opening, arguments, named_reference, suffixes)
+      #   [[Token, Token]?, Array[Token]] tail) -> AST::item
+      def build_parameterized_reference(callee, opening, arguments, tail)
         # @type self: GeneratedParserBase
         extended_only!(opening.location, "parameterized rules")
         require_adjacency!(callee, opening, "parameter list must immediately follow rule name")
+        named_reference, suffixes = tail
         item = AST::ParameterizedReference.new(
           name: token_string(callee), arguments: arguments, named_reference: named_reference_value(named_reference),
           loc: callee.location

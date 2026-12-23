@@ -495,7 +495,9 @@ Extended mode supports:
 - `item+`: one or more values as an Array.
 - `separated_list(item, separator)`: zero or more item values; separators are omitted.
 - `separated_nonempty_list(item, separator)`: one or more item values.
-- `symbol:name`: binds the corresponding RHS value as a local variable in the final action.
+- `item:name`: binds the corresponding RHS value as a local variable in the final action. The item can be a symbol, a
+  parameterized call, a parenthesized group, or a separated list. The name can go before or after the suffixes, so `item:name+`
+  and `item+:name` both bind the Array.
 
 Parenthesized groups may contain sequences, alternatives, and nested EBNF, for example `(KEY VALUE)*`, `(A | B)+`, or
 `separated_list((KEY VALUE), ',')`. A one-item group has that item's value; a multi-item group has an Array of its item values;
@@ -752,4 +754,4 @@ grammar_ir = Ibex::Normalizer.new(ast).normalize
 ```
 
 The builder also provides `options`, `expect`, `start`, `convert`, `display`, `type`, `user_code`, `ref(as:)`, `optional`,
-`star`, `plus`, `separated_list`, and `inline`.
+`star`, `plus`, `group(as:)`, `separated_list(as:)`, and `inline`.

@@ -18,6 +18,7 @@ module Ibex
         # @rbs @node_annotation: bool?
 
         # @rbs @extended: bool
+        # @rbs @after_name_colon: bool?
 
         # @rbs (?extended: bool) -> void
         def initialize(extended: true)
@@ -27,11 +28,12 @@ module Ibex
           @delimiters = DelimiterTracker.new
         end
 
-        # @rbs (Token token, Array[Token] remaining, last_external: external_token?,
-        #   previous_external: external_token?) -> external_token
-        def classify(token, remaining, last_external:, previous_external:)
+        # @rbs (Token token, Array[Token] remaining, last_external: external_token?) -> external_token
+        def classify(token, remaining, last_external:)
+          named = @after_name_colon
+          @after_name_colon = @state == :rule_rhs && token.type == :":"
           external = if token.type == :identifier
-                       classify_identifier(token, remaining, last_external, previous_external)
+                       classify_identifier(token, remaining, named)
                      elsif token.type == :node
                        @node_annotation = true
                        :NODE
@@ -78,13 +80,12 @@ module Ibex
           :INLINE
         end
 
-        # @rbs (Token token, Array[Token] remaining, external_token? last_external,
-        #   external_token? previous_external) -> external_token
-        def classify_identifier(token, remaining, last_external, previous_external)
+        # @rbs (Token token, Array[Token] remaining, bool? named) -> external_token
+        def classify_identifier(token, remaining, named)
           return :IDENTIFIER if @node_annotation
           return rule_lhs(token) if @state == :rules_lhs
           return :IDENTIFIER unless @state == :rule_rhs
-          return :IDENTIFIER if named_reference_name?(last_external, previous_external)
+          return :IDENTIFIER if named
 
           classify_rhs_identifier(token, remaining)
         end
@@ -116,11 +117,6 @@ module Ibex
           @lhs_column = token.location.column
           @state = :rule_colon
           :LHS
-        end
-
-        # @rbs (external_token? last_external, external_token? previous_external) -> bool
-        def named_reference_name?(last_external, previous_external)
-          last_external == ":" && %i[IDENTIFIER LITERAL].include?(previous_external)
         end
 
         # @rbs (Token token, Array[Token] remaining) -> bool

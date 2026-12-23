@@ -383,6 +383,23 @@ class NormalizerTest < Minitest::Test
     refute_includes Ibex::IR::Serialize.dump(loaded), "user_code_chunks"
   end
 
+  def test_rejects_misplaced_names_on_groups_and_lists
+    {
+      "((A | B):x)" => /named references inside EBNF groups are not supported/,
+      "(separated_list(A, B):x)" => /named references inside EBNF groups are not supported/,
+      "wrap((A | B):x)" => /named references are not allowed in parameter arguments/,
+      "wrap(separated_list(A, B):x)" => /named references are not allowed in parameter arguments/,
+      "separated_list(A:x, B):y" => /separated list already has the name y/,
+      "(A | B):x A:x" => /duplicate named reference x/,
+      "(A | B):val" => /reserved named reference val/
+    }.each do |item, message|
+      error = assert_raises(Ibex::Error, item) do
+        normalize("class P\nrule\nstart: #{item}\nwrap(X): X\nend\n", mode: :extended)
+      end
+      assert_match(message, error.message)
+    end
+  end
+
   def test_rejects_undefined_nonterminal_and_bad_named_references
     error = assert_raises(Ibex::Error) { normalize("class P\nrule\nstart: missing\nend\n") }
     assert_equal "normalize.y:3:8: undefined nonterminal missing", error.message

@@ -14,8 +14,8 @@ module Ibex
       def build_rule: (Token? inline_marker, Token lhs, [ Token, Array[String] ]? parameter_clause, Array[AST::Alternative] alternatives) -> AST::Rule
 
       # @rbs (Token callee, Token opening, Array[AST::item] arguments,
-      #   [Token, Token]? named_reference, Array[Token] suffixes) -> AST::item
-      def build_parameterized_reference: (Token callee, Token opening, Array[AST::item] arguments, [ Token, Token ]? named_reference, Array[Token] suffixes) -> AST::item
+      #   [[Token, Token]?, Array[Token]] tail) -> AST::item
+      def build_parameterized_reference: (Token callee, Token opening, Array[AST::item] arguments, [ [ Token, Token ]?, Array[Token] ] tail) -> AST::item
 
       # @rbs (Token left, Token right, String message) -> void
       def require_adjacency!: (Token left, Token right, String message) -> void

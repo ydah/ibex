@@ -101,7 +101,9 @@ module Ibex
       alternatives = item.alternatives.map do |items|
         items.map { |child| substitute_parameter_item(child, bindings) }
       end
-      Frontend::AST::Group.new(alternatives: alternatives, loc: item.loc)
+      Frontend::AST::Group.new(
+        alternatives: alternatives, named_reference: item.named_reference, loc: item.loc
+      )
     end
 
     # @rbs (Frontend::AST::Optional | Frontend::AST::Star | Frontend::AST::Plus item,
@@ -118,7 +120,7 @@ module Ibex
       Frontend::AST::SeparatedList.new(
         item: substitute_parameter_item(item.item, bindings),
         separator: substitute_parameter_item(item.separator, bindings),
-        nonempty: item.nonempty, loc: item.loc
+        nonempty: item.nonempty, named_reference: item.named_reference, loc: item.loc
       )
     end
   end

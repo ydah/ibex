@@ -19,14 +19,15 @@ module Ibex
 
         @delimiters: DelimiterTracker
 
+        @after_name_colon: bool?
+
         @extended: bool
 
         # @rbs (?extended: bool) -> void
         def initialize: (?extended: bool) -> void
 
-        # @rbs (Token token, Array[Token] remaining, last_external: external_token?,
-        #   previous_external: external_token?) -> external_token
-        def classify: (Token token, Array[Token] remaining, last_external: external_token?, previous_external: external_token?) -> external_token
+        # @rbs (Token token, Array[Token] remaining, last_external: external_token?) -> external_token
+        def classify: (Token token, Array[Token] remaining, last_external: external_token?) -> external_token
 
         # @rbs () -> Token?
         def group_opening: () -> Token?
@@ -42,18 +43,14 @@ module Ibex
         # @rbs () -> external_token
         def classify_inline: () -> external_token
 
-        # @rbs (Token token, Array[Token] remaining, external_token? last_external,
-        #   external_token? previous_external) -> external_token
-        def classify_identifier: (Token token, Array[Token] remaining, external_token? last_external, external_token? previous_external) -> external_token
+        # @rbs (Token token, Array[Token] remaining, bool? named) -> external_token
+        def classify_identifier: (Token token, Array[Token] remaining, bool? named) -> external_token
 
         # @rbs (Token token, Array[Token] remaining) -> external_token
         def classify_rhs_identifier: (Token token, Array[Token] remaining) -> external_token
 
         # @rbs (Token token) -> external_token
         def rule_lhs: (Token token) -> external_token
-
-        # @rbs (external_token? last_external, external_token? previous_external) -> bool
-        def named_reference_name?: (external_token? last_external, external_token? previous_external) -> bool
 
         # @rbs (Token token, Array[Token] remaining) -> bool
         def rule_boundary?: (Token token, Array[Token] remaining) -> bool

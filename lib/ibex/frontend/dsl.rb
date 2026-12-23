@@ -144,16 +144,16 @@ module Ibex
         # @rbs (Object item) -> AST::Plus
         def plus(item) = AST::Plus.new(item: normalize_item(item), loc: next_location)
 
-        # @rbs (*Object alternatives) -> AST::Group
-        def group(*alternatives)
+        # @rbs (*Object alternatives, ?as: Object?) -> AST::Group
+        def group(*alternatives, as: nil)
           normalized = alternatives.map { |alternative| Array(alternative).map { |item| normalize_item(item) } }
-          AST::Group.new(alternatives: normalized, loc: next_location)
+          AST::Group.new(alternatives: normalized, named_reference: as&.to_s, loc: next_location)
         end
 
-        # @rbs (Object item, Object separator, ?nonempty: bool) -> AST::SeparatedList
-        def separated_list(item, separator, nonempty: false)
+        # @rbs (Object item, Object separator, ?nonempty: bool, ?as: Object?) -> AST::SeparatedList
+        def separated_list(item, separator, nonempty: false, as: nil)
           AST::SeparatedList.new(item: normalize_item(item), separator: normalize_item(separator),
-                                 nonempty: nonempty, loc: next_location)
+                                 nonempty: nonempty, named_reference: as&.to_s, loc: next_location)
         end
 
         # @rbs (Object code) -> AST::InlineAction

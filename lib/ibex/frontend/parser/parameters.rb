@@ -35,10 +35,11 @@ module Ibex
           end
         end
         expect(:")")
+        named_reference, suffixes = parse_item_tail
         item = AST::ParameterizedReference.new(
-          name: token_string(callee), arguments: arguments, named_reference: parse_named_reference, loc: callee.location
+          name: token_string(callee), arguments: arguments, named_reference: named_reference, loc: callee.location
         )
-        parse_suffix(item)
+        apply_suffixes(item, suffixes)
       end
 
       # @rbs () -> bool

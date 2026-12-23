@@ -303,8 +303,9 @@ module Ibex
         item.loc
       end
 
-      # @rbs (Token token, [Token, Token]? named_reference, Array[Token] suffixes) -> AST::item
-      def build_symbol_reference(token, named_reference, suffixes)
+      # @rbs (Token token, [[Token, Token]?, Array[Token]] tail) -> AST::item
+      def build_symbol_reference(token, tail)
+        named_reference, suffixes = tail
         item = AST::SymbolReference.new(
           name: token_string(token), named_reference: named_reference_value(named_reference), loc: token.location
         )
@@ -325,17 +326,23 @@ module Ibex
         AST::InlineAction.new(code: token_string(token), loc: token.location)
       end
 
-      # @rbs (Token opening, Array[Array[AST::item]] alternatives, Array[Token] suffixes) -> AST::item
-      def build_group(opening, alternatives, suffixes)
+      # @rbs (Token opening, Array[Array[AST::item]] alternatives,
+      #   [[Token, Token]?, Array[Token]] tail) -> AST::item
+      def build_group(opening, alternatives, tail)
         extended_only!(opening.location, "EBNF groups")
-        apply_suffixes(AST::Group.new(alternatives: alternatives, loc: opening.location), suffixes)
+        named_reference, suffixes = tail
+        group = AST::Group.new(
+          alternatives: alternatives, named_reference: named_reference_value(named_reference), loc: opening.location
+        )
+        apply_suffixes(group, suffixes)
       end
 
-      # @rbs (Token function, AST::item item, AST::item separator) -> AST::SeparatedList
-      def build_separated_list(function, item, separator)
+      # @rbs (Token function, AST::item item, AST::item separator, [Token, Token]? named_reference) -> AST::SeparatedList
+      def build_separated_list(function, item, separator, named_reference)
         extended_only!(function.location, "separated lists")
         AST::SeparatedList.new(item: item, separator: separator,
-                               nonempty: function.value == "separated_nonempty_list", loc: function.location)
+                               nonempty: function.value == "separated_nonempty_list",
+                               named_reference: named_reference_value(named_reference), loc: function.location)
       end
 
       # @rbs (AST::item item, Array[Token] suffixes) -> AST::item

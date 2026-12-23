@@ -79,11 +79,10 @@ module Ibex
     # @rbs (Frontend::AST::item item, Array[String] formals, inside_argument: bool) -> void
     def validate_parameter_item(item, formals, inside_argument:)
       # @type self: Normalizer
+      reject_argument_named_reference(item) if inside_argument
       case item
       when Frontend::AST::ParameterizedReference
-        validate_parameterized_item(item, formals, inside_argument: inside_argument)
-      when Frontend::AST::SymbolReference
-        reject_argument_named_reference(item) if inside_argument && item.named_reference
+        validate_parameterized_item(item, formals)
       when Frontend::AST::Group
         item.alternatives.flatten.each do |child|
           validate_parameter_item(child, formals, inside_argument: inside_argument)
@@ -96,21 +95,24 @@ module Ibex
       end
     end
 
-    # @rbs (Frontend::AST::ParameterizedReference item, Array[String] formals, inside_argument: bool) -> void
-    def validate_parameterized_item(item, formals, inside_argument:)
+    # @rbs (Frontend::AST::ParameterizedReference item, Array[String] formals) -> void
+    def validate_parameterized_item(item, formals)
       # @type self: Normalizer
       if formals.include?(item.name)
         fail_at(item.loc, "formal #{item.name} cannot be used as a parameterized rule name")
       end
       validate_parameter_call(item)
-      reject_argument_named_reference(item) if inside_argument && item.named_reference
       item.arguments.each { |argument| validate_parameter_item(argument, formals, inside_argument: true) }
     end
 
-    # @rbs (Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference item) -> bot
+    # @rbs (Frontend::AST::item item) -> void
     def reject_argument_named_reference(item)
       # @type self: Normalizer
-      fail_at(item.loc, "named references are not allowed in parameter arguments")
+      case item
+      when Frontend::AST::SymbolReference, Frontend::AST::ParameterizedReference,
+           Frontend::AST::Group, Frontend::AST::SeparatedList
+        fail_at(item.loc, "named references are not allowed in parameter arguments") if item.named_reference
+      end
     end
 
     # @rbs (Frontend::AST::ParameterizedReference reference) -> void

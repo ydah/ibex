@@ -105,6 +105,14 @@ class FrontendSelfHostTest < Minitest::Test
                  generated(source, file: "comprehensive.y").to_h
   end
 
+  def test_generated_parser_matches_bootstrap_for_names_after_items
+    items = "A+:a (A | B):b? separated_list(A, B):c wrap(A)*:d A:e+ (A)?+:f*"
+    source = "class P\nrule\nstart: #{items}\nwrap(X): X\nend\n"
+
+    assert_equal bootstrap(source, file: "names.y", mode: :extended).to_h,
+                 generated(source, file: "names.y", mode: :extended).to_h
+  end
+
   def test_generated_parser_matches_bootstrap_for_imports
     source = "class P\nimport \"fragment.y\"\nrule\nstart: TOKEN\nend\n"
 
@@ -217,7 +225,7 @@ class FrontendSelfHostTest < Minitest::Test
     rbs_private = signature.scan(/^\s+private def (_ibex_action_\d+):/).flatten.sort
     rbs_public = signature.scan(/^\s+def (_ibex_action_\d+):/).flatten
 
-    assert_equal 142, runtime_private.length
+    assert_equal 144, runtime_private.length
     assert_empty runtime_public
     assert_equal runtime_private, rbs_private
     assert_empty rbs_public

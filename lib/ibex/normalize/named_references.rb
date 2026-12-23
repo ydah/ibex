@@ -3,6 +3,10 @@
 module Ibex
   # Named-reference collection and validation shared by ordinary and parameterized items.
   module NormalizeNamedReferences
+    # @rbs!
+    #   type nameable_item = Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference |
+    #     Frontend::AST::Group | Frontend::AST::SeparatedList
+
     private
 
     # @rbs (Frontend::AST::Group group) -> void
@@ -12,22 +16,14 @@ module Ibex
       fail_at(reference.loc, "named references inside EBNF groups are not supported") if reference
     end
 
-    # @rbs (Frontend::AST::item item) -> (Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference)?
+    # @rbs (Frontend::AST::item item) -> nameable_item?
     def named_reference_in(item)
       # @type self: Normalizer
-      if (item.is_a?(Frontend::AST::SymbolReference) ||
-          item.is_a?(Frontend::AST::ParameterizedReference)) && item.named_reference
-        return item
-      end
-      if item.is_a?(Frontend::AST::Group)
-        return item.alternatives.flatten.filter_map { |child| named_reference_in(child) }.first
-      end
-      if item.is_a?(Frontend::AST::Optional) || item.is_a?(Frontend::AST::Star) ||
-         item.is_a?(Frontend::AST::Plus) || item.is_a?(Frontend::AST::SeparatedList)
-        return named_reference_in(item.item)
-      end
+      reference = unwrap_reference(item)
+      return reference if reference&.named_reference
+      return unless reference.is_a?(Frontend::AST::Group)
 
-      nil
+      reference.alternatives.flatten.filter_map { |child| named_reference_in(child) }.first
     end
 
     # @rbs (Frontend::AST::item item, Array[IR::named_ref] refs, Integer index) -> void
@@ -44,17 +40,27 @@ module Ibex
       refs << { name: name, index: index }
     end
 
-    # @rbs (Frontend::AST::item item) -> (Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference)?
+    # @rbs (Frontend::AST::item item) -> nameable_item?
     def unwrap_reference(item)
       # @type self: Normalizer
-      return item if item.is_a?(Frontend::AST::SymbolReference) ||
-                     item.is_a?(Frontend::AST::ParameterizedReference)
-      if item.is_a?(Frontend::AST::Optional) || item.is_a?(Frontend::AST::Star) ||
-         item.is_a?(Frontend::AST::Plus) || item.is_a?(Frontend::AST::SeparatedList)
+      return unwrap_separated_list_reference(item) if item.is_a?(Frontend::AST::SeparatedList)
+      return item if item.is_a?(Frontend::AST::SymbolReference) || item.is_a?(Frontend::AST::ParameterizedReference) ||
+                     item.is_a?(Frontend::AST::Group)
+      if item.is_a?(Frontend::AST::Optional) || item.is_a?(Frontend::AST::Star) || item.is_a?(Frontend::AST::Plus)
         return unwrap_reference(item.item)
       end
 
       nil
+    end
+
+    # @rbs (Frontend::AST::SeparatedList list) -> nameable_item?
+    def unwrap_separated_list_reference(list)
+      # @type self: Normalizer
+      inner = unwrap_reference(list.item)
+      return inner unless list.named_reference
+
+      fail_at(inner.loc, "separated list already has the name #{list.named_reference}") if inner&.named_reference
+      list
     end
   end
 end

@@ -99,10 +99,10 @@ module Ibex
         return parse_group if current.type == :"("
 
         token = expect_symbol
-        named_reference = parse_named_reference
+        named_reference, suffixes = parse_item_tail
         item = AST::SymbolReference.new(name: token_string(token), named_reference: named_reference,
                                         loc: token.location)
-        parse_suffix(item)
+        apply_suffixes(item, suffixes)
       end
 
       # @rbs () -> AST::InlineAction
@@ -122,14 +122,27 @@ module Ibex
         token_string(expect(:identifier))
       end
 
-      # @rbs (AST::item item) -> AST::item
-      def parse_suffix(item)
+      # @rbs () -> [String?, Array[Token]]
+      def parse_item_tail
         # @type self: BootstrapParser
-        while (wrapper = EXTENDED_SUFFIXES[current.type])
-          extended_only!(current.location, "EBNF suffixes")
-          item = wrapper.new(item: item, loc: advance.location)
+        suffixes = parse_suffixes
+        [parse_named_reference, suffixes + parse_suffixes]
+      end
+
+      # @rbs () -> Array[Token]
+      def parse_suffixes
+        # @type self: BootstrapParser
+        extended_only!(current.location, "EBNF suffixes") if EXTENDED_SUFFIXES.key?(current.type)
+        suffixes = [] #: Array[Token]
+        suffixes << advance while EXTENDED_SUFFIXES.key?(current.type)
+        suffixes
+      end
+
+      # @rbs (AST::item item, Array[Token] suffixes) -> AST::item
+      def apply_suffixes(item, suffixes)
+        suffixes.reduce(item) do |wrapped, suffix|
+          EXTENDED_SUFFIXES.fetch(suffix.type).new(item: wrapped, loc: suffix.location)
         end
-        item
       end
 
       # @rbs () -> AST::item
@@ -149,7 +162,9 @@ module Ibex
           alternatives.last << parse_item
         end
         expect(:")")
-        parse_suffix(AST::Group.new(alternatives: alternatives, loc: opening.location))
+        named_reference, suffixes = parse_item_tail
+        group = AST::Group.new(alternatives: alternatives, named_reference: named_reference, loc: opening.location)
+        apply_suffixes(group, suffixes)
       end
 
       # @rbs () -> AST::SeparatedList
@@ -163,7 +178,8 @@ module Ibex
         separator = parse_item
         expect(:")")
         AST::SeparatedList.new(item: item, separator: separator,
-                               nonempty: function.value == "separated_nonempty_list", loc: function.location)
+                               nonempty: function.value == "separated_nonempty_list",
+                               named_reference: parse_named_reference, loc: function.location)
       end
 
       # @rbs (Token lhs) -> bool

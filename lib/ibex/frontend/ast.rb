@@ -45,17 +45,18 @@ module Ibex
       # Adds deterministic, recursively serializable hashes to Struct nodes.
       # @rbs module-self Struct[Object?]
       module Node
+        OMITTED_WHEN_ABSENT = {
+          "Root" => %i[extended extended_loc cst], "Tokens" => %i[aliases], "Alternative" => %i[node_annotation],
+          "Group" => %i[named_reference], "SeparatedList" => %i[named_reference]
+        }.freeze #: Hash[String, Array[Symbol]]
+        private_constant :OMITTED_WHEN_ABSENT
+
         # @rbs () -> Hash[Symbol, untyped]
         def to_h
           fields = each_pair.to_h { |name, value| [name, serialize(value)] }
-          fields.delete(:aliases) if self.class.name.end_with?("::Tokens") && !fields[:aliases]
-          if self.class.name.end_with?("::Root")
-            fields.delete(:extended) unless fields[:extended]
-            fields.delete(:extended_loc) unless fields[:extended_loc]
-            fields.delete(:cst) unless fields[:cst]
-          end
-          fields.delete(:node_annotation) if self.class.name.end_with?("::Alternative") && !fields[:node_annotation]
-          { node: self.class.name.split("::").last }.merge(fields)
+          node = self.class.name.split("::").last || raise(Ibex::Error, "AST node has no name")
+          absent = OMITTED_WHEN_ABSENT.fetch(node, []).reject { |name| fields[name] }
+          { node: node }.merge(fields.except(*absent))
         end
 
         private
@@ -283,6 +284,7 @@ module Ibex
       ) { include Node }
       Group = Struct.new(
         :alternatives, #: Array[Array[item]]
+        :named_reference, #: String?
         :loc, #: Location
         keyword_init: true
       ) { include Node }
@@ -290,6 +292,7 @@ module Ibex
         :item, #: item
         :separator, #: item
         :nonempty, #: bool
+        :named_reference, #: String?
         :loc, #: Location
         keyword_init: true
       ) { include Node }

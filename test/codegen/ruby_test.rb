@@ -361,6 +361,26 @@ class RubyCodegenTest < Minitest::Test
     assert_equal 7, parser_class.new.parse_tokens([[:NUM, 3], ["+", nil], [:NUM, 4]])
   end
 
+  def test_names_bind_groups_lists_and_suffixed_items
+    source = <<~GRAMMAR
+      class NamedItemsParser
+      rule
+      start: (NUM | ID)+:heads ';' separated_list(NUM, ','):list wrap(ID)?:tail (ID NUM):pair*
+             { result = [heads, list, tail, pair] }
+      wrap(X): '<' X { result = val[1] }
+      end
+      ---- inner
+      def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+      def next_token = @tokens.shift
+    GRAMMAR
+    parser = evaluate(generate(source, mode: :extended), "NamedItemsParser").new
+    tokens = [[:NUM, 1], [:ID, "a"], [";", nil], [:NUM, 2], [",", nil], [:NUM, 3], ["<", nil], [:ID, "b"],
+              [:ID, "c"], [:NUM, 4]]
+
+    assert_equal [[1, "a"], [2, 3], "b", [["c", 4]]], parser.parse_tokens(tokens)
+    assert_equal [["z"], [], nil, []], parser.parse_tokens([[:ID, "z"], [";", nil]])
+  end
+
   def test_nested_grouped_ebnf_preserves_group_values
     source = <<~GRAMMAR
       class GroupedParser

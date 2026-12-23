@@ -14,6 +14,9 @@ module Ibex
     # @rbs (Array[pending_item] pending, Frontend::AST::ParameterizedReference item) -> void
     private def self.push_render_parameterized_reference: (Array[pending_item] pending, Frontend::AST::ParameterizedReference item) -> void
 
+    # @rbs (Array[pending_item] pending, Frontend::AST::SeparatedList item) -> void
+    private def self.push_render_separated_list: (Array[pending_item] pending, Frontend::AST::SeparatedList item) -> void
+
     # @rbs (Array[pending_item] pending, Frontend::AST::Group item) -> void
     private def self.push_render_group: (Array[pending_item] pending, Frontend::AST::Group item) -> void
 
