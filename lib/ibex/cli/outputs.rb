@@ -133,7 +133,7 @@ module Ibex
 
       ielr = LALR::Builder.new(
         Configuration::AnalysisGrammar.for_algorithm(automaton.grammar, :ielr),
-        algorithm: :ielr, entry_isolation: configuration_value("parser.entries") == :isolated
+        algorithm: :ielr, ielr_strategy: :direct, entry_isolation: configuration_value("parser.entries") == :isolated
       ).build
       removed_sr = [summary[:sr] - ielr.conflict_summary[:sr], 0].max
       removed_rr = [summary[:rr] - ielr.conflict_summary[:rr], 0].max

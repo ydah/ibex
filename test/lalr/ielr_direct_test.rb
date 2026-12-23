@@ -296,6 +296,18 @@ class IELRDirectTest < Minitest::Test
     end
   end
 
+  def test_random_direct_ielr_grammars_accept_the_canonical_language
+    random = Random.new(1)
+    200.times do
+      source = random_grammar(random)
+      grammar = grammar(source)
+      automaton = Ibex::LALR::Builder.new(grammar, algorithm: :ielr, ielr_strategy: :direct).build
+      witness = Ibex::Verify::LanguageWitness.new(grammar, automaton, max_tokens: 5, max_cases: 2_000).verify
+
+      assert_predicate witness, :ok?, "#{source}: #{witness.differences.inspect}"
+    end
+  end
+
   # rubocop:disable Metrics/AbcSize -- the fixture mutation is intentionally explicit.
   def test_bounded_language_witness_returns_a_short_fault_trace
     path = File.expand_path("../fixtures/ielr/fig1.y", __dir__)
@@ -333,6 +345,19 @@ class IELRDirectTest < Minitest::Test
   # rubocop:enable Metrics/AbcSize
 
   private
+
+  # A terminal in every alternative keeps each nonterminal productive and free of cycles.
+  def random_grammar(random)
+    rules = %w[s p q r].map do |name|
+      alternatives = Array.new(random.rand(1..3)) do
+        rhs = Array.new(random.rand(1..4)) { (random.rand < 0.45 ? %w[s p q r] : %w[A B C]).sample(random: random) }
+        rhs.grep(/[A-C]/).empty? ? [*rhs, "A"] : rhs
+      end
+      empty = " |" if random.rand < 0.2
+      "#{name}: #{[%w[A], *alternatives].uniq.map { |rhs| rhs.join(' ') }.join(' | ')}#{empty}"
+    end
+    "class P\nrule\n#{rules.join("\n")}\nend\n"
+  end
 
   def goto_follows_for(name)
     path = File.expand_path("../fixtures/ielr/#{name}", __dir__)

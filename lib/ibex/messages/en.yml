@@ -23,6 +23,6 @@
     "conflict.reduce_reduce": "%{actual} reduce/reduce conflicts",
     "conflict.treated_as_error": "%{detail}; conflict treated as error",
     "conflict.count": "%{count} %{kind} conflict%{plural}",
-    "note.ielr": "note: --algorithm=ielr avoids %{avoided}; consider --algorithm=ielr"
+    "note.ielr": "note: --algorithm=ielr avoids %{avoided}; consider --algorithm=ielr --ielr-strategy=direct"
   }
 }

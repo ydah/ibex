@@ -92,7 +92,8 @@ class CLIDiagnosticOutputsTest < Minitest::Test
       default_status = Ibex::CLI.start(["--suggest-ielr", "--emit=automaton-ir", grammar.path],
                                        stdout: StringIO.new, stderr: default_errors)
       assert_equal 0, default_status
-      assert_match(%r{note: --algorithm=ielr avoids \d+ reduce/reduce conflicts?}, default_errors.string)
+      assert_match(%r{note: --algorithm=ielr avoids \d+ reduce/reduce conflicts?;}, default_errors.string)
+      assert_includes default_errors.string, "consider --algorithm=ielr --ielr-strategy=direct"
 
       ielr_errors = StringIO.new
       ielr_status = Ibex::CLI.start(["--algorithm=ielr", "--emit=automaton-ir", grammar.path],

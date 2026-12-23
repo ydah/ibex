@@ -23,6 +23,9 @@ path; selecting IELR does not change generated parser APIs.
   canonical collection in the normal construction path. Use it for grammars
   with hundreds of LALR states, where canonical construction can take minutes.
 
+`--suggest-ielr` uses the direct strategy to report the LALR conflicts that
+IELR would avoid.
+
 The direct strategy is deliberately not a claim of globally minimal state
 count. Its benefit is bounded construction work and phase-level evidence, not
 an unconditional reduction in the final table. `--remove-unreachable` is

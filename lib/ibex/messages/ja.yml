@@ -23,6 +23,6 @@
     "conflict.reduce_reduce": "reduce/reduce 競合が %{actual} 件あります",
     "conflict.treated_as_error": "%{detail}（競合をエラーとして扱いました）",
     "conflict.count": "%{kind} 競合 %{count} 件%{plural}",
-    "note.ielr": "注記: --algorithm=ielr により %{avoided} を回避できます。--algorithm=ielr を検討してください"
+    "note.ielr": "注記: --algorithm=ielr により %{avoided} を回避できます。--algorithm=ielr --ielr-strategy=direct を検討してください"
   }
 }
