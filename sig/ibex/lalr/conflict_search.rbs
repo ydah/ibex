@@ -20,6 +20,23 @@ module Ibex
                     | ({ ?states: Array[Integer], ?nodes: Array[derivation_node] }) -> instance
       end
 
+      # Viable prefixes in breadth-first order. They do not depend on the conflict, so searches over one automaton
+      # share them; `costs` records how many configurations each expansion explored.
+      class PrefixSpace < Struct[Array[[ Configuration, Array[Integer] ]] | Hash[Array[Integer], bool] | Array[Integer] | Hash[Integer, Hash[Integer, Array[IR::parser_action]]]]
+        attr_accessor queue(): Array[[ Configuration, Array[Integer] ]]
+
+        attr_accessor visited(): Hash[Array[Integer], bool]
+
+        attr_accessor costs(): Array[Integer]
+
+        attr_accessor actions(): Hash[Integer, Hash[Integer, Array[IR::parser_action]]]
+
+        def self.new: (?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Array[Integer], bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]) -> instance
+                    | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Array[Integer], bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]] }) -> instance
+      end
+
+      @prefixes: PrefixSpace
+
       @initial_state: Integer
 
       @input_tokens: Array[Integer]
@@ -43,8 +60,9 @@ module Ibex
       attr_reader explored: Integer
 
       # @rbs (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict,
-      #   ?max_tokens: Integer, ?max_configurations: Integer) -> void
-      def initialize: (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict, ?max_tokens: Integer, ?max_configurations: Integer) -> void
+      #   ?max_tokens: Integer, ?max_configurations: Integer,
+      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace]) -> void
+      def initialize: (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict, ?max_tokens: Integer, ?max_configurations: Integer, ?prefix_spaces: Hash[[ Integer, bool ], PrefixSpace]) -> void
 
       # @rbs () -> search_outcome
       def call: () -> search_outcome
@@ -60,9 +78,15 @@ module Ibex
       # @rbs (Configuration current) -> Array[Configuration]
       def conflict_configurations: (Configuration current) -> Array[Configuration]
 
-      # @rbs (Array[[Configuration, Array[Integer]]] queue, Hash[Array[Integer], bool] visited,
-      #   Configuration current, Array[Integer] prefix) -> void
-      def enqueue_prefixes: (Array[[ Configuration, Array[Integer] ]] queue, Hash[Array[Integer], bool] visited, Configuration current, Array[Integer] prefix) -> void
+      # @rbs () -> PrefixSpace
+      def initial_prefixes: () -> PrefixSpace
+
+      # An expansion runs against a whole budget. One that exhausts it ends every search that reaches it.
+      # @rbs (Integer cursor, Configuration current, Array[Integer] prefix) -> void
+      def expand_prefix: (Integer cursor, Configuration current, Array[Integer] prefix) -> void
+
+      # @rbs (Configuration current, Array[Integer] prefix) -> void
+      def enqueue_prefixes: (Configuration current, Array[Integer] prefix) -> void
 
       # @rbs (Configuration current, Array[Integer] prefix) -> search_result?
       def unify_from: (Configuration current, Array[Integer] prefix) -> search_result?
@@ -98,13 +122,12 @@ module Ibex
       # @rbs () -> Array[IR::parser_action]
       def conflict_actions: () -> Array[IR::parser_action]
 
-      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?,
-      #   ?branch_conflicts: bool) -> Array[search_entry]
-      def advance: (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?, ?branch_conflicts: bool) -> Array[search_entry]
+      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) ->
+      #   Array[search_entry]
+      def advance: (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) -> Array[search_entry]
 
-      # @rbs (Integer state_id, Integer token_id, IR::parser_action? forced, bool branch_conflicts) ->
-      #   Array[IR::parser_action]
-      def actions_for: (Integer state_id, Integer token_id, IR::parser_action? forced, bool branch_conflicts) -> Array[IR::parser_action]
+      # @rbs (Integer state_id, Integer token_id) -> Array[IR::parser_action]
+      def actions_for: (Integer state_id, Integer token_id) -> Array[IR::parser_action]
 
       # @rbs (IR::conflict conflict) -> Array[IR::parser_action]
       def actions_from: (IR::conflict conflict) -> Array[IR::parser_action]

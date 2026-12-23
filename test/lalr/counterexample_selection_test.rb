@@ -64,6 +64,33 @@ class CounterexampleSelectionTest < Minitest::Test
     end
   end
 
+  def test_shared_prefixes_match_independent_searches_under_every_budget
+    source = <<~GRAMMAR
+      class SharedPrefixes
+      token A B C
+      rule
+      start: list | list tail
+      list: item | list item | list list
+      item: A | A B | B | wrapped
+      wrapped: C list C |
+      tail: B | A
+      end
+    GRAMMAR
+    ast = Ibex::Frontend::Parser.new(source, file: "shared.y").parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    conflicts = automaton.states.flat_map { |state| state.conflicts.each_index.map { |index| [state.id, index] } }
+    assert_operator conflicts.length, :>, 5
+
+    [1, 10, 300].product([1, 3, 32]).each do |max_configurations, max_tokens|
+      limits = { max_configurations: max_configurations, max_tokens: max_tokens }
+      independent = conflicts.map do |state_id, index|
+        Ibex::LALR::Counterexample.new(automaton, **limits).for_conflict(state_id, index)
+      end
+
+      assert_equal independent, Ibex::LALR::Counterexample.new(automaton, **limits).all, limits.inspect
+    end
+  end
+
   private
 
   def not_found_outcome

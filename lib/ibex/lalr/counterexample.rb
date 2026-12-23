@@ -15,6 +15,7 @@ module Ibex
         @max_tokens = max_tokens
         @max_configurations = max_configurations
         @shortest_yields = compute_shortest_yields
+        @prefix_spaces = {} #: Hash[[Integer, bool], ConflictSearch::PrefixSpace]
       end
 
       # @rbs () -> Array[search_counterexample]
@@ -42,7 +43,8 @@ module Ibex
       # @rbs (IR::AutomatonState state, IR::conflict conflict) -> search_counterexample
       def build_example(state, conflict)
         outcome = ConflictSearch.new(
-          @automaton, state, conflict, max_tokens: @max_tokens, max_configurations: @max_configurations
+          @automaton, state, conflict, max_tokens: @max_tokens, max_configurations: @max_configurations,
+                                       prefix_spaces: @prefix_spaces
         ).call
         result = outcome[:result]
         return unifying_example(state, conflict, outcome, result) if outcome[:status] == :found && result

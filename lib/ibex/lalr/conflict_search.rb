@@ -16,6 +16,16 @@ module Ibex
         keyword_init: true
       )
 
+      # Viable prefixes in breadth-first order. They do not depend on the conflict, so searches over one automaton
+      # share them; `costs` records how many configurations each expansion explored.
+      PrefixSpace = Struct.new(
+        :queue, #: Array[[Configuration, Array[Integer]]]
+        :visited, #: Hash[Array[Integer], bool]
+        :costs, #: Array[Integer]
+        :actions, #: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]
+        keyword_init: true
+      )
+
       # @rbs @automaton: IR::Automaton
       # @rbs @grammar: IR::Grammar
       # @rbs @state: IR::AutomatonState
@@ -26,13 +36,15 @@ module Ibex
       # @rbs @explored: Integer
       # @rbs @input_tokens: Array[Integer]
       # @rbs @initial_state: Integer
+      # @rbs @prefixes: PrefixSpace
 
       attr_reader :explored #: Integer
 
       # @rbs (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict,
-      #   ?max_tokens: Integer, ?max_configurations: Integer) -> void
+      #   ?max_tokens: Integer, ?max_configurations: Integer,
+      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace]) -> void
       def initialize(automaton, state, conflict, max_tokens: DEFAULT_MAX_TOKENS,
-                     max_configurations: DEFAULT_MAX_CONFIGURATIONS)
+                     max_configurations: DEFAULT_MAX_CONFIGURATIONS, prefix_spaces: {})
         ConflictSearchLimits.validate!(max_tokens: max_tokens, max_configurations: max_configurations)
         @automaton = automaton
         @grammar = automaton.grammar
@@ -45,22 +57,23 @@ module Ibex
         @input_tokens = @grammar.terminals.reject(&:reserved).sort_by(&:name).map(&:id)
         entry = conflict[:entries]&.first || @grammar.start
         @initial_state = automaton.entry_states.fetch(entry)
+        # An `$eof` lookahead leaves room for one more prefix token.
+        @prefixes = prefix_spaces[[@initial_state, conflict[:symbol] == "$eof"]] ||= initial_prefixes
       end
 
       # @rbs () -> search_outcome
       def call
         return outcome(:not_found) unless @lookahead
 
-        initial = configuration([@initial_state], Array.new(0))
-        queue = [[initial, Array.new(0)]] #: Array[[Configuration, Array[Integer]]]
-        visited = { [@initial_state] => true }
-        until queue.empty? || exhausted?
-          current, prefix = queue.shift
+        cursor = 0
+        until cursor == @prefixes.queue.length || exhausted?
+          current, prefix = @prefixes.queue.fetch(cursor)
           conflict_configurations(current).each do |candidate|
             result = unify_from(candidate, prefix)
             return outcome(:found, result) if result
           end
-          enqueue_prefixes(queue, visited, current, prefix)
+          expand_prefix(cursor, current, prefix)
+          cursor += 1
         end
         outcome(exhausted? ? :exhausted : :not_found)
       end
@@ -83,22 +96,41 @@ module Ibex
 
       # @rbs (Configuration current) -> Array[Configuration]
       def conflict_configurations(current)
-        advance(current, required_lookahead, stop_at: @state.id, branch_conflicts: true)
+        advance(current, required_lookahead, stop_at: @state.id)
           .filter_map { |status, candidate| candidate if status == :conflict }
       end
 
-      # @rbs (Array[[Configuration, Array[Integer]]] queue, Hash[Array[Integer], bool] visited,
-      #   Configuration current, Array[Integer] prefix) -> void
-      def enqueue_prefixes(queue, visited, current, prefix)
+      # @rbs () -> PrefixSpace
+      def initial_prefixes
+        initial = configuration([@initial_state], Array.new(0))
+        PrefixSpace.new(
+          queue: [[initial, Array.new(0)]], visited: { [@initial_state] => true }, costs: [], actions: {}
+        )
+      end
+
+      # An expansion runs against a whole budget. One that exhausts it ends every search that reaches it.
+      # @rbs (Integer cursor, Configuration current, Array[Integer] prefix) -> void
+      def expand_prefix(cursor, current, prefix)
+        explored = @explored
+        cost = @prefixes.costs[cursor] ||= begin
+          @explored = 0
+          enqueue_prefixes(current, prefix)
+          @explored
+        end
+        @explored = [explored + cost, @max_configurations].min
+      end
+
+      # @rbs (Configuration current, Array[Integer] prefix) -> void
+      def enqueue_prefixes(current, prefix)
         return unless room_for_token?(prefix, [])
 
         @input_tokens.each do |token_id|
-          advance(current, token_id, branch_conflicts: true).each do |status, candidate|
+          advance(current, token_id).each do |status, candidate|
             next unless status == :shifted
-            next if visited[candidate.states]
+            next if @prefixes.visited[candidate.states]
 
-            visited[candidate.states] = true
-            queue << [candidate, prefix + [token_id]]
+            @prefixes.visited[candidate.states] = true
+            @prefixes.queue << [candidate, prefix + [token_id]]
           end
         end
       end
@@ -110,8 +142,8 @@ module Ibex
         conflict_actions.combination(2) do |left_action, right_action|
           next unless left_action && right_action
 
-          left_results = advance(current, required_lookahead, forced_action: left_action, branch_conflicts: true)
-          right_results = advance(current, required_lookahead, forced_action: right_action, branch_conflicts: true)
+          left_results = advance(current, required_lookahead, forced_action: left_action)
+          right_results = advance(current, required_lookahead, forced_action: right_action)
           left_results.product(right_results).each do |left, right|
             result = search_common_suffix(left, right, prefix, left_action, right_action)
             return result if result
@@ -141,8 +173,8 @@ module Ibex
 
       # @rbs (Configuration left_config, Configuration right_config) -> [search_entry, search_entry]?
       def accept_with_eof(left_config, right_config)
-        left = advance(left_config, 0, branch_conflicts: true).select { |entry| entry.first == :accepted }
-        right = advance(right_config, 0, branch_conflicts: true).select { |entry| entry.first == :accepted }
+        left = advance(left_config, 0).select { |entry| entry.first == :accepted }
+        right = advance(right_config, 0).select { |entry| entry.first == :accepted }
         left.product(right).first
       end
 
@@ -165,7 +197,7 @@ module Ibex
 
       # @rbs (Configuration current, Integer token_id) -> Array[Configuration]
       def shifted_results(current, token_id)
-        advance(current, token_id, branch_conflicts: true)
+        advance(current, token_id)
           .filter_map { |status, candidate| candidate if status == :shifted }
       end
 
@@ -223,9 +255,9 @@ module Ibex
         end
       end
 
-      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?,
-      #   ?branch_conflicts: bool) -> Array[search_entry]
-      def advance(initial, token_id, forced_action: nil, stop_at: nil, branch_conflicts: false)
+      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) ->
+      #   Array[search_entry]
+      def advance(initial, token_id, forced_action: nil, stop_at: nil)
         queue = [[initial, forced_action]] #: Array[[Configuration, IR::parser_action?]]
         visited = {} #: Hash[[Array[Integer], bool], bool]
         results = [] #: Array[search_entry]
@@ -241,29 +273,25 @@ module Ibex
 
           visited[key] = true
           count_configuration
-          actions_for(current.states.last, token_id, forced, branch_conflicts).each do |action|
+          actions = forced ? [forced] : actions_for(current.states.last, token_id)
+          actions.each do |action|
             apply_action(results, queue, current, action, token_id)
           end
         end
         results
       end
 
-      # @rbs (Integer state_id, Integer token_id, IR::parser_action? forced, bool branch_conflicts) ->
-      #   Array[IR::parser_action]
-      def actions_for(state_id, token_id, forced, branch_conflicts)
-        return [forced] if forced
-
-        state = @automaton.states.fetch(state_id)
-        actions = [state.actions[token_id] || state.default_action].compact
-        return actions unless branch_conflicts
-
-        token_name = symbol_name(token_id)
-        state.conflicts.each do |conflict|
-          next unless conflict[:symbol] == token_name
-
-          actions.concat(actions_from(conflict))
+      # @rbs (Integer state_id, Integer token_id) -> Array[IR::parser_action]
+      def actions_for(state_id, token_id)
+        (@prefixes.actions[state_id] ||= {})[token_id] ||= begin
+          state = @automaton.states.fetch(state_id)
+          actions = [state.actions[token_id] || state.default_action].compact
+          token_name = symbol_name(token_id)
+          state.conflicts.each do |conflict|
+            actions.concat(actions_from(conflict)) if conflict[:symbol] == token_name
+          end
+          actions.uniq
         end
-        actions.uniq
       end
 
       # @rbs (IR::conflict conflict) -> Array[IR::parser_action]

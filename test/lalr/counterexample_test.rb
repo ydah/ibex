@@ -95,7 +95,7 @@ class CounterexampleTest < Minitest::Test
       Ibex::LALR::Counterexample.new(automaton, max_tokens: 7, max_configurations: 123).all
     end
 
-    assert_equal({ max_tokens: 7, max_configurations: 123 }, captured)
+    assert_equal({ max_tokens: 7, max_configurations: 123 }, captured.except(:prefix_spaces))
   end
 
   def test_search_budget_defaults_remain_stable
