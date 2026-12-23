@@ -20,7 +20,7 @@
     "logical_processors": 12
   },
   "provenance": {
-    "base_revision": "3956dde6b5896ac997c18b5fbd1781bcd7ab61e5",
+    "base_revision": "e79ef431eb2ecb18e244d2a401c2ae57f8454d73",
     "base_revision_role": "Git base only; modified and untracked bound paths are identified separately",
     "capture_worktree_clean": true,
     "capture_worktree_status": [],
@@ -28,9 +28,9 @@
     "bound_paths": [
       {
         "path": ".github/workflows/main.yml",
-        "sha256": "01fc290c88aa6fc51a57545ca6ff28ccf4b4384e0b03f05800aecb8def994b95",
+        "sha256": "423e970a7ee3aae7579e7cea04f62298ac9da48e759c68be01ec2a8d807e25df",
         "git_state": "base",
-        "base_sha256": "01fc290c88aa6fc51a57545ca6ff28ccf4b4384e0b03f05800aecb8def994b95"
+        "base_sha256": "423e970a7ee3aae7579e7cea04f62298ac9da48e759c68be01ec2a8d807e25df"
       },
       {
         "path": "Rakefile",
@@ -273,7 +273,7 @@
         "base_sha256": "e1a1a025bb1e032ee934ef68e27fa1cecc67612892c0077e8f8ba66694f641f5"
       }
     ],
-    "bound_paths_sha256": "fe7e29fdbabade248c5f1030976ef2eb3773129207fb9e28b51623bd8123a244",
+    "bound_paths_sha256": "20f0591c0a9f6f617249b0c5cfbc44da220a8c7b70333d4db7e4597182a4d534",
     "implementation_sha256": "b10b64261b68aada93ec89965a028846edefed85ebde0c9534cf5ecd9d6d7311",
     "environment_observation_sha256": "3ced37961cad0c14f1057f26907ddebe738d5d70c3de0e8f9f5843ecfcfa4460",
     "measurement_policy_sha256": "b0de1ed81a9cb3f357206dea3bf8f16f457405c5b5d51a3c114cd6165a658006",
@@ -417,7 +417,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000884,
+                  "value": 0.000898,
                   "release_gate": false
                 }
               },
@@ -518,7 +518,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.004724,
+                  "value": 0.043132,
                   "release_gate": false
                 }
               },
@@ -642,7 +642,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.004476,
+                  "value": 0.002594,
                   "release_gate": false
                 }
               },
@@ -743,7 +743,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.018324,
+                  "value": 0.003822,
                   "release_gate": false
                 }
               },
@@ -867,7 +867,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001534,
+                  "value": 0.001696,
                   "release_gate": false
                 }
               },
@@ -968,7 +968,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.002093,
+                  "value": 0.00165,
                   "release_gate": false
                 }
               },
@@ -1094,7 +1094,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000791,
+                  "value": 0.001391,
                   "release_gate": false
                 }
               },
@@ -1196,7 +1196,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.00196,
+                  "value": 0.003689,
                   "release_gate": false
                 }
               },
@@ -1298,7 +1298,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001992,
+                  "value": 0.000548,
                   "release_gate": false
                 }
               },
@@ -1400,7 +1400,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001079,
+                  "value": 0.001839,
                   "release_gate": false
                 }
               },
@@ -1546,7 +1546,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.015759,
+                  "value": 0.04145,
                   "release_gate": false
                 }
               },
@@ -1647,7 +1647,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.093829,
+                  "value": 0.205734,
                   "release_gate": false
                 }
               },
