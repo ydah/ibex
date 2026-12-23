@@ -29,17 +29,18 @@ module Ibex
 
         private
 
-        # @rbs (Integer from_id, Integer to_id, Integer transition_index) -> void
-        def compute_state: (Integer from_id, Integer to_id, Integer transition_index) -> void
+        # @rbs (Integer state_id) -> void
+        def enqueue: (Integer state_id) -> void
+
+        # Find or create the isocore of `to_id` that accepts the lookaheads reaching it from `from_id`.
+        # @rbs (Integer from_id, Integer to_id) -> Integer
+        def compute_target: (Integer from_id, Integer to_id) -> Integer
 
         # @rbs (Integer from_id, Integer to_id) -> Array[Integer]
         def propagate_lookaheads: (Integer from_id, Integer to_id) -> Array[Integer]
 
         # @rbs (Integer state_id, Integer nonterminal_id) -> Integer
         def compute_goto_follow_set: (Integer state_id, Integer nonterminal_id) -> Integer
-
-        # @rbs (Integer state_id) -> Array[Integer]
-        def lookahead_set_filters: (Integer state_id) -> Array[Integer]
 
         # @rbs (Integer state_id, Array[Integer]) -> bool
         def compatible?: (Integer state_id, Array[Integer]) -> bool

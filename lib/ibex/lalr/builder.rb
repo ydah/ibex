@@ -150,6 +150,7 @@ module Ibex
 
       # @rbs () -> [Array[packed_items], transitions, build_collection]
       def ielr_direct_collection
+        require_relative "ielr/pipeline"
         pipeline = IELR::Pipeline.new(@grammar, @sets, starts: @start_names, profile: @profile)
         pipeline.build
       end

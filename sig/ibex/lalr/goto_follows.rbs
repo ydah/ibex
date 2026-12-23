@@ -61,6 +61,11 @@ module Ibex
       # @rbs () -> void
       def build_dependencies: () -> void
 
+      # Link each goto reached by walking `rhs` from `source` to the goto on its left-hand side when the
+      # rest of `rhs` can be empty.
+      # @rbs (Integer source, Array[Integer] rhs, Integer outer_goto_id) -> void
+      def add_includes: (Integer source, Array[Integer] rhs, Integer outer_goto_id) -> void
+
       # @rbs () -> void
       def build_follow_sets: () -> void
 
@@ -75,9 +80,6 @@ module Ibex
 
       # @rbs (Integer goto_id) -> Integer
       def symbol_for_goto: (Integer goto_id) -> Integer
-
-      # @rbs (Integer state_id, Array[Integer]) -> Integer?
-      def advance: (Integer state_id, Array[Integer]) -> Integer?
 
       # @rbs (Integer production_id) -> Array[Integer]
       def rhs_for: (Integer production_id) -> Array[Integer]

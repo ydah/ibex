@@ -378,7 +378,6 @@ module Ibex
         lib/ibex/lalr/ielr/state_splitter.rb
         lib/ibex/lalr/inadequacy_report.rb
         lib/ibex/lalr/lookahead_propagation.rb
-        lib/ibex/lalr/lr0_collection.rb
         lib/ibex/lalr/unreachable_states.rb
         schema/construction-profile-v1.schema.json
         lib/ibex/verify/action_correspondence.rb
@@ -415,7 +414,6 @@ module Ibex
         lib/ibex/lalr/ielr/state_splitter.rb
         lib/ibex/lalr/inadequacy_report.rb
         lib/ibex/lalr/lookahead_propagation.rb
-        lib/ibex/lalr/lr0_collection.rb
         lib/ibex/lalr/unreachable_states.rb
         schema/construction-profile-v1.schema.json
         lib/ibex/verify/action_correspondence.rb

@@ -20,7 +20,8 @@ path; selecting IELR does not change generated parser APIs.
 - `direct` starts with LR(0), computes LALR lookaheads and goto-follow
   relations, traces grammar-relative inadequacies, splits only affected
   isocores, and recalculates lookaheads on the split graph. It does not build a
-  canonical collection in the normal construction path.
+  canonical collection in the normal construction path. Use it for grammars
+  with hundreds of LALR states, where canonical construction can take minutes.
 
 The direct strategy is deliberately not a claim of globally minimal state
 count. Its benefit is bounded construction work and phase-level evidence, not
@@ -43,16 +44,15 @@ proof that every viable prefix has a unique state correspondence.
 
 The direct path is organized as the following explicit boundaries:
 
-1. `LR0Collection`, `LookaheadPropagation`, and `GotoFollows` build the LR(0)
-   collection, direct reads, successor/internal/includes relations, and LALR
-   lookaheads. `DirectLookaheads` remains the existing compatibility-path
-   cross-check.
+1. `DirectLookaheads`, which the LALR path also uses, builds the LR(0)
+   collection and LALR lookaheads. `GotoFollows` adds direct reads and the
+   successor/internal/includes relations.
 2. `IELR::Annotator` and `ItemLookaheads` classify conflicts and propagate
    annotations over predecessor lanes. `SplitStability` discards annotations
    whose resolved action cannot change under a split.
 3. `IELR::StateSplitter` copies transition tables for incompatible isocores and
    preserves deterministic construction order.
-4. `LookaheadPropagation` reruns item-level propagation over the split graph.
+4. `DirectLookaheads` reruns item-level propagation over the split graph.
 5. The existing `Builder` phase resolves conflicts and applies error/default
    reductions, preserving the common Automaton IR contract.
 

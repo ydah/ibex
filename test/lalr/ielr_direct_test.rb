@@ -263,48 +263,6 @@ class IELRDirectTest < Minitest::Test
     end
   end
 
-  private
-
-  def goto_follows_for(name)
-    path = File.expand_path("../fixtures/ielr/#{name}", __dir__)
-    grammar = Ibex::Normalizer.new(
-      Ibex::Frontend::Parser.new(File.binread(path), file: path).parse
-    ).normalize
-    sets = Ibex::Analysis::Sets.new(grammar)
-    states, transitions = Ibex::LALR::LR0Collection.new(grammar).build
-    [grammar, states, Ibex::LALR::GotoFollows.new(grammar, sets, states, transitions, [0])]
-  end
-
-  def follow_names(grammar, follows, state_id, symbol_name)
-    symbol_id = grammar.symbol(symbol_name).id
-    goto_id = follows.goto_for(state_id, symbol_id)
-    bits = follows.goto_follows.fetch(goto_id)
-    grammar.terminals.filter_map { |terminal| terminal.name if bits.anybits?(1 << terminal.id) }
-  end
-
-  def assert_dependency_edges(grammar, follows, relation, expected)
-    labels = follows.goto_index.each_with_object({}) do |((state_id, symbol_id), goto_id), result|
-      result[goto_id] = [state_id, grammar.symbol_by_id(symbol_id).name]
-    end
-    actual = follows.public_send("#{relation}_edges").each_with_index.flat_map do |targets, goto_id|
-      targets.map do |target|
-        [*labels.fetch(goto_id), *labels.fetch(target)]
-      end
-    end.sort
-    assert_equal expected.map(&:flatten).sort, actual
-  end
-
-  def rhs_length(grammar, production_id)
-    production_id.negative? ? 1 : grammar.productions.fetch(production_id).rhs.length
-  end
-
-  def automaton_signature(automaton)
-    automaton.states.map do |state|
-      [state.items.map { |item| [item.production, item.dot, item.lookaheads] }.sort,
-       state.transitions, state.actions, state.gotos, state.default_action, state.conflicts]
-    end
-  end
-
   def test_bounded_language_witness_matches_canonical_for_both_ielr_strategies
     FIXTURES.each do |path|
       grammar = Ibex::Normalizer.new(
@@ -321,6 +279,20 @@ class IELRDirectTest < Minitest::Test
         assert_predicate witness, :ok?, "#{path} #{strategy}: #{witness.differences.inspect}"
         refute witness.truncated, "#{path} #{strategy} exhausted the witness budget"
       end
+    end
+  end
+
+  def test_direct_ielr_keeps_lookaheads_that_later_splits_need
+    [
+      "s: p\np: A B A | s B s s | s p",
+      "s: B q | q B p | p | r B B\np: D A C\nq: A | | B r | B C\nr: s C | B q",
+      "s: B p B\np: | p s"
+    ].each do |rules|
+      grammar = grammar("class P\nrule\n#{rules}\nend\n")
+      automaton = Ibex::LALR::Builder.new(grammar, algorithm: :ielr, ielr_strategy: :direct).build
+      witness = Ibex::Verify::LanguageWitness.new(grammar, automaton, max_tokens: 6, max_cases: 10_000).verify
+
+      assert_predicate witness, :ok?, "#{rules}: #{witness.differences.inspect}"
     end
   end
 
@@ -359,6 +331,48 @@ class IELRDirectTest < Minitest::Test
     assert_equal :error, witness.differences.fetch(0).target
   end
   # rubocop:enable Metrics/AbcSize
+
+  private
+
+  def goto_follows_for(name)
+    path = File.expand_path("../fixtures/ielr/#{name}", __dir__)
+    grammar = Ibex::Normalizer.new(
+      Ibex::Frontend::Parser.new(File.binread(path), file: path).parse
+    ).normalize
+    sets = Ibex::Analysis::Sets.new(grammar)
+    states, transitions = Ibex::LALR::DirectLookaheads.new(grammar, sets).send(:lr0_collection)
+    [grammar, states, Ibex::LALR::GotoFollows.new(grammar, sets, states, transitions, [0])]
+  end
+
+  def follow_names(grammar, follows, state_id, symbol_name)
+    symbol_id = grammar.symbol(symbol_name).id
+    goto_id = follows.goto_for(state_id, symbol_id)
+    bits = follows.goto_follows.fetch(goto_id)
+    grammar.terminals.filter_map { |terminal| terminal.name if bits.anybits?(1 << terminal.id) }
+  end
+
+  def assert_dependency_edges(grammar, follows, relation, expected)
+    labels = follows.goto_index.each_with_object({}) do |((state_id, symbol_id), goto_id), result|
+      result[goto_id] = [state_id, grammar.symbol_by_id(symbol_id).name]
+    end
+    actual = follows.public_send("#{relation}_edges").each_with_index.flat_map do |targets, goto_id|
+      targets.map do |target|
+        [*labels.fetch(goto_id), *labels.fetch(target)]
+      end
+    end.sort
+    assert_equal expected.map(&:flatten).sort, actual
+  end
+
+  def rhs_length(grammar, production_id)
+    production_id.negative? ? 1 : grammar.productions.fetch(production_id).rhs.length
+  end
+
+  def automaton_signature(automaton)
+    automaton.states.map do |state|
+      [state.items.map { |item| [item.production, item.dot, item.lookaheads] }.sort,
+       state.transitions, state.actions, state.gotos, state.default_action, state.conflicts]
+    end
+  end
 end
 
 # rubocop:enable Metrics/ClassLength

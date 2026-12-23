@@ -14,6 +14,16 @@ require "ibex"
 require "ibex/cli"
 require "uri"
 
+# Minitest skips private methods, so a test written below `private` would never run.
+module PublicTestMethods
+  def method_added(name)
+    super
+    raise "#{self}##{name} is private and would never run" if
+      name.start_with?("test_") && private_method_defined?(name, false)
+  end
+end
+Minitest::Test.extend(PublicTestMethods)
+
 module TestURI
   PARSER = begin
     URI::RFC2396_PARSER

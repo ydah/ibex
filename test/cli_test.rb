@@ -93,6 +93,20 @@ class CLITest < Minitest::Test
     end
   end
 
+  def test_executable_loads_the_direct_ielr_strategy
+    Tempfile.create(["grammar", ".y"]) do |file|
+      file.write("class P\nrule\nstart: TOKEN\nend\n")
+      file.flush
+      stdout, stderr, status = Open3.capture3(
+        RbConfig.ruby, "-I#{File.expand_path('../lib', __dir__)}", File.expand_path("../exe/ibex", __dir__),
+        "--algorithm=ielr", "--ielr-strategy=direct", "--emit=automaton-ir", file.path
+      )
+
+      assert_predicate status, :success?, stderr
+      assert_equal "ielr1", JSON.parse(stdout).fetch("algorithm")
+    end
+  end
+
   def test_entry_isolation_emits_independent_entry_state_sets
     Tempfile.create(["multiple-start", ".y"]) do |file|
       file.write(<<~GRAMMAR)

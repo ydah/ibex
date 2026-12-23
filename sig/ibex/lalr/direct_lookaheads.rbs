@@ -24,8 +24,9 @@ module Ibex
       # @rbs (IR::Grammar grammar, Analysis::Sets sets, ?starts: Array[String]?, ?profile: bool) -> void
       def initialize: (IR::Grammar grammar, Analysis::Sets sets, ?starts: Array[String]?, ?profile: bool) -> void
 
-      # @rbs () -> [Array[packed_items], transitions]
-      def build: () -> [ Array[packed_items], transitions ]
+      # Propagate over `collection`, whose first states must be the entries, or over a new LR(0) collection.
+      # @rbs (?[Array[core_set], transitions] collection) -> [Array[packed_items], transitions]
+      def build: (?[ Array[core_set], transitions ] collection) -> [ Array[packed_items], transitions ]
 
       # @rbs (Integer index) -> Integer
       def augmented_production: (Integer index) -> Integer

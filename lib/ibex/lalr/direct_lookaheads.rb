@@ -54,9 +54,10 @@ module Ibex
         @profile = profile
       end
 
-      # @rbs () -> [Array[packed_items], transitions]
-      def build
-        states, transitions = lr0_collection
+      # Propagate over `collection`, whose first states must be the entries, or over a new LR(0) collection.
+      # @rbs (?[Array[core_set], transitions] collection) -> [Array[packed_items], transitions]
+      def build(collection = lr0_collection)
+        states, transitions = collection
         @states = states
         @transitions = transitions
         lookahead_bits = Hash.new(0) #: Hash[Integer, Integer]

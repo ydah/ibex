@@ -135,31 +135,31 @@ module Ibex
           @direct_reads[goto_id] |= 1 << eof_id if goto_id
         end
 
-        @goto_index.each do |(inner_source, inner_symbol), inner_goto_id|
-          @grammar.productions.each do |production|
-            production.rhs.each_with_index do |symbol_id, position|
-              next unless symbol_id == inner_symbol
-              next unless @grammar.symbol_by_id(symbol_id)&.nonterminal?
-
-              suffix = production.rhs[(position + 1)..] || []
-              next unless @sets.sequence_nullable?(suffix)
-
-              @goto_index.each do |(outer_source, outer_symbol), outer_goto_id|
-                next unless outer_symbol == production.lhs
-
-                reached = advance(outer_source, production.rhs.take(position))
-                next unless reached == inner_source
-
-                @includes_edges.fetch(inner_goto_id) << outer_goto_id
-                @internal_edges.fetch(inner_goto_id) << outer_goto_id if position.zero?
-              end
-            end
-          end
+        productions = @grammar.productions.group_by(&:lhs)
+        @goto_index.each do |(source, symbol), outer_goto_id|
+          productions.fetch(symbol, []).each { |production| add_includes(source, production.rhs, outer_goto_id) }
         end
         @successor_edges.each(&:uniq!)
         @internal_edges.each(&:uniq!)
         @includes_edges.each(&:uniq!)
         @predecessors.each(&:uniq!)
+      end
+
+      # Link each goto reached by walking `rhs` from `source` to the goto on its left-hand side when the
+      # rest of `rhs` can be empty.
+      # @rbs (Integer source, Array[Integer] rhs, Integer outer_goto_id) -> void
+      def add_includes(source, rhs, outer_goto_id)
+        tail = rhs.length - 1
+        tail -= 1 while tail.positive? && @sets.nullable?(rhs.fetch(tail))
+        state_id = source
+        rhs.each_with_index do |symbol_id, position|
+          inner_goto_id = @goto_index[[state_id, symbol_id]] if position >= tail
+          if inner_goto_id
+            @includes_edges.fetch(inner_goto_id) << outer_goto_id
+            @internal_edges.fetch(inner_goto_id) << outer_goto_id if position.zero?
+          end
+          state_id = @transitions.fetch(state_id).fetch(symbol_id)
+        end
       end
 
       # @rbs () -> void
@@ -201,13 +201,6 @@ module Ibex
       # @rbs (Integer goto_id) -> Integer
       def symbol_for_goto(goto_id)
         @goto_symbols.fetch(goto_id)
-      end
-
-      # @rbs (Integer state_id, Array[Integer]) -> Integer?
-      def advance(state_id, symbols)
-        symbols.reduce(state_id) do |current, symbol_id|
-          @transitions.fetch(current).fetch(symbol_id, nil) || break
-        end
       end
 
       # @rbs (Integer production_id) -> Array[Integer]

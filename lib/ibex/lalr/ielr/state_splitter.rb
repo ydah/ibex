@@ -52,67 +52,60 @@ module Ibex
               @item_lookaheads.fetch(state_id, index)
             end
           end
-          @filters = {}
           @split_states = 0
+          @worklist = []
+          @queued = []
         end
         # rubocop:enable Metrics/AbcSize
 
         # @rbs () -> [Array[packed_items], transitions]
         def build
-          state_id = 0
-          while state_id < @states.length
-            @states.fetch(state_id).transitions.each_index do |index|
-              target = @states.fetch(state_id).transitions.fetch(index).fetch(1)
-              compute_state(state_id, target, index)
+          @states.each_index { |state_id| enqueue(state_id) }
+          until @worklist.empty?
+            state_id = @worklist.shift
+            @queued[state_id] = false
+            @states.fetch(state_id).transitions.each do |transition|
+              transition[1] = compute_target(state_id, transition.fetch(1))
             end
-            state_id += 1
           end
           [pack_items, packed_transitions]
         end
 
         private
 
-        # @rbs (Integer from_id, Integer to_id, Integer transition_index) -> void
-        def compute_state(from_id, to_id, transition_index)
+        # @rbs (Integer state_id) -> void
+        def enqueue(state_id)
+          return if @queued[state_id]
+
+          @queued[state_id] = true
+          @worklist << state_id
+        end
+
+        # Find or create the isocore of `to_id` that accepts the lookaheads reaching it from `from_id`.
+        # @rbs (Integer from_id, Integer to_id) -> Integer
+        def compute_target(from_id, to_id)
           incoming = propagate_lookaheads(from_id, to_id)
           target = to_id
-          found = false
-          loop do
-            if compatible?(target, incoming)
-              found = true
-              break
-            end
-            break if @isocore_nexts.fetch(target) == to_id
+          until compatible?(target, incoming)
+            return append_isocore(target, incoming) if @isocore_nexts.fetch(target) == to_id
 
             target = @isocore_nexts.fetch(target)
           end
-
-          if !found
-            target = append_isocore(target, incoming)
-          elsif !@lookaheads_recomputed.fetch(target)
-            raise Ibex::Error, "IELR target changed before initial lookahead computation" unless target == to_id
-
-            @lookahead_sets[target] = incoming
-            @lookaheads_recomputed[target] = true
-          else
-            merge_lookaheads(target, incoming)
-          end
-          @states.fetch(from_id).transitions.fetch(transition_index)[1] = target
+          merge_lookaheads(target, incoming)
+          target
         end
 
         # @rbs (Integer from_id, Integer to_id) -> Array[Integer]
         def propagate_lookaheads(from_id, to_id)
-          filters = lookahead_set_filters(to_id)
-          @kernel_cores.fetch(to_id).each_with_index.map do |(production_id, dot), index|
-            bits = if dot > 1
-                     previous = kernel_index_of(from_id, production_id, dot - 1)
-                     previous ? @lookahead_sets.fetch(from_id).fetch(previous) : 0
-                   elsif dot == 1
-                     compute_goto_follow_set(from_id, lhs_for(production_id))
-                   else
-                     raise Ibex::Error, "IELR transition produced a dot-zero kernel"
-                   end
-            bits & filters.fetch(index)
+          @kernel_cores.fetch(@lalr_isocores.fetch(to_id)).map do |production_id, dot|
+            if dot > 1
+              previous = kernel_index_of(from_id, production_id, dot - 1)
+              previous ? @lookahead_sets.fetch(from_id).fetch(previous) : 0
+            elsif dot == 1
+              compute_goto_follow_set(from_id, lhs_for(production_id))
+            else
+              raise Ibex::Error, "IELR transition produced a dot-zero kernel"
+            end
           end
         end
 
@@ -126,23 +119,6 @@ module Ibex
             bits |= @lookahead_sets.fetch(state_id).fetch(index)
           end
           bits
-        end
-
-        # @rbs (Integer state_id) -> Array[Integer]
-        def lookahead_set_filters(state_id)
-          core_id = @lalr_isocores.fetch(state_id)
-          return @filters.fetch(core_id) if @filters.key?(core_id)
-
-          filters = Array.new(@kernel_cores.fetch(core_id).length, 0)
-          @annotations.fetch(core_id).each do |annotation|
-            token_bit = 1 << annotation.inadequacy.token
-            annotation.matrix.each do |row|
-              next if row.nil?
-
-              Bits.each_set_bit(row) { |index| filters[index] |= token_bit }
-            end
-          end
-          @filters[core_id] = filters
         end
 
         # @rbs (Integer state_id, Array[Integer]) -> bool
@@ -185,28 +161,24 @@ module Ibex
           @isocore_nexts[after_id] = appended
           @lookaheads_recomputed << true
           @lookahead_sets << lookaheads
+          enqueue(appended)
           @split_states += 1
           appended
         end
 
         # @rbs (Integer state_id, Array[Integer]) -> void
         def merge_lookaheads(state_id, incoming)
-          changed = false
-          incoming.each_with_index do |bits, index|
-            added = bits & ~@lookahead_sets.fetch(state_id).fetch(index)
-            next if added.zero?
+          current = @lookahead_sets.fetch(state_id)
+          merged = if @lookaheads_recomputed.fetch(state_id)
+                     current.each_with_index.map { |bits, index| bits | incoming.fetch(index) }
+                   else
+                     incoming
+                   end
+          @lookaheads_recomputed[state_id] = true
+          return if merged == current
 
-            @lookahead_sets.fetch(state_id)[index] |= added
-            changed = true
-          end
-          return unless changed
-
-          @states.fetch(state_id).transitions.each_index do |index|
-            target = @states.fetch(state_id).transitions.fetch(index).fetch(1)
-            break unless @lookaheads_recomputed.fetch(target)
-
-            compute_state(state_id, target, index)
-          end
+          @lookahead_sets[state_id] = merged
+          enqueue(state_id)
         end
 
         # @rbs () -> Array[packed_items]
