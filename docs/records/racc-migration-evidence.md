@@ -23,6 +23,9 @@ skip is not reported as a pass.
 | inline actions | action placement and returned semantic values are equivalent at the public parser boundary | `bundle exec ruby -Itest test/compat/black_box_test.rb` |
 | `expect` and dangling-else behavior | the expected conflict count and parse result remain stable for the ambiguous grammar | `bundle exec ruby -Itest test/compat/black_box_test.rb` |
 | error recovery and `on_error` | callback arguments and recovered result values are compared; the documented undeclared-token difference remains explicit | `bundle exec ruby -Itest test/compat/black_box_test.rb` |
+| rule layout, precedence overrides, and user-code markers | grammars that racc accepts in these layouts generate parsers with the same results | `bundle exec ruby -Itest test/compat/black_box_test.rb` |
+| token reads and action order | the interleaving of token reads and semantic actions is identical | `bundle exec ruby -Itest test/compat/black_box_test.rb` |
+| `error` values and repeated errors | the value of `error` and the reports for consecutive errors are identical | `bundle exec ruby -Itest test/compat/black_box_test.rb` |
 | source locations and line conversion | semantic action line mapping follows the documented default and `--line-convert-all` modes | `bundle exec ruby -Itest test/racc_migration_test.rb` |
 | runtime initialization and value-stack reads | an initializer that omits `super` retains application state while historical value-stack reads remain compatible | `bundle exec ruby -Itest test/racc_migration_test.rb` |
 | unqualified `ParseError` | parser methods and actions can retain the explicit rejection path through `Runtime::Parser` lookup | `bundle exec ruby -Itest test/racc_migration_test.rb` |
@@ -31,8 +34,8 @@ skip is not reported as a pass.
 
 The compatibility test files are the executable source of truth. The commands
 above were last run at the evidence refresh and produced zero failures and zero
-errors (black-box: 6 runs/33 assertions; migration: 5 runs/20 assertions;
-push-parser: 46 runs/183 assertions). The black-box suite reported no skip in
+errors (black-box: 11 runs/113 assertions; migration: 5 runs/25 assertions;
+push-parser: 47 runs/194 assertions). The black-box suite reported no skip in
 that environment.
 
 ## Interpretation
