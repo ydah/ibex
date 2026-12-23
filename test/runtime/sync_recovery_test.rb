@@ -221,7 +221,7 @@ class RuntimeSyncRecoveryTest < Minitest::Test
 
     assert_equal ["ibex: recover: pop state 4 for sync token\n"],
                  pull_output.string.lines.grep(/for sync token/)
-    assert_equal ["ibex: recover: pop state 2 for sync token\n"],
+    assert_equal ["ibex: recover: pop state 4 for sync token\n"],
                  push_output.string.lines.grep(/for sync token/)
   end
 

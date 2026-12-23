@@ -157,6 +157,8 @@ module Ibex
 
       EMPTY_GREEN_TRIVIA: Array[CST::GreenTrivia]
 
+      @accept_requested: bool
+
       @unknown_token_id: Integer?
 
       @unknown_token_name: String?
@@ -183,11 +185,9 @@ module Ibex
 
       @semantic_locations: Array[runtime_value]?
 
-      @incremental_reused_descendants: Integer
-
-      @accept_requested: bool
-
       @semantic_error: bool
+
+      @recovery_location: runtime_value
 
       @recovery_shifts: Integer
 
@@ -212,6 +212,8 @@ module Ibex
       @yydebug_output: IO
 
       @yydebug: bool
+
+      @incremental_reused_descendants: Integer
 
       @green_reused_right_edge: bool
 
@@ -715,6 +717,16 @@ module Ibex
       # @rbs (?report: bool) -> runtime_value
       def recover: (?report: bool) -> runtime_value
 
+      # No token was shifted since the synthetic `error`: discard the offending
+      # token and shift `error` again so its value is the last discarded one.
+      # @rbs () -> runtime_value
+      def resume_recovery: () -> runtime_value
+
+      # A token was shifted since the last recovery, so the offending token may
+      # itself synchronize: keep it and recover without another report.
+      # @rbs () -> runtime_value
+      def reenter_recovery: () -> runtime_value
+
       # @rbs () -> runtime_value
       def continue_recovery: () -> runtime_value
 
@@ -772,8 +784,8 @@ module Ibex
       # @rbs (String reason, Hash[String, runtime_value] token_data, ?observers: Array[Proc]?) -> void
       def emit_reject_event: (String reason, Hash[String, runtime_value] token_data, ?observers: Array[Proc]?) -> void
 
-      # @rbs () -> bool
-      def shift_error_token: () -> bool
+      # @rbs (?runtime_value location) -> bool
+      def shift_error_token: (?runtime_value location) -> bool
 
       # @rbs () -> void
       def ensure_stack_capacity!: () -> void

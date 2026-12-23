@@ -82,7 +82,8 @@ module Ibex
     # @rbs (IR::Automaton automaton) -> Array[IR::AutomatonState]
     def error_states(automaton)
       terminals = ordinary_terminals(automaton)
-      automaton.states.select do |state|
+      eager_reductions = LALR::EagerReductions.select(automaton)
+      automaton.states.reject { |state| eager_reductions.key?(state.id) }.select do |state|
         terminals.any? { |terminal| error_action?(state.actions[terminal.id] || state.default_action) }
       end.sort_by(&:id)
     end

@@ -444,6 +444,18 @@ class RuntimeParserTest < Minitest::Test
     assert_same semicolon, span.finish
   end
 
+  def test_repeated_errors_keep_the_location_that_started_recovery
+    locations = [2, 4, 7, 9].map { |column| { file: "recover.txt", line: 2, column: column } }
+    tokens = %i[BAD INT BAD].zip([nil, nil, nil], locations)
+    parser = LocationAwareRecoveringStatements.new([*tokens, [";", nil, locations.last]])
+
+    actual, span = parser.do_parse.fetch(0)
+
+    assert_same locations.first, actual.fetch(0)
+    assert_same locations.first, span.start
+    assert_same locations.last, span.finish
+  end
+
   def test_yyerrok_resumes_error_reporting_immediately
     parser = ResettingStatements.new([[:BAD, nil], [";", nil], [:INT, 1], [:BAD, nil], [";", nil]])
     parser.do_parse

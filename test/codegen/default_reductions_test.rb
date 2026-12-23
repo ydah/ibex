@@ -3,7 +3,7 @@
 require_relative "../test_helper"
 
 class DefaultReductionsCodegenTest < Minitest::Test
-  def test_plain_and_compact_parsers_use_defaults_without_delaying_errors
+  def test_plain_and_compact_parsers_run_only_unconditional_reductions_before_errors
     %i[plain compact].each do |table|
       parser_class = generate_parser(default_reduction_source, "DefaultReductionParser", table)
       assert(parser_class::PARSER_TABLES.fetch(:default_actions).compact.any?)
@@ -11,11 +11,11 @@ class DefaultReductionsCodegenTest < Minitest::Test
       parser = parser_class.new
       error = assert_raises(Ibex::ParseError) { parser.parse_tokens([%i[A a], %i[BAD bad]]) }
       assert_includes error.message, "expected $eof, A, B, C"
-      assert_empty parser.reductions
+      assert_equal [3, 2], parser.reductions
 
       parser = parser_class.new
       assert_raises(Ibex::ParseError) { parser.parse_tokens([%i[A a], %i[UNKNOWN bad]]) }
-      assert_empty parser.reductions
+      assert_equal [3, 2], parser.reductions
       assert_equal %i[a b c], parser_class.new.parse_tokens([%i[A a], %i[B b], %i[C c]])
     end
   end

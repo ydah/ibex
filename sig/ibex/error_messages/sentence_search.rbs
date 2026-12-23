@@ -20,6 +20,8 @@ module Ibex
                     | ({ ?entry: String, ?tokens: Array[String], ?state: Integer }) -> instance
       end
 
+      @eager_reductions: Hash[Integer, IR::reduce_action]
+
       @explored: Integer
 
       @input_candidates: Array[IR::GrammarSymbol]

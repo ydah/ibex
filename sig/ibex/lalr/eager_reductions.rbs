@@ -1,0 +1,27 @@
+# Generated from lib/ibex/lalr/eager_reductions.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # Selects states that reduce before the parser requests another token.
+    module EagerReductions
+      LEXER_FEEDBACK: Regexp
+
+      LOCATION_REFERENCE: Regexp
+
+      # Compatible grammars drive handwritten lexers whose state may change in
+      # any semantic action, so every state with one possible reduction must
+      # run it before reading. A generated lexer exposes that dependency as an
+      # explicit `lexer_state=` assignment.
+      # @rbs (IR::Automaton automaton) -> Hash[Integer, IR::reduce_action]
+      def self.select: (IR::Automaton automaton) -> Hash[Integer, IR::reduce_action]
+
+      # An empty production takes its location from the lookahead, so location
+      # users keep reading the next token before reducing one.
+      # @rbs (IR::Grammar grammar, IR::Production production, located: bool) -> bool
+      def self.eager?: (IR::Grammar grammar, IR::Production production, located: bool) -> bool
+
+      # @rbs (IR::AutomatonState state) -> IR::reduce_action?
+      def self.sole_reduction: (IR::AutomatonState state) -> IR::reduce_action?
+    end
+  end
+end

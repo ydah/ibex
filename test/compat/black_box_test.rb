@@ -6,7 +6,7 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-class BlackBoxCompatibilityTest < Minitest::Test
+class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/ClassLength
   RUNNER = <<~RUBY
     load ARGV.fetch(0)
     parser = Object.const_get(ARGV.fetch(1)).new
@@ -120,6 +120,110 @@ class BlackBoxCompatibilityTest < Minitest::Test
       def next_token = @tokens.shift
     GRAMMAR
     compare_result(source, "CompatLarge", [[:TOKEN, 9]])
+  end
+
+  def test_rules_need_no_common_left_margin
+    compare_result(<<~GRAMMAR, "CompatIndent", [[:NUM, 1], [:NUM, 2], [";", nil]])
+      class CompatIndent
+      rule
+        program: list ';' { result = [:program, val[0]] }
+
+             list: # empty
+                   { result = [] }
+                 | list item { result = val[0] + [val[1]] }
+
+           item: NUM
+      end
+      ---- inner
+      def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+      def next_token = @tokens.shift
+    GRAMMAR
+  end
+
+  def test_precedence_override_position_matches
+    ["NUM NUM =LOW { result = val }", "NUM NUM { result = val } =LOW", "NUM =LOW NUM { result = val }",
+     "NUM =LOW { result = 9 } NUM { result = val }", "NUM NUM { result = 9 } =LOW { result = val }"].each do |body|
+      compare_result(<<~GRAMMAR, "CompatPrecedence", [[:NUM, 1], [:NUM, 2]])
+        class CompatPrecedence
+        prechigh
+          left LOW
+        preclow
+        rule
+        start: #{body}
+        end
+        ---- inner
+        def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+        def next_token = @tokens.shift
+      GRAMMAR
+    end
+  end
+
+  def test_legacy_and_decorated_user_code_markers_match
+    compare_result(<<~GRAMMAR, "CompatMarkers", [])
+      class CompatMarkers
+      rule
+      start: { result = [FIRST, SECOND, LAST] }
+      end
+      ---- prepare ----
+      FIRST = 1
+      ---- Header
+      SECOND = 2
+      ----inner
+      def parse_tokens(_tokens) = do_parse
+      def next_token = nil
+      ---- driver
+      LAST = 3
+    GRAMMAR
+  end
+
+  def test_token_reads_and_actions_interleave_identically
+    source = <<~GRAMMAR
+      class CompatOrder
+      rule
+      program: program statement ';' { @log << :program } | statement ';' { @log << :first }
+      statement: ID equals ID { @log << :assign } | '(' statement ')' { @log << :group } | NUM { @log << :num }
+      equals: '=' { @log << :equals }
+      end
+      ---- inner
+      def parse_tokens(tokens)
+        @tokens = tokens
+        @log = []
+        do_parse
+        @log
+      end
+      def next_token
+        token = @tokens.shift
+        @log << [:read, token&.first]
+        token
+      end
+    GRAMMAR
+    compare_result(source, "CompatOrder", [[:ID, 1], ["=", nil], [:ID, 2], [";", nil], ["(", nil], [:NUM, 3],
+                                           [")", nil], [";", nil]])
+  end
+
+  def test_error_values_and_repeated_errors_match
+    source = <<~GRAMMAR
+      class CompatRepeatedErrors
+      token A B C X ';'
+      rule
+      list: list item | item | list ';' { @log << :empty }
+      item: A ';' { @log << [:a, val.dup] }
+          | error ';' { @log << [:error, val.dup] }
+          | B error C { @log << [:bracketed, val.dup] }
+      end
+      ---- inner
+      def parse_tokens(tokens)
+        @tokens = tokens.each_with_index.map { |token, index| [token, "\#{token}\#{index}"] }
+        @log = []
+        @log << [:result, do_parse.inspect]
+      end
+      def next_token = @tokens.shift
+      def on_error(_token, value, values) = @log << [:on_error, value, values.dup]
+    GRAMMAR
+    [[:X, ";"], [:X, :A, ";"], [:A, :X, :C, ";", :A, ";"], [:X, ";", :X, ";"], [:X, ";", :A, :X, ";"],
+     [:X, ";", :X, ";", :A, ";", :A, ";", :A, ";", :X, ";"], [:B, :X, :X, :C, :A, ";"], [:X, ";", :A]].each do |tokens|
+      compare_result(source, "CompatRepeatedErrors", tokens)
+    end
   end
 
   private

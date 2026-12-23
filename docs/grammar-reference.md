@@ -300,8 +300,13 @@ rule
 end
 ```
 
-Alternatives use `|`; a trailing semicolon is optional. `= TOKEN` overrides a production's precedence. The `error` terminal
-enables yacc-style recovery.
+Alternatives use `|`; a trailing semicolon is optional. `= TOKEN` overrides a production's precedence and may appear before
+or after the action. The `error` terminal enables yacc-style recovery; its semantic value is the value of the token that
+caused the error, or of the last token discarded before recovery succeeded. Its location stays that of the token that started
+recovery.
+
+In compatible mode an identifier followed by `:` starts a rule at any column. In extended mode an identifier indented further
+than the first rule name is a named reference instead.
 
 Extended grammars can write `%empty` as the sole RHS item to document an empty alternative. An implicit empty alternative stays
 compatible but produces `implicit_empty` under extended warning analysis.

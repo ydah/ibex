@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "ibex/runtime/table_format"
+require_relative "../lalr/eager_reductions"
 require_relative "cst_metadata"
 require_relative "generated_action_abi"
 require_relative "ruby_actions"
@@ -378,31 +379,15 @@ module Ibex
 
       # Reductions that are the sole non-error behavior of a state may run
       # before requesting another lexer token. This enables parser actions to
-      # select lexer_state without speculative lookahead.
+      # steer the lexer without speculative lookahead.
       # @rbs () -> String
       def eager_reductions_literal
-        return "{}" unless @grammar.lexer
-
-        entries = @automaton.states.filter_map do |state|
-          action = eager_lexer_feedback_reduction(state)
-          next unless action
-
-          "#{state.id} => [:reduce, #{action.fetch(:production)}].freeze"
+        entries = LALR::EagerReductions.select(@automaton).map do |state_id, action|
+          "#{state_id} => [:reduce, #{action.fetch(:production)}].freeze"
         end
+        return "{}" if entries.empty? && !@grammar.lexer
+
         "{ #{entries.join(', ')} }"
-      end
-
-      # @rbs (IR::AutomatonState state) -> IR::reduce_action?
-      def eager_lexer_feedback_reduction(state)
-        candidates = state.actions.values
-        candidates += [state.default_action] if state.default_action
-        actions = candidates.reject { |action| action[:type] == :error }.uniq
-        return unless actions.one?
-        return unless actions.first[:type] == :reduce
-
-        reduction = actions.first #: IR::reduce_action
-        production = @grammar.productions.fetch(reduction.fetch(:production))
-        reduction if production.action&.code&.match?(/\blexer_state\s*=/)
       end
 
       # @rbs (IR::Action? action) -> [String, String]

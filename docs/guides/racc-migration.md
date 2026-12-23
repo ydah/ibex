@@ -73,6 +73,11 @@ use while retaining application-owned instance variables. During parsing, the hi
 both refer to the live semantic-value stack for read compatibility. They are internal aliases: applications may inspect them
 while tokenizing but must not mutate, replace, or retain them across parser sessions.
 
+When a state has exactly one action and that action is a reduction, a compatible-mode parser reduces before it requests the
+next token, as racc does. A lexer that reads state set by semantic actions therefore observes the same order. In a grammar
+that uses `@$`, `@1`, or `result_loc`, empty productions still wait for the lookahead because it supplies their location.
+Extended-mode parsers without generated lexer states always read the lookahead first.
+
 An unqualified `ParseError` in a parser method or semantic action resolves through `Runtime::Parser`, so application actions can
 keep their existing explicit rejection path. Structured failures remain available as `Ibex::Runtime::ParseError`.
 
@@ -83,4 +88,16 @@ keep their existing explicit rejection path. Structured failures remain availabl
 - An undeclared invalid token was observed to enter racc's `error` production without `on_error`. Ibex intentionally reports the
   unknown lookahead through `on_error` first, then recovers if the callback returns. Declared invalid tokens match in the
   black-box recovery probe.
+- `expect` mismatches are warnings. racc's `error_on_expect_mismatch` option is not supported; run
+  `ibex --warnings=error` to fail on them.
+- A user-code marker cannot name an external file. `---- header = file.rb` is an error; move the code into the section.
+- In compatible mode, `name:value` with no surrounding spaces is reported as an extended-mode named reference. Put a space
+  after the colon when `name` starts a rule on the same line as the previous one.
+- When a state has several actions, Ibex reports a syntax error before running a default reduction, so `on_error` can see an
+  earlier value stack than under racc. Reductions that need no lookahead run first in both.
+- The end-of-input token is displayed as `$eof`; racc displays `$end`.
+- After `yyerror` in an action, racc was observed to discard one more stack entry than Ibex before it looks for an `error`
+  production.
+- In a grammar whose start symbol derives itself, racc counts the conflict between accepting and reducing. Ibex accepts and
+  does not report it.
 - `require "racc/parser"` replacement and previously generated racc parser table compatibility are out of scope.

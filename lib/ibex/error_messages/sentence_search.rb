@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../lalr/conflict_search_limits"
+require_relative "../lalr/eager_reductions"
 
 module Ibex
   module ErrorMessages
@@ -24,6 +25,7 @@ module Ibex
       # @rbs @candidates: Array[IR::GrammarSymbol]
       # @rbs @input_candidates: Array[IR::GrammarSymbol]
       # @rbs @explored: Integer
+      # @rbs @eager_reductions: Hash[Integer, IR::reduce_action]
 
       # @rbs (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
       def initialize(automaton, max_tokens: DEFAULT_MAX_TOKENS,
@@ -38,6 +40,7 @@ module Ibex
         @candidates = grammar_terminals
         @input_candidates = @candidates.reject { |symbol| symbol.id.zero? }
         @explored = 0
+        @eager_reductions = LALR::EagerReductions.select(automaton)
       end
 
       # @rbs () -> Hash[Integer, Witness]
@@ -154,7 +157,7 @@ module Ibex
 
           visited[states] = true
           state = @automaton.states.fetch(states.last)
-          action = state.actions[token_id] || state.default_action
+          action = @eager_reductions[state.id] || state.actions[token_id] || state.default_action
           return [:error, state.id] if action.nil? || action[:type] == :error
 
           case action[:type]

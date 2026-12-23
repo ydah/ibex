@@ -74,6 +74,15 @@ class CSTContractTest < Minitest::Test
     refute tables.key?(:cst_trivia)
   end
 
+  def test_repeated_errors_keep_every_source_token_in_order
+    parser_class = generate_recovery(cst: true)
+    parser_class.define_method(:on_error) { |*| nil }
+
+    (1..5).flat_map { |length| %w[i x ;].repeated_permutation(length).map(&:join) }.each do |source|
+      assert_equal source, parser_class.new.parse_with_syntax(source).syntax_root.to_source
+    end
+  end
+
   private
 
   def generate(cst:)

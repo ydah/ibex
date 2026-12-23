@@ -127,7 +127,7 @@ class ErrorMessagesTest < Minitest::Test
     update = Ibex::ErrorMessages.update(automaton, existing: existing)
     assert_equal ["E0041: state 999 -> 0"], update.moved
     assert_equal ["E0042: OLD"], update.unreachable
-    assert_equal ["E0043 state 2: TOKEN TOKEN"], update.uncovered
+    assert_equal ["E0043 state 1: TOKEN TOKEN"], update.uncovered
 
     document = Ibex::ErrorMessages.parse(update.source, file: "grammar.messages")
     assert_equal 2, document.version

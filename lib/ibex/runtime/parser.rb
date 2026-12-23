@@ -309,6 +309,7 @@ module Ibex
       # @rbs @lookahead_value: runtime_value
       # @rbs @lookahead_location: runtime_value
       # @rbs @recovery_shifts: Integer
+      # @rbs @recovery_location: runtime_value
       # @rbs @semantic_error: bool
       # @rbs @accept_requested: bool
       # @rbs @unknown_token_id: Integer?
@@ -1031,6 +1032,7 @@ module Ibex
         gotos = tables.fetch(:gotos)
         productions = tables.fetch(:productions)
         default_codes = tables.fetch(:compact_default_actions)
+        eager_reductions = tables.fetch(:eager_reductions, EMPTY_ROW)
         token_ids = tables.fetch(:tokens)
         dense_action_codes = actions.dense_codes
         action_column_count = actions.column_count
@@ -1055,7 +1057,10 @@ module Ibex
         reduce_base = Ibex::Tables::CompactActions::REDUCE_BASE
 
         while @runtime_fast_path
-          if @lookahead.equal?(NO_LOOKAHEAD)
+          state = states[-1]
+          unread = @lookahead.equal?(NO_LOOKAHEAD)
+          eager = unread ? eager_reductions[state] : nil #: [Symbol, Integer]?
+          if unread && !eager
             source = @source
 
             token = begin
@@ -1091,15 +1096,18 @@ module Ibex
               return
             end
           end
-          return if @unknown_token_id == @lookahead
+          if eager
+            code = reduce_base - eager[1]
+          else
+            return if @unknown_token_id == @lookahead
 
-          state = states[-1]
-          code = nil
-          # Tokens without any table action have ids past the last column.
-          code = dense_action_codes[(state * action_column_count) + @lookahead] if
-            @lookahead < action_column_count
-          code ||= default_codes[state]
-          return unless code
+            code = nil
+            # Tokens without any table action have ids past the last column.
+            code = dense_action_codes[(state * action_column_count) + @lookahead] if
+              @lookahead < action_column_count
+            code ||= default_codes[state]
+            return unless code
+          end
 
           if code == accept_code
             return COMPACT_ACCEPTED
@@ -1272,7 +1280,6 @@ module Ibex
       def compact_fast_driver_eligible?(tables)
         return false unless @runtime_fast_path && tables
         return false unless tables[:compact_fast_driver] == true
-        return false unless tables.fetch(:eager_reductions, EMPTY_ROW).empty?
         return false unless defined?(Ibex::Tables::Compact)
 
         tables.fetch(:actions).instance_of?(Ibex::Tables::CompactActions) &&
@@ -1310,6 +1317,7 @@ module Ibex
 
           repair_buffer = @repair_input_buffer
           next if repair_buffer && !repair_buffer.empty?
+          next if parser_tables.fetch(:eager_reductions, EMPTY_ROW)[@state_stack.last]
 
           return :need_more
         end
@@ -2330,9 +2338,32 @@ module Ibex
         @runtime_fast_path = false
         materialize_lookahead_token_display! unless @lookahead.equal?(NO_LOOKAHEAD)
         @semantic_error = false
-        return continue_recovery if @recovery_shifts.positive?
+        return resume_recovery if @recovery_shifts == RECOVERY_SHIFTS
+        return reenter_recovery if @recovery_shifts.positive?
 
         begin_recovery(report)
+      end
+
+      # No token was shifted since the synthetic `error`: discard the offending
+      # token and shift `error` again so its value is the last discarded one.
+      # @rbs () -> runtime_value
+      def resume_recovery
+        return CONTINUE_OUTCOME if @lookahead.equal?(NO_LOOKAHEAD)
+
+        outcome = continue_recovery
+        return outcome if outcome.first == :done || cst_enabled? || sync_recovery_configured?
+        return outcome if shift_error_token(@recovery_location)
+
+        emit_reject_event("no_recovery_state", runtime_current_token_data) if @runtime_observers
+        [:done, nil]
+      end
+
+      # A token was shifted since the last recovery, so the offending token may
+      # itself synchronize: keep it and recover without another report.
+      # @rbs () -> runtime_value
+      def reenter_recovery
+        consume_recovery_attempt!
+        fallback_recovery(recovery_context(true), nil, @runtime_observers && runtime_observer_snapshot)
       end
 
       # @rbs () -> runtime_value
@@ -2461,6 +2492,7 @@ module Ibex
         end
 
         @recovery_shifts = RECOVERY_SHIFTS
+        @recovery_location = context[:location]
         finish_recovery(
           context[:token_id], context[:token_display], context[:value], context[:location], context[:state],
           context[:value_stack], token_data, context[:reason], recovery_observers
@@ -2574,8 +2606,8 @@ module Ibex
         )
       end
 
-      # @rbs () -> bool
-      def shift_error_token
+      # @rbs (?runtime_value location) -> bool
+      def shift_error_token(location = @lookahead_location)
         popped = 0
         @green_parse_memo_valid = false
         loop do
@@ -2584,8 +2616,8 @@ module Ibex
             trace("recover: shift error -> state #{action.fetch(1)}") if @yydebug
             ensure_stack_capacity!
             @state_stack << action.fetch(1)
-            push_location(@lookahead_location)
-            @value_stack << nil
+            push_location(location)
+            @value_stack << @lookahead_value
             builder = @green_builder
             if builder
               builder.absorb_into_error(popped)

@@ -3,6 +3,7 @@
 require_relative "lalr/conflict"
 require_relative "lalr/on_error_reductions"
 require_relative "lalr/default_reductions"
+require_relative "lalr/eager_reductions"
 require_relative "lalr/build_metrics"
 require_relative "lalr/lr0_collection"
 require_relative "lalr/goto_follows"
