@@ -758,14 +758,14 @@ workloads:
     owner: ydah
     project: ibex
     repository_url: https://github.com/ydah/ibex
-    revision: 61eeb8b691a499e5f3fd2277c32e3e34eb7169c7
+    revision: c9b78c44045f82bebf652af49ded021885961b49
     source_binding:
       kind: repository
       id: ibex-frontend
     grammar:
       identity: Ibex production self-hosted grammar frontend
       path: lib/ibex/frontend/grammar.y
-      sha256: c615e4a180b21df377585a0804776a3f2af33c3753ef617f6798c9566848e403
+      sha256: b100c90852bffee9bf20ab245b88e69c85d545c7b141ab53072af97a116942d5
       storage: repository
       source_url: repository
     license:
@@ -784,10 +784,10 @@ workloads:
       method: ibex-normalized-lalr-v1
       productions:
         status: measured
-        value: 146
+        value: 145
       states:
         status: measured
-        value: 227
+        value: 228
       tokens:
         status: measured
         value: 60
