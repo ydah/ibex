@@ -44,6 +44,30 @@ class DefaultReductionsCodegenTest < Minitest::Test
     end
   end
 
+  def test_long_inputs_cross_the_compact_driver_call_boundary
+    source = <<~GRAMMAR
+      class LongInputParser
+      token A BAD ';'
+      rule
+      list: { result = 0 } | list A { result = val[0] + 1 } | list error ';' { @errors << val[1] }
+      end
+      ---- inner
+      attr_reader :errors
+      def parse_tokens(tokens) = (@errors = []; @tokens = tokens.each; do_parse)
+      def next_token = @tokens.next
+      def on_error(*) = nil
+    GRAMMAR
+    parsers = %i[plain compact].map { |table| generate_parser(source, "LongInputParser", table) }
+    [499, 500, 501, 1_700].product(parsers) do |length, parser_class|
+      tokens = Array.new(length) { |index| [:A, index] }
+      assert_equal length, parser_class.new.parse_tokens(tokens)
+
+      parser = parser_class.new
+      assert_equal length + 1, parser.parse_tokens([*tokens, %i[BAD bad], [";", nil], [:A, 0]])
+      assert_equal [:bad], parser.errors
+    end
+  end
+
   def test_plain_and_compact_parsers_reject_declared_tokens_without_table_actions
     source = <<~GRAMMAR
       class UnusedTokenParser

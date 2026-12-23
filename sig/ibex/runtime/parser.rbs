@@ -149,6 +149,11 @@ module Ibex
 
       COMPACT_ACCEPTED: Object
 
+      COMPACT_YIELD: Object
+
+      # Returning from the driver this often lets YJIT, which compiles at method entry, reach the loop.
+      COMPACT_TOKENS_PER_CALL: Integer
+
       EMPTY_ROW: Hash[Integer, runtime_value]
 
       EMPTY_LOCATION_NAMES: Hash[Symbol, Integer]
@@ -480,6 +485,9 @@ module Ibex
 
       # @rbs (runtime_value source, ?initial_state: Integer?) -> runtime_value
       def drive_parser: (runtime_value source, ?initial_state: Integer?) -> runtime_value
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
+      def run_compact_fast_parser: (Hash[Symbol, runtime_value] tables) -> runtime_value
 
       # Generated compact tables can keep the unobserved, location-free pull
       # loop on their frozen displacement arrays. Any extension boundary or

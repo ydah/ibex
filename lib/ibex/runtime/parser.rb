@@ -284,6 +284,9 @@ module Ibex
       REPAIR_PENDING_OUTCOME = [:repair_pending].freeze #: [:repair_pending]
       TERMINAL_OUTCOMES = %i[accepted done].freeze #: Array[Symbol]
       COMPACT_ACCEPTED = Object.new.freeze #: Object
+      COMPACT_YIELD = Object.new.freeze #: Object
+      # Returning from the driver this often lets YJIT, which compiles at method entry, reach the loop.
+      COMPACT_TOKENS_PER_CALL = 500 #: Integer
       empty_row = {} # @type var empty_row: Hash[Integer, runtime_value]
       empty_location_names = {} # @type var empty_location_names: Hash[Symbol, Integer]
       empty_locations = [] # @type var empty_locations: Array[runtime_value]
@@ -294,7 +297,8 @@ module Ibex
       EMPTY_LOCATIONS = empty_locations.freeze #: Array[runtime_value]
       EMPTY_GREEN_TRIVIA = empty_green_trivia.freeze #: Array[CST::GreenTrivia]
       private_constant :ERROR_ACTION, :SYNC_RECOVER_ACTION, :CONTINUE_OUTCOME, :REPAIR_PENDING_OUTCOME,
-                       :TERMINAL_OUTCOMES, :COMPACT_ACCEPTED, :FAST_PATH_HOOK_NAMES, :FAST_PATH_HOOK_REFERENCES,
+                       :TERMINAL_OUTCOMES, :COMPACT_ACCEPTED, :COMPACT_YIELD, :COMPACT_TOKENS_PER_CALL,
+                       :FAST_PATH_HOOK_NAMES, :FAST_PATH_HOOK_REFERENCES,
                        :FastPathMutationTracker, :FastPathClassMutationTracker
 
       # @rbs @yydebug: bool
@@ -514,7 +518,7 @@ module Ibex
       # acceptance, or `[:rejected, result]` after recovery terminates.
       # @rbs (runtime_value token, ?runtime_value value, ?runtime_value location) -> runtime_value
       def push(token, value = nil, location = nil)
-        raise ParseError, "(input):1:1: push requires a token; call finish for EOF" if token.nil? || token == false
+        raise ParseError, "(input):1:1: push requires a token; call finish for EOF" unless token
 
         run_push_driver do
           start_push_session
@@ -668,7 +672,7 @@ module Ibex
       def token_to_str(token_id)
         return @unknown_token_name || token_id.to_s if token_id == @unknown_token_id
 
-        parser_tables.fetch(:token_names).fetch(token_id, token_id.to_s)
+        parser_tables.fetch(:token_names).fetch(token_id) { token_id.to_s }
       end
 
       # Enter error recovery from a semantic action without calling `on_error`.
@@ -999,7 +1003,7 @@ module Ibex
           prepare_parse(source, initial_state: initial_state)
           tables = @runtime_parser_tables
           if tables && compact_fast_driver_eligible?(tables)
-            fast_outcome = drive_compact_fast_parser(tables)
+            fast_outcome = run_compact_fast_parser(tables)
             return @value_stack.last if fast_outcome.equal?(COMPACT_ACCEPTED)
             return fast_outcome.fetch(1) if fast_outcome.is_a?(Array) &&
                                             TERMINAL_OUTCOMES.include?(fast_outcome[0])
@@ -1016,6 +1020,13 @@ module Ibex
           @runtime_fast_path = false
           release_driver
         end
+      end
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
+      def run_compact_fast_parser(tables)
+        outcome = drive_compact_fast_parser(tables)
+        outcome = drive_compact_fast_parser(tables) while outcome.equal?(COMPACT_YIELD)
+        outcome
       end
 
       # Generated compact tables can keep the unobserved, location-free pull
@@ -1056,11 +1067,15 @@ module Ibex
         shift_base = Ibex::Tables::CompactActions::SHIFT_BASE
         reduce_base = Ibex::Tables::CompactActions::REDUCE_BASE
 
+        remaining_tokens = COMPACT_TOKENS_PER_CALL
         while @runtime_fast_path
           state = states[-1]
           unread = @lookahead.equal?(NO_LOOKAHEAD)
           eager = unread ? eager_reductions[state] : nil #: [Symbol, Integer]?
           if unread && !eager
+            return COMPACT_YIELD if remaining_tokens == 0
+
+            remaining_tokens -= 1
             source = @source
 
             token = begin
@@ -1071,15 +1086,9 @@ module Ibex
             @runtime_fast_path = false if
               @yydebug || @runtime_observers || @repair_policy || @location_stack ||
               @semantic_error || @accept_requested
-            if token.nil? || token == false
-              @lookahead = EOF_TOKEN
-              @lookahead_value = nil
-              @lookahead_location = nil
-            else
+            if token
               external_token, @lookahead_value, @lookahead_location = token
-              if external_token.nil? || external_token == false
-                @lookahead = EOF_TOKEN
-              else
+              if external_token
                 token_id = token_ids[external_token]
                 if token_id
                   @lookahead = token_id
@@ -1088,7 +1097,13 @@ module Ibex
                   @unknown_token_id = -external_token.object_id.abs
                   @lookahead = @unknown_token_id
                 end
+              else
+                @lookahead = EOF_TOKEN
               end
+            else
+              @lookahead = EOF_TOKEN
+              @lookahead_value = nil
+              @lookahead_location = nil
             end
             @runtime_fast_path = false unless nil.equal?(@lookahead_location)
             unless @runtime_fast_path
@@ -1206,12 +1221,7 @@ module Ibex
             end
 
             if semantic_action
-              previous_locations = @semantic_locations
-              previous_names = @semantic_location_names
-              previous_result_location = @semantic_result_location
               @semantic_locations = EMPTY_LOCATIONS
-              @semantic_location_names = EMPTY_LOCATION_NAMES
-              @semantic_result_location = nil
               begin
                 result = if positional_action
                            case length
@@ -1225,9 +1235,7 @@ module Ibex
                            __send__(semantic_action, reduction_values)
                          end
               ensure
-                @semantic_locations = previous_locations
-                @semantic_location_names = previous_names
-                @semantic_result_location = previous_result_location
+                @semantic_locations = nil
               end
               @runtime_fast_path = false if
                 @yydebug || @runtime_observers || @repair_policy || @location_stack ||
@@ -1735,7 +1743,7 @@ module Ibex
         pre_state = @state_stack.last if event_observers
         values = @value_stack.last(length)
         locations = pop_reduction_locations(length)
-        hook_values = values.dup
+        hook_values = production[:positional_action] == true ? values : values.dup
         # Array#last above preserves the native negative-length exception before either stack mutates.
         if length.is_a?(Integer) && !length.negative? &&
            length <= @value_stack.length && length < @state_stack.length
@@ -1764,7 +1772,7 @@ module Ibex
           event_observers, production_id, production, length, pre_state, post_state, next_state, result, location
         )
         on_reduce(production_id, hook_values, result)
-        on_reduce_location(production_id, hook_values, result, locations.dup, location)
+        on_reduce_location(production_id, hook_values, result, locations, location)
         emit_runtime_event(:reduce, event_data, observers: event_observers) if event_data
         return accept_reduction(result) if @accept_requested
         return recover(report: false) if @semantic_error
@@ -2841,17 +2849,13 @@ module Ibex
           return
         end
 
-        if token.nil? || token == false
+        if token
+          external_token, @lookahead_value, @lookahead_location = token
+          @lookahead = external_token ? internal_token_id(external_token) : EOF_TOKEN
+        else
           @lookahead = EOF_TOKEN
           @lookahead_value = nil
           @lookahead_location = nil
-        else
-          external_token, @lookahead_value, @lookahead_location = token
-          @lookahead = if external_token.nil? || external_token == false
-                         EOF_TOKEN
-                       else
-                         internal_token_id(external_token)
-                       end
         end
         @runtime_fast_path = false unless nil.equal?(@lookahead_location)
         materialize_compatible_lookahead
