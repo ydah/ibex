@@ -13,6 +13,10 @@ module Ibex
     #   type candidate = { category: String, description: String, source: String?, algorithm: Symbol }
 
     SCHEMA_VERSION = 3 #: Integer
+    DIFF_CONTEXT_LINES = 3 #: Integer
+    EXPECT = /^[ \t]*\Kexpect\s+\d+[ \t]*$/ #: Regexp
+    EXPECT_RR = /^[ \t]*\K%expect-rr\s+\d+[ \t]*$/ #: Regexp
+    private_constant :DIFF_CONTEXT_LINES, :EXPECT, :EXPECT_RR
     CATEGORIES = %w[
       precedence_declaration precedence_override algorithm_change
       mechanical_rewrite
@@ -49,6 +53,8 @@ module Ibex
         raise ArgumentError, "#{name} must be positive" unless value.positive?
       end
 
+      # The CLI passes bytes, which JSON reports cannot hold.
+      source = source.dup.force_encoding(Encoding::UTF_8) if source.encoding == Encoding::BINARY
       @source = source
       if source.match?(/^# #{Regexp.escape(BisonImport::STRUCTURAL_STATUS_MARKER)}: incomplete$/)
         raise Ibex::Error,
@@ -484,7 +490,7 @@ module Ibex
 
     # @rbs (String source, String insertion) -> String
     def insert_before_rule_in(source, insertion)
-      match = source.match(/^rule\b/)
+      match = source.match(/^[ \t]*rule\b/)
       raise Ibex::Error, "(fix):1:1: source has no rule section" unless match
 
       offset = match.begin(0)
@@ -507,7 +513,7 @@ module Ibex
 
     # @rbs (String directive) -> String
     def replace_or_insert_expectation(directive)
-      pattern = directive.start_with?("%expect-rr") ? /^%expect-rr\s+\d+\s*$/ : /^expect\s+\d+\s*$/
+      pattern = directive.start_with?("%expect-rr") ? EXPECT_RR : EXPECT
       source = @source #: String
       return source.sub(pattern, directive.chomp) if source.match?(pattern)
 
@@ -520,11 +526,11 @@ module Ibex
       if conflict.fetch(:type).to_sym == :reduce_reduce
         current = automaton.conflict_summary.fetch(:rr)
         directive = "%expect-rr #{[current - 1, 0].max}"
-        pattern = /^%expect-rr\s+\d+\s*$/
+        pattern = EXPECT_RR
       else
         current = automaton.conflict_summary.fetch(:sr)
         directive = "expect #{[current - 1, 0].max}"
-        pattern = /^expect\s+\d+\s*$/
+        pattern = EXPECT
       end
       return source.sub(pattern, directive) if source.match?(pattern)
 
@@ -533,14 +539,33 @@ module Ibex
 
     # @rbs (String before, String after) -> String
     def unified_diff(before, after)
-      before_lines = before.lines
-      after_lines = after.lines
+      before_lines = before.lines.map { |line| line.delete_suffix("\n") }
+      after_lines = after.lines.map { |line| line.delete_suffix("\n") }
+      prefix = common_prefix_length(before_lines, after_lines)
+      removed = before_lines.drop(prefix)
+      added = after_lines.drop(prefix)
+      suffix = common_prefix_length(removed.reverse, added.reverse)
+      "--- #{@file}\n+++ #{@file}\n" + diff_hunk(
+        before_lines.take(prefix).last(DIFF_CONTEXT_LINES), removed.take(removed.length - suffix),
+        added.take(added.length - suffix), removed.last(suffix).take(DIFF_CONTEXT_LINES),
+        start: prefix - [prefix, DIFF_CONTEXT_LINES].min + 1
+      )
+    end
+
+    # @rbs (Array[String] leading, Array[String] removed, Array[String] added, Array[String] trailing,
+    #   start: Integer) -> String
+    def diff_hunk(leading, removed, added, trailing, start:)
+      context = leading.length + trailing.length
       [
-        "--- #{@file}", "+++ #{@file}",
-        "@@ -1,#{before_lines.length} +1,#{after_lines.length} @@",
-        *before_lines.map { |line| "-#{line.delete_suffix("\n")}" },
-        *after_lines.map { |line| "+#{line.delete_suffix("\n")}" }
+        "@@ -#{start},#{removed.length + context} +#{start},#{added.length + context} @@",
+        *leading.map { |line| " #{line}" }, *removed.map { |line| "-#{line}" },
+        *added.map { |line| "+#{line}" }, *trailing.map { |line| " #{line}" }
       ].join("\n") << "\n"
+    end
+
+    # @rbs (Array[String] left, Array[String] right) -> Integer
+    def common_prefix_length(left, right)
+      left.zip(right).take_while { |before, after| before == after }.length
     end
 
     # @rbs () -> Hash[Symbol, Integer]

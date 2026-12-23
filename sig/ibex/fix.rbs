@@ -8,6 +8,12 @@ module Ibex
 
     SCHEMA_VERSION: Integer
 
+    DIFF_CONTEXT_LINES: Integer
+
+    EXPECT: Regexp
+
+    EXPECT_RR: Regexp
+
     CATEGORIES: Array[String]
 
     ADVICE_CATEGORIES: Array[String]
@@ -131,6 +137,13 @@ module Ibex
 
     # @rbs (String before, String after) -> String
     def unified_diff: (String before, String after) -> String
+
+    # @rbs (Array[String] leading, Array[String] removed, Array[String] added, Array[String] trailing,
+    #   start: Integer) -> String
+    def diff_hunk: (Array[String] leading, Array[String] removed, Array[String] added, Array[String] trailing, start: Integer) -> String
+
+    # @rbs (Array[String] left, Array[String] right) -> Integer
+    def common_prefix_length: (Array[String] left, Array[String] right) -> Integer
 
     # @rbs () -> Hash[Symbol, Integer]
     def bounds: () -> Hash[Symbol, Integer]

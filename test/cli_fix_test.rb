@@ -45,6 +45,19 @@ class CLIFixTest < Minitest::Test
     end
   end
 
+  def test_fix_reports_and_applies_repairs_to_non_ascii_grammars
+    Dir.mktmpdir("ibex-fix-utf8") do |directory|
+      path = File.join(directory, "grammar.y")
+      File.write(path, SOURCE.sub("start: expr", "# 式\n  start: expr").gsub("PLUS", '"足す"'), encoding: "UTF-8")
+      output = StringIO.new
+
+      assert_equal 0, invoke(["fix", "--apply", *bounded_options, path], output: output)
+
+      assert_includes JSON.parse(output.string).dig("proposals", 0, "unified_diff"), '+  right "足す"'
+      assert_includes File.read(path, encoding: "UTF-8"), 'right "足す"'
+    end
+  end
+
   def test_fix_apply_uses_transactional_source_replacement
     with_grammar do |path|
       output = StringIO.new

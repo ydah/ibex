@@ -63,6 +63,45 @@ class FixTest < Minitest::Test
     end
   end
 
+  def test_indented_declarations_are_repaired_in_place
+    source = <<~GRAMMAR
+      class Ambiguous
+        pragma extended
+        expect 1
+
+        rule
+          start: expr
+          expr: expr PLUS expr
+              | NUM
+      end
+      # one
+      # two
+      # three
+      # four
+    GRAMMAR
+    grammar, automaton = build(source)
+
+    proposal = new_fixer(grammar, automaton, source: source).run.fetch(:proposals).fetch(0)
+
+    assert_equal <<~DIFF, proposal.fetch(:unified_diff)
+      --- ambiguous.y
+      +++ ambiguous.y
+      @@ -1,7 +1,10 @@
+       class Ambiguous
+         pragma extended
+      -  expect 1
+      -
+      +  expect 0
+      +
+      +preclow
+      +  right PLUS
+      +prechigh
+         rule
+           start: expr
+           expr: expr PLUS expr
+    DIFF
+  end
+
   def test_candidate_enumeration_budget_is_distinct
     grammar, automaton = build(SOURCE)
 

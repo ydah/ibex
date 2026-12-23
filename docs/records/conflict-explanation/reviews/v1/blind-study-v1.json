@@ -1,7 +1,7 @@
 {
   "ibex_conflict_explanation_blind_review": "h004",
   "schema_version": 1,
-  "source_study_sha256": "20dd85da90aaf1fde8ec7ed3da4ca5c925287712b4878b172d60a3456362bd3e",
+  "source_study_sha256": "85a48cfac760d661e3c6e72e2c490a7718e5f18c7d57ef7d955edc3df4d428a5",
   "protocol": {
     "phase": "blind",
     "required_tasks": [
@@ -397,7 +397,7 @@
                 "category": "precedence_declaration",
                 "description": "declare right precedence for PLUS",
                 "applyable": true,
-                "unified_diff": "--- blind/H004-BLIND-01.y\n+++ blind/H004-BLIND-01.y\n@@ -1,9 +1,12 @@\n-class H004Expression\n-pragma extended\n-token NUM PLUS\n-expect 1\n-rule\n-start: expression\n-expression: expression PLUS expression\n-          | NUM\n-end\n+class H004Expression\n+pragma extended\n+token NUM PLUS\n+expect 0\n+preclow\n+  right PLUS\n+prechigh\n+rule\n+start: expression\n+expression: expression PLUS expression\n+          | NUM\n+end\n",
+                "unified_diff": "--- blind/H004-BLIND-01.y\n+++ blind/H004-BLIND-01.y\n@@ -1,7 +1,10 @@\n class H004Expression\n pragma extended\n token NUM PLUS\n-expect 1\n+expect 0\n+preclow\n+  right PLUS\n+prechigh\n rule\n start: expression\n expression: expression PLUS expression\n",
                 "verification": {
                   "equivalence_result": "no_difference_within_bounds",
                   "tree_result": "no_difference_within_bounds",
@@ -479,7 +479,7 @@
                 "description": "prefer expression during error recovery",
                 "statement": "Advice does not eliminate the selected conflict and is not a verified repair.",
                 "source_change": true,
-                "unified_diff": "--- blind/H004-BLIND-01.y\n+++ blind/H004-BLIND-01.y\n@@ -1,9 +1,10 @@\n-class H004Expression\n-pragma extended\n-token NUM PLUS\n-expect 1\n-rule\n-start: expression\n-expression: expression PLUS expression\n-          | NUM\n-end\n+class H004Expression\n+pragma extended\n+token NUM PLUS\n+expect 1\n+%on_error_reduce expression\n+rule\n+start: expression\n+expression: expression PLUS expression\n+          | NUM\n+end\n"
+                "unified_diff": "--- blind/H004-BLIND-01.y\n+++ blind/H004-BLIND-01.y\n@@ -2,6 +2,7 @@\n pragma extended\n token NUM PLUS\n expect 1\n+%on_error_reduce expression\n rule\n start: expression\n expression: expression PLUS expression\n"
               }
             ]
           }
@@ -1039,7 +1039,7 @@
                 "description": "prefer statement during error recovery",
                 "statement": "Advice does not eliminate the selected conflict and is not a verified repair.",
                 "source_change": true,
-                "unified_diff": "--- blind/H004-BLIND-02.y\n+++ blind/H004-BLIND-02.y\n@@ -1,10 +1,11 @@\n-class H004DanglingElse\n-pragma extended\n-token IF THEN ELSE ID\n-expect 1\n-rule\n-statement: IF expression THEN statement\n-         | IF expression THEN statement ELSE statement\n-         | ID\n-expression: ID\n-end\n+class H004DanglingElse\n+pragma extended\n+token IF THEN ELSE ID\n+expect 1\n+%on_error_reduce statement\n+rule\n+statement: IF expression THEN statement\n+         | IF expression THEN statement ELSE statement\n+         | ID\n+expression: ID\n+end\n"
+                "unified_diff": "--- blind/H004-BLIND-02.y\n+++ blind/H004-BLIND-02.y\n@@ -2,6 +2,7 @@\n pragma extended\n token IF THEN ELSE ID\n expect 1\n+%on_error_reduce statement\n rule\n statement: IF expression THEN statement\n          | IF expression THEN statement ELSE statement\n"
               }
             ]
           }
@@ -1255,7 +1255,7 @@
                 "description": "prefer left during error recovery",
                 "statement": "Advice does not eliminate the selected conflict and is not a verified repair.",
                 "source_change": true,
-                "unified_diff": "--- blind/H004-BLIND-03.y\n+++ blind/H004-BLIND-03.y\n@@ -1,10 +1,11 @@\n-class H004ReduceReduce\n-pragma extended\n-token WORD\n-%expect-rr 1\n-rule\n-start: left\n-     | right\n-left: WORD\n-right: WORD\n-end\n+class H004ReduceReduce\n+pragma extended\n+token WORD\n+%expect-rr 1\n+%on_error_reduce left\n+rule\n+start: left\n+     | right\n+left: WORD\n+right: WORD\n+end\n"
+                "unified_diff": "--- blind/H004-BLIND-03.y\n+++ blind/H004-BLIND-03.y\n@@ -2,6 +2,7 @@\n pragma extended\n token WORD\n %expect-rr 1\n+%on_error_reduce left\n rule\n start: left\n      | right\n"
               }
             ]
           }
@@ -1458,7 +1458,7 @@
                 "description": "prefer first during error recovery",
                 "statement": "Advice does not eliminate the selected conflict and is not a verified repair.",
                 "source_change": true,
-                "unified_diff": "--- blind/H004-BLIND-04.y\n+++ blind/H004-BLIND-04.y\n@@ -1,11 +1,12 @@\n-class H004LALRMerge\n-pragma extended\n-%expect-rr 2\n-rule\n-start: 'a' first 'd'\n-     | 'b' second 'd'\n-     | 'a' second 'e'\n-     | 'b' first 'e'\n-first: 'c'\n-second: 'c'\n-end\n+class H004LALRMerge\n+pragma extended\n+%expect-rr 2\n+%on_error_reduce first\n+rule\n+start: 'a' first 'd'\n+     | 'b' second 'd'\n+     | 'a' second 'e'\n+     | 'b' first 'e'\n+first: 'c'\n+second: 'c'\n+end\n"
+                "unified_diff": "--- blind/H004-BLIND-04.y\n+++ blind/H004-BLIND-04.y\n@@ -1,6 +1,7 @@\n class H004LALRMerge\n pragma extended\n %expect-rr 2\n+%on_error_reduce first\n rule\n start: 'a' first 'd'\n      | 'b' second 'd'\n"
               }
             ]
           }
@@ -1638,7 +1638,7 @@
                 "description": "prefer first during error recovery",
                 "statement": "Advice does not eliminate the selected conflict and is not a verified repair.",
                 "source_change": true,
-                "unified_diff": "--- blind/H004-BLIND-04.y\n+++ blind/H004-BLIND-04.y\n@@ -1,11 +1,12 @@\n-class H004LALRMerge\n-pragma extended\n-%expect-rr 2\n-rule\n-start: 'a' first 'd'\n-     | 'b' second 'd'\n-     | 'a' second 'e'\n-     | 'b' first 'e'\n-first: 'c'\n-second: 'c'\n-end\n+class H004LALRMerge\n+pragma extended\n+%expect-rr 2\n+%on_error_reduce first\n+rule\n+start: 'a' first 'd'\n+     | 'b' second 'd'\n+     | 'a' second 'e'\n+     | 'b' first 'e'\n+first: 'c'\n+second: 'c'\n+end\n"
+                "unified_diff": "--- blind/H004-BLIND-04.y\n+++ blind/H004-BLIND-04.y\n@@ -1,6 +1,7 @@\n class H004LALRMerge\n pragma extended\n %expect-rr 2\n+%on_error_reduce first\n rule\n start: 'a' first 'd'\n      | 'b' second 'd'\n"
               }
             ]
           }
