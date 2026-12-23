@@ -2,6 +2,7 @@
 
 require_relative "../test_helper"
 require "json_schemer"
+require "ibex/runtime/cst"
 
 class CSTSerializeTest < Minitest::Test
   FIXTURE_ROOT = File.expand_path("../fixtures/cst", __dir__)
