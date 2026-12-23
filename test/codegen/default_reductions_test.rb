@@ -44,6 +44,29 @@ class DefaultReductionsCodegenTest < Minitest::Test
     end
   end
 
+  def test_plain_and_compact_parsers_reject_declared_tokens_without_table_actions
+    source = <<~GRAMMAR
+      class UnusedTokenParser
+      token A ';' UNUSED
+      rule
+      start: ';' tail | start A
+      tail: { result = 1 } | A ';'
+      end
+      ---- inner
+      def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+      def next_token = @tokens.shift
+    GRAMMAR
+    %i[plain compact].each do |table|
+      parser_class = generate_parser(source, "UnusedTokenParser", table)
+
+      [[], [";"], [";", :A], [";", :A, ";"]].each do |prefix|
+        tokens = [*prefix, :UNUSED].map { |token| [token, token] }
+        error = assert_raises(Ibex::ParseError) { parser_class.new.parse_tokens(tokens) }
+        assert_includes error.message, "unexpected UNUSED"
+      end
+    end
+  end
+
   private
 
   def generate_parser(source, class_name, table)

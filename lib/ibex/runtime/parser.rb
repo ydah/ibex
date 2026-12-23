@@ -1094,8 +1094,11 @@ module Ibex
           return if @unknown_token_id == @lookahead
 
           state = states[-1]
-          code = dense_action_codes[(state * action_column_count) + @lookahead] ||
-                 default_codes[state]
+          code = nil
+          # Tokens without any table action have ids past the last column.
+          code = dense_action_codes[(state * action_column_count) + @lookahead] if
+            @lookahead < action_column_count
+          code ||= default_codes[state]
           return unless code
 
           if code == accept_code
