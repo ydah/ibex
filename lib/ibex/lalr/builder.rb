@@ -240,21 +240,21 @@ module Ibex
       # @rbs () -> [Array[item_set], transitions]
       def canonical_collection
         states = @start_names.map do |name|
-          seed = Set[canonical_item(augmented_production(name), 0, 0)] #: item_set
+          # canonical_item returns one object per item, so sets of items can compare identity.
+          seed = Set[canonical_item(augmented_production(name), 0, 0)].compare_by_identity #: item_set
           closure(seed)
         end
         transitions = [] #: transitions
+        # The kernel determines the closure, so a known kernel needs no new one.
         indexes = {} #: Hash[Array[Integer], Integer]
-        states.each_with_index { |items, index| indexes[item_key(items)] = index }
         cursor = 0
         while cursor < states.length
           transitions[cursor] = {}
           kernels = shifted_kernels(states[cursor])
           kernels.keys.sort.each do |symbol_id|
-            target = closure(kernels.fetch(symbol_id))
-            key = item_key(target)
-            target_id = indexes[key] ||= begin
-              states << target
+            kernel = kernels.fetch(symbol_id)
+            target_id = indexes[item_key(kernel)] ||= begin
+              states << closure(kernel)
               states.length - 1
             end
             transitions[cursor][symbol_id] = target_id
@@ -344,7 +344,7 @@ module Ibex
             item = [production_id, shifted_dot, lookahead].freeze #: lr_item
             item_cache[lookahead] = item
           end
-          (kernels[symbol_id] ||= Set.new) << item
+          (kernels[symbol_id] ||= Set.new.compare_by_identity) << item
         end
         kernels
       end
