@@ -17,8 +17,11 @@ module Ibex
         # @rbs @rule_seen: bool?
         # @rbs @node_annotation: bool?
 
-        # @rbs () -> void
-        def initialize
+        # @rbs @extended: bool
+
+        # @rbs (?extended: bool) -> void
+        def initialize(extended: true)
+          @extended = extended
           @state = :rules_lhs
           @section = :rules
           @delimiters = DelimiterTracker.new
@@ -94,7 +97,7 @@ module Ibex
 
           following = remaining.first
           return :IDENTIFIER unless following
-          return start_rule(token) if rule_boundary?(token, following) ||
+          return start_rule(token) if rule_boundary?(token, remaining) ||
                                       parameterized_rule_boundary?(token, remaining)
           return separated_terminal(token) if separated_list_call?(token, following)
           return :PARAMETERIZED_REFERENCE if parameterized_call?(token, following)
@@ -120,12 +123,14 @@ module Ibex
           last_external == ":" && %i[IDENTIFIER LITERAL].include?(previous_external)
         end
 
-        # @rbs (Token token, Token following) -> bool
-        def rule_boundary?(token, following)
+        # @rbs (Token token, Array[Token] remaining) -> bool
+        def rule_boundary?(token, remaining)
           lhs_column = @lhs_column
-          return false unless lhs_column
+          colon = remaining.first
+          return false unless lhs_column && @delimiters.empty? && colon&.type == :":"
+          return true if token.location.column <= lhs_column
 
-          @delimiters.empty? && following.type == :":" && token.location.column <= lhs_column
+          !@extended && !RuleBoundary.named_reference?(token, colon, remaining[1])
         end
 
         # @rbs (Token token, Array[Token] remaining) -> bool
@@ -133,7 +138,7 @@ module Ibex
           lhs_column = @lhs_column
           opening = remaining.first
           return false unless lhs_column && @delimiters.empty? && token.location.column <= lhs_column
-          return false unless opening&.type == :"(" && adjacent?(token, opening)
+          return false unless opening&.type == :"(" && RuleBoundary.adjacent?(token, opening)
 
           parameter_definition_tail?(remaining.drop(1))
         end
@@ -174,17 +179,7 @@ module Ibex
 
         # @rbs (Token token, Token following) -> bool
         def parameterized_call?(token, following)
-          following.type == :"(" && adjacent?(token, following)
-        end
-
-        # @rbs (Token left, Token right) -> bool
-        def adjacent?(left, right)
-          left_span = left.span
-          right_span = right.span
-          return left_span.end_byte == right_span.start_byte if left_span && right_span
-
-          left.location.line == right.location.line &&
-            left.location.column + string_value(left).length == right.location.column
+          following.type == :"(" && RuleBoundary.adjacent?(token, following)
         end
 
         # @rbs (Token token) -> external_token

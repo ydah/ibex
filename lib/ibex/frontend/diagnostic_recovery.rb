@@ -192,7 +192,19 @@ module Ibex
         following = @tokens[index + 1]
         return false unless token&.type == :identifier && following&.type == :":"
 
-        lhs_column.nil? || token.location.column <= lhs_column
+        return true if lhs_column.nil? || token.location.column <= lhs_column
+
+        !extended? && !RuleBoundary.named_reference?(token, following, @tokens[index + 2])
+      end
+
+      # @rbs () -> bool
+      def extended?
+        return true if @mode == :extended
+
+        @tokens.each_with_index.any? do |token, index|
+          token.type == :identifier && token.value == "pragma" &&
+            %w[extended cst].include?(@tokens[index + 1]&.value)
+        end
       end
 
       # @rbs (Integer failure, Integer start, Integer finish) -> Range[Integer]?

@@ -115,7 +115,7 @@ module Ibex
 
       # @rbs () -> void
       def enter_rules
-        @rules = RuleState.new
+        @rules = RuleState.new(extended: @declarations.extended_features?)
         @classifier = @rules
       end
     end

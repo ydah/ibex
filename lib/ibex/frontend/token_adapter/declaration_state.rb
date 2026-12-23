@@ -94,6 +94,11 @@ module Ibex
           @pragmas.key?("cst")
         end
 
+        # @rbs () -> bool
+        def extended_features?
+          @extended_mode || extended_pragma? || cst_pragma?
+        end
+
         # @rbs () -> Location?
         def extended_pragma_location
           @pragmas["extended"]
@@ -239,11 +244,6 @@ module Ibex
           return false if %w[display type param printer].include?(value) && !extended_features?
 
           DECLARATIONS.key?(value) || %w[prechigh preclow].include?(value)
-        end
-
-        # @rbs () -> bool
-        def extended_features?
-          @extended_mode || extended_pragma? || cst_pragma?
         end
 
         # @rbs (Token token) -> external_token

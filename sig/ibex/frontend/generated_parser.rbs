@@ -231,23 +231,23 @@ module Ibex
 
       private def _ibex_action_101: (untyped v0, untyped v1, untyped v2) -> untyped
 
-      private def _ibex_action_102: (untyped v0, untyped v1, untyped v2) -> untyped
+      private def _ibex_action_102: (untyped v0, untyped v1) -> untyped
 
-      private def _ibex_action_103: () -> untyped
+      private def _ibex_action_103: (untyped val) -> untyped
 
-      private def _ibex_action_104: (untyped val) -> untyped
+      private def _ibex_action_104: () -> untyped
 
-      private def _ibex_action_105: () -> untyped
+      private def _ibex_action_105: (untyped val) -> untyped
 
-      private def _ibex_action_106: (untyped v0) -> untyped
+      private def _ibex_action_106: () -> untyped
 
-      private def _ibex_action_107: () -> untyped
+      private def _ibex_action_107: (untyped v0) -> untyped
 
-      private def _ibex_action_108: (untyped v0, untyped v1) -> untyped
+      private def _ibex_action_108: () -> untyped
 
-      private def _ibex_action_109: () -> untyped
+      private def _ibex_action_109: (untyped v0, untyped v1) -> untyped
 
-      private def _ibex_action_110: (untyped v0, untyped v1) -> untyped
+      private def _ibex_action_110: (untyped v0) -> untyped
 
       private def _ibex_action_111: (untyped v0) -> untyped
 
@@ -259,19 +259,19 @@ module Ibex
 
       private def _ibex_action_115: (untyped v0) -> untyped
 
-      private def _ibex_action_116: (untyped v0) -> untyped
+      private def _ibex_action_116: (untyped v0, untyped v1, untyped v2) -> untyped
 
-      private def _ibex_action_117: (untyped v0, untyped v1, untyped v2) -> untyped
+      private def _ibex_action_117: (untyped val) -> untyped
 
-      private def _ibex_action_118: (untyped val) -> untyped
+      private def _ibex_action_118: () -> untyped
 
-      private def _ibex_action_119: () -> untyped
+      private def _ibex_action_119: (untyped v0) -> untyped
 
       private def _ibex_action_120: (untyped v0) -> untyped
 
-      private def _ibex_action_121: (untyped v0) -> untyped
+      private def _ibex_action_121: (untyped v0, untyped v1, untyped v2) -> untyped
 
-      private def _ibex_action_122: (untyped v0, untyped v1, untyped v2) -> untyped
+      private def _ibex_action_122: (untyped v0) -> untyped
 
       private def _ibex_action_123: (untyped v0) -> untyped
 
@@ -279,29 +279,29 @@ module Ibex
 
       private def _ibex_action_125: (untyped v0) -> untyped
 
-      private def _ibex_action_126: (untyped v0) -> untyped
+      private def _ibex_action_126: () -> untyped
 
-      private def _ibex_action_127: () -> untyped
+      private def _ibex_action_127: (untyped v0, untyped v1) -> untyped
 
-      private def _ibex_action_128: (untyped v0, untyped v1) -> untyped
+      private def _ibex_action_128: () -> untyped
 
-      private def _ibex_action_129: () -> untyped
+      private def _ibex_action_129: (untyped v0, untyped v1) -> untyped
 
       private def _ibex_action_130: (untyped v0, untyped v1) -> untyped
 
       private def _ibex_action_131: (untyped v0, untyped v1) -> untyped
 
-      private def _ibex_action_132: (untyped v0, untyped v1) -> untyped
+      private def _ibex_action_132: (untyped v0, untyped v1, untyped v2, untyped v3) -> untyped
 
-      private def _ibex_action_133: (untyped v0, untyped v1, untyped v2, untyped v3) -> untyped
+      private def _ibex_action_133: (untyped v0) -> untyped
 
-      private def _ibex_action_134: (untyped v0) -> untyped
+      private def _ibex_action_134: (untyped v0, untyped v1, untyped v2) -> untyped
 
-      private def _ibex_action_135: (untyped v0, untyped v1, untyped v2) -> untyped
+      private def _ibex_action_135: () -> untyped
 
-      private def _ibex_action_136: () -> untyped
+      private def _ibex_action_136: (untyped v0, untyped v1) -> untyped
 
-      private def _ibex_action_137: (untyped v0, untyped v1) -> untyped
+      private def _ibex_action_137: (untyped v0) -> untyped
 
       private def _ibex_action_138: (untyped v0) -> untyped
 
@@ -309,15 +309,13 @@ module Ibex
 
       private def _ibex_action_140: (untyped v0) -> untyped
 
-      private def _ibex_action_141: (untyped v0) -> untyped
+      private def _ibex_action_141: (untyped val) -> untyped
 
       private def _ibex_action_142: (untyped val) -> untyped
 
-      private def _ibex_action_143: (untyped val) -> untyped
+      private def _ibex_action_143: () -> untyped
 
-      private def _ibex_action_144: () -> untyped
-
-      private def _ibex_action_145: (untyped v0, untyped v1) -> untyped
+      private def _ibex_action_144: (untyped v0, untyped v1) -> untyped
     end
   end
 end

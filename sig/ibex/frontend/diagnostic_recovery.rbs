@@ -76,6 +76,9 @@ module Ibex
       # @rbs (Integer index, Integer? lhs_column) -> bool
       def lhs_candidate?: (Integer index, Integer? lhs_column) -> bool
 
+      # @rbs () -> bool
+      def extended?: () -> bool
+
       # @rbs (Integer failure, Integer start, Integer finish) -> Range[Integer]?
       def alternative_range: (Integer failure, Integer start, Integer finish) -> Range[Integer]?
 

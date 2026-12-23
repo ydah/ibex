@@ -48,11 +48,11 @@ module Ibex
         items = [] #: Array[AST::item]
         precedence = nil #: String?
         until alternative_end?(lhs)
-          if accept(:"=")
+          if precedence.nil? && accept(:"=")
             precedence = parse_symbol_name
-            break
+          else
+            items << parse_item
           end
-          items << parse_item
         end
         action = nil #: AST::InlineAction?
         last_item = items.last
@@ -175,10 +175,15 @@ module Ibex
       # @rbs (Token lhs) -> bool
       def rule_start?(lhs)
         # @type self: BootstrapParser
-        return false unless current.type == :identifier && current.location.column <= lhs.location.column
-        return true if lookahead.type == :":"
+        return false unless current.type == :identifier
 
-        parameterized_rule_start?
+        definition = lookahead.type == :":"
+        if current.location.column > lhs.location.column
+          return definition && @mode == :default &&
+                 !RuleBoundary.named_reference?(current, lookahead, @tokens[@index + 2])
+        end
+
+        definition || parameterized_rule_start?
       end
 
       # @rbs () -> bool

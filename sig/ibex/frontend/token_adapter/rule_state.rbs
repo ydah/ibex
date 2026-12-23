@@ -19,8 +19,10 @@ module Ibex
 
         @delimiters: DelimiterTracker
 
-        # @rbs () -> void
-        def initialize: () -> void
+        @extended: bool
+
+        # @rbs (?extended: bool) -> void
+        def initialize: (?extended: bool) -> void
 
         # @rbs (Token token, Array[Token] remaining, last_external: external_token?,
         #   previous_external: external_token?) -> external_token
@@ -53,8 +55,8 @@ module Ibex
         # @rbs (external_token? last_external, external_token? previous_external) -> bool
         def named_reference_name?: (external_token? last_external, external_token? previous_external) -> bool
 
-        # @rbs (Token token, Token following) -> bool
-        def rule_boundary?: (Token token, Token following) -> bool
+        # @rbs (Token token, Array[Token] remaining) -> bool
+        def rule_boundary?: (Token token, Array[Token] remaining) -> bool
 
         # @rbs (Token token, Array[Token] remaining) -> bool
         def parameterized_rule_boundary?: (Token token, Array[Token] remaining) -> bool
@@ -76,9 +78,6 @@ module Ibex
 
         # @rbs (Token token, Token following) -> bool
         def parameterized_call?: (Token token, Token following) -> bool
-
-        # @rbs (Token left, Token right) -> bool
-        def adjacent?: (Token left, Token right) -> bool
 
         # @rbs (Token token) -> external_token
         def classify_punctuation: (Token token) -> external_token

@@ -9,6 +9,8 @@ module Ibex
 
       USER_CODE: Regexp
 
+      USER_CODE_SECTIONS: Hash[String, String]
+
       NODE_DIRECTIVE: Regexp
 
       PERCENT_DIRECTIVES: Hash[String, [ Symbol, String ]]

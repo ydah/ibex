@@ -8,7 +8,10 @@ module Ibex
       PUNCTUATION = %w[: | ; = < > ? * + , ( )].to_h do |character|
         [character, character.to_sym]
       end.freeze #: Hash[String, Symbol]
-      USER_CODE = /\A----[ \t]+(header|inner|footer)[ \t]*(?:\r?\n|\z)/ #: Regexp
+      USER_CODE = /\A----[ \t]*([a-z]+)(?![a-z0-9_])([^\r\n]*)(?:\r?\n|\z)/i #: Regexp
+      USER_CODE_SECTIONS = {
+        "header" => "header", "prepare" => "header", "inner" => "inner", "footer" => "footer", "driver" => "footer"
+      }.freeze #: Hash[String, String]
       NODE_DIRECTIVE = /\A@node(?=\s|\z)/ #: Regexp
       PERCENT_DIRECTIVES = {
         "%expect-rr" => [:identifier, "expect_rr"],
@@ -162,9 +165,12 @@ module Ibex
         match = @cursor.rest.match(USER_CODE)
         raise Ibex::Error, "#{location}: expected ---- header, inner, or footer" unless match
 
-        name = match[1]
+        name = USER_CODE_SECTIONS[(match[1] || "").downcase]
         marker = match[0]
         raise Ibex::Error, "#{location}: expected ---- header, inner, or footer" unless name && marker
+        if (match[2] || "").lstrip.start_with?("=")
+          raise Ibex::Error, "#{location}: external user-code files are not supported; move the code into this section"
+        end
 
         @cursor.advance(marker.length)
         emit_segment(

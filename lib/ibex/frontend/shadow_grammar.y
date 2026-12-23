@@ -224,8 +224,9 @@ rule
     | alternatives '|' alternative       { result = val[0] + [val[2]] }
 
   alternative
-    : items precedence_override node_annotation
-                                         { result = build_alternative(val[0], val[1], val[2]) }
+    : items node_annotation              { result = build_alternative(val[0], nil, val[1]) }
+    | items '=' grammar_symbol items node_annotation
+      { result = build_alternative(val[0] + val[3], val[2], val[4]) }
 
   node_annotation
     :                                    { result = nil }
@@ -235,10 +236,6 @@ rule
   node_fields
     :                                    { result = Array.new(0) }
     | formal_parameters                  { result = val[0] }
-
-  precedence_override
-    :                                    { result = nil }
-    | '=' grammar_symbol                 { result = val[1] }
 
   items
     : sequence(item)                     { result = val[0] }

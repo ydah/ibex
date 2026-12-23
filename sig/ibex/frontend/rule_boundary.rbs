@@ -1,0 +1,14 @@
+# Generated from lib/ibex/frontend/rule_boundary.rb with RBS::Inline
+
+module Ibex
+  module Frontend
+    # Separates compatible rule definitions from the tightly written `symbol:name` reference form.
+    module RuleBoundary
+      # @rbs (Token symbol, Token colon, ?Token? name) -> bool
+      def self.named_reference?: (Token symbol, Token colon, ?Token? name) -> bool
+
+      # @rbs (Token left, Token right) -> bool
+      def self.adjacent?: (Token left, Token right) -> bool
+    end
+  end
+end
