@@ -35,6 +35,19 @@ class CLISamplesTest < Minitest::Test
     end
   end
 
+  def test_invalid_option_values_state_the_reason
+    {
+      ["--count=0"] => "invalid argument: --count=0 (--count must be positive)",
+      ["--count", "0"] => "invalid argument: --count (--count must be positive)",
+      ["--warnings=unknown"] => "invalid argument: --warnings=unknown (unknown warning category unknown)"
+    }.each do |arguments, message|
+      errors = StringIO.new
+
+      assert_equal 1, Ibex::CLI.start(["samples", *arguments, "grammar.y"], stdout: StringIO.new, stderr: errors)
+      assert_equal "#{message}\n", errors.string
+    end
+  end
+
   def test_rejects_nonpositive_bounds
     with_grammar do |grammar|
       %w[--count=0 --max-expansions=0].each do |argument|

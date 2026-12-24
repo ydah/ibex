@@ -110,7 +110,7 @@ module Ibex
     def positive_verify_budget(value, name)
       return value if value.positive?
 
-      raise OptionParser::InvalidArgument, "--#{name} must be positive"
+      raise InvalidOptionValue, "--#{name} must be positive"
     end
   end
 end

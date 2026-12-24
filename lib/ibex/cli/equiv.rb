@@ -67,7 +67,7 @@ module Ibex
         options.on("--map=OLD=NEW", "declare a nonterminal correspondence; repeatable") do |value|
           old_name, new_name = value.split("=", 2)
           if old_name.nil? || old_name.empty? || new_name.nil? || new_name.empty?
-            raise OptionParser::InvalidArgument, "--map must be OLD=NEW"
+            raise InvalidOptionValue, "--map must be OLD=NEW"
           end
 
           settings.fetch(:rule_map)[old_name] = new_name
@@ -165,7 +165,7 @@ module Ibex
     def positive_equiv_option(value, name)
       return value if value.positive?
 
-      raise OptionParser::InvalidArgument, "--#{name} must be positive"
+      raise InvalidOptionValue, "--#{name} must be positive"
     end
   end
 end

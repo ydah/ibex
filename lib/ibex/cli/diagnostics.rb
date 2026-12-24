@@ -89,9 +89,9 @@ module Ibex
       limit = Integer(value, 10)
       return limit if limit.positive?
 
-      raise OptionParser::InvalidArgument, "max diagnostics must be positive"
+      raise InvalidOptionValue, "max diagnostics must be positive"
     rescue ArgumentError
-      raise OptionParser::InvalidArgument, "max diagnostics must be a positive integer"
+      raise InvalidOptionValue, "max diagnostics must be a positive integer"
     end
 
     # @rbs (Frontend::ParseResult result, format: String) -> void

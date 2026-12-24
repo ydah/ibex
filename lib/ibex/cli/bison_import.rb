@@ -87,7 +87,7 @@ module Ibex
         "max-actions" => :max_actions
       }.each do |name, key|
         options.on("--#{name}=N", Integer, "positive import budget") do |value|
-          raise OptionParser::InvalidArgument, "--#{name} must be positive" unless value.positive?
+          raise InvalidOptionValue, "--#{name} must be positive" unless value.positive?
 
           settings[key] = value
         end

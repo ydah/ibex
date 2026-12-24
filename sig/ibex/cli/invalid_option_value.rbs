@@ -1,0 +1,9 @@
+# Generated from lib/ibex/cli/invalid_option_value.rb with RBS::Inline
+
+module Ibex
+  # An invalid option value whose reason stays in the message. OptionParser otherwise replaces it with the option.
+  class InvalidOptionValue < OptionParser::InvalidArgument
+    # @rbs (String option, bool _inline_value) -> self
+    def set_option: (String option, bool _inline_value) -> self
+  end
+end

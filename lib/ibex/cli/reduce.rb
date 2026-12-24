@@ -81,7 +81,7 @@ module Ibex
       raise OptionParser::MissingArgument, "--command" unless configured_command
 
       command = Shellwords.split(configured_command)
-      raise OptionParser::InvalidArgument, "--command must not be empty" if command.empty?
+      raise InvalidOptionValue, "--command must not be empty" if command.empty?
 
       prepare_reduction_run
       source = bounded_reduction_source(path)
@@ -196,7 +196,7 @@ module Ibex
     def positive_reduce_option!(name, value)
       return value if value.positive?
 
-      raise OptionParser::InvalidArgument, "--#{name} must be positive"
+      raise InvalidOptionValue, "--#{name} must be positive"
     end
   end
 end

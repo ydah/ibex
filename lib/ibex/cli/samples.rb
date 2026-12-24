@@ -78,7 +78,7 @@ module Ibex
         @options[:sample_strategy] = value.to_sym
       end
       options.on("--path-length=N", Integer, "coverage path length: 1 or 2") do |value|
-        raise OptionParser::InvalidArgument, "--path-length must be 1 or 2" unless [1, 2].include?(value)
+        raise InvalidOptionValue, "--path-length must be 1 or 2" unless [1, 2].include?(value)
 
         @options[:sample_path_length] = value
       end
@@ -115,7 +115,7 @@ module Ibex
     def positive_sample_option!(name, value)
       return value if value.positive?
 
-      raise OptionParser::InvalidArgument, "--#{name} must be positive"
+      raise InvalidOptionValue, "--#{name} must be positive"
     end
   end
 end

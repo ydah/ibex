@@ -120,12 +120,12 @@ module Ibex
     # @rbs (OptionParser options, Hash[Symbol, untyped] settings) -> void
     def add_fix_target_options(options, settings)
       options.on("--state=N", Integer, "target state (default first unresolved conflict)") do |value|
-        raise OptionParser::InvalidArgument, "--state must be nonnegative" if value.negative?
+        raise InvalidOptionValue, "--state must be nonnegative" if value.negative?
 
         settings[:state] = value
       end
       options.on("--conflict-index=N", Integer, "target conflict index within the state") do |value|
-        raise OptionParser::InvalidArgument, "--conflict-index must be nonnegative" if value.negative?
+        raise InvalidOptionValue, "--conflict-index must be nonnegative" if value.negative?
 
         settings[:conflict_index] = value
       end
@@ -143,7 +143,7 @@ module Ibex
         "verify-max-items" => :verify_max_items
       }.each do |name, key|
         options.on("--#{name}=N", Integer, "positive bounded-search limit") do |value|
-          raise OptionParser::InvalidArgument, "--#{name} must be positive" unless value.positive?
+          raise InvalidOptionValue, "--#{name} must be positive" unless value.positive?
 
           settings[key] = value
         end

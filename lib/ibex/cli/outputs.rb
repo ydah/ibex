@@ -26,9 +26,9 @@ module Ibex
     def warning_categories(value)
       categories = value.split(",").map(&:strip).reject(&:empty?).map(&:to_sym)
       unknown = categories - %i[all error none]
-      raise OptionParser::InvalidArgument, "unknown warning category #{unknown.first}" if unknown.any?
+      raise InvalidOptionValue, "unknown warning category #{unknown.first}" if unknown.any?
       if categories.empty? || (categories.include?(:none) && categories.length > 1)
-        raise OptionParser::InvalidArgument, "warning category none cannot be combined"
+        raise InvalidOptionValue, "warning category none cannot be combined"
       end
 
       categories

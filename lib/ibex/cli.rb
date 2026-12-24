@@ -28,6 +28,7 @@ require_relative "lalr/builder"
 require_relative "lalr/unreachable_states"
 # CLIImpact loads its analysis dependencies when the subcommand is selected.
 require_relative "codegen/ruby"
+require_relative "cli/invalid_option_value"
 require_relative "cli/counterexample_options"
 require_relative "cli/generation_error_messages"
 require_relative "cli/generation_artifacts"

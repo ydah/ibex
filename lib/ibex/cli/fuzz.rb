@@ -101,7 +101,7 @@ module Ibex
         @options[:fuzz_coverage_guided] = true
       end
       options.on("--path-length=N", Integer, "coverage path length: 1 or 2") do |value|
-        raise OptionParser::InvalidArgument, "--path-length must be 1 or 2" unless [1, 2].include?(value)
+        raise InvalidOptionValue, "--path-length must be 1 or 2" unless [1, 2].include?(value)
 
         @options[:fuzz_path_length] = value
       end
@@ -126,7 +126,7 @@ module Ibex
         @options[:fuzz_against] = value
       end
       options.on("--against-runtime=DESCRIPTION", "required target runtime configuration for --against") do |value|
-        raise OptionParser::InvalidArgument, "--against-runtime must not be empty" if value.empty?
+        raise InvalidOptionValue, "--against-runtime must not be empty" if value.empty?
 
         @options[:fuzz_against_runtime] = value
       end
@@ -140,7 +140,7 @@ module Ibex
         @options[:fuzz_max_reduction_trials] = positive_fuzz_option!("max-reduction-trials", value)
       end
       options.on("--regression-dir=DIR", "saved minimized regressions (default test/fuzz/regressions)") do |value|
-        raise OptionParser::InvalidArgument, "--regression-dir must not be empty" if value.empty?
+        raise InvalidOptionValue, "--regression-dir must not be empty" if value.empty?
 
         @options[:fuzz_regression_dir] = value
       end
@@ -157,17 +157,17 @@ module Ibex
       command = @options[:fuzz_against]
       runtime = @options[:fuzz_against_runtime]
       if command.nil?
-        raise OptionParser::InvalidArgument, "--against-runtime requires --against" if runtime
+        raise InvalidOptionValue, "--against-runtime requires --against" if runtime
 
         return
       end
       unless runtime
-        raise OptionParser::InvalidArgument,
+        raise InvalidOptionValue,
               "--against requires --against-runtime so the comparison target is reproducible"
       end
 
       arguments = Shellwords.split(command)
-      raise OptionParser::InvalidArgument, "--against command must not be empty" if arguments.empty?
+      raise InvalidOptionValue, "--against command must not be empty" if arguments.empty?
 
       timeout = @options.fetch(:fuzz_against_timeout, BoundedSubprocess::DEFAULT_TIMEOUT_SECONDS)
       max_output = @options.fetch(:fuzz_against_max_output, BoundedSubprocess::DEFAULT_MAX_OUTPUT_BYTES)
@@ -207,7 +207,7 @@ module Ibex
     def positive_fuzz_option!(name, value)
       return value if value.positive?
 
-      raise OptionParser::InvalidArgument, "--#{name} must be positive"
+      raise InvalidOptionValue, "--#{name} must be positive"
     end
   end
 end
