@@ -24,6 +24,49 @@ class VerifyVerifierTest < Minitest::Test
     end
   end
 
+  def test_declared_error_reductions_pass_and_other_reductions_in_error_cells_do_not
+    source = <<~GRAMMAR
+      class P
+      pragma extended
+      prechigh
+        nonassoc '<'
+      preclow
+      %on_error_reduce item
+      %on_error_reduce expr
+      rule
+      start: expr ';' | item BAD
+      expr: expr '<' expr | item | '(' expr ')'
+      item: NUM
+      end
+    GRAMMAR
+    grammar = normalize(source, file: "on_error.y")
+    undeclared = normalize(source.gsub(/^%on_error_reduce.*\n/, ""), file: "on_error.y")
+    GALLERY_ALGORITHMS.each do |algorithm|
+      automaton = Ibex::LALR::Builder.new(grammar, algorithm: algorithm).build
+      [false, true].each do |strict|
+        result = Ibex::Verify::Verifier.new(automaton, strict: strict).verify
+        assert result.valid?, "#{algorithm} strict=#{strict}: #{result.violations.map(&:to_h).inspect}"
+      end
+
+      altered = Ibex::IR::Automaton.new(
+        grammar: undeclared, states: automaton.states, conflict_summary: automaton.conflict_summary,
+        algorithm: automaton.algorithm, entry_states: automaton.entry_states,
+        entry_construction: automaton.entry_construction
+      )
+      assert_equal ["V4"], Ibex::Verify::Verifier.new(altered).verify.violations.map(&:id).uniq
+    end
+  end
+
+  def test_strict_lr1_accepts_a_state_whose_items_are_a_subset_of_another_state
+    grammar = normalize("class P\nrule\nstart: expr ';' | item BAD\nexpr: expr '<' expr | item | '(' expr ')'\n" \
+                        "item: NUM\nend\n", file: "subset.y")
+    automaton = Ibex::LALR::Builder.new(grammar, algorithm: :lr1).build
+
+    result = Ibex::Verify::Verifier.new(automaton, strict: true).verify
+
+    assert result.valid?, result.violations.map(&:to_h).inspect
+  end
+
   def test_twenty_structurally_valid_fault_types_are_all_detected
     assert_equal 20, FAULTS.length
 

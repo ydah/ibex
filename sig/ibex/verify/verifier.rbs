@@ -56,6 +56,10 @@ module Ibex
       # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
       def compare_expected_states: (Array[Set[Array[Integer]]] expected_states) -> void
 
+      # A canonical state can be a subset of another with the same core, so an exact match comes first.
+      # @rbs (Set[Array[Integer]] actual, Array[Set[Array[Integer]]] candidates) -> Set[Array[Integer]]?
+      def matching_state: (Set[Array[Integer]] actual, Array[Set[Array[Integer]]] candidates) -> Set[Array[Integer]]?
+
       # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
       def compare_ielr_states: (Array[Set[Array[Integer]]] expected_states) -> void
 
@@ -74,6 +78,10 @@ module Ibex
 
       # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, IR::parser_action actual) -> void
       def verify_error_cell: (IR::AutomatonState state, IR::GrammarSymbol terminal, IR::parser_action actual) -> void
+
+      # The one completed production of the last `%on_error_reduce` group that this state can reduce.
+      # @rbs (IR::AutomatonState state) -> IR::reduce_action?
+      def declared_error_reduction: (IR::AutomatonState state) -> IR::reduce_action?
 
       # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, IR::parser_action expected,
       #   IR::parser_action actual) -> void

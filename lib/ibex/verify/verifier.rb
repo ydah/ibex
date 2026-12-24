@@ -162,7 +162,7 @@ module Ibex
         @automaton.states.each do |state|
           actual = expanded_items(state)
           candidates = expected_by_core.fetch(core_key(actual), [])
-          expected = candidates.find { |candidate| actual.subset?(candidate) }
+          expected = matching_state(actual, candidates)
           unless expected
             violation("V1", state_path(state), "item set is not a subset of an independently derived state")
             next
@@ -180,6 +180,12 @@ module Ibex
         return if expected_counts == actual_counts
 
         violation("V2", "$.states", "state collection is incomplete or contains duplicate derived states")
+      end
+
+      # A canonical state can be a subset of another with the same core, so an exact match comes first.
+      # @rbs (Set[Array[Integer]] actual, Array[Set[Array[Integer]]] candidates) -> Set[Array[Integer]]?
+      def matching_state(actual, candidates)
+        candidates.find { |candidate| actual == candidate } || candidates.find { |candidate| actual.subset?(candidate) }
       end
 
       # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
@@ -269,8 +275,26 @@ module Ibex
       # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, IR::parser_action actual) -> void
       def verify_error_cell(state, terminal, actual)
         return if actual[:type] == :error
+        return if terminal.name != "error" && actual == declared_error_reduction(state)
 
         violation("V4", state_path(state), "#{terminal.name} replaces an error cell with #{actual.inspect}")
+      end
+
+      # The one completed production of the last `%on_error_reduce` group that this state can reduce.
+      # @rbs (IR::AutomatonState state) -> IR::reduce_action?
+      def declared_error_reduction(state)
+        completed = state.items.filter_map do |item|
+          item.production if !item.production.negative? && item.dot == rhs_for(item.production).length
+        end.uniq
+        @grammar.recovery.fetch(:on_error_reduce).reverse_each do |names|
+          declared = completed.select do |id|
+            names.include?(@grammar.symbol_by_id(@grammar.productions.fetch(id).lhs)&.name)
+          end
+          next if declared.empty?
+
+          return declared.one? ? { type: :reduce, production: declared.fetch(0) } : nil
+        end
+        nil
       end
 
       # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, IR::parser_action expected,
