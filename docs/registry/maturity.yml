@@ -3206,7 +3206,7 @@ features:
       gaps: [Supported browser versions and an independent accessibility review are not published.]
     dependent_tooling:
       status: partial
-      evidence: [test/site/playground_analyzer_test.rb, site/playground/index.html]
+      evidence: [test/site/playground_analyzer_test.rb, site/src/pages/playground.astro]
       gaps: [Analyzer and site CI do not provide a cross-browser or assistive-technology matrix.]
     limitations:
       performance: [Wasm startup and large-grammar latency have no representative browser measurements.]

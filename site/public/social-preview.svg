@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Ibex: a parser generator for Ruby</title>
+  <desc id="desc">The Ibex logo beside the words A parser generator for Ruby.</desc>
+  <path fill="#f7f8fc" d="M0 0h1200v630H0z"/>
+  <g transform="translate(20 -18) scale(.92)"><path fill="#3f63d2" d="M194.1 257A178 178 0 0 1 253.8 128.9L313.1 199.6A96 96 0 0 0 290.1 257zM261.5 122.5A178 178 0 0 1 385.6 84.5L377 166.4A96 96 0 0 0 320 192.3zM395.6 85.6A178 178 0 0 1 509.1 148.5L452.5 192.8A96 96 0 0 0 387.1 166zM194 267L290 267L326 322L310 366L325.8 452.2Q328 464 316 464L244 464Q232 464 230 452.2L221 400L136 393.1Q122 392 117.7 378.7L108.3 349.3Q104 336 115.1 327.5z"/>
+  <path fill="#aa4342" d="M515.3 156.4A178 178 0 0 1 543.9 308.4Q541.3 317 532.7 314.2L484.4 298.5Q475.9 295.7 478.6 287.2A96 96 0 0 0 459.4 200.1z"/><g fill="none" stroke="#0b1220" stroke-width="28"><path d="M142 528V632M196 486V632"/><circle cx="234" cy="580" r="38"/></g><path fill="#0b1220" fill-rule="evenodd" d="M397 590H322A25 25 0 0 0 365 597L384 616A52 52 0 1 1 397 590zM323 570H369A25 25 0 0 0 323 570z"/><path fill="#0b1220" d="M409 528H444L467 559 490 528H525L484 579 527 632H491L467 599 443 632H407L450 579z"/><rect x="128" y="486" width="28" height="28" rx="6" fill="#aa4342"/></g>
+  <g fill="#0b1220" font-family="Public Sans, Helvetica Neue, Arial, sans-serif"><text x="610" y="270" font-size="62" font-weight="700">A parser generator</text><text x="610" y="342" font-size="62" font-weight="700">for Ruby</text><text x="610" y="410" font-size="27" fill="#5b657c">racc-compatible grammars. Pure Ruby parsers.</text></g>
+</svg>

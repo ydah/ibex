@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ydah.github.io/ibex/sitemap-index.xml

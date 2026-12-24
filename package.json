@@ -3,13 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:site": "ruby tool/build_site.rb && esbuild site/playground/app.js site/playground/worker.js --bundle --format=esm --outdir=tmp/site/playground --loader:.wasm=file --asset-names=assets/[name]-[hash]",
+    "dev": "astro dev --root site",
+    "build:site": "astro build --root site && ruby tool/build_site.rb",
     "test:site": "npm run build:site && node --test test/site/*.test.js"
   },
   "dependencies": {
     "@ruby/4.0-wasm-wasi": "2.10.1"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource-variable/public-sans": "5.3.1",
+    "astro": "7.5.3",
+    "yaml": "2.9.1"
   }
 }

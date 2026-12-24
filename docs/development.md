@@ -235,7 +235,7 @@ npm run test:site
 bundle exec yard doc
 ```
 
-`tool/build_site.rb`, the YARD configuration, and
+`site/astro.config.mjs`, `tool/build_site.rb`, the YARD configuration, and
 `.github/workflows/pages.yml` are authoritative for documentation inputs,
 build versions, artifact retention, deployment permissions, and the protected
 Pages environment. Publication runs from `main`; pull requests validate the

@@ -1,31 +1,12 @@
 # frozen_string_literal: true
 
+require "digest"
 require "fileutils"
 require "pathname"
-require "cgi"
 require "yaml"
-require_relative "site_markdown"
 
 ROOT = Pathname(__dir__).join("..").expand_path
 OUTPUT = ROOT.join("tmp/site")
-STATIC_ROOT = ROOT.join("site")
-PLAYGROUND_OUTPUT = OUTPUT.join("playground")
-DOCUMENTATION_VOLUMES = %w[compatibility extensions experimental gallery].freeze
-PUBLICATION_MANIFEST = YAML.safe_load_file(
-  ROOT.join("docs/index.yml"), permitted_classes: [], aliases: false
-)
-DOCUMENTATION = PUBLICATION_MANIFEST.fetch("documents").map do |entry|
-  [entry.fetch("slug"), ROOT.join("docs", entry.fetch("path"))]
-end.freeze
-DOCUMENTATION_SLUGS = PUBLICATION_MANIFEST.fetch("documents").to_h do |entry|
-  [entry.fetch("path"), entry.fetch("slug")]
-end.freeze
-DOCUMENT_ASSETS = PUBLICATION_MANIFEST.fetch("assets").map do |entry|
-  [ROOT.join("docs", entry.fetch("path")), entry.fetch("href")]
-end.freeze
-ASSET_HREFS = PUBLICATION_MANIFEST.fetch("assets").to_h do |entry|
-  [entry.fetch("path"), entry.fetch("href")]
-end.freeze
 RUBY_ENTRIES = %w[
   lib/ibex/version.rb
   lib/ibex/error.rb
@@ -81,134 +62,30 @@ def bundled_ruby_source
   ].join("\n")
 end
 
-# rubocop:disable Metrics/MethodLength -- the shared static shell is intentionally visible in one template.
-def site_page(title:, description:, canonical:, prefix:, body:, active: "Docs")
-  escaped_title = CGI.escapeHTML(title)
-  escaped_description = CGI.escapeHTML(description)
-  <<~HTML
-    <!doctype html>
-    <html lang="en">
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="color-scheme" content="dark">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-        <title>#{escaped_title} — Ibex</title>
-        <meta name="description" content="#{escaped_description}">
-        <link rel="canonical" href="#{canonical}">
-        <meta property="og:type" content="website">
-        <meta property="og:title" content="#{escaped_title} — Ibex">
-        <meta property="og:description" content="#{escaped_description}">
-        <meta property="og:url" content="#{canonical}">
-        <meta property="og:image" content="https://ydah.github.io/ibex/social-preview.svg">
-        <link rel="icon" href="#{prefix}favicon.svg" type="image/svg+xml">
-        <link rel="stylesheet" href="#{prefix}styles.css">
-      </head>
-      <body>
-        <a class="skip-link" href="#content">Skip to content</a>
-        <header class="site-header">
-          <a class="brand" href="#{prefix}" aria-label="Ibex home">IBEX<span aria-hidden="true">_</span></a>
-          <nav aria-label="Primary">
-            <a#{' aria-current="page"' if active == 'Get started'} href="#{prefix}getting-started/">Get started</a>
-            <a#{' aria-current="page"' if active == 'Docs'} href="#{prefix}docs/">Docs</a>
-            <a#{' aria-current="page"' if active == 'Examples'} href="#{prefix}gallery/">Examples</a>
-            <a#{' aria-current="page"' if active == 'Playground'} href="#{prefix}playground/">Playground</a>
-            <a#{' aria-current="page"' if active == 'API'} href="#{prefix}api/">API</a>
-            <a href="https://github.com/ydah/ibex">GitHub</a>
-          </nav>
-        </header>
-        <main id="content" class="docs-main">
-          #{body}
-        </main>
-        <footer>
-          <p>Ibex is pre-1.0. Compatible mode is the conservative baseline.</p>
-          <a href="#{prefix}project/">Project status</a>
-        </footer>
-      </body>
-    </html>
-  HTML
+def content_security_policy(html)
+  scripts = html.scan(%r{<script(?![^>]*\ssrc=)[^>]*>(.*?)</script>}m).flatten.uniq
+  hashes = scripts.map { |script| " 'sha256-#{Digest::SHA256.base64digest(script)}'" }.join
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'#{hashes}; worker-src 'self'; " \
+    "style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'"
 end
-# rubocop:enable Metrics/MethodLength
 
-# rubocop:disable Metrics/BlockLength -- the publication manifest and page shell are kept together.
-def render_documentation
-  documentation_root = OUTPUT.join("docs")
-  FileUtils.mkdir_p(documentation_root)
-  DOCUMENTATION.each do |slug, path|
-    document = Ibex::SiteMarkdown.load(path)
-    destination = documentation_root.join(slug, "index.html")
-    FileUtils.mkdir_p(destination.dirname)
-    body = <<~HTML
-      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="../">Docs</a><span aria-hidden="true">/</span><span aria-current="page">#{CGI.escapeHTML(document.title)}</span></nav>
-      <header class="docs-heading">
-        <p class="eyebrow">IBEX DOCUMENTATION</p>
-        <h1>#{CGI.escapeHTML(document.title)}</h1>
-        <p>#{CGI.escapeHTML(document.description)}</p>
-      </header>
-      <article class="markdown-body">
-        #{Ibex::SiteMarkdown::Renderer.new(
-          document.body,
-          current_slug: slug,
-          current_document_path: path.relative_path_from(ROOT.join('docs')).to_s,
-          document_slugs: DOCUMENTATION_SLUGS,
-          asset_hrefs: ASSET_HREFS
-        ).render}
-      </article>
-    HTML
-    destination.write(site_page(
-                        title: document.title,
-                        description: document.description,
-                        canonical: "https://ydah.github.io/ibex/docs/#{slug}/",
-                        prefix: "../../",
-                        body: body
-                      ))
+def apply_content_security_policy
+  OUTPUT.glob("**/*.html").each do |page|
+    html = page.read
+    meta = %(<meta http-equiv="Content-Security-Policy" content="#{content_security_policy(html)}">)
+    page.write(html.sub(/<head>|(?<=<!doctype html>)(?=<title>)/i) { |head| head + meta })
   end
 end
-# rubocop:enable Metrics/BlockLength
 
 def copy_document_assets
-  DOCUMENT_ASSETS.each do |source, href|
-    raise "missing publication asset #{source.relative_path_from(ROOT)}" unless source.file?
-
-    destination = OUTPUT.join("docs", href)
-    FileUtils.mkdir_p(destination.dirname)
-    FileUtils.cp(source, destination)
+  manifest = YAML.safe_load_file(ROOT.join("docs/index.yml"), permitted_classes: [], aliases: false)
+  manifest.fetch("assets").each do |entry|
+    FileUtils.cp(ROOT.join("docs", entry.fetch("path")), OUTPUT.join("docs", entry.fetch("href")))
   end
 end
 
-def write_site_metadata
-  FileUtils.cp(STATIC_ROOT.join("favicon.svg"), OUTPUT.join("favicon.svg"))
-  FileUtils.cp(STATIC_ROOT.join("social-preview.svg"), OUTPUT.join("social-preview.svg"))
-  OUTPUT.join("robots.txt").write("User-agent: *\nAllow: /\nSitemap: https://ydah.github.io/ibex/sitemap.xml\n")
-  urls = ["", "getting-started/", "docs/", "guides/", "reference/", "concepts/", "examples/", "gallery/",
-          "playground/", "compatibility/", "extensions/", "experimental/", "project/", "project/status/"]
-  urls.concat(DOCUMENTATION.map { |slug, _| "docs/#{slug}/" })
-  sitemap = urls.uniq.map { |url| "  <url><loc>https://ydah.github.io/ibex/#{url}</loc></url>" }.join("\n")
-  OUTPUT.join("sitemap.xml").write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n#{sitemap}\n</urlset>\n")
-end
+abort "build the pages with `npm run build:site`" unless OUTPUT.join("playground/index.html").file?
 
-abort "refusing to write outside tmp/site" unless OUTPUT.to_s.start_with?(ROOT.join("tmp").to_s)
-
-FileUtils.rm_rf(OUTPUT)
-FileUtils.mkdir_p(PLAYGROUND_OUTPUT)
-FileUtils.cp(STATIC_ROOT.join("index.html"), OUTPUT)
-FileUtils.cp(STATIC_ROOT.join("styles.css"), OUTPUT)
-%w[getting-started docs project guides reference concepts examples].each do |volume|
-  destination = OUTPUT.join(volume)
-  FileUtils.mkdir_p(destination)
-  FileUtils.cp(STATIC_ROOT.join(volume, "index.html"), destination)
-end
-status_destination = OUTPUT.join("project/status")
-FileUtils.mkdir_p(status_destination)
-FileUtils.cp(STATIC_ROOT.join("project/status/index.html"), status_destination)
-FileUtils.cp(STATIC_ROOT.join("playground/index.html"), PLAYGROUND_OUTPUT)
-DOCUMENTATION_VOLUMES.each do |volume|
-  destination = OUTPUT.join(volume)
-  FileUtils.mkdir_p(destination)
-  FileUtils.cp(STATIC_ROOT.join(volume, "index.html"), destination)
-end
-PLAYGROUND_OUTPUT.join("ibex.rb").write(bundled_ruby_source)
-OUTPUT.join(".nojekyll").write("")
-render_documentation
+apply_content_security_policy
 copy_document_assets
-write_site_metadata
+OUTPUT.join("playground/ibex.rb").write(bundled_ruby_source)

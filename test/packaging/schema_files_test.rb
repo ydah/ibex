@@ -123,7 +123,7 @@ class SchemaFilesPackagingTest < Minitest::Test
       gemfiles/compat.Gemfile
       package-lock.json
       package.json
-      site/index.html
+      site/astro.config.mjs
       tool/build_site.rb
     ]
 

@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://ydah.github.io/ibex/"><img src="site/favicon.svg" width="80" alt=""></a><br>
+  <a href="https://ydah.github.io/ibex/"><img src="site/public/favicon.svg" width="80" alt=""></a><br>
   ibex
 </h1>
 

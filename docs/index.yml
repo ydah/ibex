@@ -1,4 +1,4 @@
-# Publication manifest for tool/build_site.rb.
+# Publication manifest for the project site (site/documents.mjs and tool/build_site.rb).
 #
 # `slug` is the public URL segment under https://ydah.github.io/ibex/docs/.
 # `path` is the repository path relative to docs/. Slugs are deliberately

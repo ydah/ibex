@@ -77,7 +77,7 @@ the existing Preview IELR and multiple-entry surfaces; it is not a Stable
 promotion. A pull request that starts or ends a track must update this
 statement and the inventory below.
 These limits do not relax the core IR contracts described under
-[Core IR freeze](#core-ir-freeze), but they do permit retiring an unpromoted
+[Core IR contract](#core-ir-contract), but they do permit retiring an unpromoted
 Preview implementation when its maintenance cost exceeds its evidence.
 
 ## v1 inventory

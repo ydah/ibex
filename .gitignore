@@ -11,3 +11,4 @@ node_modules/
 Gemfile.lock
 /gemfiles/compat.Gemfile.lock
 *.gem
+/site/.astro/

@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/public-sans';
+import dark from '../assets/ibex-lockup-dark.svg?url';
+import light from '../assets/ibex-lockup.svg?url';
+import '../styles/custom.css';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const links = [
+  ['Playground', `${base}playground/`],
+  ['Docs', `${base}docs/`],
+  ['API', `${base}api/`],
+  ['GitHub', 'https://github.com/ydah/ibex']
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(`${base}social-preview.svg`, Astro.site).href} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.dataset.theme =
+        (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme')) ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <a class="site-nav-brand" href={base} aria-label="Ibex home">
+          <img class="light-only" src={light} width="98" height="42" alt="" />
+          <img class="dark-only" src={dark} width="98" height="42" alt="" />
+        </a>
+        <nav aria-label="Primary">
+          {links.map(([label, href]) => <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <a class="button button-primary" href={`${base}docs/getting-started/`}>Get started</a>
+      </div>
+    </header>
+    <slot />
+  </body>
+</html>

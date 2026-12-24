@@ -34,17 +34,18 @@ duplicate a second feature registry.
 
 ## Build and safety rules
 
-`tool/build_site.rb` is the canonical static builder. It reads docs source,
-renders the selected documentation pages, copies the canonical landing pages,
-and emits the Playground bundle into `tmp/site`. The builder must remain
-reproducible, self-hosted, and free of runtime gem dependencies. Every page
-uses a strict same-origin CSP, has a skip link and canonical metadata, and
-does not send grammar source to a third party. Playground actions remain
-non-executing, bounded, and worker-isolated.
+`npm run build:site` is the canonical build. Astro and Starlight render `site/`
+and the documents that `docs/index.yml` selects into `tmp/site`.
+`tool/build_site.rb` then emits the Playground bundle, copies the published
+registries, and writes each page's CSP. The build must remain reproducible,
+self-hosted, and free of runtime gem dependencies. Every page uses a same-origin
+CSP that allows inline scripts only by hash. Content pages have a skip link and
+canonical metadata. No page sends grammar source to a third party. Playground
+actions remain non-executing, bounded, and worker-isolated.
 
-The implementation is intentionally framework-free. A framework migration is
-only worth revisiting if versioned documentation, multilingual content, large
-faceted search, or builder maintenance becomes a demonstrated cost.
+Starlight supplies search, navigation, and color themes, so the project does not
+maintain its own Markdown renderer or page shell. Its npm packages are pinned
+build-time dependencies and are not part of either gem.
 
 ## Operational review
 

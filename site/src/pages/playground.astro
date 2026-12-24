@@ -1,0 +1,68 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+
+const samples = [['calculator', 'Calculator'], ['json', 'JSON'], ['conflict', 'Ambiguous expression'], ['expression', 'Expression with precedence']];
+const algorithms = [['lalr', 'LALR(1)'], ['ielr', 'IELR(1)'], ['lr1', 'Canonical LR(1)'], ['slr', 'SLR(1)']];
+const tabs = [['summary', 'Summary'], ['diagnostics', 'Diagnostics'], ['conflicts', 'Conflicts'], ['automaton', 'Automaton']];
+---
+<SiteLayout title="Playground · Ibex" description="Analyze LR grammars in your browser with Ibex and ruby.wasm.">
+  <main id="content" class="playground">
+    <h1>Playground</h1>
+    <p class="playground-intro">
+      Edit a grammar and see its parser states and conflicts. Press <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with{' '}
+      <kbd>Enter</kbd> to analyze.
+    </p>
+    <form id="playground-form" class="workbench">
+      <section class="workbench-panel" aria-label="Grammar">
+        <div class="panel-heading">
+          <label for="grammar-source">Grammar</label>
+          <small id="source-size">0 / 100,000 bytes</small>
+        </div>
+        <textarea id="grammar-source" name="grammar" spellcheck="false" maxlength="100000"></textarea>
+        <div class="workbench-options">
+          <label for="sample">Sample
+            <select id="sample" name="sample">{samples.map(([value, label]) => <option value={value}>{label}</option>)}</select>
+          </label>
+          <label for="algorithm">Table construction
+            <select id="algorithm" name="algorithm">{algorithms.map(([value, label]) => <option value={value}>{label}</option>)}</select>
+          </label>
+        </div>
+        <div class="workbench-actions">
+          <button class="button button-primary" id="analyze-button" type="submit" disabled>Analyze</button>
+          <button class="button" id="reset-button" type="button">Reset sample</button>
+        </div>
+      </section>
+      <section class="workbench-panel" aria-labelledby="results-title">
+        <div class="panel-heading"><h2 id="results-title">Result</h2></div>
+        <p id="status" class="status" role="status" aria-live="polite">Loading the analyzer…</p>
+        <div class="tab-list" role="tablist" aria-label="Result views">
+          {tabs.map(([name, label], index) => (
+            <button class="tab-button" id={`tab-${name}`} type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`panel-${name}`} data-tab={name}>{label}</button>
+          ))}
+        </div>
+        <section class="tab-panel" id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" tabindex="0">
+          <dl id="summary" class="summary-grid hidden"></dl>
+          <p id="summary-empty" class="empty">Nothing analyzed yet.</p>
+        </section>
+        <section class="tab-panel hidden" id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" tabindex="0">
+          <ol id="diagnostics"><li class="empty">Nothing analyzed yet.</li></ol>
+        </section>
+        <section class="tab-panel hidden" id="panel-conflicts" role="tabpanel" aria-labelledby="tab-conflicts" tabindex="0">
+          <ol id="conflicts"><li class="empty">Nothing analyzed yet.</li></ol>
+        </section>
+        <section class="tab-panel hidden" id="panel-automaton" role="tabpanel" aria-labelledby="tab-automaton" tabindex="0">
+          <pre id="automaton-output" class="automaton-output"><code>{'{}'}</code></pre>
+        </section>
+        <div id="result-actions" class="workbench-actions hidden">
+          <button class="button" id="download-button" type="button">Download automaton</button>
+          <button class="button" id="copy-button" type="button">Copy summary</button>
+        </div>
+      </section>
+    </form>
+    <p class="playground-note">
+      Ibex runs in your browser, and your grammar is never uploaded. Ruby actions are read as text and never
+      executed. Analysis stops after 15 seconds.
+    </p>
+  </main>
+  <script>import '../playground/client.js';</script>
+</SiteLayout>

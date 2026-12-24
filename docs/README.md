@@ -32,5 +32,5 @@ decision or evidence record.
 
 `bundle exec rake quality:docs_coverage` verifies the Stable markers, publication
 manifest paths and front matter, Markdown inventory, relative links, and the
-exact ADR index. `tool/build_site.rb` consumes only `index.yml` and copies only
+exact ADR index. The site build consumes only `index.yml` and copies only
 the manifest's assets.
