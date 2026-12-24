@@ -159,7 +159,7 @@
       },
       {
         "path": "lib/ibex/error_messages/sentence_search.rb",
-        "sha256": "fb1bab932ee4cec9155c14d1a21c897cb183a8e41d8e966cb0f190674c037bd5"
+        "sha256": "59136ab7e50f52bb453127afd039bfecdd5e6a653356dd2fdd8e0f9019b050b4"
       },
       {
         "path": "lib/ibex/error_messages/update.rb",
