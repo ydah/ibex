@@ -35,7 +35,7 @@ module Ibex
         strategy: @options.fetch(:sample_strategy, :random),
         path_length: @options.fetch(:sample_path_length, 1)
       )
-      generator.generate(count: @options.fetch(:sample_count, 5)).each do |sample|
+      generator.generate(count: @options.fetch(:sample_count, 5), rule: @options[:sample_rule]).each do |sample|
         @stdout.puts(JSON.generate(sample))
       end
       0
@@ -55,6 +55,9 @@ module Ibex
     def add_sample_generation_options(options)
       options.on("--count=N", Integer, "number of samples (default 5)") do |value|
         @options[:sample_count] = positive_sample_option!("count", value)
+      end
+      options.on("--rule=NAME", "generate sentences for one rule (default: the start symbol)") do |value|
+        @options[:sample_rule] = value
       end
       options.on("--seed=N", Integer, "deterministic random seed (default 0)") do |value|
         @options[:sample_seed] = value

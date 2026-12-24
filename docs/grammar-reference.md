@@ -585,6 +585,7 @@ error is rejected with an instruction to run the updater.
 ## Analysis and visualizations
 
 `ibex samples grammar.y` emits JSON token arrays derived from Grammar IR.
+`--rule=NAME` starts from that rule instead of the start symbol.
 `--strategy=random|coverage` selects random alternatives or least-covered
 production paths; `--path-length=1|2`, token, depth, expansion, count, and seed
 options make the search finite and reproducible.

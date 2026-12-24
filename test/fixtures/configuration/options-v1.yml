@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 202
-  runtime_registration_count: 211
+  call_site_count: 203
+  runtime_registration_count: 212
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -5839,7 +5839,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_generation_options#--max-depth=N
   source: lib/ibex/cli/samples.rb
   method: add_sample_generation_options
-  line: 65
+  line: 68
   declaration_sha256: 4d22d3ec4a72afa2ad8e57c78577fa8cff4d339060fb0449a51cac71438c7a90
   context_sha256:
   surface: samples
@@ -5869,7 +5869,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_generation_options#--max-expansions=N
   source: lib/ibex/cli/samples.rb
   method: add_sample_generation_options
-  line: 68
+  line: 71
   declaration_sha256: 5cc68e0b315cfd7ff171fc1971c0cadfdb67284f192ff99c5ef1623fa95e4153
   context_sha256:
   surface: samples
@@ -5899,7 +5899,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_generation_options#--max-tokens=N
   source: lib/ibex/cli/samples.rb
   method: add_sample_generation_options
-  line: 62
+  line: 65
   declaration_sha256: 26f430e00a0f1f5d82bb75653731cc1ce9a2f2539d24c95344ab76c1917c2fbd
   context_sha256:
   surface: samples
@@ -5929,7 +5929,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_generation_options#--path-length=N
   source: lib/ibex/cli/samples.rb
   method: add_sample_generation_options
-  line: 77
+  line: 80
   declaration_sha256: 157f7ac316c37e0676914ae2ce66ad00755cbcd5d59d776bf2bc3ea882549f5c
   context_sha256:
   surface: samples
@@ -5955,10 +5955,40 @@ registrations:
   registration_api: 'on'
   source_value_type: integer
   value_domain: integer constrained by command validation
-- id: lib/ibex/cli/samples.rb#add_sample_generation_options#--seed=N
+- id: lib/ibex/cli/samples.rb#add_sample_generation_options#--rule=NAME
   source: lib/ibex/cli/samples.rb
   method: add_sample_generation_options
   line: 59
+  declaration_sha256: ef1b81894bbf432570abe0d8e42cb09114f307d0d7c53387f517ace62ed996a7
+  context_sha256:
+  surface: samples
+  declared_spellings:
+  - "--rule=NAME"
+  effective_spellings:
+  - "--rule=NAME"
+  canonical_key: invocation.samples.rule
+  value_type: string
+  default: unset
+  affected_stages:
+  - analysis
+  - report
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x1_operation
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: string
+  value_domain: string constrained by command validation
+- id: lib/ibex/cli/samples.rb#add_sample_generation_options#--seed=N
+  source: lib/ibex/cli/samples.rb
+  method: add_sample_generation_options
+  line: 62
   declaration_sha256: 18505dc055a6fa9ab543d8661b0513a623c3cf56ffa47e4e4c0672cb1c6b3c79
   context_sha256:
   surface: samples
@@ -5988,7 +6018,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_generation_options#--strategy=NAME
   source: lib/ibex/cli/samples.rb
   method: add_sample_generation_options
-  line: 71
+  line: 74
   declaration_sha256: 678da0d60ebcdb60daf97cae6fbe10837e725befba8bf2143c8f90c57f5c46e2
   context_sha256:
   surface: samples
@@ -6017,7 +6047,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_input_options#--from=FORMAT
   source: lib/ibex/cli/samples.rb
   method: add_sample_input_options
-  line: 86
+  line: 89
   declaration_sha256: 9eab458dd6a7230ef0843639104fc4296ded90ddc33ad0b05bde81747a182da5
   context_sha256:
   surface: samples
@@ -6046,7 +6076,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_input_options#--mode=MODE
   source: lib/ibex/cli/samples.rb
   method: add_sample_input_options
-  line: 89
+  line: 92
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: samples
@@ -6077,7 +6107,7 @@ registrations:
 - id: lib/ibex/cli/samples.rb#add_sample_input_options#--warnings=CATEGORIES
   source: lib/ibex/cli/samples.rb
   method: add_sample_input_options
-  line: 92
+  line: 95
   declaration_sha256: 3c90736ad6244292fd2b025e1cfd7f043ec076a3b48ec8522e35dfe055422460
   context_sha256:
   surface: samples

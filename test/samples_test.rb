@@ -23,6 +23,20 @@ class SamplesTest < Minitest::Test
     assert_operator first.map(&:length).uniq.length, :>, 1
   end
 
+  def test_generates_sentences_for_one_rule
+    grammar = normalize("class P\nrule\nstart: A pair\npair: B | C pair\nloop: D loop\nend\n")
+
+    samples = Ibex::Samples.new(grammar, seed: 3).generate(count: 10, rule: "pair")
+    assert(samples.all? { |sample| sample.last == "B" && (sample[0...-1] - ["C"]).empty? }, samples.inspect)
+
+    error = assert_raises(Ibex::Error) { Ibex::Samples.new(grammar).generate(rule: "loop") }
+    assert_match(/rule loop derives no terminal sentence/, error.message)
+    %w[missing A].each do |name|
+      error = assert_raises(Ibex::Error) { Ibex::Samples.new(grammar).generate(rule: name) }
+      assert_match(/unknown rule "#{name}"/, error.message)
+    end
+  end
+
   def test_empty_productions_generate_an_empty_sentence
     grammar = normalize("class Empty\nrule\nstart:\nend\n")
 

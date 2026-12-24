@@ -9,10 +9,13 @@ module Ibex
     #   ?max_expansions: Integer, ?strategy: Symbol | String, ?path_length: Integer) -> void
     def initialize: (IR::Grammar grammar, ?seed: Integer, ?max_tokens: Integer, ?max_depth: Integer, ?max_expansions: Integer, ?strategy: Symbol | String, ?path_length: Integer) -> void
 
-    # @rbs (?count: Integer) -> Array[Array[String]]
-    def generate: (?count: Integer) -> Array[Array[String]]
+    # @rbs (?count: Integer, ?rule: String?) -> Array[Array[String]]
+    def generate: (?count: Integer, ?rule: String?) -> Array[Array[String]]
 
     private
+
+    # @rbs (String? rule) -> IR::GrammarSymbol
+    def sampled_symbol: (String? rule) -> IR::GrammarSymbol
 
     # @rbs () -> Hash[Integer, Integer?]
     def compute_minimum_costs: () -> Hash[Integer, Integer?]

@@ -33,13 +33,16 @@ module Ibex
       @minimum_heights = compute_minimum_heights
     end
 
-    # @rbs (?count: Integer) -> Array[Array[String]]
-    def generate(count: 1)
+    # @rbs (?count: Integer, ?rule: String?) -> Array[Array[String]]
+    def generate(count: 1, rule: nil)
       raise ArgumentError, "count must be positive" unless count.positive?
 
-      start = @grammar.symbol(@grammar.start) || raise(Ibex::Error, "(samples):1:1: missing start symbol")
+      start = sampled_symbol(rule)
       minimum = @minimum_costs.fetch(start.id, nil)
-      raise Ibex::Error, "(samples):1:1: start symbol #{@grammar.start} derives no terminal sentence" unless minimum
+      unless minimum
+        raise Ibex::Error,
+              "(samples):1:1: #{rule ? 'rule' : 'start symbol'} #{start.name} derives no terminal sentence"
+      end
 
       if minimum > @max_tokens
         raise Ibex::Error, "(samples):1:1: minimum sentence needs #{minimum} tokens; limit is #{@max_tokens}"
@@ -56,6 +59,14 @@ module Ibex
     end
 
     private
+
+    # @rbs (String? rule) -> IR::GrammarSymbol
+    def sampled_symbol(rule)
+      symbol = @grammar.symbol(rule || @grammar.start)
+      return symbol if symbol && (rule.nil? || symbol.nonterminal?)
+
+      raise Ibex::Error, "(samples):1:1: #{rule ? "unknown rule #{rule.inspect}" : 'missing start symbol'}"
+    end
 
     # @rbs () -> Hash[Integer, Integer?]
     def compute_minimum_costs
