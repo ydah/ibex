@@ -209,6 +209,11 @@ digest mismatch raises `ValidationError`. State or production count mismatch
 silently discards only the optional parse memo. Annotations are session-local
 and cannot be serialized.
 
+A document nested more than 100 JSON levels deep, such as a list of more than
+about 45 items built by left recursion, is written without indentation. `dump`
+raises `SerializationError` and `load` raises `ValidationError` beyond 10,000
+JSON levels.
+
 ## Invariants and test coverage
 
 The Red/Green contract is continuously exercised by the following repository

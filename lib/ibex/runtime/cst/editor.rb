@@ -44,7 +44,10 @@ module Ibex
 
         # @rbs () -> SyntaxNode
         def apply
-          green = apply_element(@root)
+          replacement = lambda do |element|
+            @edits.find { |target, _green| same_position?(target, element) }&.fetch(1)
+          end #: ^(element) -> green?
+          green = Editing.rebuild(@root, replacement: replacement) { |_element, rebuilt| rebuilt }
           return @root if green.equal?(@root.green)
           raise TypeError, "a syntax root must remain a GreenNode" unless green.is_a?(GreenNode)
 
@@ -52,26 +55,6 @@ module Ibex
         end
 
         private
-
-        # @rbs (element element) -> green
-        def apply_element(element)
-          replacement = @edits.find { |target, _green| same_occurrence?(target, element) }&.fetch(1)
-          return replacement if replacement
-          return element.green if element.is_a?(SyntaxToken)
-
-          changed = false
-          children = element.children.map do |child|
-            green = apply_element(child)
-            changed ||= !green.equal?(child.green)
-            green
-          end
-          return element.green unless changed
-
-          GreenNode.new(
-            kind: element.green.kind, children: children,
-            flags: element.green.intrinsic_flags, annotations: element.green.annotations
-          )
-        end
 
         # @rbs (element possible_ancestor, element element) -> bool
         def ancestor?(possible_ancestor, element)
@@ -86,7 +69,12 @@ module Ibex
 
         # @rbs (element left, element right) -> bool
         def same_occurrence?(left, right)
-          left.root.equal?(right.root) && left.green.equal?(right.green) && left.offset == right.offset
+          left.root.equal?(right.root) && same_position?(left, right)
+        end
+
+        # @rbs (element left, element right) -> bool
+        def same_position?(left, right)
+          left.green.equal?(right.green) && left.offset == right.offset
         end
       end
     end

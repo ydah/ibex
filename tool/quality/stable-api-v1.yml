@@ -16,25 +16,25 @@ files:
   sig/ibex/runtime/cst.rbs: 0c0505759ec70999f4a1829a937e0d14ab0456d23c18a803c4c820e8ca000db1
   sig/ibex/runtime/cst/annotation.rbs: 0127ffa3b2c64dae773f222f57c6867486cf56dd400ce62c72d1bd51d44ac12d
   sig/ibex/runtime/cst/cursor.rbs: a7834a9281de32aa35ec62458faec8c0e29238be2b88291d0305ab604be6638f
-  sig/ibex/runtime/cst/diff.rbs: 66ad366de9c393e9bda515c01d73084287bf73a1ea100679aa901f50e0c0d3e4
-  sig/ibex/runtime/cst/editing.rbs: 3a559978cbc1c1c2cfc387a41bd96a35f4705e4658567ba2106f75530e6f4b90
-  sig/ibex/runtime/cst/editor.rbs: 9cd777465bb36789003dd0436b3b88508103411913e7d8eb68dc6b0a0ca4504c
+  sig/ibex/runtime/cst/diff.rbs: 46e1daadfd089fcdeac4394b1d21c47ca0345d73ccd4f9a93f06a521c7a4ee7f
+  sig/ibex/runtime/cst/editing.rbs: 1aa4bac1926ac8293fcc959108e301ae6479c27623da198d2b5b48bcd7153eba
+  sig/ibex/runtime/cst/editor.rbs: c52d3daa746f7a92f9326d7d0d93fdf641d786379f7893b4456fe292a5b14e80
   sig/ibex/runtime/cst/green/builder.rbs: 33687990cc3eeecc3c52bb811366a1b9b6d6c1593e8a46b63c1aaaad1b5cbbdc
   sig/ibex/runtime/cst/green/cache.rbs: 2273a4b7d7f691e11c3e3631ff0a25fbc2691864ad05684295f6fb71c7ceafea
-  sig/ibex/runtime/cst/green/node.rbs: bb7b25d118ebf0e309f1650c00cfca658339e364506c561f6e339752c1d829db
+  sig/ibex/runtime/cst/green/node.rbs: 0967601f86bd98f4706d598b37b7059e0dc89549533f7cbed69b4d96b5d9ffa5
   sig/ibex/runtime/cst/green/token.rbs: d41a714a794bfce6cddf368e2fcc281382b4d45151fe5f295c6932eeff5e690e
   sig/ibex/runtime/cst/green/trivia.rbs: 4953fb6104ee78624cf3469de08e945dfc11e80181d132da0f8c9828af9191e5
   sig/ibex/runtime/cst/kind.rbs: 76d9575890a766b03757adfbc57e32788ff69c2c4cc90e4534407556dbf39751
   sig/ibex/runtime/cst/parse_result.rbs: 516d768304d03d84c60f4bf4b304affbc470cbbfc8e130d4bc06674a8f82e37b
-  sig/ibex/runtime/cst/rewriter.rbs: 9ceb1cdd7db911a3b8e1510119fdfa8e5f28377f3bb5f9e8d3a5255b4f4983b5
-  sig/ibex/runtime/cst/serialize.rbs: cfc894d53ad485a80b7dba91c98ee14a7ba19d919c38344bb74140a5229d5cdd
+  sig/ibex/runtime/cst/rewriter.rbs: b31c6effadca6e007e8e0cff1f5d30b013f95bd8cc99a2d6b647d8b2911eb257
+  sig/ibex/runtime/cst/serialize.rbs: 1c07c41e5d4248c774e2cc23996442d912e8f565576bbc7e0681461559813c94
   sig/ibex/runtime/cst/serialized_tree.rbs: 021c073a91f9744587b148175dcbc71abd18f7e79973a2c7d68a2096b01cacc5
   sig/ibex/runtime/cst/source_text.rbs: 4353d73cf29a3f31c7e82fd6e6085182259365ae40264a30affeaa64e5e6a899
   sig/ibex/runtime/cst/syntax_node.rbs: c1ad173bb100457baddc0ed7ebc88875038c23aa1c0047b5b0a13b107296300a
   sig/ibex/runtime/cst/syntax_token.rbs: 3c4f568a40da5772ff40eaaae53641735906358b32000e6c35b3f6ddc50e4d28
   sig/ibex/runtime/cst/text_edit.rbs: 2c299ab114604ac807bb7cbb4d058f693622be6cd35b8065dc4535cc0a174d51
   sig/ibex/runtime/cst/typed_node.rbs: 2026a9e898e8a55200173740ed3b93fa7b5a2c53b1dd91d964103ec166f1b148
-  sig/ibex/runtime/cst/validator.rbs: 7ac2acc4d88a14e36ece8a9b27ada1823e575a979ee4b44261992bb74b5dc349
+  sig/ibex/runtime/cst/validator.rbs: 033de7e07834459e865b1d17fed5037d4c1f0ad32852843dec0a824c83844dfe
   sig/ibex/runtime/event.rbs: 64228884896c57933093f9998acb58f3b0e36545df8eb246755a20a4835c88cb
   sig/ibex/runtime/event_jsonl_tracer.rbs: 047d7261153b2d884899aba020512bdaa9a8311f2b5ebb27ab1511ca5a23d4df
   sig/ibex/runtime/event_sanitizer.rbs: 017ae8291974c6c1ce2ef576590e34bd8b2045c12471fa493306d604e26d694f

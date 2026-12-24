@@ -32,6 +32,39 @@ module Ibex
         end
         module_function :replace
 
+        # Rebuild an element bottom-up, yielding each element with its rebuilt Green value.
+        # An element that `replacement` maps to a Green value is not entered.
+        # @rbs (element root, ?replacement: (^(element) -> green?)?) { (element, green) -> green } -> green
+        def rebuild(root, replacement: nil)
+          pending = [[:enter, root]] #: Array[[Symbol, element]]
+          results = [] #: Array[green]
+          while (event, element = pending.pop)
+            if event == :enter && (green = replacement&.call(element))
+              results << green
+            elsif element.is_a?(SyntaxToken)
+              results << yield(element, element.green)
+            elsif event == :enter
+              pending << [:leave, element]
+              element.children.reverse_each { |child| pending << [:enter, child] }
+            else
+              children = results.pop(element.green.children.length)
+              results << yield(element, with_children(element.green, children))
+            end
+          end
+          results.fetch(0)
+        end
+        module_function :rebuild
+
+        # @rbs (GreenNode green, Array[green] children) -> GreenNode
+        def with_children(green, children)
+          return green if green.children.each_with_index.all? { |child, index| child.equal?(children[index]) }
+
+          GreenNode.new(
+            kind: green.kind, children: children, flags: green.intrinsic_flags, annotations: green.annotations
+          )
+        end
+        module_function :with_children
+
         # @rbs (SyntaxNode previous, GreenNode green) -> SyntaxNode
         def red_root(previous, green)
           source = SourceText.new(green.to_source, file: previous.source_text.file)

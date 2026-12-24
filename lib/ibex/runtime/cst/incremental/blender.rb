@@ -53,6 +53,7 @@ module Ibex
         # @rbs @candidates: Hash[Integer, Array[Candidate]]
         # @rbs @new_offsets: Hash[Integer, Integer]
         # @rbs @old_tokens: Array[GreenToken]
+        # @rbs @mismatches: Hash[Integer, Array[Integer]]
         # @rbs @token_index: Integer
 
         # @rbs (old_root: SyntaxNode, parse_memo: ParseMemo, lexed: LexedSyntax, edits: Array[TextEdit],
@@ -67,6 +68,7 @@ module Ibex
           @candidates = {} #: Hash[Integer, Array[Candidate]]
           @new_offsets = offset_index(@lexed.memo.offsets)
           @old_tokens = @old_root.tokens.map(&:green)
+          @mismatches = {} #: Hash[Integer, Array[Integer]]
           @token_index = 0
           @reused_descendants = 0
           @decomposed_nodes = 0
@@ -105,7 +107,7 @@ module Ibex
 
         # @rbs () -> void
         def build_candidates
-          walk(@old_root.green, offset: 0, preorder: 0, token_index: 0)
+          walk(@old_root.green)
           @candidates.each_value do |values|
             values.sort_by! { |candidate| -candidate.entry.green.descendant_count }
           end
@@ -114,21 +116,27 @@ module Ibex
           @fallback_reason = :decomposition_budget
         end
 
-        # @rbs (GreenNode | GreenToken element, offset: Integer, preorder: Integer, token_index: Integer) ->
-        #   [Integer, Integer, Integer]
-        def walk(element, offset:, preorder:, token_index:)
-          next_preorder = preorder + 1
-          return [next_preorder, offset + element.full_width, token_index + 1] if element.is_a?(GreenToken)
-
-          consume_decomposition_budget!
-          start_token = token_index
-          element.children.each do |child|
-            next_preorder, offset, token_index = walk(
-              child, offset: offset, preorder: next_preorder, token_index: token_index
-            )
+        # Visit nodes in postorder so that inner candidates are added first.
+        # @rbs (GreenNode root) -> void
+        def walk(root)
+          preorder = offset = token_index = 0
+          pending = [root] #: Array[GreenNode | GreenToken | [GreenNode, Integer, Integer, Integer]]
+          while (element = pending.pop)
+            case element
+            when Array
+              node, node_preorder, start_offset, start_token = element
+              add_candidate(node, node_preorder, start_offset, start_token, token_index)
+              next
+            when GreenToken
+              offset += element.full_width
+              token_index += 1
+            else
+              consume_decomposition_budget!
+              pending << [element, preorder, offset, token_index]
+              pending.concat(element.children.reverse)
+            end
+            preorder += 1
           end
-          add_candidate(element, preorder, offset - element.full_width, start_token, token_index)
-          [next_preorder, offset, token_index]
         end
 
         # @rbs (GreenNode node, Integer preorder, Integer old_offset, Integer start_token, Integer end_token) -> void
@@ -186,9 +194,19 @@ module Ibex
 
         # @rbs (Integer old_index, Integer new_index, Integer count) -> bool
         def matching_tokens?(old_index, new_index, count)
-          count.times.all? do |relative|
-            @old_tokens.fetch(old_index + relative).equal?(@lexed.memo.tokens[new_index + relative])
-          end
+          mismatches = (@mismatches[new_index - old_index] ||= next_mismatches(new_index - old_index))
+          mismatches.fetch(old_index) >= old_index + count
+        end
+
+        # For each old token, find the first token from there on that differs at the shifted new index.
+        # @rbs (Integer shift) -> Array[Integer]
+        def next_mismatches(shift)
+          mismatch = @old_tokens.length
+          @old_tokens.each_index.reverse_each.map do |index|
+            new_index = index + shift
+            same = new_index >= 0 && @old_tokens.fetch(index).equal?(@lexed.memo.tokens[new_index])
+            same ? mismatch : (mismatch = index)
+          end.reverse
         end
 
         # @rbs (Integer old_index, Integer new_index) -> bool

@@ -19,6 +19,7 @@ module Ibex
         attr_reader :leading_width #: Integer
         attr_reader :trailing_width #: Integer
         attr_reader :descendant_count #: Integer
+        attr_reader :hash #: Integer
 
         # @rbs (kind: Integer, children: Array[child], ?flags: Integer, ?annotations: Array[SyntaxAnnotation]) -> void
         def initialize(kind:, children:, flags: 0, annotations: [])
@@ -32,6 +33,7 @@ module Ibex
           @leading_width = edge_width(@children, :leading_width)
           @trailing_width = edge_width(@children.reverse_each, :trailing_width)
           @descendant_count = 1 + @children.sum(&:descendant_count)
+          @hash = [@kind, @children, @intrinsic_flags, @annotations].hash
           freeze
         end
 
@@ -55,13 +57,30 @@ module Ibex
 
         # @rbs (Object? other) -> bool
         def ==(other)
-          other.is_a?(GreenNode) && @kind == other.kind && @intrinsic_flags == other.intrinsic_flags &&
-            @annotations == other.annotations && @children == other.children
+          return false unless other.is_a?(GreenNode)
+
+          pending = [[self, other]] #: Array[[child, child]]
+          while (left, right = pending.pop)
+            next if left.equal?(right)
+
+            if left.is_a?(GreenNode) && right.is_a?(GreenNode)
+              return false unless left.same_fields?(right)
+
+              left.children.each_with_index { |child, index| pending << [child, right.children.fetch(index)] }
+            else
+              return false unless left == right
+            end
+          end
+          true
         end
         alias eql? ==
 
-        # @rbs () -> Integer
-        def hash = [@kind, @children, @intrinsic_flags, @annotations].hash
+        # @rbs (GreenNode other) -> bool
+        def same_fields?(other)
+          @hash == other.hash && @kind == other.kind && @intrinsic_flags == other.intrinsic_flags &&
+            @annotations == other.annotations && @children.length == other.children.length
+        end
+        protected :same_fields?
 
         private
 

@@ -8,27 +8,33 @@ module Ibex
     module CST
       # Computes byte edits while skipping physically shared Green subtrees.
       module Diff
+        # @rbs! type comparison = [GreenNode | GreenToken, GreenNode | GreenToken, Integer]
+
         # @rbs (SyntaxNode old_root, SyntaxNode new_root) -> Array[TextEdit]
         def text_edits(old_root, new_root)
           edits = [] #: Array[TextEdit]
-          compare(old_root.green, new_root.green, 0, edits)
+          pending = [[old_root.green, new_root.green, 0]] #: Array[comparison]
+          while (old_green, new_green, offset = pending.pop)
+            compare(old_green, new_green, offset, edits, pending)
+          end
           edits.freeze
         end
         module_function :text_edits
 
         # @rbs (GreenNode | GreenToken old_green, GreenNode | GreenToken new_green,
-        #   Integer offset, Array[TextEdit] edits) -> void
-        def compare(old_green, new_green, offset, edits)
+        #   Integer offset, Array[TextEdit] edits, Array[comparison] pending) -> void
+        def compare(old_green, new_green, offset, edits, pending)
           return if old_green.equal?(new_green)
 
           if old_green.is_a?(GreenNode) && new_green.is_a?(GreenNode) &&
              compatible_nodes?(old_green, new_green)
             child_offset = offset
-            old_green.children.each_with_index do |old_child, index|
-              new_child = new_green.children.fetch(index)
-              compare(old_child, new_child, child_offset, edits)
+            children = old_green.children.zip(new_green.children).map do |old_child, new_child|
+              start = child_offset
               child_offset += old_child.full_width
+              [old_child, new_child || raise(IndexError, "Green nodes differ in length"), start] #: comparison
             end
+            pending.concat(children.reverse)
             return
           end
 

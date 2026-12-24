@@ -41,6 +41,8 @@ module Ibex
 
         @token_index: Integer
 
+        @mismatches: Hash[Integer, Array[Integer]]
+
         @old_tokens: Array[GreenToken]
 
         @new_offsets: Hash[Integer, Integer]
@@ -78,9 +80,9 @@ module Ibex
         # @rbs () -> void
         def build_candidates: () -> void
 
-        # @rbs (GreenNode | GreenToken element, offset: Integer, preorder: Integer, token_index: Integer) ->
-        #   [Integer, Integer, Integer]
-        def walk: (GreenNode | GreenToken element, offset: Integer, preorder: Integer, token_index: Integer) -> [ Integer, Integer, Integer ]
+        # Visit nodes in postorder so that inner candidates are added first.
+        # @rbs (GreenNode root) -> void
+        def walk: (GreenNode root) -> void
 
         # @rbs (GreenNode node, Integer preorder, Integer old_offset, Integer start_token, Integer end_token) -> void
         def add_candidate: (GreenNode node, Integer preorder, Integer old_offset, Integer start_token, Integer end_token) -> void
@@ -96,6 +98,10 @@ module Ibex
 
         # @rbs (Integer old_index, Integer new_index, Integer count) -> bool
         def matching_tokens?: (Integer old_index, Integer new_index, Integer count) -> bool
+
+        # For each old token, find the first token from there on that differs at the shifted new index.
+        # @rbs (Integer shift) -> Array[Integer]
+        def next_mismatches: (Integer shift) -> Array[Integer]
 
         # @rbs (Integer old_index, Integer new_index) -> bool
         def matching_follow_token?: (Integer old_index, Integer new_index) -> bool

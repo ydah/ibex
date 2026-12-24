@@ -135,20 +135,21 @@ module Ibex
         # @rbs () -> Enumerator[element, void]
         def descendants
           Enumerator.new do |yielder|
-            visit = lambda do |node|
-              node.children.each do |child|
-                yielder << child
-                visit.call(child) if child.is_a?(SyntaxNode)
-              end
+            pending = children.reverse
+            while (element = pending.pop)
+              yielder << element
+              pending.concat(element.children.reverse) if element.is_a?(SyntaxNode)
             end
-            visit.call(self)
           end
         end
 
         # @rbs () -> SyntaxNode
         def root
-          parent = @parent
-          parent ? parent.root : self
+          node = self
+          while (parent = node.parent)
+            node = parent
+          end
+          node
         end
 
         # @rbs () -> Range[Integer]
@@ -260,11 +261,10 @@ module Ibex
         # @rbs (SyntaxAnnotation annotation) -> Enumerator[SyntaxNode, void]
         def annotated(annotation)
           Enumerator.new do |yielder|
-            visit = lambda do |node|
-              yielder << node if node.green.annotations.include?(annotation)
-              node.child_nodes.each { |child| visit.call(child) }
+            yielder << self if @green.annotations.include?(annotation)
+            descendants.each do |element|
+              yielder << element if element.is_a?(SyntaxNode) && element.green.annotations.include?(annotation)
             end
-            visit.call(self)
           end
         end
 
@@ -331,12 +331,14 @@ module Ibex
         def walk(&block)
           raise ArgumentError, "walk requires a block" unless block
 
-          visit = lambda do |element|
-            block.call(:enter, element)
-            element.children.each { |child| visit.call(child) } if element.is_a?(SyntaxNode)
-            block.call(:leave, element)
+          pending = [[:enter, self]] #: Array[[Symbol, element]]
+          while (event, element = pending.pop)
+            block.call(event, element)
+            next if event == :leave
+
+            pending << [:leave, element]
+            element.children.reverse_each { |child| pending << [:enter, child] } if element.is_a?(SyntaxNode)
           end
-          visit.call(self)
           self
         end
 

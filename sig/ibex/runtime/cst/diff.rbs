@@ -5,12 +5,14 @@ module Ibex
     module CST
       # Computes byte edits while skipping physically shared Green subtrees.
       module Diff
+        type comparison = [ GreenNode | GreenToken, GreenNode | GreenToken, Integer ]
+
         # @rbs (SyntaxNode old_root, SyntaxNode new_root) -> Array[TextEdit]
         def self?.text_edits: (SyntaxNode old_root, SyntaxNode new_root) -> Array[TextEdit]
 
         # @rbs (GreenNode | GreenToken old_green, GreenNode | GreenToken new_green,
-        #   Integer offset, Array[TextEdit] edits) -> void
-        def self?.compare: (GreenNode | GreenToken old_green, GreenNode | GreenToken new_green, Integer offset, Array[TextEdit] edits) -> void
+        #   Integer offset, Array[TextEdit] edits, Array[comparison] pending) -> void
+        def self?.compare: (GreenNode | GreenToken old_green, GreenNode | GreenToken new_green, Integer offset, Array[TextEdit] edits, Array[comparison] pending) -> void
 
         # @rbs (GreenNode | GreenToken left, GreenNode | GreenToken right) -> bool
         def self?.compatible_nodes?: (GreenNode | GreenToken left, GreenNode | GreenToken right) -> bool

@@ -79,6 +79,14 @@ module Ibex
 
           # @rbs (Array[Integer?] output) -> void
           def append_to(output)
+            pending = [self]
+            while (entry = pending.pop)
+              entry.visit(output, pending)
+            end
+          end
+
+          # @rbs (Array[Integer?] output, Array[Entry] pending) -> void
+          def visit(output, pending)
             segment = @segment
             if segment
               output.concat(segment)
@@ -86,8 +94,9 @@ module Ibex
             end
 
             output << @state
-            @children.each { |child| child.append_to(output) }
+            pending.concat(@children.reverse) unless @children.empty?
           end
+          protected :visit
         end
       end
     end

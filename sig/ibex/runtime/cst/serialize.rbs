@@ -12,9 +12,19 @@ module Ibex
 
         SCHEMA_VERSION: Integer
 
+        MAX_NESTING: Integer
+
         # @rbs (SyntaxNode | SerializedTree value, ?grammar_digest: String?, ?table_format: Integer?,
         #   ?state_count: Integer?, ?production_count: Integer?, ?memo: ParseMemo?) -> String
         def self?.dump: (SyntaxNode | SerializedTree value, ?grammar_digest: String?, ?table_format: Integer?, ?state_count: Integer?, ?production_count: Integer?, ?memo: ParseMemo?) -> String
+
+        # Indentation grows with the square of the depth, so a deeply nested document is written without it.
+        # @rbs (Hash[String, json_value] document) -> String
+        def self?.generate: (Hash[String, json_value] document) -> String
+
+        # Write an element document without the recursion of `JSON.generate`.
+        # @rbs (json_value root) -> String
+        def self?.compact_element: (json_value root) -> String
 
         # @rbs (String source, ?grammar_digest: String?, ?state_count: Integer?,
         #   ?production_count: Integer?) -> SerializedTree
@@ -27,8 +37,11 @@ module Ibex
         # @rbs (Kind kinds) -> Hash[String, json_value]
         def self?.kinds_document: (Kind kinds) -> Hash[String, json_value]
 
-        # @rbs (GreenNode | GreenToken element) -> Hash[String, json_value]
-        def self?.element_document: (GreenNode | GreenToken element) -> Hash[String, json_value]
+        # @rbs (GreenNode root) -> Hash[String, json_value]
+        def self?.element_document: (GreenNode root) -> Hash[String, json_value]
+
+        # @rbs (GreenToken token) -> Hash[String, json_value]
+        def self?.token_document: (GreenToken token) -> Hash[String, json_value]
 
         # @rbs (GreenTrivia trivia) -> Array[json_value]
         def self?.trivia_document: (GreenTrivia trivia) -> Array[json_value]

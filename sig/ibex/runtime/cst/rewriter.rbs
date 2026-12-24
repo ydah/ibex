@@ -17,9 +17,6 @@ module Ibex
 
         private
 
-        # @rbs (SyntaxNode node) -> GreenNode
-        def visit_children: (SyntaxNode node) -> GreenNode
-
         # @rbs (element original, green rewritten) -> element
         def rewritten_view: (element original, green rewritten) -> element
 

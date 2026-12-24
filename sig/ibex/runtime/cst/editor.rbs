@@ -29,14 +29,14 @@ module Ibex
 
         private
 
-        # @rbs (element element) -> green
-        def apply_element: (element element) -> green
-
         # @rbs (element possible_ancestor, element element) -> bool
         def ancestor?: (element possible_ancestor, element element) -> bool
 
         # @rbs (element left, element right) -> bool
         def same_occurrence?: (element left, element right) -> bool
+
+        # @rbs (element left, element right) -> bool
+        def same_position?: (element left, element right) -> bool
       end
     end
   end

@@ -47,8 +47,11 @@ module Ibex
         # @rbs (Array[Integer?] states, GreenNode root) -> void
         def self?.validate_memo_length!: (Array[Integer?] states, GreenNode root) -> void
 
-        # @rbs (json_value value, Kind kinds, String path) -> (GreenNode | GreenToken)
-        def self?.load_element: (json_value value, Kind kinds, String path) -> (GreenNode | GreenToken)
+        # @rbs (json_value root, Kind kinds, String root_path) -> (GreenNode | GreenToken)
+        def self?.load_element: (json_value root, Kind kinds, String root_path) -> (GreenNode | GreenToken)
+
+        # @rbs (Hash[String, json_value] value, Integer kind, Integer flags, Kind kinds, String path) -> GreenToken
+        def self?.load_token: (Hash[String, json_value] value, Integer kind, Integer flags, Kind kinds, String path) -> GreenToken
 
         # @rbs (json_value value, Kind kinds, String path) -> Array[GreenTrivia]
         def self?.load_trivia: (json_value value, Kind kinds, String path) -> Array[GreenTrivia]
@@ -56,8 +59,8 @@ module Ibex
         # @rbs (json_value value, String path) -> String
         def self?.decode_text: (json_value value, String path) -> String
 
-        # @rbs (GreenNode | GreenToken element, String path) -> void
-        def self?.validate_derived!: (GreenNode | GreenToken element, String path) -> void
+        # @rbs (GreenNode | GreenToken root, String root_path) -> void
+        def self?.validate_derived!: (GreenNode | GreenToken root, String root_path) -> void
 
         # @rbs (Integer kind, Kind kinds, String path) -> void
         def self?.validate_kind!: (Integer kind, Kind kinds, String path) -> void

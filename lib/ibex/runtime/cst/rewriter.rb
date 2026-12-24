@@ -22,30 +22,15 @@ module Ibex
 
         # @rbs (element element) -> green
         def visit(element)
-          rewritten = element.is_a?(SyntaxNode) ? visit_children(element) : element.green
-          method = :"visit_#{method_name(element.kind_name)}"
-          return rewritten unless respond_to?(method, true)
+          Editing.rebuild(element) do |original, rewritten|
+            method = :"visit_#{method_name(original.kind_name)}"
+            next rewritten unless respond_to?(method, true)
 
-          Editing.green_element(__send__(method, rewritten_view(element, rewritten)))
+            Editing.green_element(__send__(method, rewritten_view(original, rewritten)))
+          end
         end
 
         private
-
-        # @rbs (SyntaxNode node) -> GreenNode
-        def visit_children(node)
-          changed = false
-          children = node.children.map do |child|
-            green = visit(child)
-            changed ||= !green.equal?(child.green)
-            green
-          end
-          return node.green unless changed
-
-          GreenNode.new(
-            kind: node.green.kind, children: children,
-            flags: node.green.intrinsic_flags, annotations: node.green.annotations
-          )
-        end
 
         # @rbs (element original, green rewritten) -> element
         def rewritten_view(original, rewritten)

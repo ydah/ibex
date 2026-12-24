@@ -25,6 +25,8 @@ module Ibex
 
         attr_reader descendant_count: Integer
 
+        attr_reader hash: Integer
+
         # @rbs (kind: Integer, children: Array[child], ?flags: Integer, ?annotations: Array[SyntaxAnnotation]) -> void
         def initialize: (kind: Integer, children: Array[child], ?flags: Integer, ?annotations: Array[SyntaxAnnotation]) -> void
 
@@ -36,8 +38,8 @@ module Ibex
 
         alias eql? ==
 
-        # @rbs () -> Integer
-        def hash: () -> Integer
+        # @rbs (GreenNode other) -> bool
+        def same_fields?: (GreenNode other) -> bool
 
         private
 

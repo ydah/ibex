@@ -12,6 +12,14 @@ module Ibex
         # @rbs (element target, green | element replacement) -> SyntaxNode
         def self?.replace: (element target, green | element replacement) -> SyntaxNode
 
+        # Rebuild an element bottom-up, yielding each element with its rebuilt Green value.
+        # An element that `replacement` maps to a Green value is not entered.
+        # @rbs (element root, ?replacement: (^(element) -> green?)?) { (element, green) -> green } -> green
+        def self?.rebuild: (element root, ?replacement: (^(element) -> green?)?) { (element, green) -> green } -> green
+
+        # @rbs (GreenNode green, Array[green] children) -> GreenNode
+        def self?.with_children: (GreenNode green, Array[green] children) -> GreenNode
+
         # @rbs (SyntaxNode previous, GreenNode green) -> SyntaxNode
         def self?.red_root: (SyntaxNode previous, GreenNode green) -> SyntaxNode
 

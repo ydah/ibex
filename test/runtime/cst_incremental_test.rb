@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require "ibex/runtime/cst"
 
 class CSTIncrementalTest < Minitest::Test # rubocop:disable Metrics/ClassLength
   SOURCE = <<~GRAMMAR

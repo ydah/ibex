@@ -52,6 +52,9 @@ module Ibex
 
           # @rbs (Array[Integer?] output) -> void
           def append_to: (Array[Integer?] output) -> void
+
+          # @rbs (Array[Integer?] output, Array[Entry] pending) -> void
+          def visit: (Array[Integer?] output, Array[Entry] pending) -> void
         end
       end
     end

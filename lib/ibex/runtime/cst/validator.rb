@@ -43,7 +43,7 @@ module Ibex
         # @rbs (String source, ?grammar_digest: String?, ?state_count: Integer?,
         #   ?production_count: Integer?) -> SerializedTree
         def validate(source, grammar_digest: nil, state_count: nil, production_count: nil) # rubocop:disable Metrics/MethodLength
-          document = JSON.parse(source) #: json_value
+          document = JSON.parse(source, max_nesting: Serialize::MAX_NESTING) #: json_value
           document = object!(document, "$")
           exact_keys!(document, TOP_KEYS, "$")
           value!(document, "ibex_ir", "cst", "$.ibex_ir")
@@ -175,20 +175,39 @@ module Ibex
         module_function :validate_memo_length!
         private_class_method :validate_memo_length!
 
-        # @rbs (json_value value, Kind kinds, String path) -> (GreenNode | GreenToken)
-        def load_element(value, kinds, path)
-          value = object!(value, path)
-          kind = nonnegative_integer!(value.fetch("k"), "#{path}.k")
-          validate_kind!(kind, kinds, "#{path}.k")
-          flags = flags!(value.fetch("f"), "#{path}.f")
-          if value.key?("c")
-            exact_keys!(value, %w[k f c], path)
-            children = array!(value.fetch("c"), "#{path}.c").map.with_index do |child, index|
-              load_element(child, kinds, "#{path}.c[#{index}]")
+        # @rbs (json_value root, Kind kinds, String root_path) -> (GreenNode | GreenToken)
+        def load_element(root, kinds, root_path)
+          results = [] #: Array[GreenNode | GreenToken]
+          pending = [[root, root_path]] #: Array[[json_value, String] | [Integer, Integer, Integer]]
+          while (item = pending.pop)
+            if item.length == 3
+              kind, flags, count = item #: [Integer, Integer, Integer]
+              results << GreenNode.new(kind: kind, children: results.pop(count), flags: flags)
+              next
             end
-            return GreenNode.new(kind: kind, children: children, flags: flags)
-          end
 
+            value, path = item #: [json_value, String]
+            value = object!(value, path)
+            kind = nonnegative_integer!(value.fetch("k"), "#{path}.k")
+            validate_kind!(kind, kinds, "#{path}.k")
+            flags = flags!(value.fetch("f"), "#{path}.f")
+            unless value.key?("c")
+              results << load_token(value, kind, flags, kinds, path)
+              next
+            end
+
+            exact_keys!(value, %w[k f c], path)
+            children = array!(value.fetch("c"), "#{path}.c")
+            pending << [kind, flags, children.length]
+            (children.length - 1).downto(0) { |index| pending << [children[index], "#{path}.c[#{index}]"] }
+          end
+          results.fetch(0)
+        end
+        module_function :load_element
+        private_class_method :load_element
+
+        # @rbs (Hash[String, json_value] value, Integer kind, Integer flags, Kind kinds, String path) -> GreenToken
+        def load_token(value, kind, flags, kinds, path)
           exact_keys!(value, %w[k f e t l r], path)
           expected = value.fetch("e")
           expected_kind = expected.nil? ? nil : nonnegative_integer!(expected, "#{path}.e")
@@ -200,8 +219,8 @@ module Ibex
             trailing: load_trivia(value.fetch("r"), kinds, "#{path}.r")
           )
         end
-        module_function :load_element
-        private_class_method :load_element
+        module_function :load_token
+        private_class_method :load_token
 
         # @rbs (json_value value, Kind kinds, String path) -> Array[GreenTrivia]
         def load_trivia(value, kinds, path)
@@ -241,21 +260,24 @@ module Ibex
         module_function :decode_text
         private_class_method :decode_text
 
-        # @rbs (GreenNode | GreenToken element, String path) -> void
-        def validate_derived!(element, path)
-          unless element.to_source.bytesize == element.full_width
-            fail_validation(:invalid_width, path, "derived full width does not match source bytes")
-          end
-          if element.leading_width + element.trailing_width > element.full_width
-            fail_validation(:invalid_trim_width, path, "derived trim widths exceed full width")
-          end
-          return unless element.is_a?(GreenNode)
+        # @rbs (GreenNode | GreenToken root, String root_path) -> void
+        def validate_derived!(root, root_path)
+          pending = [[root, root_path]] #: Array[[GreenNode | GreenToken, String]]
+          while (element, path = pending.pop)
+            children = element.is_a?(GreenNode) ? element.children : [] #: Array[GreenNode | GreenToken]
+            width = element.is_a?(GreenNode) ? children.sum(&:full_width) : element.to_source.bytesize
+            unless width == element.full_width
+              fail_validation(:invalid_width, path, "derived full width does not match source bytes")
+            end
+            if element.leading_width + element.trailing_width > element.full_width
+              fail_validation(:invalid_trim_width, path, "derived trim widths exceed full width")
+            end
+            next unless element.is_a?(GreenNode)
 
-          expected = 1 + element.children.sum(&:descendant_count)
-          fail_validation(:invalid_descendant_count, path, "derived descendant count is invalid") unless
-            element.descendant_count == expected
-          element.children.each_with_index do |child, index|
-            validate_derived!(child, "#{path}.c[#{index}]")
+            expected = 1 + children.sum(&:descendant_count)
+            fail_validation(:invalid_descendant_count, path, "derived descendant count is invalid") unless
+              element.descendant_count == expected
+            (children.length - 1).downto(0) { |index| pending << [children.fetch(index), "#{path}.c[#{index}]"] }
           end
         end
         module_function :validate_derived!
