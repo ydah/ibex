@@ -130,18 +130,20 @@ module Ibex
 
       # @rbs () -> Array[ambiguity_check]
       def check_conflicts
+        prefix_spaces = {} #: Hash[[Integer, bool], LALR::ConflictSearch::PrefixSpace]
         @automaton.states.flat_map do |state|
           conflicts = state.conflicts
           conflicts = conflicts.select { |conflict| LALR::ConflictResolver.unresolved?(conflict) } if @unresolved
-          conflicts.map { |conflict| check_conflict(state, conflict) }
+          conflicts.map { |conflict| check_conflict(state, conflict, prefix_spaces) }
         end
       end
 
-      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> ambiguity_check
-      def check_conflict(state, conflict)
+      # @rbs (IR::AutomatonState state, IR::conflict conflict,
+      #   Hash[[Integer, bool], LALR::ConflictSearch::PrefixSpace] prefix_spaces) -> ambiguity_check
+      def check_conflict(state, conflict, prefix_spaces)
         search = LALR::ConflictSearch.new(
           @automaton, state, conflict,
-          max_tokens: @max_tokens, max_configurations: @max_configurations
+          max_tokens: @max_tokens, max_configurations: @max_configurations, prefix_spaces: prefix_spaces
         )
         outcome = search.call
         result = outcome[:result]
