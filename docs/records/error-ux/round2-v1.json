@@ -91,7 +91,7 @@
       },
       {
         "path": "lib/ibex/codegen/ruby.rb",
-        "sha256": "22f6c907dac4b22ab5338705d7c5eeff6772389c4bd097142b8d857231dae78d"
+        "sha256": "c669cc36d1ed3b25e8ac780cce24de2b223dc36dece80788fa7d7a31d0271a7d"
       },
       {
         "path": "lib/ibex/codegen/ruby_actions.rb",
@@ -351,7 +351,7 @@
       },
       {
         "path": "lib/ibex/lalr.rb",
-        "sha256": "c7a7e2e1579d249353f7b1f7018b7ef4e481954d28514215a04b2ce03bde8d26"
+        "sha256": "2f36b778a590bfde8ec4e4dfa6228b4180a399a49a6816e7fba231e08f320a44"
       },
       {
         "path": "lib/ibex/lalr/build_metrics.rb",
@@ -440,6 +440,10 @@
       {
         "path": "lib/ibex/lalr/on_error_reductions.rb",
         "sha256": "5abb2a5ba8bc50f58cf8d1fba496b02634f050a744934a638ea839b2c47f6481"
+      },
+      {
+        "path": "lib/ibex/lalr/recovery_reductions.rb",
+        "sha256": "424d5e92c6dfdab94db9c616d9f58dd46b235448d234cf920cb0d29de1910a71"
       },
       {
         "path": "lib/ibex/lalr/unreachable_states.rb",
@@ -675,7 +679,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "f4ac3a64dad7adaf21098ad01767275bba492e0589376ae3e1c95ab2a52a8c02"
+        "sha256": "aa77afccf0f970f33da4f151483cb5c45950cf871daf7e69976f89ec0286652b"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
