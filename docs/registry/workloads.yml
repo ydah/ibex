@@ -758,7 +758,7 @@ workloads:
     owner: ydah
     project: ibex
     repository_url: https://github.com/ydah/ibex
-    revision: 1a006419d2fdcdeb5a8d5a0e7eda8151a94bae19
+    revision: dc413f2aa17bcb7d6f859669345d0fcbce36f22c
     source_binding:
       kind: repository
       id: ibex-frontend
