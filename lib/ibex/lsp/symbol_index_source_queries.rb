@@ -18,8 +18,17 @@ module Ibex
 
       # @rbs (Frontend::SourceDocument document, Frontend::Location location, String value) -> Frontend::Token?
       def token_at(document, location, value)
-        document.tokens.find do |token|
-          token.location.line == location.line && token.location.column == location.column && token.value == value
+        positions = token_positions(document)
+        token = positions[[location.line, location.column]]
+        token if token && token.value == value
+      end
+
+      # @rbs (Frontend::SourceDocument document) -> Hash[[Integer, Integer], Frontend::Token]
+      def token_positions(document)
+        empty = {} #: Hash[Frontend::SourceDocument, Hash[[Integer, Integer], Frontend::Token]]
+        @token_positions ||= empty.compare_by_identity
+        @token_positions[document] ||= document.tokens.reverse.to_h do |token|
+          [[token.location.line, token.location.column], token]
         end
       end
 

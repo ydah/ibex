@@ -13,6 +13,9 @@ module Ibex
       # @rbs (Frontend::SourceDocument document, Frontend::Location location, String value) -> Frontend::Token?
       def token_at: (Frontend::SourceDocument document, Frontend::Location location, String value) -> Frontend::Token?
 
+      # @rbs (Frontend::SourceDocument document) -> Hash[[Integer, Integer], Frontend::Token]
+      def token_positions: (Frontend::SourceDocument document) -> Hash[[ Integer, Integer ], Frontend::Token]
+
       # @rbs (Frontend::SourceDocument document, Frontend::Token lhs_token) -> Array[Frontend::Token]
       def parameter_tokens: (Frontend::SourceDocument document, Frontend::Token lhs_token) -> Array[Frontend::Token]
 

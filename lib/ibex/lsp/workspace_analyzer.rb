@@ -19,14 +19,16 @@ module Ibex
       def initialize(workspace, loader)
         @workspace = workspace
         @loader = loader
+        @analyzed = {} #: Hash[String, analyzed_document]
       end
 
       # @rbs (String path) -> analyzed_document
       def analyze(path)
         source = @loader.read(path)
-        return analyze_fragment(path, source) if fragment_source?(source, path)
+        analyzed = @analyzed[path]
+        return analyzed if analyzed && analyzed.fetch(:source) == source
 
-        analyze_root(path, source)
+        @analyzed[path] = fragment_source?(source, path) ? analyze_fragment(path, source) : analyze_root(path, source)
       rescue Ibex::Error, SystemCallError => e
         source ||= readable_source(path)
         { source: source, document: nil, diagnostics: [diagnostic(e.message, source, path)] }
@@ -89,6 +91,8 @@ module Ibex
 
       # @rbs (String source, String path) -> bool
       def fragment_source?(source, path)
+        return false unless source.include?("fragment")
+
         document, = Frontend::Lexer.new(source, file: path).tokenize_document_recovering(max_diagnostics: 1)
         first = document.tokens.find { |token| token.type != :eof }
         first&.value == "fragment"
