@@ -116,7 +116,9 @@ module Ibex
         @stdout.puts(JSON.pretty_generate(report))
       elsif report.fetch(:ibex_report) == "metrics"
         @stdout.puts("states=#{report.dig(:automaton, :states)} rules=#{report.dig(:grammar, :rules)} " \
-                     "alternatives=#{report.dig(:grammar, :alternatives)}")
+                     "alternatives=#{report.dig(:grammar, :alternatives)} " \
+                     "shift_reduce=#{report.dig(:automaton, :conflicts, :shift_reduce)} " \
+                     "reduce_reduce=#{report.dig(:automaton, :conflicts, :reduce_reduce)}")
       else
         write_diff_text(report)
       end

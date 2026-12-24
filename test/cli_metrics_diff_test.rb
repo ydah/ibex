@@ -28,6 +28,15 @@ class CLIMetricsDiffTest < Minitest::Test
     end
   end
 
+  def test_metrics_text_includes_unresolved_conflicts
+    with_sources("start: start start | A", "start: A") do |before, _after|
+      output = StringIO.new
+
+      assert_equal 0, Ibex::CLI.start(["metrics", "--format=text", before], stdout: output, stderr: StringIO.new)
+      assert_equal "states=4 rules=1 alternatives=2 shift_reduce=1 reduce_reduce=0\n", output.string
+    end
+  end
+
   def test_diff_report_has_all_three_classifications_and_matches_schema
     with_sources("start: A\nold: OLD", "start: B\nnew: NEW") do |before, after|
       output = StringIO.new
