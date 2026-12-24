@@ -8,7 +8,7 @@
     "basis": "repository_evidence",
     "review_state": "validated",
     "date": "2026-12-24",
-    "revision": "db578e952edcb91ce4630a1ca6cc5380dceb8998",
+    "revision": "4a8d2159c4c54950c946403246d8a6c7e393bc4c",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -80,11 +80,11 @@
     "semantically_reviewed_conflict_removals": 0,
     "current_real_workload": {
       "id": "ibex-frontend",
-      "lr0_states": 229,
-      "lr0_items": 656,
-      "canonical_states": 537,
-      "canonical_items": 13674,
-      "final_states": 229,
+      "lr0_states": 233,
+      "lr0_items": 668,
+      "canonical_states": 593,
+      "canonical_items": 14850,
+      "final_states": 233,
       "unresolved_ielr_conflicts": 0
     },
     "canonical_scale_cost": {
@@ -136,21 +136,21 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "7c1bcb55d28b132da2b978df3cafe8394bb6304c",
-    "profile_bound_paths_sha256": "ad54c2134129acd7a41e8e2958ab035369f63470ce8145abfed6a2ea2e03fae1",
+    "profile_capture_base_revision": "da585810894b5c41236d6255b1178d107e5ccb24",
+    "profile_bound_paths_sha256": "38119d0155818acbda146998841877f37c373c88e8033be3e13ed9c95d3ff10f",
     "profile_implementation_sha256": "92ee020df6c196589b13d44d363f6b96bf24bdec01d905a6a70c23fe2ce0fdc6",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
       {
         "id": "h005-human-report",
         "path": "docs/records/profiles/construction-profiling.md",
-        "sha256": "8d51feac02e75fb5972593fba1b74c95fc0c70d7e8a799765e89797c2284b629",
+        "sha256": "ca0bea0da194db0617e6dd4647828a5ced60020f89742f0284ca04479a7ad3b4",
         "role": "H005 thresholds, observations, NO-GO rationale, and reconsideration evidence"
       },
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "7abe95a6c38413da0135d23ca9843d05565b4d416fbf4772cc877facb7d87217",
+        "sha256": "97e16fd9631026e1b9fd4215030d07a5abf95a7036c91a77fb5e0106363c125e",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -162,7 +162,7 @@
       {
         "id": "v001-trust-boundary",
         "path": "docs/policy/verifier-trust-boundary.md",
-        "sha256": "7615c078e856bad5b3b8b6606b39dc1b35fedc385da5ab7bbecd1c71b1376b93",
+        "sha256": "d9cc404c05742d774f5fbdb44ba46ee7e83d88605566e0bd96f0da1bf18a1769",
         "role": "verifier reference cost, assurance boundary, and explicit IELR non-goals"
       },
       {
@@ -174,10 +174,10 @@
       {
         "id": "v001-verifier",
         "path": "lib/ibex/verify/verifier.rb",
-        "sha256": "934ae84111581d2edd4230b06733f259bbf72839042a67c62d20558973af2e2e",
+        "sha256": "e96478bf47cbe0917ce7af5ce599854a513a731c804bca8c9f6d51729ccf9a25",
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "13dbf98c98407e25f0c67a85fb00f7a06ff1174a325fa4da942b2024759a8c31"
+    "sources_sha256": "a2e60c8cf29e368252feef84c1360336c658ad5c7ab224033685c8c34431738e"
   }
 }
