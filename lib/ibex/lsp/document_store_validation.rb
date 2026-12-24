@@ -16,7 +16,7 @@ module Ibex
           parse_candidate(path, source)
         end
         roots = replacements.keys.flat_map { |path| affected_roots(path) }.uniq
-        roots.each { |root| Frontend::Resolver.new(root, mode: :extended, loader: candidate).resolve }
+        roots.each { |root| Frontend::Resolver.new(root, mode: mode_for(root), loader: candidate).resolve }
         true
       rescue Ibex::Error, SystemCallError
         false
@@ -40,7 +40,8 @@ module Ibex
 
       # @rbs (String path, String source) -> void
       def parse_candidate(path, source)
-        Frontend::Parser.new(source, file: path, mode: :extended).parse_source_document
+        # @type self: DocumentStore
+        Frontend::Parser.new(source, file: path, mode: mode_for(path)).parse_source_document
       end
 
       # Resolve disk independently from overlay aliases before removing an open buffer.

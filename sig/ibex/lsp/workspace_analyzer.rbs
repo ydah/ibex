@@ -21,11 +21,15 @@ module Ibex
       # @rbs (String root) -> [Array[String], Hash[String, analyzed_document]]
       def closure: (String root) -> [ Array[String], Hash[String, analyzed_document] ]
 
-      # @rbs (String root) -> [Frontend::Resolution?, Array[lsp_diagnostic]]
-      def resolve: (String root) -> [ Frontend::Resolution?, Array[lsp_diagnostic] ]
+      # @rbs (Frontend::SourceDocument? document) -> Symbol
+      def self.mode: (Frontend::SourceDocument? document) -> Symbol
+
+      # @rbs (String root, ?mode: Symbol) -> [Frontend::Resolution?, Array[lsp_diagnostic]]
+      def resolve: (String root, ?mode: Symbol) -> [ Frontend::Resolution?, Array[lsp_diagnostic] ]
 
       private
 
+      # Read a grammar like the command line does, and in extended mode only when that explains it better.
       # @rbs (String path, String source) -> analyzed_document
       def analyze_root: (String path, String source) -> analyzed_document
 

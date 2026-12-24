@@ -137,6 +137,11 @@ module Ibex
         affected_roots(path)
       end
 
+      # @rbs (String path) -> Symbol
+      def mode_for(path)
+        WorkspaceAnalyzer.mode(@snapshots[path]&.fetch(:document))
+      end
+
       private
 
       # @rbs (String path) -> Array[publication]
@@ -170,7 +175,7 @@ module Ibex
         parse_failed = analyzed.any? do |path, result|
           !result.fetch(:diagnostics).empty? && loader.file?(path)
         end
-        resolution, errors = parse_failed ? [nil, []] : @analyzer.resolve(root)
+        resolution, errors = parse_failed ? [nil, []] : @analyzer.resolve(root, mode: mode_for(root))
         resolution ? @resolutions[root] = resolution : @resolutions.delete(root)
         replace_root_diagnostics(root, files, analyzed, errors)
       end

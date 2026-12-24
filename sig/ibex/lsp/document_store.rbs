@@ -48,6 +48,9 @@ module Ibex
       # @rbs (String path) -> Array[String]
       def roots_for: (String path) -> Array[String]
 
+      # @rbs (String path) -> Symbol
+      def mode_for: (String path) -> Symbol
+
       private
 
       # @rbs (String path) -> Array[publication]

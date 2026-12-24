@@ -25,6 +25,23 @@ class LSPDocumentStoreTest < Minitest::Test
     end
   end
 
+  def test_compatible_grammar_with_an_indented_rule_is_accepted_and_renamed
+    with_store do |store, directory|
+      source = "class P\nrule\nstart: item { result = val[0] }\n\n    item: TOKEN\nend\n"
+      uri = file_uri(write(directory, "root.y", source))
+      path = store.workspace.path(uri)
+      opened = store.open(uri, 1, source)
+      index = Ibex::LSP::SymbolIndex.new(store, path)
+      edit = index.rename(path, { "line" => 2, "character" => 7 }, "entry")
+
+      assert_publication(opened, uri, version: 1, diagnostic_count: 0)
+      assert_equal 2, edit.fetch("documentChanges").first.fetch("edits").length
+
+      broken = store.change(uri, 2, source.sub("TOKEN", "("))
+      refute_empty broken.first.fetch(:diagnostics)
+    end
+  end
+
   def test_fragment_overlay_rediagnoses_reverse_dependent_root
     with_store do |store, directory|
       root = write(directory, "root.y", included_root("part.y", "helper"))

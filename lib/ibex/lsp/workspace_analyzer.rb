@@ -52,9 +52,15 @@ module Ibex
         [files, analyzed]
       end
 
-      # @rbs (String root) -> [Frontend::Resolution?, Array[lsp_diagnostic]]
-      def resolve(root)
-        resolution = Frontend::Resolver.new(root, mode: :extended, loader: @loader).resolve
+      # @rbs (Frontend::SourceDocument? document) -> Symbol
+      def self.mode(document)
+        ast = document&.ast
+        ast.is_a?(Frontend::AST::Root) && !ast.extended ? :default : :extended
+      end
+
+      # @rbs (String root, ?mode: Symbol) -> [Frontend::Resolution?, Array[lsp_diagnostic]]
+      def resolve(root, mode: :extended)
+        resolution = Frontend::Resolver.new(root, mode: mode, loader: @loader).resolve
         [resolution, []]
       rescue Ibex::Error, SystemCallError => e
         [nil, [diagnostic(e.message, source_for_error(e.message, root), file_for_error(e.message, root))]]
@@ -62,10 +68,15 @@ module Ibex
 
       private
 
+      # Read a grammar like the command line does, and in extended mode only when that explains it better.
       # @rbs (String path, String source) -> analyzed_document
       def analyze_root(path, source)
-        result = Frontend::Parser.new(source, file: path, mode: :extended)
-                                 .parse_with_diagnostics(max_diagnostics: 20)
+        result = Frontend::Parser.new(source, file: path).parse_with_diagnostics(max_diagnostics: 20)
+        unless result.diagnostics.empty?
+          extended = Frontend::Parser.new(source, file: path, mode: :extended)
+                                     .parse_with_diagnostics(max_diagnostics: 20)
+          result = extended if extended.diagnostics.length <= result.diagnostics.length
+        end
         diagnostics = result.diagnostics.map { |entry| frontend_diagnostic(entry, source) }
         { source: source, document: result.document, diagnostics: diagnostics }
       end
