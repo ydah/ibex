@@ -695,7 +695,7 @@
       },
       {
         "path": "lib/ibex/tables/compact.rb",
-        "sha256": "53bb7165ba1b122e00562e7890cb963b50c9c61982dca9a8e17cf88117be54b6"
+        "sha256": "a21c4fda5ad36b49d278c7de2b157c09bf1da11a3f7fd94d5e2fbdfc5f690050"
       },
       {
         "path": "lib/ibex/tables/compact_actions.rb",
