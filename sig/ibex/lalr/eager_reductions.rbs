@@ -20,6 +20,7 @@ module Ibex
       # @rbs (IR::Grammar grammar, IR::Production production, located: bool) -> bool
       def self.eager?: (IR::Grammar grammar, IR::Production production, located: bool) -> bool
 
+      # A nonassociative conflict rejects its token, so the parser must read that token before it reduces.
       # @rbs (IR::AutomatonState state) -> IR::reduce_action?
       def self.sole_reduction: (IR::AutomatonState state) -> IR::reduce_action?
     end
