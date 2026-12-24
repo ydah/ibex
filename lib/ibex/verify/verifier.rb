@@ -6,6 +6,11 @@ module Ibex
     # Checks Automaton IR semantics against an independently derived collection.
     # rubocop:disable Metrics/ClassLength -- V1-V9 share one violation and item-identity model.
     class Verifier
+      # @rbs!
+      #   type derived_state = [Array[ReferenceCollection::item], Array[Integer]]
+
+      # @rbs @item_lookaheads: Hash[IR::AutomatonState, Hash[ReferenceCollection::item, Integer]]
+
       DEFAULT_CHECKS = %w[V1 V3 V4 V6 V7 V8].freeze #: Array[String]
       STRICT_CHECKS = %w[V2 V5 V9].freeze #: Array[String]
       ERROR_ACTION = { type: :error }.freeze #: IR::error_action
@@ -19,6 +24,8 @@ module Ibex
         @max_items = max_items
         @violations = [] #: Array[Violation]
         @sets = Analysis::Sets.new(@grammar)
+        item_lookaheads = {} #: Hash[IR::AutomatonState, Hash[ReferenceCollection::item, Integer]]
+        @item_lookaheads = item_lookaheads.compare_by_identity
       end
 
       # @rbs () -> Result
@@ -85,10 +92,10 @@ module Ibex
       # @rbs () -> void
       def verify_item_collection
         case @automaton.algorithm
-        when "slr" then compare_slr_states(reference.build(:lr0).states.map { |state| visible_state(state) })
-        when "lalr1" then compare_expected_states(lalr_states)
-        when "lr1" then compare_expected_states(lr1_states)
-        when "ielr1" then compare_ielr_states(lalr_states)
+        when "slr" then compare_slr_states(reference_states(merged: true).map(&:first))
+        when "lalr1" then compare_expected_states(reference_states(merged: true))
+        when "lr1" then compare_expected_states(reference_states(merged: false))
+        when "ielr1" then compare_ielr_states(collection_states(@grammar.starts, true))
         else violation("V1", "$.algorithm", "unsupported algorithm #{@automaton.algorithm.inspect}")
         end
       end
@@ -96,28 +103,28 @@ module Ibex
       # SLR lookaheads affect completed items only. The builder may retain
       # propagation lookaheads on non-completed items, but they cannot select
       # an ACTION cell and therefore are outside the SLR semantic contract.
-      # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
-      def compare_slr_states(expected_states)
-        expected_by_core = expected_states.group_by { |state| state.to_a.sort }
-        matched_cores = [] #: Array[Array[Array[Integer]]]
+      # @rbs (Array[Array[ReferenceCollection::item]] expected_cores) -> void
+      def compare_slr_states(expected_cores)
+        known = expected_cores.to_h { |core| [core, true] }
+        matched_cores = [] #: Array[Array[ReferenceCollection::item]]
         @automaton.states.each do |state|
-          core = verify_slr_state(state, expected_by_core)
+          core = verify_slr_state(state, known)
           matched_cores << core if core
         end
         return unless @strict
 
-        expected_cores = expected_states.map { |state| state.to_a.sort }
         return if matched_cores.sort == expected_cores.sort
 
         violation("V2", "$.states", "SLR state collection is incomplete or contains duplicate LR(0) cores")
       end
 
-      # @rbs (IR::AutomatonState state,
-      #   Hash[Array[Array[Integer]], Array[Set[Array[Integer]]]] expected_by_core) ->
-      #   Array[Array[Integer]]?
-      def verify_slr_state(state, expected_by_core)
-        actual_core = state.items.map { |item| [item.production, item.dot] }.uniq.sort
-        unless expected_by_core.key?(actual_core)
+      # @rbs (IR::AutomatonState state, Hash[Array[ReferenceCollection::item], bool] expected_cores) ->
+      #   Array[ReferenceCollection::item]?
+      def verify_slr_state(state, expected_cores)
+        actual_core = state.items.map do |item|
+          [item.production, item.dot] #: ReferenceCollection::item
+        end.uniq.sort
+        unless expected_cores.key?(actual_core)
           violation("V1", state_path(state), "item core is not in the independently derived LR(0) collection")
           return
         end
@@ -136,81 +143,100 @@ module Ibex
         violation("V3", state_path(state), "completed item #{item.production} has invalid SLR lookaheads")
       end
 
-      # @rbs () -> Array[Set[Array[Integer]]]
-      def lr1_states
-        canonical_lr1_states.map { |state| visible_state(state) }
+      # An automaton with isolated entries has one collection for each entry.
+      # @rbs (merged: bool) -> Array[derived_state]
+      def reference_states(merged:)
+        isolated = @automaton.entry_construction == "isolated"
+        entries = isolated ? @grammar.starts.map { |name| [name] } : [@grammar.starts]
+        entries.flat_map { |starts| collection_states(starts, merged) }
       end
 
-      # @rbs () -> Array[Set[Array[Integer]]]
-      def lalr_states
-        groups = canonical_lr1_states.group_by { |state| core_key(state) }
-        groups.values.map do |states|
-          merged = states.each_with_object(Set.new) { |state, result| state.each { |item| result << item } }
-          visible_state(merged)
+      # Automaton IR exposes every augmented production as -1, even when construction assigned one to
+      # each start symbol.
+      # @rbs (Array[String] starts, bool merged) -> Array[derived_state]
+      def collection_states(starts, merged)
+        collection = ReferenceCollection.new(
+          @grammar, starts: starts, merged: merged, max_states: @max_states, max_items: @max_items
+        )
+        collection.states.map do |state|
+          core = state.items.map do |production, dot|
+            [[production, -1].max, dot] #: ReferenceCollection::item
+          end
+          [core, state.lookaheads] #: derived_state
         end
       end
 
-      # @rbs () -> Array[Set[Array[Integer]]]
-      def canonical_lr1_states
-        reference.build(:lr1).states
-      end
-
-      # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
+      # @rbs (Array[derived_state] expected_states) -> void
       def compare_expected_states(expected_states)
-        expected_by_core = expected_states.group_by { |state| core_key(state) }
-        matched = [] #: Array[Set[Array[Integer]]]
-        @automaton.states.each do |state|
-          actual = expanded_items(state)
-          candidates = expected_by_core.fetch(core_key(actual), [])
-          expected = matching_state(actual, candidates)
+        expected_by_core = expected_states.group_by(&:first)
+        matched = @automaton.states.filter_map do |state|
+          actual = derived_state(state)
+          expected = matching_state(actual, expected_by_core.fetch(actual.first, []))
           unless expected
             violation("V1", state_path(state), "item set is not a subset of an independently derived state")
             next
           end
 
-          matched << expected
-          missing = expected - actual
-          violation("V2", state_path(state), "item set is missing #{missing.length} derived items") if
-            @strict && !missing.empty?
+          missing = count_missing(expected.last, actual.last)
+          violation("V2", state_path(state), "item set is missing #{missing} derived items") if
+            @strict && missing.positive?
+          expected
         end
-        return unless @strict
-
-        expected_counts = multiset(expected_states)
-        actual_counts = multiset(matched)
-        return if expected_counts == actual_counts
+        return if !@strict || expected_states.tally == matched.tally
 
         violation("V2", "$.states", "state collection is incomplete or contains duplicate derived states")
       end
 
       # A canonical state can be a subset of another with the same core, so an exact match comes first.
-      # @rbs (Set[Array[Integer]] actual, Array[Set[Array[Integer]]] candidates) -> Set[Array[Integer]]?
+      # @rbs (derived_state actual, Array[derived_state] candidates) -> derived_state?
       def matching_state(actual, candidates)
-        candidates.find { |candidate| actual == candidate } || candidates.find { |candidate| actual.subset?(candidate) }
+        candidates.find { |candidate| actual.last == candidate.last } ||
+          candidates.find { |candidate| subset?(actual, candidate) }
       end
 
-      # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
+      # @rbs (Array[Integer] expected, Array[Integer] actual) -> Integer
+      def count_missing(expected, actual)
+        expected.each_with_index.sum { |bits, index| count_bits(bits & ~actual.fetch(index)) }
+      end
+
+      # @rbs (Array[derived_state] expected_states) -> void
       def compare_ielr_states(expected_states)
-        expected_by_core = expected_states.to_h { |state| [core_key(state), state] }
-        actual_by_core = {} #: Hash[Array[Array[Integer]], Set[Array[Integer]]]
-        @automaton.states.each do |state|
-          actual = expanded_items(state)
-          core = core_key(actual)
-          expected = expected_by_core[core]
-          unless expected && actual.subset?(expected)
-            violation("V1", state_path(state), "IELR state contains an item outside its canonical-core union")
-            next
-          end
-          merged = actual_by_core[core] ||= Set.new
-          actual.each { |item| merged << item }
+        expected_by_core = join_by_core(expected_states)
+        accepted = @automaton.states.filter_map do |state|
+          actual = derived_state(state)
+          expected = expected_by_core[actual.first]
+          next actual if expected && subset?(actual, [actual.first, expected])
+
+          violation("V1", state_path(state), "IELR state contains an item outside its canonical-core union")
+          nil
         end
         return unless @strict
 
-        expected_by_core.each do |core, expected|
-          next if actual_by_core.fetch(core, Set.new) == expected
+        actual_by_core = join_by_core(accepted)
+        expected_by_core.each do |core, lookaheads|
+          next if actual_by_core[core] == lookaheads
 
           violation("V2", "$.states", "IELR partitions do not cover canonical lookaheads for core #{core.inspect}")
         end
       end
+
+      # @rbs (Array[derived_state] states) -> Hash[Array[ReferenceCollection::item], Array[Integer]]
+      def join_by_core(states)
+        joined = {} #: Hash[Array[ReferenceCollection::item], Array[Integer]]
+        states.each do |core, lookaheads|
+          known = joined[core]
+          joined[core] = known ? lookaheads.each_with_index.map { |bits, index| bits | known.fetch(index) } : lookaheads
+        end
+        joined
+      end
+
+      # @rbs (derived_state left, derived_state right) -> bool
+      def subset?(left, right)
+        left.last.each_with_index.all? { |bits, index| right.last.fetch(index).allbits?(bits) }
+      end
+
+      # @rbs (Integer bits) -> Integer
+      def count_bits(bits) = bits.to_s(2).count("1")
 
       # @rbs () -> void
       def verify_transitions_and_actions
@@ -222,6 +248,7 @@ module Ibex
 
       # @rbs (IR::AutomatonState state) -> void
       def verify_transition_items(state)
+        shifted = shifted_items(state)
         state.transitions.each do |symbol_id, target_id|
           symbol = @grammar.symbol_by_id(symbol_id)
           target = @automaton.states[target_id]
@@ -230,12 +257,10 @@ module Ibex
             next
           end
 
-          expected = shifted_items(state, symbol_id)
-          actual = expanded_items(target)
-          missing = expected.reject { |item| actual.include?(item) }
-          unless missing.empty?
-            violation("V1", state_path(state),
-                      "transition on #{symbol.name} loses #{missing.length} shifted items")
+          actual = item_lookaheads(target)
+          missing = shifted.fetch(symbol_id, []).sum { |item, bits| count_bits(bits & ~actual.fetch(item, 0)) }
+          if missing.positive?
+            violation("V1", state_path(state), "transition on #{symbol.name} loses #{missing} shifted items")
           end
           if symbol.nonterminal? && state.gotos[symbol_id] != target_id
             violation("V1", state_path(state), "nonterminal transition #{symbol.name} has no matching goto")
@@ -321,29 +346,34 @@ module Ibex
       def verify_table_formats
         plain = Tables.build(@automaton, format: :plain)
         compact = Tables.build(@automaton, format: :compact)
+        differing = {
+          "ACTION rows" => differing_rows(table_rows(plain.actions), table_rows(compact.actions)),
+          "GOTO rows" => differing_rows(table_rows(plain.gotos), table_rows(compact.gotos)),
+          "default actions" => differing_rows(plain.default_actions, compact.default_actions)
+        }
         @automaton.states.each do |state|
-          unless action_row(plain.actions, state.id) == action_row(compact.actions, state.id)
-            violation(@strict ? "V5" : "V4", state_path(state), "plain/compact ACTION rows differ")
+          differing.each do |part, rows|
+            violation(@strict ? "V5" : "V4", state_path(state), "plain/compact #{part} differ") if rows[state.id]
           end
-          unless goto_row(plain.gotos, state.id) == goto_row(compact.gotos, state.id)
-            violation(@strict ? "V5" : "V4", state_path(state), "plain/compact GOTO rows differ")
-          end
-          next if plain.default_actions.fetch(state.id) == compact.default_actions.fetch(state.id)
-
-          violation(@strict ? "V5" : "V4", state_path(state), "plain/compact default actions differ")
         end
       rescue StandardError => e
         violation(@strict ? "V5" : "V4", "$.states", "table transformation failed: #{e.message}")
       end
 
-      # @rbs (Tables::action_table table, Integer row) -> Hash[Integer, IR::runtime_action]
-      def action_row(table, row)
-        table.is_a?(Array) ? table.fetch(row) : table.row(row)
+      # @rbs (Array[untyped] left, Array[untyped] right) -> Hash[Integer, bool]
+      def differing_rows(left, right)
+        [left.length, right.length].max.to_i.times.reject { |row| left[row] == right[row] }.to_h { |row| [row, true] }
       end
 
-      # @rbs (Tables::goto_table table, Integer row) -> Hash[Integer, untyped]
-      def goto_row(table, row)
-        table.is_a?(Array) ? table.fetch(row) : table.row(row)
+      # @rbs (Tables::action_table | Tables::goto_table table) -> Array[Hash[Integer, untyped]]
+      def table_rows(table)
+        return table if table.is_a?(Array)
+
+        rows = Array.new(table.row_count) { {} } #: Array[Hash[Integer, untyped]]
+        table.checks.each_with_index do |row, index|
+          rows.fetch(row)[index - table.offsets.fetch(row)] = table.values[index] if row
+        end
+        rows
       end
 
       # @rbs () -> void
@@ -469,18 +499,15 @@ module Ibex
         candidates
       end
 
-      # @rbs (IR::AutomatonState state, Integer symbol_id) -> Array[Array[Integer]]
-      def shifted_items(state, symbol_id)
-        state.items.filter_map do |item|
-          expected_symbol = rhs_for(item.production)[item.dot]
-          if item.production.negative? && item.dot.zero?
-            next unless start_symbol_ids.include?(symbol_id)
-          else
-            next unless expected_symbol == symbol_id
-          end
-
-          item.lookaheads.map { |lookahead| [item.production, item.dot + 1, lookahead] }
-        end.flatten(1)
+      # The items that each transition must carry to its target.
+      # @rbs (IR::AutomatonState state) -> Hash[Integer, Array[[ReferenceCollection::item, Integer]]]
+      def shifted_items(state)
+        shifted = {} #: Hash[Integer, Array[[ReferenceCollection::item, Integer]]]
+        item_lookaheads(state).each do |(production, dot), bits|
+          symbol_ids = production.negative? && dot.zero? ? entry_symbol_ids(state) : [rhs_for(production)[dot]].compact
+          symbol_ids.each { |symbol_id| (shifted[symbol_id] ||= []) << [[production, dot + 1], bits] }
+        end
+        shifted
       end
 
       # @rbs (IR::AutomatonState state, Integer terminal_id) -> IR::parser_action
@@ -542,33 +569,26 @@ module Ibex
         false
       end
 
-      # @rbs (IR::AutomatonState state) -> Set[Array[Integer]]
-      def expanded_items(state)
-        state.items.each_with_object(Set.new) do |item, result|
-          item.lookaheads.each { |lookahead| result << [item.production, item.dot, lookahead] }
+      # The lookahead bits of each submitted item. An item without lookaheads selects nothing and is left out.
+      # @rbs (IR::AutomatonState state) -> Hash[ReferenceCollection::item, Integer]
+      def item_lookaheads(state)
+        known = @item_lookaheads[state]
+        return known if known
+
+        result = {} #: Hash[ReferenceCollection::item, Integer]
+        state.items.each do |item|
+          next if item.lookaheads.empty?
+
+          core = [item.production, item.dot] #: ReferenceCollection::item
+          result[core] = item.lookaheads.reduce(result.fetch(core, 0)) { |bits, id| bits | (1 << id) }
         end
+        @item_lookaheads[state] = result
       end
 
-      # Automaton IR intentionally exposes every augmented production as -1,
-      # even when construction internally assigned one per start symbol.
-      # @rbs (Set[Array[Integer]] state) -> Set[Array[Integer]]
-      def visible_state(state)
-        state.each_with_object(Set.new) do |item, result|
-          production = item.fetch(0)
-          dot = item.fetch(1)
-          lookahead = item[2]
-          result << [production.negative? ? -1 : production, dot, lookahead].compact
-        end
-      end
-
-      # @rbs (Set[Array[Integer]] state) -> Array[Array[Integer]]
-      def core_key(state)
-        state.map { |item| [item.fetch(0), item.fetch(1)] }.uniq.sort
-      end
-
-      # @rbs (Array[Set[Array[Integer]]] states) -> Hash[Array[Array[Integer]], Integer]
-      def multiset(states)
-        states.each_with_object(Hash.new(0)) { |state, counts| counts[state.to_a.sort] += 1 }
+      # @rbs (IR::AutomatonState state) -> derived_state
+      def derived_state(state)
+        items = item_lookaheads(state).sort_by(&:first)
+        [items.map(&:first), items.map(&:last)]
       end
 
       # @rbs (Integer production_id) -> Array[Integer]
@@ -597,16 +617,9 @@ module Ibex
         @grammar.symbol("$eof")&.id || raise(Ibex::Error, "(verify):1:1: grammar has no $eof terminal")
       end
 
-      # @rbs () -> Array[Integer]
-      def start_symbol_ids
-        @start_symbol_ids ||= @grammar.starts.map do |name|
-          @grammar.symbol(name)&.id || raise(Ibex::Error, "(verify):1:1: missing start symbol #{name}")
-        end
-      end
-
-      # @rbs () -> ReferenceCollection
-      def reference
-        @reference ||= ReferenceCollection.new(@grammar, max_states: @max_states, max_items: @max_items)
+      # @rbs (IR::AutomatonState state) -> Array[Integer]
+      def entry_symbol_ids(state)
+        @automaton.entry_states.filter_map { |name, id| @grammar.symbol(name)&.id if id == state.id }
       end
 
       # @rbs (String id, String location, String message) -> void

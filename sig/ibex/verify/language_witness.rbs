@@ -6,8 +6,7 @@ module Ibex
 
     # Compares canonical and submitted parser acceptance over a bounded set of
     # terminal sequences.  This is a semantic witness, not a proof of language
-    # equivalence: the reference collection is complete within its budgets and
-    # the token enumeration is deliberately finite.
+    # equivalence: the token enumeration is deliberately finite.
     class LanguageWitness
       class Difference
         attr_reader entry: String
@@ -63,23 +62,30 @@ module Ibex
       # @rbs (String entry, Array[Integer]) -> witness_status
       def simulate_target: (String entry, Array[Integer]) -> witness_status
 
-      # Canonical collection is intentionally built here rather than through
-      # the production construction entry point, keeping this witness
-      # independent from construction code.
+      # The canonical collection is intentionally derived here rather than
+      # through the production construction entry point, keeping this witness
+      # independent from construction code. Only the states that a simulation
+      # reaches are derived.
       class CanonicalMachine
+        @collection: ReferenceCollection
+
+        @grammar: IR::Grammar
+
+        @states: Hash[Integer, IR::AutomatonState]
+
         # @rbs (IR::Grammar grammar, max_states: Integer, max_items: Integer) -> void
         def initialize: (IR::Grammar grammar, max_states: Integer, max_items: Integer) -> void
 
         # @rbs (String entry, Array[Integer]) -> witness_status
         def simulate: (String entry, Array[Integer]) -> witness_status
 
+        # @rbs (Integer state_id) -> IR::AutomatonState
+        def fetch: (Integer state_id) -> IR::AutomatonState
+
         private
 
-        # @rbs (ReferenceCollection::Collection) -> Array[IR::AutomatonState]
-        def build_states: (ReferenceCollection::Collection) -> Array[IR::AutomatonState]
-
-        # @rbs (ReferenceCollection::Collection, Set[Array[Integer]], Integer) -> IR::AutomatonState
-        def build_state: (ReferenceCollection::Collection, Set[Array[Integer]], Integer) -> IR::AutomatonState
+        # @rbs (Integer state_id) -> IR::AutomatonState
+        def build_state: (Integer state_id) -> IR::AutomatonState
 
         # @rbs (Array[IR::AutomatonItem], Hash[Integer, Integer]) -> Hash[Integer, IR::parser_action]
         def resolve_actions: (Array[IR::AutomatonItem], Hash[Integer, Integer]) -> Hash[Integer, IR::parser_action]
@@ -96,8 +102,8 @@ module Ibex
 
       # A stack machine shared by the canonical reference and submitted IR.
       class Machine
-        # @rbs (Array[IR::AutomatonState] states, IR::Grammar grammar) -> void
-        def initialize: (Array[IR::AutomatonState] states, IR::Grammar grammar) -> void
+        # @rbs (Array[IR::AutomatonState] | CanonicalMachine states, IR::Grammar grammar) -> void
+        def initialize: (Array[IR::AutomatonState] | CanonicalMachine states, IR::Grammar grammar) -> void
 
         # @rbs (Integer initial, Array[Integer]) -> witness_status
         def simulate: (Integer initial, Array[Integer]) -> witness_status

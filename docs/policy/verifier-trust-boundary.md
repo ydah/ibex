@@ -68,16 +68,19 @@ The CLI validator accepts only the following serialized algorithm identities.
 <!-- verifier-algorithms:start -->
 | Automaton IR value | Reference and comparison |
 | --- | --- |
-| `slr` | Build the full LR(0) collection. Completed submitted items use FOLLOW sets for lookaheads. Strict mode requires exact LR(0) core coverage. |
-| `lalr1` | Build the full canonical LR(1) collection and union states with the same LR(0) core. Submitted items are subsets by default; strict mode requires the complete merged states. |
-| `ielr1` | Build the full canonical LR(1) collection and its LALR core unions. Each submitted partition must be a subset of its core union; strict mode requires the union of submitted partitions to cover it and runs the bounded V9 acceptance witness. This does not prove unbounded IELR adequacy, the reason for each split, or split witnesses. |
+| `slr` | Derive the LR(0) cores of the merged collection. Completed submitted items use FOLLOW sets for lookaheads. Strict mode requires exact LR(0) core coverage. |
+| `lalr1` | Derive one state for each LR(0) kernel and join the lookaheads of all paths to it until they no longer change. Submitted items are subsets by default; strict mode requires the complete merged states. |
+| `ielr1` | Derive the same merged collection as for `lalr1`, whose states are the LALR core unions. Each submitted partition must be a subset of its core union; strict mode requires the union of submitted partitions to cover it and runs the bounded V9 acceptance witness, which derives the canonical LR(1) states that it reaches. This does not prove unbounded IELR adequacy, the reason for each split, or split witnesses. |
 | `lr1` | Build the full canonical LR(1) collection. Submitted items are subsets by default; strict mode requires the complete canonical states. |
 <!-- verifier-algorithms:end -->
 
-Thus LALR(1), IELR(1), and LR(1) verification enumerate the canonical LR(1)
-collection even in default mode. That collection can grow exponentially with
-the grammar. SLR enumerates LR(0), but is still a whole-collection operation.
-The current verifier is consequently a bounded reference oracle, not a
+An automaton with isolated entries is compared with one collection for each
+entry, except for `ielr1`, whose union covers all entries.
+
+Only LR(1) verification enumerates the canonical LR(1) collection. That
+collection can grow exponentially with the grammar. The other algorithms
+enumerate one state for each LR(0) kernel, which is still a whole-collection
+operation. The current verifier is consequently a bounded reference oracle, not a
 scale-independent certificate checker. A serialized unknown algorithm is
 rejected structurally before the CLI verifier runs; an Automaton object made
 directly with an unknown value receives V1.
@@ -98,8 +101,8 @@ construction.
 <!-- verifier-limits:start -->
 | Limit | Default | Meaning |
 | --- | ---: | --- |
-| `--max-states` | `100000` | Maximum distinct reference states inserted. |
-| `--max-items` | `1000000` | Work-account limit for augmented seed items and new closure-expansion items. It is not the final collection's unique-item count and does not count every moved GOTO kernel item. |
+| `--max-states` | `100000` | Maximum distinct states inserted in one reference collection. |
+| `--max-items` | `1000000` | Maximum items in the derived states of one reference collection. An item counts once in each state, whatever its number of lookaheads. |
 <!-- verifier-limits:end -->
 
 Exceeding either limit raises `Verify::BudgetExceeded`; the CLI emits
@@ -116,7 +119,7 @@ hostile inputs need an outer byte/time/memory/process boundary.
 ## Trusted computing base and independence
 
 Here, “independent” means only that `Verify::ReferenceCollection` implements
-its own LR(0)/LR(1) closure, GOTO, and collection traversal and does not require
+its own LR(1) closure, GOTO, lookahead merging, and collection traversal and does not require
 or call `LALR::Builder`. It does not mean independently authored, third-party
 reviewed, formally verified, cryptographically certified, or free of shared
 implementation defects.

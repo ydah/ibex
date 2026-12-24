@@ -12,8 +12,7 @@ module Ibex
 
     # Compares canonical and submitted parser acceptance over a bounded set of
     # terminal sequences.  This is a semantic witness, not a proof of language
-    # equivalence: the reference collection is complete within its budgets and
-    # the token enumeration is deliberately finite.
+    # equivalence: the token enumeration is deliberately finite.
     class LanguageWitness
       class Difference
         attr_reader :entry #: String
@@ -137,58 +136,50 @@ module Ibex
         machine.simulate(initial, tokens)
       end
 
-      # Canonical collection is intentionally built here rather than through
-      # the production construction entry point, keeping this witness
-      # independent from construction code.
+      # The canonical collection is intentionally derived here rather than
+      # through the production construction entry point, keeping this witness
+      # independent from construction code. Only the states that a simulation
+      # reaches are derived.
       class CanonicalMachine
+        # @rbs @collection: ReferenceCollection
+        # @rbs @grammar: IR::Grammar
+        # @rbs @states: Hash[Integer, IR::AutomatonState]
+
         # @rbs (IR::Grammar grammar, max_states: Integer, max_items: Integer) -> void
         def initialize(grammar, max_states:, max_items:)
-          collection = ReferenceCollection.new(
-            grammar, max_states: max_states, max_items: max_items
-          ).build(:lr1)
+          @collection = ReferenceCollection.new(grammar, max_states: max_states, max_items: max_items)
           @grammar = grammar
-          @states = build_states(collection)
-          @entry_states = grammar.starts.each_with_index.to_h
+          @states = {}
         end
 
         # @rbs (String entry, Array[Integer]) -> witness_status
         def simulate(entry, tokens)
-          state = @entry_states.fetch(entry)
-          Machine.new(@states, @grammar).simulate(state, tokens)
+          Machine.new(self, @grammar).simulate(@grammar.starts.index(entry) || raise(KeyError, entry), tokens)
+        end
+
+        # @rbs (Integer state_id) -> IR::AutomatonState
+        def fetch(state_id)
+          @states[state_id] ||= begin
+            states = LALR::OnErrorReductions.apply(@grammar, [build_state(state_id)])
+            LALR::DefaultReductions.apply(states, terminal_ids: @grammar.terminals.map(&:id)).fetch(0)
+          end
         end
 
         private
 
-        # @rbs (ReferenceCollection::Collection) -> Array[IR::AutomatonState]
-        def build_states(collection)
-          states = collection.states.each_with_index.map do |raw_items, state_id|
-            build_state(collection, raw_items, state_id)
+        # @rbs (Integer state_id) -> IR::AutomatonState
+        def build_state(state_id)
+          derived = @collection.state(state_id)
+          items = derived.items.each_with_index.map do |(production, dot), index|
+            bits = derived.lookaheads.fetch(index)
+            lookaheads = @grammar.terminals.map(&:id).select { |id| bits[id] == 1 }
+            IR::AutomatonItem.new(production: production, dot: dot, lookaheads: lookaheads)
           end
-          states = LALR::OnErrorReductions.apply(@grammar, states)
-          LALR::DefaultReductions.apply(states, terminal_ids: @grammar.terminals.map(&:id))
-        end
-
-        # @rbs (ReferenceCollection::Collection, Set[Array[Integer]], Integer) -> IR::AutomatonState
-        def build_state(collection, raw_items, state_id)
-          item_map = Hash.new { |hash, key| hash[key] = Set.new } #: Hash[[Integer, Integer], Set[Integer]]
-          raw_items.each do |raw_item|
-            production = raw_item.fetch(0) #: Integer
-            dot = raw_item.fetch(1) #: Integer
-            lookahead = raw_item.fetch(2) #: Integer
-            item_map[[production, dot]] << lookahead
-          end
-          items = item_map.sort.map do |(production, dot), lookaheads|
-            IR::AutomatonItem.new(production: production, dot: dot, lookaheads: lookaheads.to_a)
-          end
-          transitions = collection.transitions.fetch(state_id)
-          actions = resolve_actions(items, transitions)
-          gotos = {} #: Hash[Integer, Integer]
-          transitions.each do |symbol_id, target|
-            gotos[symbol_id] = target if @grammar.symbol_by_id(symbol_id)&.nonterminal?
-          end
+          transitions = @collection.transitions(state_id)
+          gotos = transitions.select { |symbol_id, _target| @grammar.symbol_by_id(symbol_id)&.nonterminal? }
           IR::AutomatonState.new(
             id: state_id, items: items, transitions: transitions,
-            actions: actions, gotos: gotos
+            actions: resolve_actions(items, transitions), gotos: gotos
           )
         end
 
@@ -230,16 +221,15 @@ module Ibex
 
         # @rbs (Integer production_id) -> Array[Integer]
         def rhs_for(production_id)
-          return [@grammar.symbol(@grammar.starts.fetch(-production_id - 1)).id] if
-            production_id.negative?
+          return @grammar.productions.fetch(production_id).rhs unless production_id.negative?
 
-          @grammar.productions.fetch(production_id).rhs
+          [@grammar.symbol(@grammar.starts.fetch(-production_id - 1))&.id].compact
         end
       end
 
       # A stack machine shared by the canonical reference and submitted IR.
       class Machine
-        # @rbs (Array[IR::AutomatonState] states, IR::Grammar grammar) -> void
+        # @rbs (Array[IR::AutomatonState] | CanonicalMachine states, IR::Grammar grammar) -> void
         def initialize(states, grammar)
           @states = states
           @grammar = grammar

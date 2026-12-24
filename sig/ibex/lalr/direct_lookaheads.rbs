@@ -43,6 +43,10 @@ module Ibex
       # @rbs (core_set seed) -> core_set
       def closure: (core_set seed) -> core_set
 
+      # Without a possible lookahead, the items that this item expands to belong to no LR(1) state.
+      # @rbs (Integer production_id, Integer dot) -> bool
+      def lookahead_after?: (Integer production_id, Integer dot) -> bool
+
       # @rbs (core_set items) -> Hash[Integer, core_set]
       def shifted_kernels: (core_set items) -> Hash[Integer, core_set]
 

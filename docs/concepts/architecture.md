@@ -405,8 +405,8 @@ shortest reachability witness instead of claiming ambiguity.
 shape. `Counterexample#all` retains its original all-conflict behavior. The view performs no additional parser analysis and does
 not extend Grammar or Automaton IR.
 
-`Ibex::Verify::Verifier` accepts validated Automaton IR and derives LR(0) or
-canonical LR(1) collections from the embedded Grammar IR without calling the
+`Ibex::Verify::Verifier` accepts validated Automaton IR and derives merged
+LALR(1) or canonical LR(1) collections from the embedded Grammar IR without calling the
 parser builder. Default checks validate item/action soundness,
 algorithm-specific lookaheads, expanded default reductions and error masks,
 reachability, productivity, epsilon termination, resolver consistency, and

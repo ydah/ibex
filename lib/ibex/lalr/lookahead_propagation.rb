@@ -61,11 +61,13 @@ module Ibex
 
         suffix = rhs.drop(dot + 1)
         spontaneous = terminal_ids(@sets.first_of_sequence(suffix))
+        nullable = @sets.sequence_nullable?(suffix)
+        return if spontaneous.empty? && !nullable
+
         @productions_by_lhs.fetch(symbol.id, []).each do |production|
           item = [production.id, 0].freeze
           lookaheads.fetch(state_id).fetch(item).merge(spontaneous)
-          edges[[state_id, production_id, dot]] << [state_id, production.id, 0] if
-            @sets.sequence_nullable?(suffix)
+          edges[[state_id, production_id, dot]] << [state_id, production.id, 0] if nullable
         end
       end
 

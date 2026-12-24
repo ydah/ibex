@@ -2,62 +2,98 @@
 
 module Ibex
   module Verify
-    # Independently derives canonical LR(1) and LR(0) item collections.
+    # Independently derives LR(1) item collections. States are derived when they are first asked for.
+    # A merged collection has one state for each kernel and joins the lookaheads of all paths to it,
+    # which gives the LALR(1) collection without the canonical states.
     class ReferenceCollection
-      # Immutable canonical collection and its symbol transitions.
-      class Collection
-        attr_reader states: Array[Set[Array[Integer]]]
+      type item = [ Integer, Integer ]
 
-        attr_reader transitions: Array[Hash[Integer, Integer]]
+      # The items of one derived state in sorted order, and the lookahead bits of each item.
+      class State
+        attr_reader items: Array[item]
 
-        # @rbs (states: Array[Set[Array[Integer]]], transitions: Array[Hash[Integer, Integer]]) -> void
-        def initialize: (states: Array[Set[Array[Integer]]], transitions: Array[Hash[Integer, Integer]]) -> void
+        attr_reader lookaheads: Array[Integer]
+
+        # @rbs (Hash[item, Integer] items) -> void
+        def initialize: (Hash[item, Integer] items) -> void
       end
 
-      # @rbs (IR::Grammar grammar, ?max_states: Integer, ?max_items: Integer) -> void
-      def initialize: (IR::Grammar grammar, ?max_states: Integer, ?max_items: Integer) -> void
+      @item_count: Integer
 
-      # @rbs (Symbol kind) -> Collection
-      def build: (Symbol kind) -> Collection
+      @pending: Hash[Integer, bool]
+
+      @transitions: Array[Hash[Integer, Integer]]
+
+      @states: Array[State?]
+
+      @kernels: Array[Hash[item, Integer]]
+
+      @indexes: Hash[untyped, Integer]
+
+      @expansions: Hash[item, [ Array[item], Integer, bool ]]
+
+      @productions: Hash[Integer, Array[IR::Production]]
+
+      @sets: Analysis::Sets
+
+      @max_items: Integer
+
+      @max_states: Integer
+
+      @merged: bool
+
+      @grammar: IR::Grammar
+
+      # The first states are the entries in the order of `starts`.
+      # @rbs (IR::Grammar grammar, ?starts: Array[String], ?merged: bool, ?max_states: Integer,
+      #   ?max_items: Integer) -> void
+      def initialize: (IR::Grammar grammar, ?starts: Array[String], ?merged: bool, ?max_states: Integer, ?max_items: Integer) -> void
+
+      # @rbs () -> Array[State]
+      def states: () -> Array[State]
+
+      # @rbs (Integer id) -> State
+      def state: (Integer id) -> State
+
+      # @rbs (Integer id) -> Hash[Integer, Integer]
+      def transitions: (Integer id) -> Hash[Integer, Integer]
 
       private
 
-      # @rbs (Array[Set[Array[Integer]]] seeds, Symbol kind) -> Collection
-      def collection: (Array[Set[Array[Integer]]] seeds, Symbol kind) -> Collection
+      # @rbs (Integer id) -> State
+      def derive: (Integer id) -> State
 
-      # @rbs (Array[Set[Array[Integer]]] states, Hash[Array[Array[Integer]], Integer] indexes,
-      #   Set[Array[Integer]] state) -> Integer
-      def insert_state: (Array[Set[Array[Integer]]] states, Hash[Array[Array[Integer]], Integer] indexes, Set[Array[Integer]] state) -> Integer
+      # @rbs (Hash[item, Integer] kernel) -> Integer
+      def state_id: (Hash[item, Integer] kernel) -> Integer
 
-      # @rbs (Set[Array[Integer]] seed, Symbol kind) -> Set[Array[Integer]]
-      def closure: (Set[Array[Integer]] seed, Symbol kind) -> Set[Array[Integer]]
+      # New lookaheads in a merged kernel make its state pending again.
+      # @rbs (Integer id, Hash[item, Integer] kernel) -> void
+      def join: (Integer id, Hash[item, Integer] kernel) -> void
 
-      # @rbs (Set[Array[Integer]] state, Integer symbol_id, Symbol kind) -> Set[Array[Integer]]
-      def go_to: (Set[Array[Integer]] state, Integer symbol_id, Symbol kind) -> Set[Array[Integer]]
+      # @rbs (Hash[item, Integer] kernel) -> Hash[item, Integer]
+      def closure: (Hash[item, Integer] kernel) -> Hash[item, Integer]
 
-      # @rbs (Set[Array[Integer]] items, Array[Array[Integer]] queue, Array[Integer] item) -> void
-      def add_item: (Set[Array[Integer]] items, Array[Array[Integer]] queue, Array[Integer] item) -> void
+      # The items for the symbol after the dot, and FIRST and nullability of what follows that symbol.
+      # @rbs (item item) -> [Array[item], Integer, bool]
+      def expansion: (item item) -> [ Array[item], Integer, bool ]
 
-      # @rbs () -> void
-      def account_item: () -> void
+      # @rbs (Hash[item, Integer] items) -> Hash[Integer, Hash[item, Integer]]
+      def shifted_kernels: (Hash[item, Integer] items) -> Hash[Integer, Hash[item, Integer]]
 
-      # @rbs (Set[Array[Integer]] state) -> Array[Integer]
-      def next_symbols: (Set[Array[Integer]] state) -> Array[Integer]
+      # @rbs (Integer count) -> void
+      def account_items: (Integer count) -> void
 
-      # @rbs (Integer production_id, Integer dot, Integer? inherited) -> Array[Integer]
-      def closure_lookaheads: (Integer production_id, Integer dot, Integer? inherited) -> Array[Integer]
+      # @rbs (Integer limit, String unit) -> bot
+      def exceeded: (Integer limit, String unit) -> bot
+
+      # @rbs (item item) -> Integer?
+      def next_symbol: (item item) -> Integer?
 
       # @rbs (Integer production_id) -> Array[Integer]
       def rhs_for: (Integer production_id) -> Array[Integer]
 
-      # @rbs (Integer production_id) -> IR::GrammarSymbol
-      def start_symbol: (Integer production_id) -> IR::GrammarSymbol
-
       # @rbs () -> Integer
       def eof_id: () -> Integer
-
-      # @rbs () -> Hash[Symbol, Integer]
-      def bounds: () -> Hash[Symbol, Integer]
     end
   end
 end

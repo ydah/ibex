@@ -131,6 +131,51 @@ class VerifyVerifierTest < Minitest::Test
     end
   end
 
+  def test_an_entry_can_use_the_start_symbol_of_another_entry
+    grammar = normalize(<<~GRAMMAR, file: "nested_entries.y")
+      class NestedEntriesParser
+      pragma extended
+      start program block statement
+      rule
+      program: block | program block
+      block: statement
+      statement: A | "{" program "}"
+      end
+    GRAMMAR
+
+    GALLERY_ALGORITHMS.product([false, true]).each do |algorithm, entry_isolation|
+      automaton = Ibex::LALR::Builder.new(
+        grammar, algorithm: algorithm, entry_isolation: entry_isolation
+      ).build
+      result = Ibex::Verify::Verifier.new(automaton, strict: true).verify
+
+      assert_empty result.violations.map(&:to_h), "#{algorithm} entry_isolation=#{entry_isolation}"
+    end
+  end
+
+  def test_rules_without_a_sentence_are_reported_only_as_unproductive
+    grammar = normalize("class P\nrule\nstart: a a '+'\na: start Z '+'\nend\n", file: "unproductive.y")
+
+    GALLERY_ALGORITHMS.each do |algorithm|
+      automaton = Ibex::LALR::Builder.new(grammar, algorithm: algorithm).build
+      result = Ibex::Verify::Verifier.new(automaton, strict: true).verify
+
+      assert_equal ["V6"], result.violations.map(&:id).uniq, algorithm
+    end
+  end
+
+  def test_lalr_and_ielr_references_do_not_enumerate_canonical_states
+    grammar = normalize(File.binread(File.join(__dir__, "../../lib/ibex/frontend/grammar.y")), file: "grammar.y")
+    lalr = Ibex::LALR::Builder.new(grammar).build
+    ielr = Ibex::LALR::Builder.new(grammar, algorithm: :ielr).build
+
+    [lalr, ielr].each do |automaton|
+      result = Ibex::Verify::Verifier.new(automaton, max_states: lalr.states.length).verify
+
+      assert_empty result.violations.map(&:to_h), automaton.algorithm
+    end
+  end
+
   def test_reference_collection_has_explicit_state_and_item_budgets
     automaton = build_calculator
 

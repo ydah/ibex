@@ -153,12 +153,14 @@ module Ibex
         tail -= 1 while tail.positive? && @sets.nullable?(rhs.fetch(tail))
         state_id = source
         rhs.each_with_index do |symbol_id, position|
+          break unless state_id # The production cannot be expanded here.
+
           inner_goto_id = @goto_index[[state_id, symbol_id]] if position >= tail
           if inner_goto_id
             @includes_edges.fetch(inner_goto_id) << outer_goto_id
             @internal_edges.fetch(inner_goto_id) << outer_goto_id if position.zero?
           end
-          state_id = @transitions.fetch(state_id).fetch(symbol_id)
+          state_id = @transitions.fetch(state_id)[symbol_id]
         end
       end
 

@@ -125,7 +125,7 @@ module Ibex
           production_id, dot = queue.fetch(cursor)
           cursor += 1
           symbol_id = rhs_for(production_id)[dot]
-          next if symbol_id.nil? || expanded[symbol_id]
+          next if symbol_id.nil? || expanded[symbol_id] || !lookahead_after?(production_id, dot)
 
           expanded[symbol_id] = true
           @productions_by_lhs.fetch(symbol_id, EMPTY_PRODUCTIONS).each do |production|
@@ -134,6 +134,13 @@ module Ibex
           end
         end
         items
+      end
+
+      # Without a possible lookahead, the items that this item expands to belong to no LR(1) state.
+      # @rbs (Integer production_id, Integer dot) -> bool
+      def lookahead_after?(production_id, dot)
+        suffix = rhs_for(production_id).drop(dot + 1)
+        suffix.empty? || !@sets.first_of_sequence(suffix).zero? || @sets.sequence_nullable?(suffix)
       end
 
       # @rbs (core_set items) -> Hash[Integer, core_set]
@@ -194,6 +201,8 @@ module Ibex
         suffix = rhs.drop(dot + 1)
         spontaneous = @sets.first_of_sequence(suffix)
         nullable = @sets.sequence_nullable?(suffix)
+        return if spontaneous.zero? && !nullable
+
         source = node_id(state_id, production_id, dot)
         @productions_by_lhs.fetch(symbol.id, EMPTY_PRODUCTIONS).each do |production|
           target = node_id(state_id, production.id, 0)

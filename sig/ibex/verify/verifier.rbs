@@ -5,6 +5,10 @@ module Ibex
     # Checks Automaton IR semantics against an independently derived collection.
     # rubocop:disable Metrics/ClassLength -- V1-V9 share one violation and item-identity model.
     class Verifier
+      type derived_state = [ Array[ReferenceCollection::item], Array[Integer] ]
+
+      @item_lookaheads: Hash[IR::AutomatonState, Hash[ReferenceCollection::item, Integer]]
+
       DEFAULT_CHECKS: Array[String]
 
       STRICT_CHECKS: Array[String]
@@ -33,35 +37,46 @@ module Ibex
       # SLR lookaheads affect completed items only. The builder may retain
       # propagation lookaheads on non-completed items, but they cannot select
       # an ACTION cell and therefore are outside the SLR semantic contract.
-      # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
-      def compare_slr_states: (Array[Set[Array[Integer]]] expected_states) -> void
+      # @rbs (Array[Array[ReferenceCollection::item]] expected_cores) -> void
+      def compare_slr_states: (Array[Array[ReferenceCollection::item]] expected_cores) -> void
 
-      # @rbs (IR::AutomatonState state,
-      #   Hash[Array[Array[Integer]], Array[Set[Array[Integer]]]] expected_by_core) ->
-      #   Array[Array[Integer]]?
-      def verify_slr_state: (IR::AutomatonState state, Hash[Array[Array[Integer]], Array[Set[Array[Integer]]]] expected_by_core) -> Array[Array[Integer]]?
+      # @rbs (IR::AutomatonState state, Hash[Array[ReferenceCollection::item], bool] expected_cores) ->
+      #   Array[ReferenceCollection::item]?
+      def verify_slr_state: (IR::AutomatonState state, Hash[Array[ReferenceCollection::item], bool] expected_cores) -> Array[ReferenceCollection::item]?
 
       # @rbs (IR::AutomatonState state, IR::AutomatonItem item) -> void
       def verify_slr_lookaheads: (IR::AutomatonState state, IR::AutomatonItem item) -> void
 
-      # @rbs () -> Array[Set[Array[Integer]]]
-      def lr1_states: () -> Array[Set[Array[Integer]]]
+      # An automaton with isolated entries has one collection for each entry.
+      # @rbs (merged: bool) -> Array[derived_state]
+      def reference_states: (merged: bool) -> Array[derived_state]
 
-      # @rbs () -> Array[Set[Array[Integer]]]
-      def lalr_states: () -> Array[Set[Array[Integer]]]
+      # Automaton IR exposes every augmented production as -1, even when construction assigned one to
+      # each start symbol.
+      # @rbs (Array[String] starts, bool merged) -> Array[derived_state]
+      def collection_states: (Array[String] starts, bool merged) -> Array[derived_state]
 
-      # @rbs () -> Array[Set[Array[Integer]]]
-      def canonical_lr1_states: () -> Array[Set[Array[Integer]]]
-
-      # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
-      def compare_expected_states: (Array[Set[Array[Integer]]] expected_states) -> void
+      # @rbs (Array[derived_state] expected_states) -> void
+      def compare_expected_states: (Array[derived_state] expected_states) -> void
 
       # A canonical state can be a subset of another with the same core, so an exact match comes first.
-      # @rbs (Set[Array[Integer]] actual, Array[Set[Array[Integer]]] candidates) -> Set[Array[Integer]]?
-      def matching_state: (Set[Array[Integer]] actual, Array[Set[Array[Integer]]] candidates) -> Set[Array[Integer]]?
+      # @rbs (derived_state actual, Array[derived_state] candidates) -> derived_state?
+      def matching_state: (derived_state actual, Array[derived_state] candidates) -> derived_state?
 
-      # @rbs (Array[Set[Array[Integer]]] expected_states) -> void
-      def compare_ielr_states: (Array[Set[Array[Integer]]] expected_states) -> void
+      # @rbs (Array[Integer] expected, Array[Integer] actual) -> Integer
+      def count_missing: (Array[Integer] expected, Array[Integer] actual) -> Integer
+
+      # @rbs (Array[derived_state] expected_states) -> void
+      def compare_ielr_states: (Array[derived_state] expected_states) -> void
+
+      # @rbs (Array[derived_state] states) -> Hash[Array[ReferenceCollection::item], Array[Integer]]
+      def join_by_core: (Array[derived_state] states) -> Hash[Array[ReferenceCollection::item], Array[Integer]]
+
+      # @rbs (derived_state left, derived_state right) -> bool
+      def subset?: (derived_state left, derived_state right) -> bool
+
+      # @rbs (Integer bits) -> Integer
+      def count_bits: (Integer bits) -> Integer
 
       # @rbs () -> void
       def verify_transitions_and_actions: () -> void
@@ -94,11 +109,11 @@ module Ibex
       # @rbs () -> void
       def verify_table_formats: () -> void
 
-      # @rbs (Tables::action_table table, Integer row) -> Hash[Integer, IR::runtime_action]
-      def action_row: (Tables::action_table table, Integer row) -> Hash[Integer, IR::runtime_action]
+      # @rbs (Array[untyped] left, Array[untyped] right) -> Hash[Integer, bool]
+      def differing_rows: (Array[untyped] left, Array[untyped] right) -> Hash[Integer, bool]
 
-      # @rbs (Tables::goto_table table, Integer row) -> Hash[Integer, untyped]
-      def goto_row: (Tables::goto_table table, Integer row) -> Hash[Integer, untyped]
+      # @rbs (Tables::action_table | Tables::goto_table table) -> Array[Hash[Integer, untyped]]
+      def table_rows: (Tables::action_table | Tables::goto_table table) -> Array[Hash[Integer, untyped]]
 
       # @rbs () -> void
       def verify_reachability_and_productivity: () -> void
@@ -121,8 +136,9 @@ module Ibex
       # @rbs (IR::AutomatonState state) -> Hash[Integer, Array[IR::parser_action]]
       def action_candidates: (IR::AutomatonState state) -> Hash[Integer, Array[IR::parser_action]]
 
-      # @rbs (IR::AutomatonState state, Integer symbol_id) -> Array[Array[Integer]]
-      def shifted_items: (IR::AutomatonState state, Integer symbol_id) -> Array[Array[Integer]]
+      # The items that each transition must carry to its target.
+      # @rbs (IR::AutomatonState state) -> Hash[Integer, Array[[ReferenceCollection::item, Integer]]]
+      def shifted_items: (IR::AutomatonState state) -> Hash[Integer, Array[[ ReferenceCollection::item, Integer ]]]
 
       # @rbs (IR::AutomatonState state, Integer terminal_id) -> IR::parser_action
       def effective_action: (IR::AutomatonState state, Integer terminal_id) -> IR::parser_action
@@ -136,19 +152,12 @@ module Ibex
       # @rbs (Hash[Integer, Integer] edges) -> bool
       def directed_cycle?: (Hash[Integer, Integer] edges) -> bool
 
-      # @rbs (IR::AutomatonState state) -> Set[Array[Integer]]
-      def expanded_items: (IR::AutomatonState state) -> Set[Array[Integer]]
+      # The lookahead bits of each submitted item. An item without lookaheads selects nothing and is left out.
+      # @rbs (IR::AutomatonState state) -> Hash[ReferenceCollection::item, Integer]
+      def item_lookaheads: (IR::AutomatonState state) -> Hash[ReferenceCollection::item, Integer]
 
-      # Automaton IR intentionally exposes every augmented production as -1,
-      # even when construction internally assigned one per start symbol.
-      # @rbs (Set[Array[Integer]] state) -> Set[Array[Integer]]
-      def visible_state: (Set[Array[Integer]] state) -> Set[Array[Integer]]
-
-      # @rbs (Set[Array[Integer]] state) -> Array[Array[Integer]]
-      def core_key: (Set[Array[Integer]] state) -> Array[Array[Integer]]
-
-      # @rbs (Array[Set[Array[Integer]]] states) -> Hash[Array[Array[Integer]], Integer]
-      def multiset: (Array[Set[Array[Integer]]] states) -> Hash[Array[Array[Integer]], Integer]
+      # @rbs (IR::AutomatonState state) -> derived_state
+      def derived_state: (IR::AutomatonState state) -> derived_state
 
       # @rbs (Integer production_id) -> Array[Integer]
       def follow_ids: (Integer production_id) -> Array[Integer]
@@ -162,11 +171,8 @@ module Ibex
       # @rbs () -> Integer
       def eof_id: () -> Integer
 
-      # @rbs () -> Array[Integer]
-      def start_symbol_ids: () -> Array[Integer]
-
-      # @rbs () -> ReferenceCollection
-      def reference: () -> ReferenceCollection
+      # @rbs (IR::AutomatonState state) -> Array[Integer]
+      def entry_symbol_ids: (IR::AutomatonState state) -> Array[Integer]
 
       # @rbs (String id, String location, String message) -> void
       def violation: (String id, String location, String message) -> void

@@ -37,8 +37,8 @@ R001: `HOLD` — [`awaiting_independent_review`](docs/evidence/error-ux-review-s
 <!-- r001-review-status:end -->
 
 <!-- type-stats:start -->
-The current whole-library `steep stats` result is 30,982 typed calls and 3,060 untyped calls out of 34,143 (90.7% typed).
-The generated signature tree contains 594 explicit `untyped` occurrences across 45 files.
+The current whole-library `steep stats` result is 31,072 typed calls and 3,035 untyped calls out of 34,208 (90.8% typed).
+The generated signature tree contains 599 explicit `untyped` occurrences across 46 files.
 <!-- type-stats:end -->
 
 ## Install
