@@ -31,6 +31,7 @@ module Ibex
       ).build
       check = Codegen::Ambiguity.new(
         automaton,
+        unresolved: @options[:check_unresolved] == true,
         max_tokens: @options.fetch(:counterexample_max_tokens),
         max_configurations: @options.fetch(:counterexample_max_configurations)
       )
@@ -41,10 +42,13 @@ module Ibex
 
     # @rbs () -> OptionParser
     def ambiguity_option_parser
-      OptionParser.new do |options|
+      OptionParser.new do |options| # rubocop:disable Metrics/BlockLength
         options.banner = "Usage: ibex check --ambiguity [options] grammarfile"
         options.on("--ambiguity", "search parser conflicts for ambiguous sentences") do
           @options[:check_ambiguity] = true
+        end
+        options.on("--unresolved", "check only conflicts that no precedence resolves") do
+          @options[:check_unresolved] = true
         end
         options.on("--max-tokens=N", Integer, "maximum sentence length (default: 32)") do |value|
           @options[:counterexample_max_tokens] = positive_counterexample_limit(value, "--max-tokens")

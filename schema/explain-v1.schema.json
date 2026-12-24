@@ -115,6 +115,9 @@
           ],
           "minimum": 0
         },
+        "unresolved": {
+          "const": true
+        },
         "token": {
           "oneOf": [
             {

@@ -31,6 +31,7 @@ module Ibex
     #     ibex_check: String,
     #     schema_version: Integer,
     #     algorithm: String,
+    #     ?unresolved: bool,
     #     search: ambiguity_search,
     #     status: String,
     #     summary: ambiguity_summary,
@@ -46,10 +47,12 @@ module Ibex
       # @rbs @max_tokens: Integer
       # @rbs @max_configurations: Integer
       # @rbs @checks: Array[ambiguity_check]
+      # @rbs @unresolved: bool
 
-      # @rbs (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
+      # @rbs (IR::Automaton automaton, ?unresolved: bool, ?max_tokens: Integer, ?max_configurations: Integer) -> void
       def initialize(
         automaton,
+        unresolved: false,
         max_tokens: LALR::Counterexample::DEFAULT_MAX_TOKENS,
         max_configurations: LALR::Counterexample::DEFAULT_MAX_CONFIGURATIONS
       )
@@ -58,6 +61,7 @@ module Ibex
         )
         @automaton = automaton
         @grammar = automaton.grammar
+        @unresolved = unresolved
         @max_tokens = max_tokens
         @max_configurations = max_configurations
         @checks = check_conflicts
@@ -73,7 +77,7 @@ module Ibex
 
       # @rbs () -> ambiguity_document
       def to_h
-        {
+        document = {
           ibex_check: "ambiguity",
           schema_version: SCHEMA_VERSION,
           algorithm: @automaton.algorithm,
@@ -81,7 +85,9 @@ module Ibex
           status: status,
           summary: summary,
           conflicts: @checks
-        }
+        } #: ambiguity_document
+        document[:unresolved] = true if @unresolved
+        document
       end
 
       # @rbs () -> String
@@ -95,6 +101,7 @@ module Ibex
           "Conflicts: #{counts.fetch(:conflicts)}, ambiguous: #{counts.fetch(:ambiguous)}, " \
           "exhausted: #{counts.fetch(:configuration_budget_exhausted)}"
         ]
+        lines.insert(2, "Conflict selector: unresolved") if @unresolved
         @checks.each_with_index { |check, index| append_check(lines, check, index + 1) }
         "#{lines.join("\n")}\n"
       end
@@ -124,7 +131,9 @@ module Ibex
       # @rbs () -> Array[ambiguity_check]
       def check_conflicts
         @automaton.states.flat_map do |state|
-          state.conflicts.map { |conflict| check_conflict(state, conflict) }
+          conflicts = state.conflicts
+          conflicts = conflicts.select { |conflict| LALR::ConflictResolver.unresolved?(conflict) } if @unresolved
+          conflicts.map { |conflict| check_conflict(state, conflict) }
         end
       end
 

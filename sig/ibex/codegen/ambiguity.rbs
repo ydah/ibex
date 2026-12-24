@@ -8,11 +8,13 @@ module Ibex
 
     type ambiguity_check = { state: Integer, type: String, token: String, result: String, sentence: Array[String], lookahead_index: Integer?, interpretations: Array[IR::interpretation], explored_configurations: Integer, configuration_budget_exhausted: bool }
 
-    type ambiguity_document = { ibex_check: String, schema_version: Integer, algorithm: String, search: ambiguity_search, status: String, summary: ambiguity_summary, conflicts: Array[ambiguity_check] }
+    type ambiguity_document = { ibex_check: String, schema_version: Integer, algorithm: String, ?unresolved: bool, search: ambiguity_search, status: String, summary: ambiguity_summary, conflicts: Array[ambiguity_check] }
 
     # Renders a bounded ambiguity search over every parser conflict.
     class Ambiguity
       SCHEMA_VERSION: Integer
+
+      @unresolved: bool
 
       @checks: Array[ambiguity_check]
 
@@ -24,8 +26,8 @@ module Ibex
 
       @automaton: IR::Automaton
 
-      # @rbs (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
-      def initialize: (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
+      # @rbs (IR::Automaton automaton, ?unresolved: bool, ?max_tokens: Integer, ?max_configurations: Integer) -> void
+      def initialize: (IR::Automaton automaton, ?unresolved: bool, ?max_tokens: Integer, ?max_configurations: Integer) -> void
 
       # @rbs () -> Integer
       def exit_status: () -> Integer

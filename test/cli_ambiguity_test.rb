@@ -49,6 +49,23 @@ class CLIAmbiguityTest < Minitest::Test
     end
   end
 
+  def test_unresolved_accepts_a_grammar_whose_conflicts_precedence_resolves
+    source = "class P\nprechigh\n  left '+'\npreclow\nrule\nexpr: expr '+' expr | NUM\nend\n"
+    with_grammar(source) do |path|
+      assert_equal 1, invoke(["check", "--ambiguity", path]).fetch(:status)
+
+      result = invoke(["check", "--ambiguity", "--unresolved", "--format=json", path])
+      document = JSON.parse(result.fetch(:stdout))
+
+      assert_equal 0, result.fetch(:status)
+      assert_equal true, document.fetch("unresolved")
+      assert_empty document.fetch("conflicts")
+    end
+    with_grammar(AMBIGUOUS) do |path|
+      assert_equal 1, invoke(["check", "--ambiguity", "--unresolved", path]).fetch(:status)
+    end
+  end
+
   def test_succeeds_when_no_ambiguity_is_found_within_the_bounds
     with_grammar(UNAMBIGUOUS) do |path|
       result = invoke(["check", "--ambiguity", path])

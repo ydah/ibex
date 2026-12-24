@@ -721,7 +721,8 @@ and a filter that keeps a selected conflict state and its one-hop neighbors. All
 generating Ruby or when resuming from Automaton IR. `--railroad=FILE` writes a self-contained SVG railroad diagram from normalized
 Grammar IR, so it is also available before automaton construction and when resuming from Grammar or Automaton IR.
 
-`ibex explain grammar.y` is the focused conflict view. `--state=N` and `--token=NAME` select their intersection;
+`ibex explain grammar.y` is the focused conflict view. `--state=N`, `--token=NAME`, and `--unresolved` select their
+intersection; `--unresolved` leaves out conflicts that a precedence declaration resolves, which `expect` does not count either;
 `--format=text|json` chooses step-by-step text or the version-1 document described by `schema/explain-v1.schema.json`.
 `--algorithm=slr|lalr|ielr|lr1` selects construction, `--mode=default|extended` applies the same frontend mode as generation, and both
 counterexample budget options bound its witness search. Search runs only after state and token selection and only for matching

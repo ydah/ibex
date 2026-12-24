@@ -31,6 +31,7 @@ module Ibex
       ).build
       explanation = Codegen::Explain.new(
         automaton, state: @options[:explain_state], token: @options[:explain_token],
+                   unresolved: @options[:explain_unresolved] == true,
                    max_tokens: @options.fetch(:counterexample_max_tokens),
                    max_configurations: @options.fetch(:counterexample_max_configurations)
       )
@@ -46,6 +47,9 @@ module Ibex
         options.on("--state=N", Integer, "select one automaton state") { |value| @options[:explain_state] = value }
         options.on("--token=NAME", "select a grammar token name or exact display name") do |value|
           @options[:explain_token] = value
+        end
+        options.on("--unresolved", "select only conflicts that no precedence resolves") do
+          @options[:explain_unresolved] = true
         end
         options.on("--format=FORMAT", %w[text json], "text or json (default: text)") do |value|
           @options[:explain_format] = value

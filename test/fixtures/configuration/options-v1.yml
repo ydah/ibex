@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 200
-  runtime_registration_count: 209
+  call_site_count: 202
+  runtime_registration_count: 211
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -1274,7 +1274,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--algorithm=NAME
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 58
+  line: 62
   declaration_sha256: f5e8e1bd74db2da3dc78da4f64cf7c849e41b0eb5bc0eaec986eff43d288848b
   context_sha256:
   surface: check-ambiguity
@@ -1305,7 +1305,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--ambiguity
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 46
+  line: 47
   declaration_sha256: 7f9062097ad6cd10435192afdd2fbe73100645bcc09bc1fd0b014d4219144f02
   context_sha256:
   surface: check-ambiguity
@@ -1334,7 +1334,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--entry-isolation
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 63
+  line: 67
   declaration_sha256: 78ea8fb9bf0bdb81240576914525161a0dbf090bdda92c66860dfec281b93567
   context_sha256:
   surface: check-ambiguity
@@ -1365,7 +1365,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--format=FORMAT
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 55
+  line: 59
   declaration_sha256: 918f5475f0e267b415743dde57244aa0146ffcb60207c86c3a9274bf1301cc69
   context_sha256:
   surface: check-ambiguity
@@ -1395,7 +1395,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--help
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 69
+  line: 73
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: check-ambiguity
@@ -1424,7 +1424,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--max-configurations=N
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 52
+  line: 56
   declaration_sha256: a28736e6f9ef56401aaabc86810402f30a657b883b577eb6bffc16679e9da90e
   context_sha256:
   surface: check-ambiguity
@@ -1454,7 +1454,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--max-tokens=N
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 49
+  line: 53
   declaration_sha256: cb390d45336fe11e8215b352310d559eb173b1e849c2a92a335d8fd7acf3da85
   context_sha256:
   surface: check-ambiguity
@@ -1484,7 +1484,7 @@ registrations:
 - id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--mode=MODE
   source: lib/ibex/cli/ambiguity.rb
   method: ambiguity_option_parser
-  line: 66
+  line: 70
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: check-ambiguity
@@ -1512,6 +1512,35 @@ registrations:
   registration_api: 'on'
   source_value_type: enum
   value_domain: default | extended
+- id: lib/ibex/cli/ambiguity.rb#ambiguity_option_parser#--unresolved
+  source: lib/ibex/cli/ambiguity.rb
+  method: ambiguity_option_parser
+  line: 50
+  declaration_sha256: 904433255254cf80aaf6c32733f741cf04ab591ea4178da8c1b64892a1b607e4
+  context_sha256:
+  surface: check-ambiguity
+  declared_spellings:
+  - "--unresolved"
+  effective_spellings:
+  - "--unresolved"
+  canonical_key: invocation.check_ambiguity.unresolved
+  value_type: boolean
+  default: 'false'
+  affected_stages:
+  - invocation
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x1_operation
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: boolean
+  value_domain: true | false
 - id: lib/ibex/cli/analysis.rb#analysis_options#--algorithm=NAME
   source: lib/ibex/cli/analysis.rb
   method: analysis_options
@@ -3288,7 +3317,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#add_explain_search_options#--counterexample-max-configurations=N
   source: lib/ibex/cli/explain.rb
   method: add_explain_search_options
-  line: 74
+  line: 78
   declaration_sha256: 62f6ebfcae1fadc576748da7be6d6acba621bbce78a2e9da385538d1edb53e70
   context_sha256:
   surface: explain
@@ -3318,7 +3347,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#add_explain_search_options#--counterexample-max-tokens=N
   source: lib/ibex/cli/explain.rb
   method: add_explain_search_options
-  line: 71
+  line: 75
   declaration_sha256: 89d57c319aee247a47e7c76d2c1063adb7b060e483d0d22962c74b57c13efd39
   context_sha256:
   surface: explain
@@ -3348,7 +3377,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--algorithm=NAME
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 53
+  line: 57
   declaration_sha256: f5e8e1bd74db2da3dc78da4f64cf7c849e41b0eb5bc0eaec986eff43d288848b
   context_sha256:
   surface: explain
@@ -3379,7 +3408,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--entry-isolation
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 58
+  line: 62
   declaration_sha256: 78ea8fb9bf0bdb81240576914525161a0dbf090bdda92c66860dfec281b93567
   context_sha256:
   surface: explain
@@ -3410,7 +3439,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--format=FORMAT
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 50
+  line: 54
   declaration_sha256: 918f5475f0e267b415743dde57244aa0146ffcb60207c86c3a9274bf1301cc69
   context_sha256:
   surface: explain
@@ -3440,7 +3469,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--help
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 65
+  line: 69
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: explain
@@ -3469,7 +3498,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--mode=MODE
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 61
+  line: 65
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: explain
@@ -3500,7 +3529,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--state=N
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 46
+  line: 47
   declaration_sha256: ece617d377673f78ed884f83e85d0d7d96897b936d9eb12f5333036c7d402632
   context_sha256:
   surface: explain
@@ -3530,7 +3559,7 @@ registrations:
 - id: lib/ibex/cli/explain.rb#explain_option_parser#--token=NAME
   source: lib/ibex/cli/explain.rb
   method: explain_option_parser
-  line: 47
+  line: 48
   declaration_sha256: ef0e87186ce751b76cfc24a7cdd25a71b8c61f0033498d254aece1ff0a9ccb75
   context_sha256:
   surface: explain
@@ -3557,6 +3586,36 @@ registrations:
   registration_api: 'on'
   source_value_type: string
   value_domain: string constrained by command validation
+- id: lib/ibex/cli/explain.rb#explain_option_parser#--unresolved
+  source: lib/ibex/cli/explain.rb
+  method: explain_option_parser
+  line: 51
+  declaration_sha256: a18f9c07ddc0439a4d97cd61b86c3a1e3461f3b90e37bdd6dddf18a773882932
+  context_sha256:
+  surface: explain
+  declared_spellings:
+  - "--unresolved"
+  effective_spellings:
+  - "--unresolved"
+  canonical_key: invocation.explain.unresolved
+  value_type: boolean
+  default: 'false'
+  affected_stages:
+  - analysis
+  - report
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x1_operation
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: boolean
+  value_domain: true | false
 - id: lib/ibex/cli/fix.rb#add_fix_budget_options#--equiv-max-configurations=N
   source: lib/ibex/cli/fix.rb
   method: add_fix_budget_options

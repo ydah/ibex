@@ -59,6 +59,34 @@ class CLIExplainTest < Minitest::Test
     end
   end
 
+  def test_unresolved_leaves_out_conflicts_that_precedence_resolves
+    source = <<~GRAMMAR
+      class P
+      prechigh
+        left '+'
+      preclow
+      rule
+      start: list
+      list: expr | list expr
+      expr: expr '+' expr | NUM | IF expr | IF expr ELSE expr
+      end
+    GRAMMAR
+    with_grammar(source) do |path|
+      all = JSON.parse(invoke(["explain", "--format=json", path]).fetch(:stdout))
+      result = invoke(["explain", "--format=json", "--unresolved", path])
+      document = JSON.parse(result.fetch(:stdout))
+      expected = all.fetch("conflicts").select { |conflict| conflict.dig("resolution", "by") == "default_shift" }
+
+      assert_equal 0, result.fetch(:status)
+      assert_operator all.fetch("conflicts").length, :>, expected.length
+      refute_empty expected
+      assert_equal expected, document.fetch("conflicts")
+      assert_equal({ "state" => nil, "token" => nil, "unresolved" => true }, document.fetch("selectors"))
+      assert_empty JSONSchemer.schema(JSON.parse(File.read(SCHEMA))).validate(document).to_a
+      assert_includes invoke(["explain", "--unresolved", path]).fetch(:stdout), "Conflict selector: unresolved\n"
+    end
+  end
+
   def test_exact_display_name_selects_a_token_but_canonical_name_has_priority
     source = <<~GRAMMAR
       class P

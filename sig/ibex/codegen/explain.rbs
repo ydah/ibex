@@ -25,9 +25,9 @@ module Ibex
     class Explain
       SCHEMA_VERSION: Integer
 
-      # @rbs (IR::Automaton automaton, ?state: Integer?, ?token: String?, ?max_tokens: Integer,
+      # @rbs (IR::Automaton automaton, ?state: Integer?, ?token: String?, ?unresolved: bool, ?max_tokens: Integer,
       #   ?max_configurations: Integer) -> void
-      def initialize: (IR::Automaton automaton, ?state: Integer?, ?token: String?, ?max_tokens: Integer, ?max_configurations: Integer) -> void
+      def initialize: (IR::Automaton automaton, ?state: Integer?, ?token: String?, ?unresolved: bool, ?max_tokens: Integer, ?max_configurations: Integer) -> void
 
       # @rbs () -> Hash[Symbol, Object?]
       def to_h: () -> Hash[Symbol, Object?]

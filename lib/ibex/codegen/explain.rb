@@ -35,14 +35,16 @@ module Ibex
     class Explain
       SCHEMA_VERSION = 1 #: Integer
 
-      # @rbs (IR::Automaton automaton, ?state: Integer?, ?token: String?, ?max_tokens: Integer,
+      # @rbs (IR::Automaton automaton, ?state: Integer?, ?token: String?, ?unresolved: bool, ?max_tokens: Integer,
       #   ?max_configurations: Integer) -> void
-      def initialize(automaton, state: nil, token: nil, max_tokens: LALR::Counterexample::DEFAULT_MAX_TOKENS,
+      def initialize(automaton, state: nil, token: nil, unresolved: false,
+                     max_tokens: LALR::Counterexample::DEFAULT_MAX_TOKENS,
                      max_configurations: LALR::Counterexample::DEFAULT_MAX_CONFIGURATIONS)
         @automaton = automaton
         @grammar = automaton.grammar
         @state_selector = state
         @token_query = token
+        @unresolved = unresolved
         @max_tokens = max_tokens
         @max_configurations = max_configurations
         @labels = SymbolLabels.build(@grammar)
@@ -63,7 +65,8 @@ module Ibex
           algorithm: automaton.algorithm,
           selectors: {
             state: @state_selector,
-            token: @token_selector && token_reference(@token_selector, query: @token_query)
+            token: @token_selector && token_reference(@token_selector, query: @token_query),
+            **(@unresolved ? { unresolved: true } : {})
           },
           search: { max_tokens: @max_tokens, max_configurations: @max_configurations },
           summary: {
@@ -91,6 +94,7 @@ module Ibex
           "Matched conflicts: #{entries.length}",
           ""
         ]
+        lines.insert(4, "Conflict selector: unresolved") if @unresolved
         if entries.empty?
           lines << "No conflicts matched the selectors."
         else
@@ -159,6 +163,7 @@ module Ibex
           state.conflicts.each_with_index.filter_map do |conflict, conflict_index|
             next if state_selector && state.id != state_selector
             next if token_selector && conflict[:symbol] != token_selector.name
+            next if @unresolved && !LALR::ConflictResolver.unresolved?(conflict)
 
             { state: state, conflict: conflict, conflict_index: conflict_index }
           end

@@ -4,6 +4,12 @@ module Ibex
   module LALR
     # Applies yacc-compatible precedence and ordering rules to action candidates.
     class ConflictResolver
+      # Whether no precedence declaration chose the action, so that the conflict counts against `expect`.
+      # @rbs (IR::conflict conflict) -> bool
+      def self.unresolved?(conflict)
+        %i[default_shift definition_order].include?(conflict[:resolution][:by])
+      end
+
       # @rbs (IR::Grammar grammar) -> void
       def initialize(grammar)
         @grammar = grammar
