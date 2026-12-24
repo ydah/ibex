@@ -26,6 +26,11 @@ module Ibex
     class Compact
       DENSE_CELL_LIMIT: Integer
 
+      # Rows are placed by looking at this many cells at a time.
+      CHUNK_BITS: Integer
+
+      FULL_CHUNK: Integer
+
       attr_reader offsets: Array[Integer]
 
       attr_reader values: Array[Object?]
@@ -45,9 +50,17 @@ module Ibex
       #   ?dense_width: Integer?) -> Compact
       def self.packed: (String offsets, String values, String checks, row_count: Integer, ?dense_width: Integer?) -> Compact
 
-      # Bit n of `rejected` is set when some column already owns cell start + n + column.
-      # @rbs (Array[Integer] columns, Integer occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
-      private def self.find_offset: (Array[Integer] columns, Integer occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
+      # Bit n of `rejected` is set when some column already owns cell offset + n + column.
+      # @rbs (Array[Integer] columns, Array[Integer] occupied, Hash[Array[Integer], Integer] next_offsets) ->
+      #   Integer
+      private def self.find_offset: (Array[Integer] columns, Array[Integer] occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
+
+      # @rbs (Array[Integer] columns, Array[Integer] occupied, Integer offset) -> void
+      private def self.occupy: (Array[Integer] columns, Array[Integer] occupied, Integer offset) -> void
+
+      # The CHUNK_BITS cells from `index`.
+      # @rbs (Array[Integer] occupied, Integer index) -> Integer
+      private def self.occupied_bits: (Array[Integer] occupied, Integer index) -> Integer
 
       # @rbs (offsets: Array[Integer], values: Array[Object?], checks: Array[Integer?],
       #   row_count: Integer, ?dense_width: Integer?) -> void

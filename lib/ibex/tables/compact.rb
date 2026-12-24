@@ -67,6 +67,10 @@ module Ibex
     # Sparse table represented by per-row offsets and ownership checks.
     class Compact
       DENSE_CELL_LIMIT = 1_000_000 #: Integer
+      # Rows are placed by looking at this many cells at a time.
+      CHUNK_BITS = 65_536 #: Integer
+      FULL_CHUNK = (1 << CHUNK_BITS) - 1 #: Integer
+      private_constant :CHUNK_BITS, :FULL_CHUNK
 
       attr_reader :offsets #: Array[Integer]
       attr_reader :values #: Array[Object?]
@@ -81,13 +85,13 @@ module Ibex
           offsets = Array.new(rows.length, 0)
           values = [] #: Array[Object?]
           checks = [] #: Array[Integer?]
-          occupied = 0
+          occupied = [] #: Array[Integer]
           next_offsets = {} #: Hash[Array[Integer], Integer]
           rows.each_index.sort_by { |row| [-rows[row].length, row] }.each do |row|
             columns = rows[row].keys
             offset = find_offset(columns, occupied, next_offsets)
             offsets[row] = offset
-            occupied |= columns.sum { |column| 1 << column } << offset
+            occupy(columns, occupied, offset)
             rows[row].each do |column, value|
               index = offset + column
               values[index] = value
@@ -116,17 +120,43 @@ module Ibex
 
         private
 
-        # Bit n of `rejected` is set when some column already owns cell start + n + column.
-        # @rbs (Array[Integer] columns, Integer occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
+        # Bit n of `rejected` is set when some column already owns cell offset + n + column.
+        # @rbs (Array[Integer] columns, Array[Integer] occupied, Hash[Array[Integer], Integer] next_offsets) ->
+        #   Integer
         def find_offset(columns, occupied, next_offsets)
           return 0 if columns.empty?
 
           signature = columns.sort
-          start = next_offsets.fetch(signature, 0)
-          rejected = columns.reduce(0) { |bits, column| bits | (occupied >> (start + column)) }
-          offset = start + (~rejected & (rejected + 1)).bit_length - 1
+          offset = next_offsets.fetch(signature, 0)
+          loop do
+            rejected = columns.reduce(0) { |bits, column| bits | occupied_bits(occupied, offset + column) }
+            free = (~rejected & (rejected + 1)).bit_length - 1
+            offset += free
+            break if free < CHUNK_BITS
+          end
           next_offsets[signature] = offset + 1
           offset
+        end
+
+        # @rbs (Array[Integer] columns, Array[Integer] occupied, Integer offset) -> void
+        def occupy(columns, occupied, offset)
+          chunk = offset / CHUNK_BITS
+          bits = columns.sum { |column| 1 << column } << (offset % CHUNK_BITS)
+          until bits.zero?
+            occupied[chunk] = (occupied[chunk] || 0) | (bits & FULL_CHUNK)
+            bits >>= CHUNK_BITS
+            chunk += 1
+          end
+        end
+
+        # The CHUNK_BITS cells from `index`.
+        # @rbs (Array[Integer] occupied, Integer index) -> Integer
+        def occupied_bits(occupied, index)
+          chunk = index / CHUNK_BITS
+          shift = index % CHUNK_BITS
+          low = (occupied[chunk] || 0) >> shift
+          high = occupied[chunk + 1]
+          high ? low | ((high << (CHUNK_BITS - shift)) & FULL_CHUNK) : low
         end
       end
 

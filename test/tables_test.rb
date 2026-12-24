@@ -192,7 +192,7 @@ class TablesTest < Minitest::Test
     random = Random.new(12_345)
     rows = Array.new(80) do |row|
       columns = (0..24).to_a.sample(random.rand(0..6), random: random)
-      columns.to_h { |column| [column, [row, column]] }
+      columns.to_h { |column| [column + (row.even? ? 65_524 : 0), [row, column]] }
     end
     expected_offsets, expected_values, expected_checks = naive_layout(rows)
 
