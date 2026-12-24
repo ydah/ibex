@@ -505,10 +505,14 @@ module Ibex
       # lexer actions.
       # @rbs (runtime_value receiver, Symbol method_id) -> runtime_value
       def yyparse(receiver, method_id)
-        stream = Enumerator.new do |tokens|
-          receiver.__send__(method_id) { |token| tokens << token }
+        finished = false
+        stream = Fiber.new do
+          receiver.__send__(method_id) { |token| Fiber.yield(token) }
+          nil
+        ensure
+          finished = true
         end
-        drive_parser(-> { stream.next })
+        drive_parser(-> { stream.resume unless finished })
       end
 
       # Supply one token to a caller-driven parser session.
