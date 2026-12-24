@@ -8,7 +8,7 @@
     "basis": "repository_evidence",
     "review_state": "validated",
     "date": "2026-12-24",
-    "revision": "e7684a550bdebd28777d81c99f9bc0e336ae6997",
+    "revision": "66a1621a46433e5eff4c8df947845c3583a0bb81",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -136,9 +136,9 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "51e108de5b63e4a9a27c46377bee5d17a9ab98be",
-    "profile_bound_paths_sha256": "e3ad3096c94886f5d068285e7223b1054223773de065c5fb54fd5b6795eb49fe",
-    "profile_implementation_sha256": "922adbfdbd370dfbedfb186f1de4dce6400a58190d1efd9200655c098be10f14",
+    "profile_capture_base_revision": "9886049dbcae825a9c0ea474b5e32cb56d1dd67f",
+    "profile_bound_paths_sha256": "e32048cf9727121d671525b3fe473655bb1517e5c6c28de33d72bde47428e529",
+    "profile_implementation_sha256": "79e0693f5156e8ab977d3f4a864e6e2b0bc6e4774266cc882337e2cbb1e01437",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
       {
@@ -150,7 +150,7 @@
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "cdccc59fe3d671650df7d13958f7ff55ae7a90ee36a24a0d9bfb84bc3f6c4a33",
+        "sha256": "e834084b56fb3200bd3f84a15eb46b363ae1f5d132b9a1b92826962c951f91fd",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -174,10 +174,10 @@
       {
         "id": "v001-verifier",
         "path": "lib/ibex/verify/verifier.rb",
-        "sha256": "6ee5dbb0bbf4c1a8194a1465117ba2373554fe04a1ba7f7e7a720ccb85e7672d",
+        "sha256": "c53eb9270cc6fc6af713cfc8d087bba25e1385aa157cc535866e8c8d137d8b28",
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "3785d7b9a32a8de0a077d9c57714d5a0176dfe0108c0e193e28ac4fbdca2d1d5"
+    "sources_sha256": "a5fd3286c1660e68311cdb594f4bf84e35fa3848cf795d1146f8fc810c9721d7"
   }
 }
