@@ -218,7 +218,7 @@ module Ibex
         source = File.binread(File.join(@root, "docs/policy/verifier-trust-boundary.md"))
         required = [
           "Default and strict both construct the algorithm-specific reference",
-          "LALR(1), IELR(1), and LR(1) verification enumerate the canonical LR(1)",
+          "Only LR(1) verification enumerates the canonical LR(1) collection",
           "It does not establish conflict preservation,\ncanonical state correspondence, or split witnesses",
           "| `ielr-adequacy` | Unbounded language equivalence"
         ]

@@ -96,7 +96,7 @@
           "properties": {
             "status": { "const": "unresolved" },
             "current_verified_workflow": {
-              "const": "default_and_strict_ielr1_verification_enumerate_full_canonical_lr1"
+              "const": "ielr1_verification_derives_merged_lalr1_and_bounded_canonical_witness"
             },
             "observed_exhaustions": { "const": 0 },
             "scope": {
