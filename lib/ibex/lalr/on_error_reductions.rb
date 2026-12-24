@@ -35,10 +35,8 @@ module Ibex
 
         reduction = { type: :reduce, production: production_id } #: IR::reduce_action
         actions = state.actions.dup
-        terminal_ids.each do |token_id|
-          action = actions[token_id]
-          actions[token_id] = reduction if action.nil? || action[:type] == :error
-        end
+        # An explicit error is a conflict decision, such as a nonassociative operator.
+        terminal_ids.each { |token_id| actions[token_id] ||= reduction }
         IR::AutomatonState.new(
           id: state.id, items: state.items, transitions: state.transitions,
           actions: actions, gotos: state.gotos, default_action: state.default_action,

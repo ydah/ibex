@@ -50,6 +50,28 @@ class OnErrorReductionsTest < Minitest::Test
     )
   end
 
+  def test_nonassociative_errors_stay_errors
+    grammar = normalize(<<~GRAMMAR)
+      class P
+      pragma extended
+      prechigh
+        nonassoc '<'
+      preclow
+      %on_error_reduce expr
+      rule
+      start: expr ';'
+      expr: expr '<' expr | NUM
+      end
+    GRAMMAR
+
+    %i[slr lalr ielr lr1].each do |algorithm|
+      simulator = Ibex::TableSimulation::Simulator.new(Ibex::LALR::Builder.new(grammar, algorithm: algorithm).build)
+
+      assert_equal :accepted, simulator.simulate(%w[NUM '<' NUM ';']).status
+      assert_equal :error, simulator.simulate(%w[NUM '<' NUM '<' NUM ';']).status
+    end
+  end
+
   private
 
   def normalize(source)
