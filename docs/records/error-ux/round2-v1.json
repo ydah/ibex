@@ -43,7 +43,7 @@
       },
       {
         "path": "lib/ibex/codegen/ambiguity.rb",
-        "sha256": "23dcf6a3f9318b611a41cc05ecaecbeaa122b76dab614ad857ddfcd0b7820e4b"
+        "sha256": "81c216fad5d3a64800f45d00c6a4d08a719cdc27363dba94d4d7719b7e8feefc"
       },
       {
         "path": "lib/ibex/codegen/cst_metadata.rb",
@@ -59,7 +59,7 @@
       },
       {
         "path": "lib/ibex/codegen/explain.rb",
-        "sha256": "f8c9123224ee6ab443a8ead6c7a2773655a7884756a3202120293c06d151b061"
+        "sha256": "12313344dc5c43eff7767e7c8cabfb11db0a7c40ba540ed8dad942214c84bfbd"
       },
       {
         "path": "lib/ibex/codegen/generated_action_abi.rb",
@@ -363,7 +363,7 @@
       },
       {
         "path": "lib/ibex/lalr/conflict.rb",
-        "sha256": "eb3660e187447a5da5e52f12281054159d0c39d541dab1f7e11582529a545d60"
+        "sha256": "32d26991a0e02a4de231a661b223c22e83678ea77edcdbfec236b9d23ca79941"
       },
       {
         "path": "lib/ibex/lalr/conflict_search.rb",
