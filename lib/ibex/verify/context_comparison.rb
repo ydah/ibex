@@ -9,14 +9,16 @@ module Ibex
     #
     # LR(1) closure and GOTO treat each lookahead terminal independently. One terminal therefore needs only
     # the kernel items that it can follow, not whole lookahead sets, and all canonical states are covered
-    # without enumerating them. Each automaton must have passed the default verification.
+    # without enumerating them. A canonical LR(1) table already has a state for each of them, so it is compared
+    # for all terminals at once. Each automaton must have passed the default verification.
     #
     # Where canonical LR(1) has no action, an automaton may reduce, because no later state shifts the terminal
     # either. In all other contexts the actions must agree.
     class ContextComparison
       # @rbs!
       #   type action = [Symbol, Integer?]
-      #   type context = [Position, Integer]
+      #   type context = [Position, Array[Integer]]
+      #   type origins = Hash[Position, Hash[Array[Integer], [context, Integer]?]]
 
       ERROR = [:error, nil].freeze #: action
       private_constant :ERROR
@@ -66,12 +68,13 @@ module Ibex
       # @rbs @resolved: Hash[[Integer, Array[action]], action]
 
       # One automaton is compared with canonical LR(1), and several automata with each other. They must number
-      # symbols and productions as `grammar` does. `max_contexts` bounds the contexts of one terminal.
-      # @rbs (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer, ?sets: Analysis::Sets) -> void
-      def initialize(grammar, automata, max_contexts: 100_000, sets: Analysis::Sets.new(grammar))
+      # symbols and productions as `grammar` does. `max_contexts` bounds the contexts of one walk.
+      # @rbs (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer?,
+      #   ?sets: Analysis::Sets) -> void
+      def initialize(grammar, automata, max_contexts: nil, sets: Analysis::Sets.new(grammar))
         @grammar = grammar
         @automata = automata
-        @max_contexts = max_contexts
+        @max_contexts = max_contexts || [100_000, *automata.map { |automaton| automaton.states.length * 2 }].max
         @collection = ReferenceCollection.new(grammar, merged: true, sets: sets)
         @positions = {}
         @resolver = LALR::ConflictResolver.new(grammar)
@@ -80,8 +83,8 @@ module Ibex
 
       # @rbs () -> Difference?
       def difference
-        @grammar.terminals.each do |terminal|
-          found = compare(terminal.id)
+        walks.each do |terminal_ids|
+          found = compare(terminal_ids).first
           return found if found
         end
         nil
@@ -89,43 +92,73 @@ module Ibex
 
       # The first difference for each terminal.
       # @rbs () -> Array[Difference]
-      def differences = @grammar.terminals.filter_map { |terminal| compare(terminal.id) }
+      def differences = walks.flat_map { |terminal_ids| compare(terminal_ids) }
 
       private
 
-      # @rbs (Integer terminal_id) -> Difference?
-      def compare(terminal_id)
-        origins = {} #: Hash[Position, Hash[Integer, [context, Integer]?]]
-        origins.compare_by_identity
-        queue = [] #: Array[context]
-        entry_contexts(terminal_id).each { |context| visit(context, nil, origins, queue) }
-        queue.each do |context|
-          position, mask = context
-          core = position.core
-          present = present_items(core, mask, terminal_id)
-          candidates = candidates(core, present, terminal_id)
-          actions = position.states.map { |state| action(state, terminal_id) }
-          actions << resolve(terminal_id, candidates) if @automata.one?
-          return report(origins, context, terminal_id, actions) unless agree?(candidates, actions)
-
-          edges(position).each do |symbol_id, indexes, target|
-            return report(origins, context, symbol_id, []) unless target
-
-            visit([target, kernel_mask(indexes, present)], [context, symbol_id], origins, queue)
-          end
-        end
-        nil
+      # The terminals to follow together.
+      # @rbs () -> Array[Array[Integer]]
+      def walks
+        ids = @grammar.terminals.map(&:id)
+        @automata.any? { |automaton| automaton.algorithm == "lr1" } ? [ids] : ids.map { |id| [id] }
       end
 
-      # @rbs (context context, [context, Integer]? origin,
-      #   Hash[Position, Hash[Integer, [context, Integer]?]] origins, Array[context] queue) -> void
+      # @rbs (Array[Integer] terminal_ids) -> Array[Difference]
+      def compare(terminal_ids)
+        scope = terminal_ids.sum { |id| 1 << id }
+        origins = {} #: origins
+        origins.compare_by_identity
+        found = {} #: Hash[Integer, Difference]
+        queue = [] #: Array[context]
+        entry_contexts(scope).each { |context| visit(context, nil, origins, queue) }
+        queue.each do |context|
+          position, kernel = context
+          lookaheads = position.core.lookaheads(kernel, scope)
+          differing_symbols(position, lookaheads, terminal_ids - found.keys).each do |id, actions|
+            found[id] ||= report(origins, context, id, actions)
+          end
+          break if found.length >= terminal_ids.length
+
+          edges(position).each do |symbol_id, indexes, target|
+            next unless target
+
+            visit([target, indexes.map { |index| lookaheads.fetch(index) }], [context, symbol_id], origins, queue)
+          end
+        end
+        found.values
+      end
+
+      # The terminals with different actions, and the symbols that only some of the tables can shift.
+      # @rbs (Position position, Array[Integer] lookaheads,
+      #   Array[Integer] terminal_ids) -> Array[[Integer, Array[action]]]
+      def differing_symbols(position, lookaheads, terminal_ids)
+        found = [] #: Array[[Integer, Array[action]]]
+        terminal_ids.each do |id|
+          actions = differing_actions(position, lookaheads, id)
+          found << [id, actions] if actions
+        end
+        edges(position).each { |id, _indexes, target| found << [id, []] unless target }
+        found
+      end
+
+      # @rbs (Position position, Array[Integer] lookaheads, Integer terminal_id) -> Array[action]?
+      def differing_actions(position, lookaheads, terminal_id)
+        actions = position.states.map { |state| action(state, terminal_id) }
+        return if actions.length > 1 && actions.uniq.one?
+
+        candidates = candidates(position.core, lookaheads, terminal_id)
+        actions << resolve(terminal_id, candidates) if @automata.one?
+        actions unless agree?(candidates, actions)
+      end
+
+      # @rbs (context context, [context, Integer]? origin, origins origins, Array[context] queue) -> void
       def visit(context, origin, origins, queue)
-        position, mask = context
+        position, kernel = context
         known = (origins[position] ||= {})
-        return if known.key?(mask)
+        return if known.key?(kernel)
         raise budget_exceeded if queue.length >= @max_contexts
 
-        known[mask] = origin
+        known[kernel] = origin
         queue << context
       end
 
@@ -136,12 +169,12 @@ module Ibex
         actions.uniq.one?
       end
 
-      # @rbs (Integer terminal_id) -> Array[context]
-      def entry_contexts(terminal_id)
-        mask = @grammar.symbol("$eof")&.id == terminal_id ? 1 : 0
+      # @rbs (Integer scope) -> Array[context]
+      def entry_contexts(scope)
+        kernel = [(1 << (@grammar.symbol("$eof")&.id || 0)) & scope]
         @grammar.starts.each_with_index.filter_map do |name, core_id|
           states = @automata.filter_map { |automaton| automaton.entry_states[name] }
-          [position(core_id, states), mask] if states.length == @automata.length
+          [position(core_id, states), kernel] if states.length == @automata.length
         end
       end
 
@@ -174,28 +207,12 @@ module Ibex
         target if target && automaton&.states&.at(target)
       end
 
-      # Whether each item of the core has the terminal as a lookahead.
-      # @rbs (ReferenceCollection::Core core, Integer mask, Integer terminal_id) -> Array[bool]
-      def present_items(core, mask, terminal_id)
-        inherited = core.inherited
-        core.generated.each_with_index.map do |bits, index|
-          bits[terminal_id] == 1 || inherited.fetch(index).anybits?(mask)
-        end
-      end
-
-      # @rbs (Array[Integer] indexes, Array[bool] present) -> Integer
-      def kernel_mask(indexes, present)
-        mask = 0
-        indexes.each_with_index { |item, bit| mask |= 1 << bit if present[item] }
-        mask
-      end
-
-      # @rbs (ReferenceCollection::Core core, Array[bool] present, Integer terminal_id) -> Array[action]
-      def candidates(core, present, terminal_id)
+      # @rbs (ReferenceCollection::Core core, Array[Integer] lookaheads, Integer terminal_id) -> Array[action]
+      def candidates(core, lookaheads, terminal_id)
         found = [] #: Array[action]
         found << [:shift, nil] if core.shifts.any? { |symbol_id, _target, _items| symbol_id == terminal_id }
         core.completed.each do |index|
-          next unless present[index]
+          next unless lookaheads.fetch(index)[terminal_id] == 1
 
           production = core.items.fetch(index).fetch(0)
           found << (production.negative? ? [:accept, nil] : [:reduce, production])
@@ -230,8 +247,7 @@ module Ibex
         [:reduce, reduce[:production]]
       end
 
-      # @rbs (Hash[Position, Hash[Integer, [context, Integer]?]] origins, context context, Integer symbol_id,
-      #   Array[action] actions) -> Difference
+      # @rbs (origins origins, context context, Integer symbol_id, Array[action] actions) -> Difference
       def report(origins, context, symbol_id, actions)
         symbols = [] #: Array[String]
         cursor = context

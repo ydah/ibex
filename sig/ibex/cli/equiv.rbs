@@ -20,8 +20,14 @@ module Ibex
     # @rbs (Array[String] arguments) -> Integer
     def run_equiv_command: (Array[String] arguments) -> Integer
 
+    # @rbs (Array[String] paths, equiv_options settings) -> [IR::Automaton, IR::Automaton]
+    def load_equiv_automata: (Array[String] paths, equiv_options settings) -> [ IR::Automaton, IR::Automaton ]
+
     # @rbs (Array[String] arguments) -> equiv_options
     def equiv_options: (Array[String] arguments) -> equiv_options
+
+    # @rbs (OptionParser options, equiv_options settings) -> void
+    def add_equiv_algorithm_options: (OptionParser options, equiv_options settings) -> void
 
     # @rbs () -> equiv_options
     def default_equiv_options: () -> equiv_options

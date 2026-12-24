@@ -35,9 +35,11 @@ module Ibex
           freeze
         end
 
-        # @rbs (Array[Integer] kernel) -> Array[Integer]
-        def lookaheads(kernel)
+        # The lookahead bits of each item, limited to the bits in `scope`.
+        # @rbs (Array[Integer] kernel, ?Integer scope) -> Array[Integer]
+        def lookaheads(kernel, scope = -1)
           @generated.each_with_index.map do |bits, index|
+            bits &= scope
             @sources.fetch(index).each { |source| bits |= kernel.fetch(source) }
             bits
           end

@@ -60,6 +60,36 @@ class ContextComparisonTest < Minitest::Test
     end
   end
 
+  def test_a_cell_can_resolve_reductions_before_a_shift
+    table = build("s: a | b | A B\na: c B\nb: d B\nc: A\nd: A", :lalr)
+    state = table.states.find { |candidate| candidate.conflicts.length == 2 }
+    reductions, shift = state.conflicts
+    other = reductions.fetch(:reductions).last
+    changed = reductions.merge(resolution: reductions.fetch(:resolution).merge(chose: other))
+
+    assert_predicate verify(table), :valid?
+    [[shift], [reductions], [reductions, reductions, shift], [changed, shift]].each do |conflicts|
+      altered = Ibex::IR::AutomatonState.new(
+        id: state.id, items: state.items, transitions: state.transitions, actions: state.actions, gotos: state.gotos,
+        default_action: state.default_action, conflicts: conflicts
+      )
+      states = table.states.map { |candidate| candidate.equal?(state) ? altered : candidate }
+
+      assert_includes verify(copy(table, states: states)).violations.map(&:id), "V8"
+    end
+  end
+
+  def test_canonical_tables_are_compared_for_all_terminals_at_once
+    grammar = grammar(LALR_MERGE)
+    lalr, ielr, lr1 = %i[lalr ielr lr1].map { |algorithm| build_table(grammar, algorithm) }
+
+    assert_empty Ibex::Verify::ContextComparison.new(grammar, [ielr, lr1]).differences
+    assert_equal(
+      Ibex::Verify::ContextComparison.new(grammar, [lalr, ielr]).differences.map(&:terminal).sort,
+      Ibex::Verify::ContextComparison.new(grammar, [lalr, lr1]).differences.map(&:terminal).sort
+    )
+  end
+
   def test_context_budget_is_explicit
     table = build(LALR_MERGE, :lalr)
 

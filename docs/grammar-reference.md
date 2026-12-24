@@ -666,6 +666,10 @@ generated in both directions and a breadth-first product search over the two LR
 state stacks. A difference returns 1 with a token witness; an incomplete search
 returns 2. `--max-tokens` and `--max-configurations` bound the samples and the
 product search, and a witness from the context comparison can be longer.
+`--algorithm` selects the algorithm for grammar inputs, and
+`--right-algorithm` a different one for RIGHT, so
+`ibex equiv --algorithm=lalr --right-algorithm=lr1 grammar.y grammar.y`
+compares two tables for one grammar.
 `--samples`, `--seed`, `--max-actions`, and `--max-stack` expose the remaining
 bounds. `--map=old_rule=new_rule` requests reduction-tree comparison for a
 declared one-to-one rule correspondence. Without a map, only language

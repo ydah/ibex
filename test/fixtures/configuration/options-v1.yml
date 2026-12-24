@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 206
-  runtime_registration_count: 215
+  call_site_count: 207
+  runtime_registration_count: 216
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -2686,10 +2686,72 @@ registrations:
   registration_api: 'on'
   source_value_type: string
   value_domain: caller-supplied filesystem or logical source path
+- id: lib/ibex/cli/equiv.rb#add_equiv_algorithm_options#--algorithm=NAME
+  source: lib/ibex/cli/equiv.rb
+  method: add_equiv_algorithm_options
+  line: 92
+  declaration_sha256: e4cdaab058a28a558564190e55845ad6c0a7cec6c6f7e8172be9f4d2d9a11e75
+  context_sha256:
+  surface: equiv
+  declared_spellings:
+  - "--algorithm=NAME"
+  effective_spellings:
+  - "--algorithm=NAME"
+  canonical_key: parser.algorithm
+  value_type: enum
+  default: lalr
+  affected_stages:
+  - frontend
+  - normalization
+  - parser_generation
+  public_contract_effect: Changes parser construction, grammar/action ABI, tree ownership,
+    or parser public contract (parser.algorithm).
+  owner_class: grammar_contract
+  grammar_admission: admitted_a1_a8
+  override_algebra: analysis_override
+  ir_presence: grammar_ir_current
+  manifest_presence: current
+  trust_implications: Validate statically; do not execute grammar actions or user
+    sections.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: enum
+  value_domain: slr | lalr | ielr | lr1
+- id: lib/ibex/cli/equiv.rb#add_equiv_algorithm_options#--right-algorithm=NAME
+  source: lib/ibex/cli/equiv.rb
+  method: add_equiv_algorithm_options
+  line: 97
+  declaration_sha256: 9373ba9e2c688b345aaf2514617f30587e56de7d18d0fce0c80a8cf01db55bc6
+  context_sha256:
+  surface: equiv
+  declared_spellings:
+  - "--right-algorithm=NAME"
+  effective_spellings:
+  - "--right-algorithm=NAME"
+  canonical_key: parser.algorithm
+  value_type: enum
+  default: the value of --algorithm
+  affected_stages:
+  - frontend
+  - normalization
+  - parser_generation
+  public_contract_effect: Changes parser construction, grammar/action ABI, tree ownership,
+    or parser public contract (parser.algorithm).
+  owner_class: grammar_contract
+  grammar_admission: admitted_a1_a8
+  override_algebra: analysis_override
+  ir_presence: grammar_ir_current
+  manifest_presence: current
+  trust_implications: Validate statically; do not execute grammar actions or user
+    sections.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: enum
+  value_domain: slr | lalr | ielr | lr1
 - id: lib/ibex/cli/equiv.rb#add_equiv_search_options#--max-actions=N
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
-  line: 106
+  line: 126
   declaration_sha256: 60adc45bb76559b62c840aa69dea711ce9ab886bc6af182a5601d4bc0e4a53c3
   context_sha256:
   surface: equiv
@@ -2719,7 +2781,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#add_equiv_search_options#--max-configurations=N
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
-  line: 103
+  line: 123
   declaration_sha256: 5af489293aaabc4e02f31fa529ea245ec32c957e26c79918bc38799b77cbaa94
   context_sha256:
   surface: equiv
@@ -2749,7 +2811,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#add_equiv_search_options#--max-stack=N
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
-  line: 109
+  line: 129
   declaration_sha256: c87afaa0fe03f62cf8817add352fa38c7c894ae7028a1485136482191c7a6da2
   context_sha256:
   surface: equiv
@@ -2779,7 +2841,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#add_equiv_search_options#--max-tokens=N
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
-  line: 100
+  line: 120
   declaration_sha256: 0cf5bf62a46f186d8e755b009ecd7f18c11aca65b00b41a76636441fef35c3cf
   context_sha256:
   surface: equiv
@@ -2809,7 +2871,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#add_equiv_search_options#--samples=N
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
-  line: 96
+  line: 116
   declaration_sha256: cc98f67b68ac133743d5322ba248b4cc3f56b747733f38f34dd09861482f32fe
   context_sha256:
   surface: equiv
@@ -2839,7 +2901,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#add_equiv_search_options#--seed=N
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
-  line: 99
+  line: 119
   declaration_sha256: 67157155e23e54dda994b436fe3c2554f941edc94ef13c5c773cc92281c03491
   context_sha256:
   surface: equiv
@@ -2866,41 +2928,10 @@ registrations:
   registration_api: 'on'
   source_value_type: integer
   value_domain: integer constrained by command validation
-- id: lib/ibex/cli/equiv.rb#equiv_options#--algorithm=NAME
-  source: lib/ibex/cli/equiv.rb
-  method: equiv_options
-  line: 58
-  declaration_sha256: e4cdaab058a28a558564190e55845ad6c0a7cec6c6f7e8172be9f4d2d9a11e75
-  context_sha256:
-  surface: equiv
-  declared_spellings:
-  - "--algorithm=NAME"
-  effective_spellings:
-  - "--algorithm=NAME"
-  canonical_key: parser.algorithm
-  value_type: enum
-  default: lalr
-  affected_stages:
-  - frontend
-  - normalization
-  - parser_generation
-  public_contract_effect: Changes parser construction, grammar/action ABI, tree ownership,
-    or parser public contract (parser.algorithm).
-  owner_class: grammar_contract
-  grammar_admission: admitted_a1_a8
-  override_algebra: analysis_override
-  ir_presence: grammar_ir_current
-  manifest_presence: current
-  trust_implications: Validate statically; do not execute grammar actions or user
-    sections.
-  compatibility_status: current
-  registration_api: 'on'
-  source_value_type: enum
-  value_domain: slr | lalr | ielr | lr1
 - id: lib/ibex/cli/equiv.rb#equiv_options#--format=FORMAT
   source: lib/ibex/cli/equiv.rb
   method: equiv_options
-  line: 75
+  line: 82
   declaration_sha256: 03d0ea46cc73dfd89e8e1d7db753efada82431442e23693be017d52738438776
   context_sha256:
   surface: equiv
@@ -2930,7 +2961,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#equiv_options#--help
   source: lib/ibex/cli/equiv.rb
   method: equiv_options
-  line: 76
+  line: 83
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: equiv
@@ -2959,7 +2990,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#equiv_options#--map=OLD=NEW
   source: lib/ibex/cli/equiv.rb
   method: equiv_options
-  line: 67
+  line: 74
   declaration_sha256: 32d98cc1d631661a2df9658cfca9f38a09142ca4a114317bcf02d4a0a5a194d6
   context_sha256:
   surface: equiv
@@ -2988,7 +3019,7 @@ registrations:
 - id: lib/ibex/cli/equiv.rb#equiv_options#--mode=MODE
   source: lib/ibex/cli/equiv.rb
   method: equiv_options
-  line: 63
+  line: 70
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: equiv

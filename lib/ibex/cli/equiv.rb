@@ -28,9 +28,7 @@ module Ibex
       paths = settings.fetch(:paths)
       raise Ibex::Error, "(equiv):1:1: equiv requires exactly two grammar or IR files" unless paths.length == 2
 
-      algorithm = settings.fetch(:algorithm)
-      left = load_equiv_automaton(paths.fetch(0), algorithm, explicit: algorithm_explicit_equiv?(settings))
-      right = load_equiv_automaton(paths.fetch(1), algorithm, explicit: algorithm_explicit_equiv?(settings))
+      left, right = load_equiv_automata(paths, settings)
       comparison = Equiv.new(
         left, right,
         sample_count: settings.fetch(:sample_count), seed: settings.fetch(:seed),
@@ -49,17 +47,26 @@ module Ibex
       2
     end
 
+    # @rbs (Array[String] paths, equiv_options settings) -> [IR::Automaton, IR::Automaton]
+    def load_equiv_automata(paths, settings)
+      algorithm = settings.fetch(:algorithm)
+      explicit = algorithm_explicit_equiv?(settings)
+      right_algorithm = settings[:right_algorithm]
+      [
+        load_equiv_automaton(paths.fetch(0), algorithm, explicit: explicit),
+        load_equiv_automaton(
+          paths.fetch(1), right_algorithm || algorithm, explicit: explicit || !right_algorithm.nil?
+        )
+      ]
+    end
+
     # @rbs (Array[String] arguments) -> equiv_options
     def equiv_options(arguments)
       settings = default_equiv_options
       parser = OptionParser.new do |options|
         options.banner = "Usage: ibex equiv [options] LEFT RIGHT"
         add_equiv_search_options(options, settings)
-        options.on(
-          "--algorithm=NAME", Configuration::Registry::CLI_ALGORITHM_VALUES, "algorithm for grammar inputs"
-        ) do |value|
-          set_local_configuration_option(settings, :algorithm, value.to_sym)
-        end
+        add_equiv_algorithm_options(options, settings)
         options.on("--mode=MODE", %w[default extended], "grammar mode") do |value|
           set_local_configuration_option(settings, :mode, value.to_sym)
           set_configuration_option(:mode, value.to_sym)
@@ -78,6 +85,19 @@ module Ibex
       settings[:paths] = parser.parse(arguments)
       settings[:algorithm] = local_configuration_value(settings, "parser.algorithm")
       settings
+    end
+
+    # @rbs (OptionParser options, equiv_options settings) -> void
+    def add_equiv_algorithm_options(options, settings)
+      options.on(
+        "--algorithm=NAME", Configuration::Registry::CLI_ALGORITHM_VALUES, "algorithm for grammar inputs"
+      ) do |value|
+        set_local_configuration_option(settings, :algorithm, value.to_sym)
+      end
+      options.on(
+        "--right-algorithm=NAME", Configuration::Registry::CLI_ALGORITHM_VALUES,
+        "algorithm for a RIGHT grammar input, if different"
+      ) { |value| settings[:right_algorithm] = value.to_sym }
     end
 
     # @rbs () -> equiv_options

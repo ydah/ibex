@@ -59,6 +59,22 @@ class CLIEquivTest < Minitest::Test
     end
   end
 
+  def test_equiv_compares_two_algorithms_for_one_grammar
+    source = "s: 'a' e 'c' | 'a' f 'd' | 'b' f 'c' | 'b' e 'd'\ne: 'e'\nf: 'e'"
+    with_grammars(source, source) do |left, right|
+      results = %w[ielr lalr].map do |algorithm|
+        output = StringIO.new
+        status = Ibex::CLI.start(
+          ["equiv", "--algorithm=#{algorithm}", "--right-algorithm=lr1", left, right],
+          stdout: output, stderr: StringIO.new
+        )
+        [status, JSON.parse(output.string).fetch("result")]
+      end
+
+      assert_equal [[0, "no_difference_within_bounds"], [1, "difference"]], results
+    end
+  end
+
   def test_equiv_accepts_grammar_and_automaton_ir
     Dir.mktmpdir("ibex-equiv-ir") do |directory|
       grammar = normalize("class P\nrule\nstart: TOKEN\nend\n", "input.y")

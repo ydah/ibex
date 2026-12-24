@@ -30,8 +30,9 @@ module Ibex
         #   kernel_length: Integer) -> void
         def initialize: (items: Array[item], generated: Array[Integer], inherited: Array[Integer], shifts: Array[shift], kernel_length: Integer) -> void
 
-        # @rbs (Array[Integer] kernel) -> Array[Integer]
-        def lookaheads: (Array[Integer] kernel) -> Array[Integer]
+        # The lookahead bits of each item, limited to the bits in `scope`.
+        # @rbs (Array[Integer] kernel, ?Integer scope) -> Array[Integer]
+        def lookaheads: (Array[Integer] kernel, ?Integer scope) -> Array[Integer]
       end
 
       # One derived state.

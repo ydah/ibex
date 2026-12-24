@@ -6,14 +6,17 @@ module Ibex
     #
     # LR(1) closure and GOTO treat each lookahead terminal independently. One terminal therefore needs only
     # the kernel items that it can follow, not whole lookahead sets, and all canonical states are covered
-    # without enumerating them. Each automaton must have passed the default verification.
+    # without enumerating them. A canonical LR(1) table already has a state for each of them, so it is compared
+    # for all terminals at once. Each automaton must have passed the default verification.
     #
     # Where canonical LR(1) has no action, an automaton may reduce, because no later state shifts the terminal
     # either. In all other contexts the actions must agree.
     class ContextComparison
       type action = [ Symbol, Integer? ]
 
-      type context = [ Position, Integer ]
+      type context = [ Position, Array[Integer] ]
+
+      type origins = Hash[Position, Hash[Array[Integer], [ context, Integer ]?]]
 
       ERROR: action
 
@@ -62,9 +65,10 @@ module Ibex
       @grammar: IR::Grammar
 
       # One automaton is compared with canonical LR(1), and several automata with each other. They must number
-      # symbols and productions as `grammar` does. `max_contexts` bounds the contexts of one terminal.
-      # @rbs (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer, ?sets: Analysis::Sets) -> void
-      def initialize: (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer, ?sets: Analysis::Sets) -> void
+      # symbols and productions as `grammar` does. `max_contexts` bounds the contexts of one walk.
+      # @rbs (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer?,
+      #   ?sets: Analysis::Sets) -> void
+      def initialize: (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer?, ?sets: Analysis::Sets) -> void
 
       # @rbs () -> Difference?
       def difference: () -> Difference?
@@ -75,18 +79,29 @@ module Ibex
 
       private
 
-      # @rbs (Integer terminal_id) -> Difference?
-      def compare: (Integer terminal_id) -> Difference?
+      # The terminals to follow together.
+      # @rbs () -> Array[Array[Integer]]
+      def walks: () -> Array[Array[Integer]]
 
-      # @rbs (context context, [context, Integer]? origin,
-      #   Hash[Position, Hash[Integer, [context, Integer]?]] origins, Array[context] queue) -> void
-      def visit: (context context, [ context, Integer ]? origin, Hash[Position, Hash[Integer, [ context, Integer ]?]] origins, Array[context] queue) -> void
+      # @rbs (Array[Integer] terminal_ids) -> Array[Difference]
+      def compare: (Array[Integer] terminal_ids) -> Array[Difference]
+
+      # The terminals with different actions, and the symbols that only some of the tables can shift.
+      # @rbs (Position position, Array[Integer] lookaheads,
+      #   Array[Integer] terminal_ids) -> Array[[Integer, Array[action]]]
+      def differing_symbols: (Position position, Array[Integer] lookaheads, Array[Integer] terminal_ids) -> Array[[ Integer, Array[action] ]]
+
+      # @rbs (Position position, Array[Integer] lookaheads, Integer terminal_id) -> Array[action]?
+      def differing_actions: (Position position, Array[Integer] lookaheads, Integer terminal_id) -> Array[action]?
+
+      # @rbs (context context, [context, Integer]? origin, origins origins, Array[context] queue) -> void
+      def visit: (context context, [ context, Integer ]? origin, origins origins, Array[context] queue) -> void
 
       # @rbs (Array[action] candidates, Array[action] actions) -> bool
       def agree?: (Array[action] candidates, Array[action] actions) -> bool
 
-      # @rbs (Integer terminal_id) -> Array[context]
-      def entry_contexts: (Integer terminal_id) -> Array[context]
+      # @rbs (Integer scope) -> Array[context]
+      def entry_contexts: (Integer scope) -> Array[context]
 
       # @rbs (Integer core_id, Array[Integer] state_ids) -> Position
       def position: (Integer core_id, Array[Integer] state_ids) -> Position
@@ -98,15 +113,8 @@ module Ibex
       # @rbs (IR::AutomatonState state, IR::Automaton? automaton, Integer symbol_id) -> Integer?
       def target: (IR::AutomatonState state, IR::Automaton? automaton, Integer symbol_id) -> Integer?
 
-      # Whether each item of the core has the terminal as a lookahead.
-      # @rbs (ReferenceCollection::Core core, Integer mask, Integer terminal_id) -> Array[bool]
-      def present_items: (ReferenceCollection::Core core, Integer mask, Integer terminal_id) -> Array[bool]
-
-      # @rbs (Array[Integer] indexes, Array[bool] present) -> Integer
-      def kernel_mask: (Array[Integer] indexes, Array[bool] present) -> Integer
-
-      # @rbs (ReferenceCollection::Core core, Array[bool] present, Integer terminal_id) -> Array[action]
-      def candidates: (ReferenceCollection::Core core, Array[bool] present, Integer terminal_id) -> Array[action]
+      # @rbs (ReferenceCollection::Core core, Array[Integer] lookaheads, Integer terminal_id) -> Array[action]
+      def candidates: (ReferenceCollection::Core core, Array[Integer] lookaheads, Integer terminal_id) -> Array[action]
 
       # The action that conflict resolution chooses in a canonical state.
       # @rbs (Integer terminal_id, Array[action] candidates) -> action
@@ -119,9 +127,8 @@ module Ibex
       # @rbs (IR::parser_action? action) -> action
       def normalize: (IR::parser_action? action) -> action
 
-      # @rbs (Hash[Position, Hash[Integer, [context, Integer]?]] origins, context context, Integer symbol_id,
-      #   Array[action] actions) -> Difference
-      def report: (Hash[Position, Hash[Integer, [ context, Integer ]?]] origins, context context, Integer symbol_id, Array[action] actions) -> Difference
+      # @rbs (origins origins, context context, Integer symbol_id, Array[action] actions) -> Difference
+      def report: (origins origins, context context, Integer symbol_id, Array[action] actions) -> Difference
 
       # @rbs (Position position) -> String
       def entry_name: (Position position) -> String
