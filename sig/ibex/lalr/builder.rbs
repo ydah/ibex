@@ -13,37 +13,29 @@ module Ibex
 
       IELR_STRATEGIES: Array[Symbol]
 
-      @grammar: IR::Grammar
-
-      @algorithm: Symbol
-
-      @lalr_strategy: Symbol
-
-      @ielr_strategy: Symbol
-
-      @sets: Analysis::Sets
-
-      @productions_by_lhs: Hash[Integer, Array[IR::Production]]
-
-      @resolver: ConflictResolver
-
-      @metrics: BuildMetrics?
-
-      @start_names: Array[String]
-
-      @entry_isolation: bool
-
-      @attribute_entries: bool
+      @remove_unreachable: bool
 
       @profile: bool
 
-      @remove_unreachable: bool
+      @attribute_entries: bool
 
-      @canonical_suffix_lookahead_cache: Hash[Integer, Hash[Integer, Hash[Integer, Array[Integer]]]]
+      @entry_isolation: bool
 
-      @canonical_item_cache: Hash[Integer, Array[Array[lr_item?]?]]?
+      @start_names: Array[String]
 
-      @canonical_key_radices: [ Integer, Integer, Integer ]?
+      @metrics: BuildMetrics?
+
+      @resolver: ConflictResolver
+
+      @sets: Analysis::Sets
+
+      @ielr_strategy: Symbol
+
+      @lalr_strategy: Symbol
+
+      @algorithm: Symbol
+
+      @grammar: IR::Grammar
 
       attr_reader metrics: BuildMetrics?
 
@@ -83,8 +75,8 @@ module Ibex
       # @rbs () -> untyped
       def direct_collection: () -> untyped
 
-      # @rbs (Array[item_set] states, strategy: Symbol) -> build_collection
-      def canonical_profile: (Array[item_set] states, strategy: Symbol) -> build_collection
+      # @rbs (CanonicalCollection states, strategy: Symbol) -> build_collection
+      def canonical_profile: (CanonicalCollection states, strategy: Symbol) -> build_collection
 
       # @rbs (Array[packed_items] items) -> [Integer?, Integer?]
       def profiled_final_item_counts: (Array[packed_items] items) -> [ Integer?, Integer? ]
@@ -96,32 +88,15 @@ module Ibex
       # @rbs () -> String
       def algorithm_name: () -> String
 
-      # @rbs () -> [Array[item_set], transitions]
-      def canonical_collection: () -> [ Array[item_set], transitions ]
+      # @rbs () -> CanonicalCollection
+      def canonical_collection: () -> CanonicalCollection
 
-      # @rbs (item_set seed) -> item_set
-      def closure: (item_set seed) -> item_set
+      # Joins each group of canonical states with one core and congruent transitions into a state.
+      # @rbs (CanonicalCollection collection, Array[Array[Integer]] groups) -> [Array[packed_items], transitions]
+      def merge_canonical: (CanonicalCollection collection, Array[Array[Integer]] groups) -> [ Array[packed_items], transitions ]
 
-      # @rbs (Array[Integer] suffix, Integer inherited) -> Array[Integer]
-      def suffix_lookaheads: (Array[Integer] suffix, Integer inherited) -> Array[Integer]
-
-      # @rbs (Integer production_id, Integer dot, Integer inherited) -> Array[Integer]
-      def canonical_suffix_lookaheads: (Integer production_id, Integer dot, Integer inherited) -> Array[Integer]
-
-      # @rbs (Integer production_id, Integer dot, Integer lookahead) -> lr_item
-      def canonical_item: (Integer production_id, Integer dot, Integer lookahead) -> lr_item
-
-      # @rbs (item_set items, Array[lr_item] queue, lr_item item) -> void
-      def enqueue_item: (item_set items, Array[lr_item] queue, lr_item item) -> void
-
-      # @rbs (item_set items) -> Hash[Integer, item_set]
-      def shifted_kernels: (item_set items) -> Hash[Integer, item_set]
-
-      # @rbs (Array[item_set] states, transitions transitions) -> [Array[packed_items], transitions]
-      def merge_lalr: (Array[item_set] states, transitions transitions) -> [ Array[packed_items], transitions ]
-
-      # @rbs (Array[item_set] states) -> Array[packed_items]
-      def pack_canonical_items: (Array[item_set] states) -> Array[packed_items]
+      # @rbs (Integer bits) -> Array[Integer]
+      def terminal_ids: (Integer bits) -> Array[Integer]
 
       # @rbs (Array[packed_items] states) -> void
       def apply_slr_lookaheads: (Array[packed_items] states) -> void
@@ -129,8 +104,12 @@ module Ibex
       # @rbs (Integer production_id) -> Array[Integer]
       def slr_lookaheads: (Integer production_id) -> Array[Integer]
 
+      # States share the items that have the same lookahead set.
       # @rbs (Array[packed_items] merged_items, transitions transitions) -> Array[IR::AutomatonState]
       def build_states: (Array[packed_items] merged_items, transitions transitions) -> Array[IR::AutomatonState]
+
+      # @rbs (item_core core, Set[Integer] lookaheads) -> IR::AutomatonItem
+      def automaton_item: (item_core core, Set[Integer] lookaheads) -> IR::AutomatonItem
 
       # @rbs (Integer state_id, Array[IR::AutomatonItem] items, Hash[Integer, Integer] transitions) -> IR::AutomatonState
       def build_state: (Integer state_id, Array[IR::AutomatonItem] items, Hash[Integer, Integer] transitions) -> IR::AutomatonState
@@ -149,15 +128,6 @@ module Ibex
 
       # @rbs (Integer production_id) -> Array[Integer]
       def rhs_for: (Integer production_id) -> Array[Integer]
-
-      # @rbs () -> [Integer, Integer, Integer]
-      def canonical_key_radices: () -> [ Integer, Integer, Integer ]
-
-      # @rbs (item_set items) -> Array[Integer]
-      def core_key: (item_set items) -> Array[Integer]
-
-      # @rbs (item_set items) -> Array[Integer]
-      def item_key: (item_set items) -> Array[Integer]
 
       # @rbs (String name) -> Integer
       def augmented_production: (String name) -> Integer

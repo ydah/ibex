@@ -1,0 +1,104 @@
+# Generated from lib/ibex/lalr/canonical_collection.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # The canonical LR(1) collection. States with the same LR(0) items share one Core, and a state adds
+    # only the lookahead bit sets of its kernel, because they determine all its other lookaheads.
+    class CanonicalCollection
+      EMPTY_ITEMS: Array[item_core]
+
+      # The LR(0) items shared by states, with the kernel first.
+      class Core
+        attr_reader items: Array[item_core]
+
+        attr_reader shifts: Array[[ Integer, Integer, Array[Integer] ]]
+
+        attr_reader completed: Array[Integer]
+
+        # @rbs (items: Array[item_core], generated: Array[Integer], inherited: Array[Array[Integer]],
+        #   shifts: Array[[Integer, Integer, Array[Integer]]], completed: Array[Integer]) -> void
+        def initialize: (items: Array[item_core], generated: Array[Integer], inherited: Array[Array[Integer]], shifts: Array[[ Integer, Integer, Array[Integer] ]], completed: Array[Integer]) -> void
+
+        # @rbs (Array[Integer] kernel) -> Array[Integer]
+        def lookaheads: (Array[Integer] kernel) -> Array[Integer]
+      end
+
+      attr_reader cores: Array[Core]
+
+      attr_reader core_ids: Array[Integer]
+
+      attr_reader targets: Array[Array[Integer]]
+
+      @kernels: Array[Array[Integer]]
+
+      @kernel_ids: Hash[Array[item_core], Integer]
+
+      @kernel_items: Array[Array[item_core]]
+
+      @expanded: Hash[Integer?, Array[item_core]]
+
+      @sets: Analysis::Sets
+
+      @grammar: IR::Grammar
+
+      # @rbs (IR::Grammar grammar, Analysis::Sets sets, starts: Array[Integer]) -> void
+      def initialize: (IR::Grammar grammar, Analysis::Sets sets, starts: Array[Integer]) -> void
+
+      # @rbs () -> Integer
+      def length: () -> Integer
+
+      # @rbs (Integer state_id) -> Core
+      def core: (Integer state_id) -> Core
+
+      # The lookahead bits of each item in `core(state_id).items`.
+      # @rbs (Integer state_id) -> Array[Integer]
+      def lookaheads: (Integer state_id) -> Array[Integer]
+
+      # The lookahead bits of each item of states that have the same core.
+      # @rbs (Array[Integer] state_ids) -> Array[Integer]
+      def joined_lookaheads: (Array[Integer] state_ids) -> Array[Integer]
+
+      # @rbs (Integer state_id) -> Hash[Integer, Integer]
+      def transitions: (Integer state_id) -> Hash[Integer, Integer]
+
+      # @rbs () -> Array[Array[Integer]]
+      def members_by_core: () -> Array[Array[Integer]]
+
+      # @rbs () -> Integer
+      def item_count: () -> Integer
+
+      private
+
+      # Cores and states are both numbered in the order in which symbol-sorted transitions first reach them.
+      # @rbs () -> void
+      def collect: () -> void
+
+      # @rbs (Integer core_id, Array[Integer] kernel) -> Integer
+      def add_state: (Integer core_id, Array[Integer] kernel) -> Integer
+
+      # @rbs (Array[item_core] items) -> Integer
+      def kernel_id: (Array[item_core] items) -> Integer
+
+      # @rbs (Array[item_core] kernel) -> Core
+      def build_core: (Array[item_core] kernel) -> Core
+
+      # Adds the items that the kernel expands to, with the lookahead bits that they always have and the
+      # bits of the kernel items whose lookaheads they inherit.
+      # @rbs (Hash[item_core, Integer] generated, Hash[item_core, Integer] inherited) -> void
+      def close: (Hash[item_core, Integer] generated, Hash[item_core, Integer] inherited) -> void
+
+      # @rbs (Array[item_core] items) -> Array[[Integer, Integer, Array[Integer]]]
+      def shifts: (Array[item_core] items) -> Array[[ Integer, Integer, Array[Integer] ]]
+
+      # The items that an item expands to, and the lookaheads that the rest of the item gives them.
+      # @rbs (item_core item) -> [Array[item_core], Integer, bool]
+      def expansion: (item_core item) -> [ Array[item_core], Integer, bool ]
+
+      # @rbs (item_core item) -> Integer?
+      def next_symbol: (item_core item) -> Integer?
+
+      # @rbs (Integer production_id) -> Array[Integer]
+      def rhs_for: (Integer production_id) -> Array[Integer]
+    end
+  end
+end

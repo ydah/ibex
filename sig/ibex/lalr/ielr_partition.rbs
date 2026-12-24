@@ -5,21 +5,13 @@ module Ibex
     # Deterministically merges compatible canonical LR(1) states and splits
     # partitions until their outgoing transitions are congruent.
     class IELRPartition
-      type contribution_action = [ :shift ] | [ :reduce, Integer ] | [ :accept ]
-
-      AUGMENTED_PRODUCTION: Integer
-
       @profile: bool
 
       @final_partition_count: Integer?
 
       @initial_partition_count: Integer?
 
-      @contributions: Array[Hash[Integer, Set[contribution_action]]]
-
-      @transitions: transitions
-
-      @states: Array[item_set]
+      @collection: CanonicalCollection
 
       @grammar: IR::Grammar
 
@@ -27,45 +19,47 @@ module Ibex
 
       attr_reader final_partition_count: Integer?
 
-      # @rbs (IR::Grammar grammar, Array[item_set] states, transitions transitions, ?profile: bool) -> void
-      def initialize: (IR::Grammar grammar, Array[item_set] states, transitions transitions, ?profile: bool) -> void
+      # @rbs (IR::Grammar grammar, CanonicalCollection collection, ?profile: bool) -> void
+      def initialize: (IR::Grammar grammar, CanonicalCollection collection, ?profile: bool) -> void
 
-      # @rbs () -> [Array[packed_items], transitions]
-      def build: () -> [ Array[packed_items], transitions ]
+      # @rbs () -> Array[state_partition]
+      def build: () -> Array[state_partition]
 
       private
 
       # @rbs () -> Array[state_partition]
       def initial_partitions: () -> Array[state_partition]
 
-      # @rbs (Array[Integer] members) -> Array[state_partition]
-      def compatible_partitions: (Array[Integer] members) -> Array[state_partition]
+      # Partitions only grow, so states with equal reductions always join the same one.
+      # @rbs (CanonicalCollection::Core core, Array[Integer] members) -> Array[state_partition]
+      def compatible_partitions: (CanonicalCollection::Core core, Array[Integer] members) -> Array[state_partition]
+
+      # @rbs (Array[Array[Integer]] merged, Array[Integer] reductions, Integer shifted) -> Integer
+      def join: (Array[Array[Integer]] merged, Array[Integer] reductions, Integer shifted) -> Integer
 
       # A canonical member may gain an action only where it previously had no
-      # action. Every nonempty member cell must equal the merged cell.
-      # @rbs (state_partition members) -> bool
-      def compatible?: (state_partition members) -> bool
+      # action. Tokens that act in both must have the same reductions.
+      # @rbs (Array[Integer] left, Array[Integer] right, Integer shifted) -> bool
+      def compatible?: (Array[Integer] left, Array[Integer] right, Integer shifted) -> bool
 
+      # Each round separates members whose targets were separated in the round before.
       # @rbs (Array[state_partition] partitions) -> Array[state_partition]
       def refine_transitions: (Array[state_partition] partitions) -> Array[state_partition]
 
-      # @rbs (Integer state_id, Hash[Integer, Integer] indexes) -> Array[[Integer, Integer]]
-      def transition_signature: (Integer state_id, Hash[Integer, Integer] indexes) -> Array[[ Integer, Integer ]]
+      # @rbs (Array[state_partition] partitions, Array[Integer] indexes, Hash[Integer, bool] separated) ->
+      #   Hash[Integer, Array[state_partition]]
+      def split_partitions: (Array[state_partition] partitions, Array[Integer] indexes, Hash[Integer, bool] separated) -> Hash[Integer, Array[state_partition]]
 
-      # @rbs (Array[state_partition] partitions) -> Hash[Integer, Integer]
-      def partition_indexes: (Array[state_partition] partitions) -> Hash[Integer, Integer]
+      # The first group keeps the index of the partition. Returns the indexes of the others.
+      # @rbs (Array[state_partition] partitions, Array[Integer] indexes, Integer id,
+      #   Array[state_partition]? groups) -> Array[Integer]
+      def renumber: (Array[state_partition] partitions, Array[Integer] indexes, Integer id, Array[state_partition]? groups) -> Array[Integer]
 
-      # @rbs (state_partition members) -> packed_items
-      def merge_items: (state_partition members) -> packed_items
+      # @rbs (state_partition members) -> Integer
+      def core_id: (state_partition members) -> Integer
 
-      # @rbs (Integer state_id) -> Hash[Integer, Set[contribution_action]]
-      def action_contributions: (Integer state_id) -> Hash[Integer, Set[contribution_action]]
-
-      # @rbs (Integer production_id) -> Array[Integer]
-      def rhs_for: (Integer production_id) -> Array[Integer]
-
-      # @rbs (item_set items) -> Array[item_core]
-      def core_key: (item_set items) -> Array[item_core]
+      # @rbs (Integer symbol_id) -> bool
+      def terminal?: (Integer symbol_id) -> bool
     end
   end
 end

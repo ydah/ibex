@@ -26,10 +26,8 @@ require_relative "lalr/counterexample"
 module Ibex
   module LALR
     # @rbs!
-    #   type lr_item = [Integer, Integer, Integer]
     #   type item_core = [Integer, Integer]
     #   type core_set = Set[item_core]
-    #   type item_set = Set[lr_item]
     #   type packed_items = Hash[item_core, Set[Integer]]
     #   type transitions = Array[Hash[Integer, Integer]]
     #   type build_collection = {

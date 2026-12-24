@@ -2,6 +2,7 @@
 # rbs_inline: enabled
 
 require "set"
+require_relative "canonical_collection"
 
 module Ibex
   module LALR
@@ -19,7 +20,6 @@ module Ibex
       # @rbs @lalr_strategy: Symbol
       # @rbs @ielr_strategy: Symbol
       # @rbs @sets: Analysis::Sets
-      # @rbs @productions_by_lhs: Hash[Integer, Array[IR::Production]]
       # @rbs @resolver: ConflictResolver
       # @rbs @metrics: BuildMetrics?
       # @rbs @start_names: Array[String]
@@ -27,9 +27,6 @@ module Ibex
       # @rbs @attribute_entries: bool
       # @rbs @profile: bool
       # @rbs @remove_unreachable: bool
-      # @rbs @canonical_suffix_lookahead_cache: Hash[Integer, Hash[Integer, Hash[Integer, Array[Integer]]]]
-      # @rbs @canonical_item_cache: Hash[Integer, Array[Array[lr_item?]?]]?
-      # @rbs @canonical_key_radices: [Integer, Integer, Integer]?
 
       attr_reader :metrics #: BuildMetrics?
 
@@ -55,12 +52,8 @@ module Ibex
         @lalr_strategy = lalr_strategy.to_sym
         @ielr_strategy = ielr_strategy.to_sym
         @sets = Analysis::Sets.new(grammar)
-        @productions_by_lhs = grammar.productions.group_by(&:lhs)
         @resolver = ConflictResolver.new(grammar)
         @metrics = nil
-        @canonical_suffix_lookahead_cache = {}
-        @canonical_item_cache = nil
-        @canonical_key_radices = nil
         @start_names = starts || grammar.starts
         if @start_names.empty? || (@start_names - grammar.starts).any?
           raise ArgumentError, "starts must be a nonempty subset of grammar starts"
@@ -131,21 +124,19 @@ module Ibex
         return merged_canonical_collection(:canonical_merge_multi_entry) if @grammar.starts.length > 1
 
         direct_collection
-      ensure
-        @canonical_item_cache = nil
       end
 
       # @rbs () -> [Array[packed_items], transitions, build_collection]
       def ielr_collection
         return ielr_direct_collection if @ielr_strategy == :direct
 
-        states, transitions = canonical_collection
-        partition = IELRPartition.new(@grammar, states, transitions, profile: @profile)
-        items, merged_transitions = partition.build
-        profile = canonical_profile(states, strategy: :ielr_partition)
+        collection = canonical_collection
+        partition = IELRPartition.new(@grammar, collection, profile: @profile)
+        items, transitions = merge_canonical(collection, partition.build)
+        profile = canonical_profile(collection, strategy: :ielr_partition)
         profile[:ielr_initial_partitions] = partition.initial_partition_count
         profile[:ielr_final_partitions] = partition.final_partition_count
-        [items, merged_transitions, profile]
+        [items, transitions, profile]
       end
 
       # @rbs () -> [Array[packed_items], transitions, build_collection]
@@ -157,16 +148,17 @@ module Ibex
 
       # @rbs () -> [Array[packed_items], transitions, build_collection]
       def canonical_lr1_collection
-        states, transitions = canonical_collection
-        [pack_canonical_items(states), transitions, canonical_profile(states, strategy: :canonical_lr1)]
+        collection = canonical_collection
+        items, transitions = merge_canonical(collection, collection.core_ids.each_index.map { |state_id| [state_id] })
+        [items, transitions, canonical_profile(collection, strategy: :canonical_lr1)]
       end
 
       # @rbs (Symbol strategy) -> [Array[packed_items], transitions, build_collection]
       def merged_canonical_collection(strategy)
-        states, transitions = canonical_collection
-        items, merged_transitions = merge_lalr(states, transitions)
+        collection = canonical_collection
+        items, transitions = merge_canonical(collection, collection.members_by_core)
         apply_slr_lookaheads(items) if @algorithm == :slr
-        [items, merged_transitions, canonical_profile(states, strategy: strategy)]
+        [items, transitions, canonical_profile(collection, strategy: strategy)]
       end
 
       # @rbs () -> untyped
@@ -186,13 +178,13 @@ module Ibex
         [items, transitions, profile]
       end
 
-      # @rbs (Array[item_set] states, strategy: Symbol) -> build_collection
+      # @rbs (CanonicalCollection states, strategy: Symbol) -> build_collection
       def canonical_profile(states, strategy:)
-        cores = states.to_h { |items| [core_key(items), true] }.keys if @profile
+        cores = states.cores if @profile
         {
           construction_states: states.length, canonical_states: states.length, strategy: strategy,
-          lr0_states: cores&.length, lr0_items: cores&.sum(&:length),
-          canonical_items: @profile ? states.sum(&:length) : nil,
+          lr0_states: cores&.length, lr0_items: cores&.sum { |core| core.items.length },
+          canonical_items: @profile ? states.item_count : nil,
           propagation_edges: nil, ielr_initial_partitions: nil, ielr_final_partitions: nil,
           ielr_annotations: nil, ielr_annotated_states: nil, ielr_inadequacies: nil,
           ielr_split_stable_discarded: nil, ielr_lalr_states: nil, ielr_split_states: nil,
@@ -237,147 +229,32 @@ module Ibex
         { lalr: "lalr1", ielr: "ielr1" }.fetch(@algorithm, @algorithm.to_s)
       end
 
-      # @rbs () -> [Array[item_set], transitions]
+      # @rbs () -> CanonicalCollection
       def canonical_collection
-        states = @start_names.map do |name|
-          # canonical_item returns one object per item, so sets of items can compare identity.
-          seed = Set[canonical_item(augmented_production(name), 0, 0)].compare_by_identity #: item_set
-          closure(seed)
-        end
-        transitions = [] #: transitions
-        # The kernel determines the closure, so a known kernel needs no new one.
-        indexes = {} #: Hash[Array[Integer], Integer]
-        cursor = 0
-        while cursor < states.length
-          transitions[cursor] = {}
-          kernels = shifted_kernels(states[cursor])
-          kernels.keys.sort.each do |symbol_id|
-            kernel = kernels.fetch(symbol_id)
-            target_id = indexes[item_key(kernel)] ||= begin
-              states << closure(kernel)
-              states.length - 1
-            end
-            transitions[cursor][symbol_id] = target_id
-          end
-          cursor += 1
-        end
-        [states, transitions]
+        CanonicalCollection.new(@grammar, @sets, starts: @start_names.map { |name| augmented_production(name) })
       end
 
-      # @rbs (item_set seed) -> item_set
-      def closure(seed)
-        cache = (@canonical_item_cache ||= {}) #: Hash[Integer, Array[Array[lr_item?]?]]
-        items = seed.dup
-        queue = seed.to_a
-        cursor = 0
-        while cursor < queue.length
-          production_id, dot, lookahead = queue.fetch(cursor)
-          cursor += 1
-          rhs = rhs_for(production_id)
-          grammar_symbol = @grammar.symbol_by_id(rhs[dot])
-          next unless grammar_symbol&.nonterminal?
-
-          lookaheads = canonical_suffix_lookaheads(production_id, dot, lookahead)
-          @productions_by_lhs.fetch(grammar_symbol.id, Array.new(0)).each do |production|
-            production_cache = (cache[production.id] ||= []) #: Array[Array[lr_item?]?]
-            item_cache = (production_cache[0] ||= []) #: Array[lr_item?]
-            lookaheads.each do |token_id|
-              item = item_cache[token_id]
-              unless item
-                item = [production.id, 0, token_id].freeze #: lr_item
-                item_cache[token_id] = item
-              end
-              enqueue_item(items, queue, item)
-            end
+      # Joins each group of canonical states with one core and congruent transitions into a state.
+      # @rbs (CanonicalCollection collection, Array[Array[Integer]] groups) -> [Array[packed_items], transitions]
+      def merge_canonical(collection, groups)
+        indexes = [] #: Array[Integer]
+        groups.each_with_index { |members, id| members.each { |state_id| indexes[state_id] = id } }
+        shared = {} #: Hash[Integer?, Set[Integer]]
+        items = groups.map do |members|
+          bits = collection.joined_lookaheads(members)
+          collection.core(members.fetch(0)).items.zip(bits).to_h do |item, lookaheads|
+            [item, shared[lookaheads] ||= Set.new(terminal_ids(lookaheads.to_i)).freeze]
           end
         end
-        items
+        transitions = groups.map do |members|
+          collection.transitions(members.fetch(0)).transform_values { |target| indexes.fetch(target) }
+        end
+        [items, transitions]
       end
 
-      # @rbs (Array[Integer] suffix, Integer inherited) -> Array[Integer]
-      def suffix_lookaheads(suffix, inherited)
-        bits = @sets.first_of_sequence(suffix)
-        bits |= (1 << inherited) if @sets.sequence_nullable?(suffix)
+      # @rbs (Integer bits) -> Array[Integer]
+      def terminal_ids(bits)
         @grammar.terminals.filter_map { |terminal| terminal.id if bits.anybits?(1 << terminal.id) }
-      end
-
-      # @rbs (Integer production_id, Integer dot, Integer inherited) -> Array[Integer]
-      def canonical_suffix_lookaheads(production_id, dot, inherited)
-        production_cache = (@canonical_suffix_lookahead_cache[production_id] ||= {})
-        inherited_cache = (production_cache[dot] ||= {})
-        return inherited_cache.fetch(inherited) if inherited_cache.key?(inherited)
-
-        suffix = rhs_for(production_id).drop(dot + 1)
-        inherited_cache[inherited] = suffix_lookaheads(suffix, inherited).freeze
-      end
-
-      # @rbs (Integer production_id, Integer dot, Integer lookahead) -> lr_item
-      def canonical_item(production_id, dot, lookahead)
-        cache = (@canonical_item_cache ||= {}) #: Hash[Integer, Array[Array[lr_item?]?]]
-        production_cache = (cache[production_id] ||= []) #: Array[Array[lr_item?]?]
-        dot_cache = (production_cache[dot] ||= []) #: Array[lr_item?]
-        cached = dot_cache[lookahead]
-        return cached if cached
-
-        item = [production_id, dot, lookahead].freeze #: lr_item
-        dot_cache[lookahead] = item
-      end
-
-      # @rbs (item_set items, Array[lr_item] queue, lr_item item) -> void
-      def enqueue_item(items, queue, item)
-        queue << item if items.add?(item)
-      end
-
-      # @rbs (item_set items) -> Hash[Integer, item_set]
-      def shifted_kernels(items)
-        cache = (@canonical_item_cache ||= {}) #: Hash[Integer, Array[Array[lr_item?]?]]
-        kernels = {} #: Hash[Integer, item_set]
-        items.each do |production_id, dot, lookahead|
-          symbol_id = rhs_for(production_id)[dot]
-          next unless symbol_id
-
-          production_cache = (cache[production_id] ||= []) #: Array[Array[lr_item?]?]
-          shifted_dot = dot + 1
-          item_cache = (production_cache[shifted_dot] ||= []) #: Array[lr_item?]
-          item = item_cache[lookahead]
-          unless item
-            item = [production_id, shifted_dot, lookahead].freeze #: lr_item
-            item_cache[lookahead] = item
-          end
-          (kernels[symbol_id] ||= Set.new.compare_by_identity) << item
-        end
-        kernels
-      end
-
-      # @rbs (Array[item_set] states, transitions transitions) -> [Array[packed_items], transitions]
-      def merge_lalr(states, transitions)
-        groups = {} #: Hash[Array[Integer], Integer]
-        state_groups = states.map do |items|
-          core = core_key(items)
-          groups[core] ||= groups.length
-        end
-        merged = Array.new(groups.length) do
-          Hash.new { |hash, key| hash[key] = Set.new } #: packed_items
-        end
-        states.each_with_index do |items, state_id|
-          items.each { |production, dot, lookahead| merged[state_groups[state_id]][[production, dot]] << lookahead }
-        end
-        merged_transitions = Array.new(groups.length) do
-          {} #: Hash[Integer, Integer]
-        end
-        transitions.each_with_index do |edges, state_id|
-          edges.each { |symbol, target| merged_transitions[state_groups[state_id]][symbol] = state_groups[target] }
-        end
-        [merged, merged_transitions]
-      end
-
-      # @rbs (Array[item_set] states) -> Array[packed_items]
-      def pack_canonical_items(states)
-        states.map do |items|
-          packed = Hash.new { |hash, key| hash[key] = Set.new } #: packed_items
-          items.each { |production, dot, lookahead| packed[[production, dot]] << lookahead }
-          packed
-        end
       end
 
       # @rbs (Array[packed_items] states) -> void
@@ -397,19 +274,27 @@ module Ibex
         return [0] if production_id.negative?
 
         lhs = @grammar.productions.fetch(production_id).lhs
-        bits = @sets.follow_bits.fetch(lhs)
-        @grammar.terminals.filter_map { |terminal| terminal.id if bits.anybits?(1 << terminal.id) }
+        terminal_ids(@sets.follow_bits.fetch(lhs))
       end
 
+      # States share the items that have the same lookahead set.
       # @rbs (Array[packed_items] merged_items, transitions transitions) -> Array[IR::AutomatonState]
       def build_states(merged_items, transitions)
+        shared = {} #: Hash[Set[Integer], Hash[item_core, IR::AutomatonItem]]
+        shared.compare_by_identity
         merged_items.each_with_index.map do |item_map, state_id|
-          items = item_map.sort.map do |(production, dot), lookaheads|
-            visible_production = production.negative? ? AUGMENTED_PRODUCTION : production
-            IR::AutomatonItem.new(production: visible_production, dot: dot, lookaheads: lookaheads.to_a)
+          items = item_map.sort_by(&:first).map do |core, lookaheads|
+            (shared[lookaheads] ||= {})[core] ||= automaton_item(core, lookaheads)
           end
           build_state(state_id, items, transitions[state_id])
         end
+      end
+
+      # @rbs (item_core core, Set[Integer] lookaheads) -> IR::AutomatonItem
+      def automaton_item(core, lookaheads)
+        production, dot = core
+        visible_production = production.negative? ? AUGMENTED_PRODUCTION : production
+        IR::AutomatonItem.new(production: visible_production, dot: dot, lookaheads: lookaheads.to_a)
       end
 
       # @rbs (Integer state_id, Array[IR::AutomatonItem] items, Hash[Integer, Integer] transitions) -> IR::AutomatonState
@@ -491,38 +376,6 @@ module Ibex
         end
 
         @grammar.productions.fetch(production_id).rhs
-      end
-
-      # @rbs () -> [Integer, Integer, Integer]
-      def canonical_key_radices
-        cached = @canonical_key_radices
-        return cached if cached
-
-        longest_rhs = @grammar.productions.map { |production| production.rhs.length }.max || 0
-        highest_terminal_id = @grammar.terminals.map(&:id).max || 0
-        radices = [
-          @grammar.starts.length,
-          [longest_rhs, 1].max + 1,
-          highest_terminal_id + 1
-        ] #: [Integer, Integer, Integer]
-        @canonical_key_radices = radices.freeze
-      end
-
-      # @rbs (item_set items) -> Array[Integer]
-      def core_key(items)
-        production_offset, dot_radix, = canonical_key_radices
-        items.map do |production, dot, _lookahead|
-          ((production + production_offset) * dot_radix) + dot
-        end.uniq.sort
-      end
-
-      # @rbs (item_set items) -> Array[Integer]
-      def item_key(items)
-        production_offset, dot_radix, lookahead_radix = canonical_key_radices
-        items.map do |production, dot, lookahead|
-          core = ((production + production_offset) * dot_radix) + dot
-          (core * lookahead_radix) + lookahead
-        end.sort
       end
 
       # @rbs (String name) -> Integer

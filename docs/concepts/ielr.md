@@ -20,8 +20,9 @@ path; selecting IELR does not change generated parser APIs.
 - `direct` starts with LR(0), computes LALR lookaheads and goto-follow
   relations, traces grammar-relative inadequacies, splits only affected
   isocores, and recalculates lookaheads on the split graph. It does not build a
-  canonical collection in the normal construction path. Use it for grammars
-  with hundreds of LALR states, where canonical construction can take minutes.
+  canonical collection in the normal construction path. It is faster for
+  grammars with hundreds of LALR states, whose canonical collection can have
+  more than a hundred thousand states.
 
 `--suggest-ielr` uses the direct strategy to report the LALR conflicts that
 IELR would avoid.
@@ -83,9 +84,9 @@ review satisfy the direct-IELR decision dossier.
 `GotoFollows#reduction_lookaheads` is cross-checked against the existing direct
 item propagator. Paper fixtures cover split and no-split cases, and the
 acceptance matrix checks direct IELR against LALR for the conflict examples.
-The independent verifier still uses its canonical reference collection for
-V1/V2; strict IELR verification additionally runs the bounded V9 acceptance
-witness.
+The independent verifier compares IELR states with the LALR(1) collection
+that it derives itself for V1/V2; strict IELR verification additionally runs
+the bounded V9 acceptance witness against canonical LR(1) states.
 
 `Verify::ActionCorrespondence` and `LALR::InadequacyReport` are explicit
 diagnostic tools. They compare resolved actions and preserve a bounded search
