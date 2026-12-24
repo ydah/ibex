@@ -9,6 +9,10 @@
   --ibex-button: #3f63d2;
   --ibex-red: #f08a87;
   --ibex-green: #7fd0a5;
+  --ibex-grid: rgb(245 247 251 / 4%);
+  --ibex-notice: #f0cf8a;
+  --ibex-notice-line: #c98a1b;
+  --ibex-notice-paper: #2a2314;
   --sl-font: 'Public Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --sl-color-accent-low: #1b2950;
   --sl-color-accent: #3f63d2;
@@ -33,6 +37,10 @@
   --ibex-accent: #3f63d2;
   --ibex-red: #aa4342;
   --ibex-green: #1f7450;
+  --ibex-grid: rgb(11 18 32 / 4%);
+  --ibex-notice: #76500d;
+  --ibex-notice-line: #a16207;
+  --ibex-notice-paper: #fff8e5;
   --sl-color-accent-low: #e6ebfb;
   --sl-color-accent: #3f63d2;
   --sl-color-accent-high: #2a469f;

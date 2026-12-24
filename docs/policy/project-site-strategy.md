@@ -16,6 +16,8 @@ understand → try → install → investigate → verify → contribute
 
 - The README answers the installation and first-parser decision in roughly 90
   seconds.
+- The site root is an RDoc index of the classes that applications use. It links
+  to a one-page reference manual at `manual.html`.
 - Pages provides the task-oriented documentation hub, with Getting Started,
   Guides, Reference, Concepts, Examples, Playground, API, and Project areas.
 - Compatibility, Extensions, Experimental, Gallery, Playground, and API keep
@@ -36,8 +38,8 @@ duplicate a second feature registry.
 
 `npm run build:site` is the canonical build. Astro and Starlight render `site/`
 and the documents that `docs/index.yml` selects into `tmp/site`.
-`tool/build_site.rb` then emits the Playground bundle, copies the published
-registries, and writes each page's CSP. The build must remain reproducible,
+`tool/build_site.rb` then renders `site/reference/` with RDoc as the site root and
+the reference manual, emits the Playground bundle, copies the published registries, and writes each page's CSP. The build must remain reproducible,
 self-hosted, and free of runtime gem dependencies. Every page uses a same-origin
 CSP that allows inline scripts only by hash. Content pages have a skip link and
 canonical metadata. No page sends grammar source to a third party. Playground

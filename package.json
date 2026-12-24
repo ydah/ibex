@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --root site",
-    "build:site": "astro build --root site && ruby tool/build_site.rb",
+    "build:site": "astro build --root site && bundle exec ruby tool/build_site.rb",
     "test:site": "npm run build:site && node --test test/site/*.test.js"
   },
   "dependencies": {

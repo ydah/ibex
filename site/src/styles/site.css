@@ -68,7 +68,7 @@ html[data-theme='dark'] .light-only { display: none; }
   border-radius: 0.3rem;
   color: var(--ibex-ink);
   background: var(--ibex-paper);
-  font: 600 0.875rem/1.2 var(--sl-font);
+  font: 700 0.8rem/1.2 ui-monospace, 'SFMono-Regular', Consolas, monospace;
   text-decoration: none;
   cursor: pointer;
 }
@@ -77,36 +77,19 @@ html[data-theme='dark'] .light-only { display: none; }
 .button-primary:hover { background: #3454b8; }
 .button:disabled { opacity: 0.55; cursor: default; }
 
-.landing,
-.landing-footer,
-body:has(.landing) .site-nav-inner { width: min(46rem, calc(100% - 2rem)); margin-inline: auto; }
-.landing { padding-block: clamp(2.75rem, 7vw, 5rem) 2.5rem; }
-.landing h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
-.landing h2 { margin: 2.5rem 0 0; font-size: 1.125rem; }
-.landing p { margin: 0.75rem 0; color: var(--ibex-muted); text-wrap: pretty; }
-.landing-intro { max-width: 36rem; }
-.landing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1.25rem; }
-.landing-actions a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.landing-actions code,
-.landing pre { border: 1px solid var(--ibex-line); border-radius: 0.3rem; background: var(--ibex-paper); font-size: 0.875rem; }
-.landing-actions code { padding: 0.55rem 0.75rem; }
-.landing pre { margin: 0.75rem 0 1.25rem; padding: 1rem; overflow-x: auto; line-height: 1.65; }
-.landing-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1.25rem;
-  padding-block: 0.75rem 1.5rem;
-  border-top: 1px solid var(--ibex-line);
-  font-size: 0.875rem;
+.playground {
+  min-height: calc(100vh - 4.25rem);
+  padding: 4rem max(1rem, calc((100vw - 72rem) / 2)) 6rem;
+  background:
+    linear-gradient(var(--ibex-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ibex-grid) 1px, transparent 1px);
+  background-size: 4rem 4rem;
 }
-.landing-footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-.landing-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ibex-muted); }
-
-.playground { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; padding-block: 2.5rem 4rem; }
-.playground h1 { margin: 0; font-size: clamp(2rem, 4vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; }
-.playground-intro { max-width: 46rem; margin: 0.75rem 0 1.75rem; color: var(--ibex-muted); }
-.playground-note { max-width: 46rem; margin-top: 1.25rem; color: var(--ibex-muted); font-size: 0.875rem; }
+.back-link { display: inline-flex; align-items: center; min-height: 2.75rem; font: 0.75rem ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+.playground-header { max-width: 47rem; margin-bottom: 2.5rem; }
+.playground-header h1 { margin: 0.5rem 0 1rem; font-size: clamp(2.5rem, 5vw, 4.4rem); font-weight: 600; line-height: 1; letter-spacing: -0.06em; }
+.playground-header p { margin: 0; color: var(--ibex-muted); }
+.playground-notice { margin-top: 1.5rem; padding: 0.9rem 1rem; border-left: 3px solid var(--ibex-notice-line); color: var(--ibex-notice); background: var(--ibex-notice-paper); font-size: 0.88rem; }
 kbd { padding: 0.1rem 0.35rem; border: 1px solid var(--ibex-line-strong); border-radius: 0.2rem; font-size: 0.8em; }
 
 .workbench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -115,7 +98,6 @@ kbd { padding: 0.1rem 0.35rem; border: 1px solid var(--ibex-line-strong); border
   flex-direction: column;
   min-width: 0;
   border: 1px solid var(--ibex-line-strong);
-  border-radius: 0.3rem;
   background: var(--ibex-paper);
 }
 .panel-heading {
@@ -127,7 +109,7 @@ kbd { padding: 0.1rem 0.35rem; border: 1px solid var(--ibex-line-strong); border
   padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--ibex-line);
 }
-.panel-heading h2, .panel-heading label { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.panel-heading h2, .panel-heading label { margin: 0; font: 700 0.8rem ui-monospace, 'SFMono-Regular', Consolas, monospace; }
 .panel-heading small { color: var(--ibex-muted); font-size: 0.8rem; }
 .workbench textarea {
   flex: 1;

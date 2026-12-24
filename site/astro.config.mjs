@@ -29,6 +29,7 @@ export default defineConfig({
       description: 'A racc-compatible LR parser generator written in Ruby.',
       logo: { light: './src/assets/ibex-lockup.svg', dark: './src/assets/ibex-lockup-dark.svg', replacesTitle: true },
       favicon: '/favicon.svg',
+      components: { PageTitle: './src/DocsTitle.astro' },
       customCss: ['@fontsource-variable/public-sans', './src/styles/custom.css'],
       head: [{ tag: 'meta', attrs: { property: 'og:image', content: `https://ydah.github.io${base}/social-preview.svg` } }],
       markdown: { processedDirs: ['../docs'] },

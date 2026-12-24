@@ -7,11 +7,18 @@ const tabs = [['summary', 'Summary'], ['diagnostics', 'Diagnostics'], ['conflict
 ---
 <SiteLayout title="Playground · Ibex" description="Analyze LR grammars in your browser with Ibex and ruby.wasm.">
   <main id="content" class="playground">
-    <h1>Playground</h1>
-    <p class="playground-intro">
-      Edit a grammar and see its parser states and conflicts. Press <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with{' '}
-      <kbd>Enter</kbd> to analyze.
-    </p>
+    <a class="back-link" href={import.meta.env.BASE_URL}>Back to Ibex</a>
+    <header class="playground-header">
+      <h1>Follow every conflict.</h1>
+      <p>
+        Edit a grammar, build its parser tables, and see an input that reaches each conflict. Press{' '}
+        <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>Enter</kbd> to analyze.
+      </p>
+      <div class="playground-notice" role="note">
+        Ibex runs in a separate worker in your browser, and your grammar is never uploaded. Ruby actions are read as
+        text and never executed. Analysis stops after 15 seconds.
+      </div>
+    </header>
     <form id="playground-form" class="workbench">
       <section class="workbench-panel" aria-label="Grammar">
         <div class="panel-heading">
@@ -59,10 +66,6 @@ const tabs = [['summary', 'Summary'], ['diagnostics', 'Diagnostics'], ['conflict
         </div>
       </section>
     </form>
-    <p class="playground-note">
-      Ibex runs in your browser, and your grammar is never uploaded. Ruby actions are read as text and never
-      executed. Analysis stops after 15 seconds.
-    </p>
   </main>
   <script>import '../playground/client.js';</script>
 </SiteLayout>

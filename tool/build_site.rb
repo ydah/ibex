@@ -4,6 +4,7 @@ require "digest"
 require "fileutils"
 require "pathname"
 require "yaml"
+require_relative "site_reference"
 
 ROOT = Pathname(__dir__).join("..").expand_path
 OUTPUT = ROOT.join("tmp/site")
@@ -86,6 +87,7 @@ end
 
 abort "build the pages with `npm run build:site`" unless OUTPUT.join("playground/index.html").file?
 
+Ibex::SiteReference.build(OUTPUT.to_s)
 apply_content_security_policy
 copy_document_assets
 OUTPUT.join("playground/ibex.rb").write(bundled_ruby_source)

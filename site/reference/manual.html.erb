@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= @title %></title>
+  <meta name="description" content="Grammar files, conflicts, generated parsers, errors and testing in Ibex.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #1d1d1f;
+      --paper: #fdfdfc;
+      --secondary: #5f6368;
+      --edge: #d9d9d6;
+      --example: #f3f3f0;
+      --accent: #2a469f;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #e6e6e3;
+        --paper: #161616;
+        --secondary: #a0a0a0;
+        --edge: #3a3a3a;
+        --example: #222;
+        --accent: #8ba6ff;
+      }
+    }
+    body {
+      box-sizing: border-box;
+      max-width: 46rem;
+      margin: auto;
+      padding: 3rem 1.25rem 6rem;
+      font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+    a { text-decoration: none; color: var(--accent); }
+    a:hover, a:focus-visible { text-decoration: underline; }
+    p { text-wrap: pretty; }
+    h1, h2, h3 { font-weight: 600; line-height: 1.25; text-wrap: balance; }
+    h1 { margin: 0 0 .25rem; font-size: 2.2rem; }
+    h2 { margin: 3rem 0 1rem; border-top: 1px solid var(--edge); padding-top: 1rem; font-size: 1.5rem; }
+    h3 { margin: 2rem 0 .75rem; font-size: 1.15rem; }
+    main :is(h2, h3) a { color: inherit; }
+    header p { margin: 0 0 2rem; color: var(--secondary); }
+    .toc { margin: 2rem 0 3rem; }
+    .toc h2 { margin: 0 0 .5rem; border: none; padding: 0; }
+    .toc ol { margin: 0; padding: 0; list-style: none; }
+    .toc ol ol { padding-left: 2.5em; font-size: .95rem; }
+    .toc li { margin: .15rem 0; }
+    .toc a, main :is(h2, h3) a { display: grid; grid-template-columns: 2.5em 1fr; }
+    .secno { font-weight: 400; color: var(--secondary); font-variant-numeric: tabular-nums; }
+    pre, code { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    pre { overflow-x: auto; padding: .8rem 1rem; background: var(--example); border-radius: 4px; }
+    :not(pre) > code { border-radius: 3px; background: var(--example); padding: .05em .3em; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 1rem 0; }
+    th, td { vertical-align: top; text-align: left; padding: .35rem .6rem .35rem 0; border-bottom: 1px solid var(--edge); }
+    th { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><%= @title %></h1>
+    <p>Version <%= Ibex::VERSION %> · <a href="index.html">Documentation index</a> · <a href="https://github.com/ydah/ibex">GitHub</a></p>
+  </header>
+  <nav class="toc" aria-labelledby="contents">
+    <h2 id="contents">Contents</h2>
+    <ol>
+    <% @chapters.each do |chapter| -%>
+      <li><%= link(chapter) %>
+      <% unless chapter.children.empty? -%>
+        <ol>
+        <% chapter.children.each do |section| -%>
+          <li><%= link(section) %></li>
+        <% end -%>
+        </ol>
+      <% end -%>
+      </li>
+    <% end -%>
+    </ol>
+  </nav>
+  <main><%= @body %></main>
+</body>
+</html>
