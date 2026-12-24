@@ -5,7 +5,7 @@ module Ibex
     # rubocop:disable Metrics/ModuleLength -- one closed authority maps every audited feature.
     # Human-reviewed Git authorities used by the executable maturity audit.
     module MaturityAuthority
-      REVIEWED_REVISION = "d4d2e2bd18f18d0f319c4549a15de7eef86610ce"
+      REVIEWED_REVISION = "7ccb23fbc46c4f69dc1feb3067f8ca83e565305b"
       RELEASES = {
         "v0.1.0" => "65d41edf381afb9c18e01e55332a293332f340e6",
         "v0.2.0" => "bd88b1203706c37bf225e837a2fe46d334d4651d"
@@ -155,7 +155,7 @@ module Ibex
             f3bdaffde3ddb36282921954efa334b86036abd8
           ],
           "v0.1.0..v0.2.0" => [],
-          "v0.2.0..reviewed" => []
+          "v0.2.0..reviewed" => %w[920ee1778f353453e8ba8768c8de7543c0d20143]
         },
         "parameterized-rules" => {
           "introduction..v0.2.0" => %w[
@@ -257,7 +257,10 @@ module Ibex
         },
         "lsp" => {
           "introduction..v0.2.0" => %w[5b8151385c491366deb41c930a1132599edfb9e9],
-          "v0.2.0..reviewed" => %w[1dde28b6bcd70339c1d80600d0f1500dbf56da89]
+          "v0.2.0..reviewed" => %w[
+            1dde28b6bcd70339c1d80600d0f1500dbf56da89
+            b8258d2c6a60678db5a93cc257212b12334802b4
+          ]
         },
         "watch" => {
           "introduction..v0.2.0" => %w[570d857f582cb61ac60840210b22a86db086cc51],
