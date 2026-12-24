@@ -367,7 +367,7 @@
       },
       {
         "path": "lib/ibex/lalr/conflict.rb",
-        "sha256": "b56edee024cd97e44fe13d9ee94d1b5c8f6593d8e58e4fc12ae47bbdc9200835"
+        "sha256": "26f197d72e420b2d27c9279b57d6799575505e74d281ecf81073f4b7d74bf119"
       },
       {
         "path": "lib/ibex/lalr/conflict_search.rb",
@@ -675,7 +675,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "ee8e248a02105f9b841a7a6a048c1f448d402e5b4e798e3ecb8e9e179cab2cce"
+        "sha256": "f4ac3a64dad7adaf21098ad01767275bba492e0589376ae3e1c95ab2a52a8c02"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
