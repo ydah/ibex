@@ -51,7 +51,7 @@ run; “strict” means the ID is listed only for `--strict`.
 | V5 | strict | The same rebuilt plain/compact row equality that default mode reports as V4 is classified as V5 in strict mode. Strict mode does not consume a separately supplied table artifact. |
 | V6 | default | Every submitted state is reachable from an entry through submitted transitions, GOTOs, or shift actions, and every embedded-grammar nonterminal derives some terminal sentence. |
 | V7 | default | For each terminal, effective zero-length reductions and their submitted GOTOs do not form a state cycle that can reduce forever without consuming that terminal. |
-| V8 | default | A cell with multiple derived candidates has a declared resolver; resolver records are unique and complete for their token, name only cell candidates, and choose the effective ACTION (or an allowed error). |
+| V8 | default | A cell with multiple derived candidates has a declared resolver; resolver records name exactly the cell candidates and choose the effective ACTION (or an allowed error). A cell has at most one reduce/reduce and one shift/reduce record; if it has both, the first supplies the reduction of the second. |
 | V9 | strict | For IELR, the ACTION of the submitted table equals the resolved canonical LR(1) ACTION in every canonical context, for inputs of any length. Where canonical LR(1) has no action, the table must not shift or accept. It reports the first difference. Non-IELR algorithms do not execute this check. |
 <!-- verifier-checks:end -->
 

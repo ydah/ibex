@@ -422,36 +422,57 @@ module Ibex
       # @rbs () -> void
       def verify_conflict_determinism
         @automaton.states.each do |state|
-          grouped = state.conflicts.group_by { |conflict| conflict.fetch(:symbol) }
-          grouped.each do |symbol, conflicts|
-            violation("V8", state_path(state), "#{symbol} has more than one declared resolver") if conflicts.length > 1
-            resolution = conflicts.first&.fetch(:resolution, nil)
-            unless resolution&.key?(:by) && resolution.key?(:chose)
-              violation("V8", state_path(state), "#{symbol} has an incomplete resolver")
-              next
+          state.conflicts.group_by { |conflict| conflict.fetch(:symbol) }.each do |symbol, conflicts|
+            if conflicts.map { |conflict| conflict.fetch(:type).to_sym }.uniq.length < conflicts.length
+              violation("V8", state_path(state), "#{symbol} has more than one declared resolver")
             end
-
-            verify_conflict_resolution(state, conflicts.first)
+            if conflicts.all? { |conflict| complete_resolver?(conflict) }
+              verify_conflict_resolution(state, conflicts)
+            else
+              violation("V8", state_path(state), "#{symbol} has an incomplete resolver")
+            end
           end
         end
       end
 
-      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> void
-      def verify_conflict_resolution(state, conflict)
-        terminal = @grammar.symbol(conflict.fetch(:symbol))
+      # @rbs (IR::conflict conflict) -> bool
+      def complete_resolver?(conflict)
+        resolution = conflict[:resolution]
+        !resolution.nil? && resolution.key?(:by) && resolution.key?(:chose)
+      end
+
+      # A cell can have a reduce/reduce and a shift/reduce resolver. The first then supplies the reduction of the
+      # second, which chooses the ACTION.
+      # @rbs (IR::AutomatonState state, Array[IR::conflict] conflicts) -> void
+      def verify_conflict_resolution(state, conflicts)
+        terminal = @grammar.symbol(conflicts.fetch(0).fetch(:symbol))
         unless terminal&.terminal?
           violation("V8", state_path(state), "resolver references a missing terminal")
           return
         end
 
-        candidates = action_candidates(state).fetch(terminal.id, []).uniq
-        expected = resolved_conflict_action(conflict)
-        unless conflict_candidates(conflict).all? { |candidate| candidates.include?(candidate) }
-          violation("V8", state_path(state), "#{terminal.name} resolver names actions outside the cell")
+        verify_named_actions(state, terminal, conflicts)
+        ordered = conflicts.sort_by { |conflict| conflict.fetch(:type).to_s }
+        first = ordered.fetch(0)
+        last = ordered.fetch(-1)
+        choice = resolved_conflict_action(last)
+        unless first.equal?(last) || conflict_candidates(last).include?(resolved_conflict_action(first))
+          violation("V8", state_path(state), "#{terminal.name} resolvers disagree about the reduction")
         end
-        return if expected && effective_action(state, terminal.id) == expected
+        return if choice && effective_action(state, terminal.id) == choice
 
         violation("V8", state_path(state), "#{terminal.name} resolver choice does not match the ACTION cell")
+      end
+
+      # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts) -> void
+      def verify_named_actions(state, terminal, conflicts)
+        candidates = action_candidates(state).fetch(terminal.id, []).uniq
+        named = conflicts.flat_map { |conflict| conflict_candidates(conflict) }
+        if (named - candidates).any?
+          violation("V8", state_path(state), "#{terminal.name} resolver names actions outside the cell")
+        elsif (candidates - named).any?
+          violation("V8", state_path(state), "#{terminal.name} resolver omits actions of the cell")
+        end
       end
 
       # @rbs (IR::conflict conflict) -> Array[IR::parser_action]
