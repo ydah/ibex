@@ -23,6 +23,8 @@ module Ibex
         @line_starts = [0]
         @current_line = [0, ""]
         @eof = false
+        @partial_character = "".b
+        @utf8_io = utf8_io?(source)
         return unless source.is_a?(String)
 
         append(source)
@@ -103,12 +105,46 @@ module Ibex
                 end
         if chunk.nil? || chunk == ""
           @eof = true
+          append(read_as_bytes(@partial_character)) unless @partial_character.empty?
           return
         end
         raise TypeError, "lexer input chunks must be Strings" unless chunk.is_a?(String)
 
         text = chunk #: String
-        append(text)
+        append(@utf8_io && text.encoding == Encoding::BINARY ? decode_utf8(text) : text)
+      end
+
+      # @rbs (String | IO | Fiber source) -> bool
+      def utf8_io?(source)
+        io = source #: untyped
+        io.respond_to?(:external_encoding) && io.external_encoding == Encoding::UTF_8
+      end
+
+      # `IO#read` with a length returns bytes and can stop inside a character.
+      # @rbs (String chunk) -> String
+      def decode_utf8(chunk)
+        text = (@partial_character + chunk).force_encoding(Encoding::UTF_8)
+        @partial_character = "".b
+        return text if text.valid_encoding?
+
+        complete = (1..[3, text.bytesize].min).filter_map do |cut|
+          prefix = text.byteslice(0, text.bytesize - cut)
+          prefix if prefix&.valid_encoding?
+        end.first
+        return read_as_bytes(text) unless complete
+
+        @partial_character = (text.byteslice(complete.bytesize, 3) || "").b
+        complete
+      end
+
+      # Keep input that is not valid UTF-8 as bytes, including the text that was read before.
+      # @rbs (String text) -> String
+      def read_as_bytes(text)
+        @utf8_io = false
+        @partial_character = "".b
+        @scanner.string = buffer.b
+        @archive.force_encoding(Encoding::BINARY)
+        text.b
       end
 
       # @rbs (Fiber source) -> Object?
