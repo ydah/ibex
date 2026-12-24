@@ -391,7 +391,7 @@
       },
       {
         "path": "lib/ibex/lalr/eager_reductions.rb",
-        "sha256": "7cf697f9a4659f6a2270efeaf380bce7fcdeeb8272e8546907395c1a243d8f33"
+        "sha256": "91a6ed146ff41542b4747314a57b3624e514e68472e64c3287d646e4b4510687"
       },
       {
         "path": "lib/ibex/lalr/goto_follows.rb",
