@@ -63,6 +63,23 @@ module Ibex
         publish(store.close(string_member(document, "uri")))
         nil
       end
+
+      # A document that does not parse already has diagnostics, so it is left unchanged.
+      # @rbs (lsp_value? raw_params) -> Array[lsp_object]
+      def formatting(raw_params)
+        path = document_path(raw_params)
+        source = store.snapshot_for(path)&.fetch(:source)
+        return [] unless source
+
+        formatted = Frontend::Formatter.format(source, file: path, mode: store.mode_for(path))
+        return [] if formatted == source
+
+        codec = PositionCodec.new(source)
+        [{ "range" => { "start" => codec.position(0), "end" => codec.position(source.bytesize) },
+           "newText" => formatted }]
+      rescue Ibex::Error
+        []
+      end
     end
   end
 end

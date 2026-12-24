@@ -4,12 +4,17 @@ module Ibex
   module LSP
     # Answers source navigation and guarded workspace rename operations.
     class SymbolIndex
+      include DocumentOutline
+
       IDENTIFIER = /\A[A-Za-z_][A-Za-z0-9_]*\z/ #: Regexp
       RESERVED = %w[
         class fragment include token prechigh preclow left right nonassoc options expect start
         recover sync on_error_reduce convert display type pragma extended rule end
         separated_list separated_nonempty_list
       ].freeze #: Array[String]
+
+      HIGHLIGHT_READ = 2 #: Integer
+      HIGHLIGHT_WRITE = 3 #: Integer
 
       # @rbs (DocumentStore store, String path) -> void
       def initialize(store, path)
@@ -89,6 +94,17 @@ module Ibex
           "contents" => { "kind" => "markdown", "value" => value },
           "range" => range(occurrence)
         }
+      end
+
+      # @rbs (String path, lsp_object position) -> Array[lsp_object]
+      def highlights(path, position)
+        occurrence = occurrence_at(path, position)
+        return [] unless occurrence
+
+        matching(occurrence.key).select { |entry| entry.path == path }.map do |entry|
+          kind = entry.role == :definition ? HIGHLIGHT_WRITE : HIGHLIGHT_READ
+          { "range" => range(entry), "kind" => kind }
+        end
       end
 
       private

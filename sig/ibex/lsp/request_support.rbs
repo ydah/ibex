@@ -24,6 +24,9 @@ module Ibex
       # @rbs (lsp_object value, String name) -> Integer
       def integer_member: (lsp_object value, String name) -> Integer
 
+      # @rbs (lsp_value? raw_params) -> String
+      def document_path: (lsp_value? raw_params) -> String
+
       # @rbs (Symbol state) -> void
       def require_state!: (Symbol state) -> void
 

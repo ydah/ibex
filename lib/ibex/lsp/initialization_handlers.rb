@@ -53,6 +53,9 @@ module Ibex
           "referencesProvider" => true,
           "renameProvider" => { "prepareProvider" => true },
           "hoverProvider" => true,
+          "documentHighlightProvider" => true,
+          "documentSymbolProvider" => true,
+          "documentFormattingProvider" => true,
           "completionProvider" => { "resolveProvider" => false },
           "workspace" => { "workspaceFolders" => { "supported" => true, "changeNotifications" => false } }
         }

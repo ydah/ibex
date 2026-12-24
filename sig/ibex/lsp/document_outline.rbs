@@ -1,0 +1,25 @@
+# Generated from lib/ibex/lsp/document_outline.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Lists the terminals and rules of one document for the symbol index.
+    module DocumentOutline
+      # LSP `SymbolKind` values for a function and a constant.
+      SYMBOL_KINDS: Hash[Symbol, Integer]
+
+      # @rbs (String path) -> Array[lsp_object]
+      def document_symbols: (String path) -> Array[lsp_object]
+
+      private
+
+      # @rbs (SymbolOccurrence entry, PositionCodec codec, Frontend::SourceSpan span) -> lsp_object
+      def outline_symbol: (SymbolOccurrence entry, PositionCodec codec, Frontend::SourceSpan span) -> lsp_object
+
+      # Map the start of each rule name to the span from the name to the last token of the rule.
+      # The first entry covers the declarations before the rules.
+      # @rbs (Frontend::SourceDocument document, Array[SymbolOccurrence] definitions) ->
+      #   Hash[Integer, Frontend::SourceSpan]
+      def rule_spans: (Frontend::SourceDocument document, Array[SymbolOccurrence] definitions) -> Hash[Integer, Frontend::SourceSpan]
+    end
+  end
+end

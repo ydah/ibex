@@ -17,8 +17,9 @@ module Ibex
       # @rbs (Integer byte_offset) -> Hash[String, Integer]
       def position(byte_offset)
         validate_byte_offset(byte_offset)
-        prefix = @source.byteslice(0, byte_offset) || ""
-        raise ArgumentError, "byte offset is not on a UTF-8 character boundary" unless prefix.valid_encoding?
+        if @source.getbyte(byte_offset)&.between?(0x80, 0xBF)
+          raise ArgumentError, "byte offset is not on a UTF-8 character boundary"
+        end
 
         line = (@line_starts.bsearch_index { |start| start > byte_offset } || @line_starts.length) - 1
         line_start = @line_starts.fetch(line)

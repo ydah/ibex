@@ -68,6 +68,12 @@ module Ibex
         raise ProtocolError.new("#{name} must be an integer", code: -32_602)
       end
 
+      # @rbs (lsp_value? raw_params) -> String
+      def document_path(raw_params)
+        require_running!
+        workspace.path(string_member(hash_member(params_hash(raw_params), "textDocument"), "uri"))
+      end
+
       # @rbs (Symbol state) -> void
       def require_state!(state)
         return if @state == state

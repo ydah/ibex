@@ -24,6 +24,9 @@ module Ibex
         "textDocument/rename" => :rename,
         "textDocument/hover" => :hover,
         "textDocument/completion" => :completion,
+        "textDocument/documentHighlight" => :document_highlight,
+        "textDocument/documentSymbol" => :document_symbol,
+        "textDocument/formatting" => :formatting,
         "$/cancelRequest" => :cancel_request
       }.freeze #: Hash[String, Symbol]
 

@@ -4,9 +4,15 @@ module Ibex
   module LSP
     # Answers source navigation and guarded workspace rename operations.
     class SymbolIndex
+      include DocumentOutline
+
       IDENTIFIER: Regexp
 
       RESERVED: Array[String]
+
+      HIGHLIGHT_READ: Integer
+
+      HIGHLIGHT_WRITE: Integer
 
       # @rbs (DocumentStore store, String path) -> void
       def initialize: (DocumentStore store, String path) -> void
@@ -25,6 +31,9 @@ module Ibex
 
       # @rbs (String path, lsp_object position) -> lsp_object?
       def hover: (String path, lsp_object position) -> lsp_object?
+
+      # @rbs (String path, lsp_object position) -> Array[lsp_object]
+      def highlights: (String path, lsp_object position) -> Array[lsp_object]
 
       private
 

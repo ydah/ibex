@@ -42,6 +42,17 @@ module Ibex
         end #: lsp_object?
       end
 
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def document_highlight(raw_params)
+        with_index(raw_params) { |index, path, position| index.highlights(path, position) } #: Array[lsp_object]
+      end
+
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def document_symbol(raw_params)
+        path = document_path(raw_params)
+        SymbolIndex.new(store, path).document_symbols(path)
+      end
+
       # @rbs (lsp_object? raw_params) -> lsp_object
       def completion(raw_params)
         require_running!

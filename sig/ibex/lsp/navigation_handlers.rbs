@@ -23,6 +23,12 @@ module Ibex
       # @rbs (lsp_object? raw_params) -> lsp_object?
       def hover: (lsp_object? raw_params) -> lsp_object?
 
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def document_highlight: (lsp_object? raw_params) -> Array[lsp_object]
+
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def document_symbol: (lsp_object? raw_params) -> Array[lsp_object]
+
       # @rbs (lsp_object? raw_params) -> lsp_object
       def completion: (lsp_object? raw_params) -> lsp_object
 

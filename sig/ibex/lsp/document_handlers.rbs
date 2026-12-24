@@ -19,6 +19,10 @@ module Ibex
 
       # @rbs (lsp_value? raw_params) -> nil
       def did_close: (lsp_value? raw_params) -> nil
+
+      # A document that does not parse already has diagnostics, so it is left unchanged.
+      # @rbs (lsp_value? raw_params) -> Array[lsp_object]
+      def formatting: (lsp_value? raw_params) -> Array[lsp_object]
     end
   end
 end
