@@ -160,7 +160,7 @@ module Ibex
 
     # @rbs (IR::conflict conflict) -> Array[candidate]
     def precedence_declaration_candidates(conflict)
-      return [] unless conflict.fetch(:type).to_sym == :shift_reduce
+      return [] unless precedence_applies?(conflict)
 
       %w[left right nonassoc %precedence].map do |associativity|
         block = "preclow\n  #{associativity} #{conflict.fetch(:symbol)}\nprechigh\n"
@@ -173,9 +173,15 @@ module Ibex
       end
     end
 
+    # A grammar cannot give the reserved `$eof` a precedence.
+    # @rbs (IR::conflict conflict) -> bool
+    def precedence_applies?(conflict)
+      conflict.fetch(:type).to_sym == :shift_reduce && conflict.fetch(:symbol) != "$eof"
+    end
+
     # @rbs (IR::conflict conflict) -> candidate?
     def precedence_override_candidate(conflict)
-      return unless conflict.fetch(:type).to_sym == :shift_reduce
+      return unless precedence_applies?(conflict)
 
       value = conflict #: IR::shift_reduce_conflict
       grammar = @grammar #: IR::Grammar

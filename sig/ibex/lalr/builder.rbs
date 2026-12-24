@@ -122,9 +122,9 @@ module Ibex
       # @rbs (Array[IR::AutomatonItem] items, Hash[Integer, Array[IR::parser_action]] candidates) -> void
       def add_completed_actions: (Array[IR::AutomatonItem] items, Hash[Integer, Array[IR::parser_action]] candidates) -> void
 
-      # @rbs (Hash[Integer, Array[IR::parser_action]] candidates) ->
+      # @rbs (Integer state_id, Hash[Integer, Array[IR::parser_action]] candidates) ->
       #   [Hash[Integer, IR::parser_action], Array[IR::conflict]]
-      def resolve_actions: (Hash[Integer, Array[IR::parser_action]] candidates) -> [ Hash[Integer, IR::parser_action], Array[IR::conflict] ]
+      def resolve_actions: (Integer state_id, Hash[Integer, Array[IR::parser_action]] candidates) -> [ Hash[Integer, IR::parser_action], Array[IR::conflict] ]
 
       # @rbs (Integer production_id) -> Array[Integer]
       def rhs_for: (Integer production_id) -> Array[Integer]

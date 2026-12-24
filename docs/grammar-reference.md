@@ -160,6 +160,9 @@ no user-code sections; the current generated parser API is not that profile.
   `no_omit_action_call` disables it.
 - `expect N` suppresses the warning when exactly N unresolved shift/reduce conflicts remain. Conflicts resolved by precedence are
   retained in Automaton IR but are not counted.
+- If the start symbol can derive itself, as in `s: s | A`, the parser can accept or reduce at the end of input. This is a
+  shift/reduce conflict on `$eof`, as in racc, and accepting is the default. In Automaton IR, its `shift_to` is the
+  accepting state.
 - `error_on_expect_mismatch` turns a shift/reduce count that differs from `expect N` into an error. Without `expect`, the
   expected count is 0. The declaration has no effect when the grammar has no unresolved shift/reduce conflict.
 - Extended `%expect-rr N` records the expected reduce/reduce count. Under `--warnings=error`, generation succeeds only when

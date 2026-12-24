@@ -139,7 +139,7 @@ module Ibex
       def unify_from(current, prefix)
         return unless within_token_budget?(prefix, [])
 
-        conflict_actions.combination(2) do |left_action, right_action|
+        actions_from(@conflict).combination(2) do |left_action, right_action|
           next unless left_action && right_action
 
           left_results = advance(current, required_lookahead, forced_action: left_action)
@@ -237,24 +237,6 @@ module Ibex
         left.first == :shifted && right.first == :shifted
       end
 
-      # @rbs () -> Array[IR::parser_action]
-      def conflict_actions
-        case @conflict[:type]
-        when :shift_reduce
-          conflict = @conflict #: IR::shift_reduce_conflict
-          shift = { type: :shift, state: conflict[:shift_to] } #: IR::shift_action
-          reduce = { type: :reduce, production: conflict[:reduce] } #: IR::reduce_action
-          [shift, reduce]
-        when :reduce_reduce
-          conflict = @conflict #: IR::reduce_reduce_conflict
-          conflict[:reductions].map do |production|
-            { type: :reduce, production: production } #: IR::reduce_action
-          end
-        else
-          []
-        end
-      end
-
       # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) ->
       #   Array[search_entry]
       def advance(initial, token_id, forced_action: nil, stop_at: nil)
@@ -303,9 +285,8 @@ module Ibex
         case conflict[:type]
         when :shift_reduce
           shift_reduce = conflict #: IR::shift_reduce_conflict
-          shift = { type: :shift, state: shift_reduce[:shift_to] } #: IR::shift_action
           reduce = { type: :reduce, production: shift_reduce[:reduce] } #: IR::reduce_action
-          [shift, reduce]
+          [ConflictResolver.shift_action(shift_reduce), reduce]
         when :reduce_reduce
           reduce_reduce = conflict #: IR::reduce_reduce_conflict
           reduce_reduce[:reductions].map do |production|

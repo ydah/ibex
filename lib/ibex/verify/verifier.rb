@@ -455,8 +455,8 @@ module Ibex
         ordered = conflicts.sort_by { |conflict| conflict.fetch(:type).to_s }
         first = ordered.fetch(0)
         last = ordered.fetch(-1)
-        choice = resolved_conflict_action(last)
-        unless first.equal?(last) || conflict_candidates(last).include?(resolved_conflict_action(first))
+        choice = resolved_conflict_action(state, last)
+        unless first.equal?(last) || conflict_candidates(state, last).include?(resolved_conflict_action(state, first))
           violation("V8", state_path(state), "#{terminal.name} resolvers disagree about the reduction")
         end
         return if choice && effective_action(state, terminal.id) == choice
@@ -467,7 +467,7 @@ module Ibex
       # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts) -> void
       def verify_named_actions(state, terminal, conflicts)
         candidates = action_candidates(state).fetch(terminal.id, []).uniq
-        named = conflicts.flat_map { |conflict| conflict_candidates(conflict) }
+        named = conflicts.flat_map { |conflict| conflict_candidates(state, conflict) }
         if (named - candidates).any?
           violation("V8", state_path(state), "#{terminal.name} resolver names actions outside the cell")
         elsif (candidates - named).any?
@@ -475,12 +475,12 @@ module Ibex
         end
       end
 
-      # @rbs (IR::conflict conflict) -> Array[IR::parser_action]
-      def conflict_candidates(conflict)
+      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> Array[IR::parser_action]
+      def conflict_candidates(state, conflict)
         if conflict.fetch(:type).to_sym == :shift_reduce
           shift_reduce = conflict #: IR::shift_reduce_conflict
           [
-            { type: :shift, state: shift_reduce.fetch(:shift_to) },
+            shift_candidate(state, shift_reduce),
             { type: :reduce, production: shift_reduce.fetch(:reduce) }
           ]
         else
@@ -489,14 +489,23 @@ module Ibex
         end
       end
 
-      # @rbs (IR::conflict conflict) -> IR::parser_action?
-      def resolved_conflict_action(conflict)
+      # No state shifts `$eof`, so a conflict on it is between accepting in this state and reducing.
+      # @rbs (IR::AutomatonState state, IR::shift_reduce_conflict conflict) -> IR::parser_action
+      def shift_candidate(state, conflict)
+        target = conflict.fetch(:shift_to)
+        return { type: :accept } if conflict.fetch(:symbol) == "$eof" && target == state.id #: IR::accept_action
+
+        { type: :shift, state: target } #: IR::shift_action
+      end
+
+      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> IR::parser_action?
+      def resolved_conflict_action(state, conflict)
         chosen = conflict.fetch(:resolution).fetch(:chose)
         return { type: :reduce, production: chosen } if chosen.is_a?(Integer) #: IR::reduce_action
 
         shift_reduce = conflict #: IR::shift_reduce_conflict
         case chosen.to_sym
-        when :shift then { type: :shift, state: shift_reduce.fetch(:shift_to) }
+        when :shift then shift_candidate(state, shift_reduce)
         when :reduce then { type: :reduce, production: shift_reduce.fetch(:reduce) }
         when :error then ERROR_ACTION
         end

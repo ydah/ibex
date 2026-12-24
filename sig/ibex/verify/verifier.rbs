@@ -141,11 +141,15 @@ module Ibex
       # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts) -> void
       def verify_named_actions: (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts) -> void
 
-      # @rbs (IR::conflict conflict) -> Array[IR::parser_action]
-      def conflict_candidates: (IR::conflict conflict) -> Array[IR::parser_action]
+      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> Array[IR::parser_action]
+      def conflict_candidates: (IR::AutomatonState state, IR::conflict conflict) -> Array[IR::parser_action]
 
-      # @rbs (IR::conflict conflict) -> IR::parser_action?
-      def resolved_conflict_action: (IR::conflict conflict) -> IR::parser_action?
+      # No state shifts `$eof`, so a conflict on it is between accepting in this state and reducing.
+      # @rbs (IR::AutomatonState state, IR::shift_reduce_conflict conflict) -> IR::parser_action
+      def shift_candidate: (IR::AutomatonState state, IR::shift_reduce_conflict conflict) -> IR::parser_action
+
+      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> IR::parser_action?
+      def resolved_conflict_action: (IR::AutomatonState state, IR::conflict conflict) -> IR::parser_action?
 
       # @rbs (IR::AutomatonState state) -> Hash[Integer, Array[IR::parser_action]]
       def action_candidates: (IR::AutomatonState state) -> Hash[Integer, Array[IR::parser_action]]

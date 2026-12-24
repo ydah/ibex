@@ -233,7 +233,7 @@ module Ibex
       def interpretation_document(interpretation)
         kind = interpretation.fetch(:kind) #: Symbol
         tree = interpretation.fetch(:tree) #: explain_tree
-        value = { kind: kind.to_s,
+        value = { kind: kind == :accept ? "shift" : kind.to_s,
                   tree: tree_document(tree) } # @type var value: explain_interpretation
         value[:state] = interpretation[:state] if interpretation.key?(:state)
         value[:production] = interpretation[:production] if interpretation.key?(:production)
@@ -322,7 +322,9 @@ module Ibex
                end
         lines << "     #{kind}: #{sentence.join(' ')}"
         lines << "  2. The lookahead permits these competing actions:"
-        conflict_alternatives(conflict).each { |alternative| lines << "     - #{alternative_text(alternative)}" }
+        conflict_alternatives(conflict).each do |alternative|
+          lines << "     - #{alternative_text(conflict, alternative)}"
+        end
         resolution = conflict.fetch(:resolution)
         lines << "  3. Resolution: #{resolution.fetch(:by)} chose #{resolution.fetch(:chose)}."
       end
@@ -336,9 +338,11 @@ module Ibex
         end
       end
 
-      # @rbs (explain_alternative alternative) -> String
-      def alternative_text(alternative)
-        return "shift to state #{alternative.fetch(:state)}" if alternative.fetch(:kind) == "shift"
+      # @rbs (IR::conflict conflict, explain_alternative alternative) -> String
+      def alternative_text(conflict, alternative)
+        if alternative.fetch(:kind) == "shift"
+          return conflict.fetch(:symbol) == "$eof" ? "accept" : "shift to state #{alternative.fetch(:state)}"
+        end
 
         "reduce by production #{alternative.fetch(:production)}"
       end

@@ -119,9 +119,6 @@ module Ibex
       # @rbs (search_entry left, search_entry right) -> bool
       def shifted_pair?: (search_entry left, search_entry right) -> bool
 
-      # @rbs () -> Array[IR::parser_action]
-      def conflict_actions: () -> Array[IR::parser_action]
-
       # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) ->
       #   Array[search_entry]
       def advance: (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) -> Array[search_entry]

@@ -54,6 +54,10 @@ module Ibex
     # @rbs (IR::conflict conflict) -> Array[candidate]
     def precedence_declaration_candidates: (IR::conflict conflict) -> Array[candidate]
 
+    # A grammar cannot give the reserved `$eof` a precedence.
+    # @rbs (IR::conflict conflict) -> bool
+    def precedence_applies?: (IR::conflict conflict) -> bool
+
     # @rbs (IR::conflict conflict) -> candidate?
     def precedence_override_candidate: (IR::conflict conflict) -> candidate?
 

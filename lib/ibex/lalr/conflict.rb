@@ -15,22 +15,29 @@ module Ibex
         @grammar = grammar
       end
 
-      # @rbs (Integer token_id, Array[IR::parser_action] candidates) -> [IR::parser_action?, Array[IR::conflict]]
-      def resolve(token_id, candidates)
+      # The action that a shift/reduce conflict can choose instead of its reduction. No state shifts `$eof`, so a
+      # conflict on it is between accepting and reducing, and `shift_to` is the accepting state.
+      # @rbs (IR::shift_reduce_conflict conflict) -> IR::parser_action
+      def self.shift_action(conflict)
+        return { type: :accept } if conflict[:symbol] == "$eof" #: IR::accept_action
+
+        { type: :shift, state: conflict[:shift_to] } #: IR::shift_action
+      end
+
+      # @rbs (Integer token_id, Array[IR::parser_action] candidates, ?state_id: Integer) ->
+      #   [IR::parser_action?, Array[IR::conflict]]
+      def resolve(token_id, candidates, state_id: 0)
         actions = candidates.uniq
         return [actions.first, Array.new(0)] if actions.length <= 1
 
-        accept = actions.find { |action| action[:type] == :accept }
-        return [accept, Array.new(0)] if accept
-
-        shift = actions.find { |action| action[:type] == :shift } #: IR::shift_action?
+        shift = actions.find { |action| %i[shift accept].include?(action[:type]) }
         reductions = reduction_actions(actions)
         chosen_reduce, conflicts = resolve_reductions(token_id, reductions)
         all_conflicts = widen_conflicts(conflicts)
         return [chosen_reduce, all_conflicts] unless shift
         return [shift, all_conflicts] unless chosen_reduce
 
-        chosen, conflict = resolve_shift_reduce(token_id, shift, chosen_reduce)
+        chosen, conflict = resolve_shift_reduce(token_id, shift, chosen_reduce, state_id)
         [chosen, all_conflicts << conflict]
       end
 
@@ -66,18 +73,18 @@ module Ibex
         [chosen, [conflict]]
       end
 
-      # @rbs (Integer token_id, IR::shift_action shift, IR::reduce_action reduction) ->
+      # @rbs (Integer token_id, IR::parser_action shift, IR::reduce_action reduction, Integer state_id) ->
       #   [IR::parser_action, IR::shift_reduce_conflict]
-      def resolve_shift_reduce(token_id, shift, reduction)
+      def resolve_shift_reduce(token_id, shift, reduction, state_id)
         token_precedence = required_symbol_by_id(token_id).precedence
         production_precedence = precedence_for_production(reduction[:production])
         chosen, resolution = precedence_choice(shift, reduction, token_precedence, production_precedence)
-        conflict = { type: :shift_reduce, symbol: token_name(token_id), shift_to: shift[:state],
+        conflict = { type: :shift_reduce, symbol: token_name(token_id), shift_to: shift[:state] || state_id,
                      reduce: reduction[:production], resolution: resolution } #: IR::shift_reduce_conflict
         [chosen, conflict]
       end
 
-      # @rbs (IR::shift_action shift, IR::reduce_action reduction, IR::precedence? token_precedence,
+      # @rbs (IR::parser_action shift, IR::reduce_action reduction, IR::precedence? token_precedence,
       #   IR::precedence? production_precedence) -> [IR::parser_action, IR::conflict_resolution]
       def precedence_choice(shift, reduction, token_precedence, production_precedence)
         return [shift, { by: :default_shift, chose: :shift }] unless token_precedence && production_precedence
@@ -89,7 +96,7 @@ module Ibex
         associativity_choice(shift, reduction, token_precedence[:associativity])
       end
 
-      # @rbs (IR::shift_action shift, IR::reduce_action reduction, Symbol associativity) ->
+      # @rbs (IR::parser_action shift, IR::reduce_action reduction, Symbol associativity) ->
       #   [IR::parser_action, IR::conflict_resolution]
       def associativity_choice(shift, reduction, associativity)
         case associativity.to_sym

@@ -312,7 +312,7 @@ module Ibex
           end
         end
         add_completed_actions(items, candidates)
-        actions, conflicts = resolve_actions(candidates)
+        actions, conflicts = resolve_actions(state_id, candidates)
         conflicts = conflicts.map { |conflict| attribute_midrule_conflict(conflict) }
         IR::AutomatonState.new(id: state_id, items: items, transitions: transitions, actions: actions,
                                gotos: gotos, conflicts: conflicts)
@@ -352,13 +352,13 @@ module Ibex
         end
       end
 
-      # @rbs (Hash[Integer, Array[IR::parser_action]] candidates) ->
+      # @rbs (Integer state_id, Hash[Integer, Array[IR::parser_action]] candidates) ->
       #   [Hash[Integer, IR::parser_action], Array[IR::conflict]]
-      def resolve_actions(candidates)
+      def resolve_actions(state_id, candidates)
         actions = {} #: Hash[Integer, IR::parser_action]
         conflicts = [] #: Array[IR::conflict]
         candidates.keys.sort.each do |token_id|
-          action, found = @resolver.resolve(token_id, candidates[token_id])
+          action, found = @resolver.resolve(token_id, candidates[token_id], state_id: state_id)
           raise Ibex::Error, "empty parser action candidates" unless action
 
           actions[token_id] = action

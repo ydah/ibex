@@ -89,8 +89,8 @@ module Ibex
       # @rbs (Array[String] lines, LALR::search_counterexample example) -> void
       def append_interpretations: (Array[String] lines, LALR::search_counterexample example) -> void
 
-      # @rbs (explain_alternative alternative) -> String
-      def alternative_text: (explain_alternative alternative) -> String
+      # @rbs (IR::conflict conflict, explain_alternative alternative) -> String
+      def alternative_text: (IR::conflict conflict, explain_alternative alternative) -> String
 
       # @rbs (Array[String] lines, explain_tree tree, String prefix, String connector) -> void
       def append_tree: (Array[String] lines, explain_tree tree, String prefix, String connector) -> void
