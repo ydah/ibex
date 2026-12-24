@@ -3,6 +3,7 @@
 require "tempfile"
 require "optparse"
 require_relative "../frontend"
+require_relative "../line_diff"
 
 module Ibex
   # CLI coordination for deterministic, semantics-preserving grammar formatting.
@@ -48,6 +49,7 @@ module Ibex
 
       validate_formatting_settings!(settings)
       results, failed = prepare_formatting_results(settings)
+      show_formatting_diff(results) if settings.fetch(:diff)
       if settings.fetch(:check)
         check_status = check_formatting_results(results)
         return 1 if failed
@@ -56,6 +58,7 @@ module Ibex
       end
       return 1 if failed
       return write_formatting_results(results) if settings.fetch(:write)
+      return 0 if settings.fetch(:diff)
 
       @stdout.write(results.fetch(0).fetch(:formatted))
       0
@@ -65,7 +68,7 @@ module Ibex
     def formatting_options(arguments)
       settings = {
         paths: [], mode: Configuration::Registry.fetch("grammar.mode").default, check: false, write: false,
-        configuration_explicit: []
+        diff: false, configuration_explicit: []
       } #: formatting_settings
       settings[:paths] = formatting_option_parser(settings).parse(arguments)
       settings[:mode] = local_configuration_value(settings, "grammar.mode")
@@ -75,8 +78,9 @@ module Ibex
     # @rbs (formatting_settings settings) -> OptionParser
     def formatting_option_parser(settings)
       OptionParser.new do |options|
-        options.banner = "Usage: ibex fmt [--check | --write] [options] grammar.y [...]"
+        options.banner = "Usage: ibex fmt [--check | --write | --diff] [options] grammar.y [...]"
         options.on("--check", "report files that need formatting") { settings[:check] = true }
+        options.on("--diff", "print a unified diff of the formatting changes") { settings[:diff] = true }
         options.on("--write", "atomically format files in place") { settings[:write] = true }
         options.on("--mode=MODE", %w[default extended], "grammar mode") do |value|
           set_local_configuration_option(settings, :mode, value.to_sym)
@@ -102,7 +106,10 @@ module Ibex
       if settings.fetch(:check) && settings.fetch(:write)
         raise Ibex::Error, "(cli):1:1: fmt --check and --write cannot be combined"
       end
-      return if settings.fetch(:check) || settings.fetch(:write) || paths.length == 1
+      if settings.fetch(:diff) && settings.fetch(:write)
+        raise Ibex::Error, "(cli):1:1: fmt --diff and --write cannot be combined"
+      end
+      return if %i[check write diff].any? { |operation| settings.fetch(operation) } || paths.length == 1
 
       raise Ibex::Error, "(cli):1:1: fmt writes to stdout only for exactly one input"
     end
@@ -136,6 +143,13 @@ module Ibex
         failed = true
       end
       [results, failed]
+    end
+
+    # @rbs (Array[formatting_result] results) -> void
+    def show_formatting_diff(results)
+      results.each do |result|
+        @stdout.write(LineDiff.unified(result.fetch(:label), result.fetch(:source), result.fetch(:formatted)))
+      end
     end
 
     # @rbs (Array[formatting_result] results) -> Integer

@@ -86,6 +86,7 @@ scalar values. Input is interpreted as UTF-8 without transcoding and invalid byt
 `parse_source_document` accepts either a root or, in extended mode, an explicit fragment.
 
 `ibex fmt [--mode=default|extended] grammar.y` formats to stdout. `fmt --check FILE...` reports all invalid or noncanonical files,
+`fmt --diff FILE...` prints the changes as a unified diff and can be combined with `--check` to keep its exit status,
 and `fmt --write FILE...` validates and stages the complete batch before transactionally replacing changed files. Standard input
 is available as `fmt -`; `--stdin-filename=FILE` supplies its control-byte-free diagnostic name. Check and write modes require
 file paths. Formatting changes only whitespace/newline trivia, retains token, comment, action/heredoc, and user-code bytes in

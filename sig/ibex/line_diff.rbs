@@ -1,0 +1,41 @@
+# Generated from lib/ibex/line_diff.rb with RBS::Inline
+
+module Ibex
+  # Renders line changes as a unified diff, aligned on lines that occur once on both sides.
+  module LineDiff
+    CONTEXT: Integer
+
+    NO_NEWLINE: String
+
+    type edit = [ String, String ]
+
+    type pair = [ Integer, Integer ]
+
+    # @rbs (String label, String before, String after) -> String
+    def self.unified: (String label, String before, String after) -> String
+
+    # @rbs (Integer start, Integer count) -> String
+    private def self.span: (Integer start, Integer count) -> String
+
+    # @rbs (Array[String] before, Array[String] after) -> Array[edit]
+    private def self.edits: (Array[String] before, Array[String] after) -> Array[edit]
+
+    # @rbs (Array[edit] edits) -> Array[Range[Integer]]
+    private def self.hunk_ranges: (Array[edit] edits) -> Array[Range[Integer]]
+
+    # Find the pairs of equal lines that stay in order.
+    # @rbs (Array[String] before, Array[String] after) -> Array[pair]
+    private def self.matches: (Array[String] before, Array[String] after) -> Array[pair]
+
+    # @rbs (Array[String] before, Array[String] after, Range[Integer] old_range, Range[Integer] new_range) ->
+    #   Array[pair]
+    private def self.unique_pairs: (Array[String] before, Array[String] after, Range[Integer] old_range, Range[Integer] new_range) -> Array[pair]
+
+    # @rbs (Array[String] lines, Range[Integer] range) -> Hash[String, Integer]
+    private def self.unique_lines: (Array[String] lines, Range[Integer] range) -> Hash[String, Integer]
+
+    # Keep the longest run of pairs whose second members increase.
+    # @rbs (Array[pair] pairs) -> Array[pair]
+    private def self.increasing: (Array[pair] pairs) -> Array[pair]
+  end
+end

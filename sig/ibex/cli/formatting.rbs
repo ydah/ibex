@@ -39,6 +39,9 @@ module Ibex
     # @rbs (formatting_settings settings) -> [Array[formatting_result], bool]
     def prepare_formatting_results: (formatting_settings settings) -> [ Array[formatting_result], bool ]
 
+    # @rbs (Array[formatting_result] results) -> void
+    def show_formatting_diff: (Array[formatting_result] results) -> void
+
     # @rbs (Array[formatting_result] results) -> Integer
     def check_formatting_results: (Array[formatting_result] results) -> Integer
 

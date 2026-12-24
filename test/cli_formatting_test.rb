@@ -17,6 +17,48 @@ class CLIFormattingTest < Minitest::Test
     end
   end
 
+  def test_diff_shows_separate_hunks_and_leaves_the_file_unchanged
+    lines = (1..12).map { |number| "  rule#{number} : A\n" }
+    source = "class P\nrule\n#{lines.join("\n")}end".sub("rule1 : A", "rule1: A")
+    with_file(source) do |path, _directory|
+      expected = <<~DIFF
+        --- #{path}
+        +++ #{path}
+        @@ -1,6 +1,6 @@
+         class P
+         rule
+        -  rule1: A
+        +  rule1 : A
+        #{' '}
+           rule2 : A
+        #{' '}
+        @@ -23,4 +23,4 @@
+           rule11 : A
+        #{' '}
+           rule12 : A
+        -end
+        \\ No newline at end of file
+        +end
+      DIFF
+      shown = invoke(["fmt", "--diff", path])
+      checked = invoke(["fmt", "--check", "--diff", path])
+
+      assert_equal [0, expected, ""], shown.values_at(:status, :stdout, :stderr)
+      assert_equal [1, expected, "#{path}: needs formatting\n"], checked.values_at(:status, :stdout, :stderr)
+      assert_equal source, File.binread(path)
+    end
+  end
+
+  def test_diff_is_empty_for_formatted_input_and_cannot_write
+    formatted = "class P\nrule\n  value : A\nend\n"
+    shown = invoke(["fmt", "--diff", "-"], stdin: formatted)
+    rejected = invoke(["fmt", "--diff", "--write", "grammar.y"])
+
+    assert_equal [0, "", ""], shown.values_at(:status, :stdout, :stderr)
+    assert_equal 1, rejected.fetch(:status)
+    assert_includes rejected.fetch(:stderr), "fmt --diff and --write cannot be combined"
+  end
+
   def test_formats_standard_input_with_a_diagnostic_filename
     result = invoke(
       ["fmt", "--stdin-filename=pipe.y", "-"],

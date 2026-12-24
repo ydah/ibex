@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 199
-  runtime_registration_count: 208
+  call_site_count: 200
+  runtime_registration_count: 209
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -4008,7 +4008,7 @@ registrations:
 - id: lib/ibex/cli/formatting.rb#formatting_option_parser#--check
   source: lib/ibex/cli/formatting.rb
   method: formatting_option_parser
-  line: 79
+  line: 82
   declaration_sha256: 8439a1da167b62fd46ff06958dbeb31d9213e22cf298eb0b7ab70deccc02e79b
   context_sha256:
   surface: formatting
@@ -4034,10 +4034,39 @@ registrations:
   registration_api: 'on'
   source_value_type: boolean
   value_domain: true | false
+- id: lib/ibex/cli/formatting.rb#formatting_option_parser#--diff
+  source: lib/ibex/cli/formatting.rb
+  method: formatting_option_parser
+  line: 83
+  declaration_sha256: eb3f3eb59a98db1a06bb608d21bbf02bdea1a1f0da7ac609c6542f604c990203
+  context_sha256:
+  surface: formatting
+  declared_spellings:
+  - "--diff"
+  effective_spellings:
+  - "--diff"
+  canonical_key: invocation.formatting.diff
+  value_type: boolean
+  default: 'false'
+  affected_stages:
+  - invocation
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x1_operation
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: boolean
+  value_domain: true | false
 - id: lib/ibex/cli/formatting.rb#formatting_option_parser#--help
   source: lib/ibex/cli/formatting.rb
   method: formatting_option_parser
-  line: 87
+  line: 91
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: formatting
@@ -4066,7 +4095,7 @@ registrations:
 - id: lib/ibex/cli/formatting.rb#formatting_option_parser#--mode=MODE
   source: lib/ibex/cli/formatting.rb
   method: formatting_option_parser
-  line: 81
+  line: 85
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: formatting
@@ -4097,7 +4126,7 @@ registrations:
 - id: lib/ibex/cli/formatting.rb#formatting_option_parser#--stdin-filename=FILE
   source: lib/ibex/cli/formatting.rb
   method: formatting_option_parser
-  line: 84
+  line: 88
   declaration_sha256: 1ec57baed75ee22aac6739cb078a82be584e15233686cb1d0cf30cf505907d41
   context_sha256:
   surface: formatting
@@ -4126,7 +4155,7 @@ registrations:
 - id: lib/ibex/cli/formatting.rb#formatting_option_parser#--write
   source: lib/ibex/cli/formatting.rb
   method: formatting_option_parser
-  line: 80
+  line: 84
   declaration_sha256: 8c476caa0aa494d56ff615654be137b279ddad472b6580d5cd9de505980e45da
   context_sha256:
   surface: formatting
