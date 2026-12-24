@@ -129,7 +129,11 @@ module Ibex
           signature = columns.sort
           offset = next_offsets.fetch(signature, 0)
           loop do
-            rejected = columns.reduce(0) { |bits, column| bits | occupied_bits(occupied, offset + column) }
+            rejected = columns.reduce(0) do |bits, column|
+              index = offset + column
+              bits | ((occupied[index / CHUNK_BITS] || 0) >> (index % CHUNK_BITS))
+            end
+            rejected &= FULL_CHUNK
             free = (~rejected & (rejected + 1)).bit_length - 1
             offset += free
             break if free < CHUNK_BITS
@@ -138,25 +142,18 @@ module Ibex
           offset
         end
 
+        # Each element of `occupied` has the cells of its chunk and of the next one.
         # @rbs (Array[Integer] columns, Array[Integer] occupied, Integer offset) -> void
         def occupy(columns, occupied, offset)
           chunk = offset / CHUNK_BITS
           bits = columns.sum { |column| 1 << column } << (offset % CHUNK_BITS)
           until bits.zero?
-            occupied[chunk] = (occupied[chunk] || 0) | (bits & FULL_CHUNK)
+            cells = bits & FULL_CHUNK
+            occupied[chunk] = (occupied[chunk] || 0) | cells
+            occupied[chunk - 1] = (occupied[chunk - 1] || 0) | (cells << CHUNK_BITS) if chunk.positive?
             bits >>= CHUNK_BITS
             chunk += 1
           end
-        end
-
-        # The CHUNK_BITS cells from `index`.
-        # @rbs (Array[Integer] occupied, Integer index) -> Integer
-        def occupied_bits(occupied, index)
-          chunk = index / CHUNK_BITS
-          shift = index % CHUNK_BITS
-          low = (occupied[chunk] || 0) >> shift
-          high = occupied[chunk + 1]
-          high ? low | ((high << (CHUNK_BITS - shift)) & FULL_CHUNK) : low
         end
       end
 

@@ -55,12 +55,9 @@ module Ibex
       #   Integer
       private def self.find_offset: (Array[Integer] columns, Array[Integer] occupied, Hash[Array[Integer], Integer] next_offsets) -> Integer
 
+      # Each element of `occupied` has the cells of its chunk and of the next one.
       # @rbs (Array[Integer] columns, Array[Integer] occupied, Integer offset) -> void
       private def self.occupy: (Array[Integer] columns, Array[Integer] occupied, Integer offset) -> void
-
-      # The CHUNK_BITS cells from `index`.
-      # @rbs (Array[Integer] occupied, Integer index) -> Integer
-      private def self.occupied_bits: (Array[Integer] occupied, Integer index) -> Integer
 
       # @rbs (offsets: Array[Integer], values: Array[Object?], checks: Array[Integer?],
       #   row_count: Integer, ?dense_width: Integer?) -> void
