@@ -7,12 +7,32 @@ module Ibex
     class Harness
       CLASS_NAME = /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/ #: Regexp
 
-      # @rbs (String class_name) -> String
-      def self.generate(class_name)
+      # @rbs (String class_name, ?cases: Array[String]) -> String
+      def self.generate(class_name, cases: [])
         raise ArgumentError, "invalid parser class name #{class_name.inspect}" unless class_name.match?(CLASS_NAME)
 
-        template.sub("__PARSER_CLASS_NAME__", class_name.dump)
+        source = template.sub("__PARSER_CLASS_NAME__", class_name.dump)
+        return source if cases.empty?
+
+        source.sub(/^  # \{ name: "example".*$/) { cases.map { |test_case| "  #{test_case}" }.join(",\n") }
       end
+
+      # Ruby source of one case for each generated sentence. The value of a token is its text.
+      # @rbs (IR::Grammar grammar, count: Integer) -> Array[String]
+      def self.sample_cases(grammar, count:)
+        Samples.new(grammar, strategy: :coverage).generate(count: count).each_with_index.map do |sentence, index|
+          tokens = sentence.map { |name| sample_token(grammar, name) }
+          "{ name: \"sample #{index + 1}\", tokens: [#{tokens.join(', ')}] }"
+        end
+      end
+
+      # @rbs (IR::Grammar grammar, String name) -> String
+      def self.sample_token(grammar, name)
+        literal = name.start_with?("'", '"')
+        token = grammar.conversions[name] || (literal ? name : ":#{name}")
+        "[#{token}, #{literal ? name : name.dump}]"
+      end
+      private_class_method :sample_token
 
       # @rbs () -> String
       def self.template
@@ -37,17 +57,25 @@ module Ibex
           ].freeze
 
           CHILD_RUNNER = <<~'CHILD'
+            finish = lambda do |outcome|
+              outcome = outcome.map { |item| item.is_a?(String) ? item.gsub(/0x\h+/, "0x") : item }
+              puts "IBEX_HARNESS_RESULT=#{[Marshal.dump(outcome)].pack("m0")}"
+            end
             begin
               load ARGV.fetch(0)
               parser_class = ARGV.fetch(1).split("::").inject(Object) { |scope, name| scope.const_get(name, false) }
               tokens = Marshal.load(ARGV.fetch(2).unpack1("m0"))
               parser = parser_class.new
               parser.define_singleton_method(:next_token) { tokens.shift }
-              result = parser.do_parse
-              puts "IBEX_HARNESS_RESULT=#{[Marshal.dump([:ok, result])].pack("m0")}"
+              finish.call([:ok, parser.do_parse.inspect])
             rescue StandardError => error
-              payload = [:error, error.class.name, error.message]
-              puts "IBEX_HARNESS_RESULT=#{[Marshal.dump(payload)].pack("m0")}"
+              if (error.class.ancestors.map(&:name) & %w[Racc::ParseError Ibex::Runtime::ParseError]).empty?
+                finish.call([:error, error.class.name, error.message])
+              else
+                # The runtimes word their own messages differently.
+                own = error.message.match?(/\A(?:parse error on value |.*:\d+:\d+: unexpected )/)
+                finish.call([:rejected, { tokens_left: tokens.length }, own ? nil : error.message])
+              end
             end
           CHILD
 
@@ -136,7 +164,7 @@ module Ibex
               status: status.exitstatus,
               outcome: outcome,
               stdout: lines.reject { |line| line.equal?(marker) }.join,
-              stderr: stderr
+              stderr: stderr.lines.grep_v(/:\d+: warning: /).join
             }
           end
 

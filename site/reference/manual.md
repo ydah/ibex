@@ -895,7 +895,7 @@ The exit status is 1 if the file is out of date. If you do not commit it, genera
 
 Ibex accepts racc grammars, and its parsers have the same public methods. It does not read tables that racc generated, and it is not a replacement for `require "racc/parser"` in them.
 
-To move a grammar, run `ibex migrate-check grammar.y`, fix what it reports, and generate again. `ibex migrate-harness` writes a program that runs both parsers on tokens that you supply and compares the results.
+To move a grammar, run `ibex migrate-check grammar.y`, fix what it reports, and generate again. `ibex migrate-harness --samples=20` writes a program that runs both parsers on 20 sentences of the grammar, and on tokens that you add, and compares the results.
 
 These are the main differences, with the most important ones first.
 

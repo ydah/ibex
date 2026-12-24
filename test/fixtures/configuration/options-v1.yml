@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 207
-  runtime_registration_count: 216
+  call_site_count: 208
+  runtime_registration_count: 217
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -5514,7 +5514,7 @@ registrations:
 - id: lib/ibex/cli/racc_migration.rb#migrate_check_options#--format=FORMAT
   source: lib/ibex/cli/racc_migration.rb
   method: migrate_check_options
-  line: 73
+  line: 77
   declaration_sha256: efb19236ef76ce0b3ad34e82e292cbecdc03f590762ae752efb6ab773d3b2dfb
   context_sha256:
   surface: migrate-check
@@ -5544,7 +5544,7 @@ registrations:
 - id: lib/ibex/cli/racc_migration.rb#migrate_check_options#--help
   source: lib/ibex/cli/racc_migration.rb
   method: migrate_check_options
-  line: 74
+  line: 78
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: migrate-check
@@ -5573,7 +5573,7 @@ registrations:
 - id: lib/ibex/cli/racc_migration.rb#migrate_harness_options#--help
   source: lib/ibex/cli/racc_migration.rb
   method: migrate_harness_options
-  line: 83
+  line: 92
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: migrate-harness
@@ -5599,10 +5599,39 @@ registrations:
   registration_api: 'on'
   source_value_type: boolean
   value_domain: true | false
+- id: lib/ibex/cli/racc_migration.rb#migrate_harness_options#--samples=N
+  source: lib/ibex/cli/racc_migration.rb
+  method: migrate_harness_options
+  line: 87
+  declaration_sha256: 0e725e0049854ae68619b1bb76db407625a7ada7d794b53286979ab143df91af
+  context_sha256:
+  surface: migrate-harness
+  declared_spellings:
+  - "--samples=N"
+  effective_spellings:
+  - "--samples=N"
+  canonical_key: invocation.migrate_harness.samples
+  value_type: integer
+  default: unset
+  affected_stages:
+  - invocation
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x4_caller_budget
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: integer
+  value_domain: integer constrained by command validation
 - id: lib/ibex/cli/racc_migration.rb#migrate_harness_options#-o FILE
   source: lib/ibex/cli/racc_migration.rb
   method: migrate_harness_options
-  line: 82
+  line: 86
   declaration_sha256: f4a71bd2dc52916a21938a648dc301c1d7b828967a555ec1a69a49ad1f786667
   context_sha256:
   surface: migrate-harness

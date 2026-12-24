@@ -57,6 +57,26 @@ class CLIMigrationTest < Minitest::Test
     end
   end
 
+  def test_migrate_harness_adds_sentences_of_the_grammar
+    Tempfile.create(["migration", ".y"]) do |grammar|
+      grammar.write("class Compatible\nconvert\n  WORD ':word'\nend\nrule\nstart: WORD ',' NUMBER\nend\n")
+      grammar.flush
+      output = StringIO.new
+      errors = StringIO.new
+
+      assert_equal 0, Ibex::CLI.start(["migrate-harness", "--samples=2", grammar.path], stdout: output, stderr: errors)
+      tokens = %q([[:word, "WORD"], [',', ','], [:NUMBER, "NUMBER"]])
+      assert_includes output.string, <<~RUBY
+        CASES = [
+          { name: "sample 1", tokens: #{tokens} },
+          { name: "sample 2", tokens: #{tokens} }
+        ].freeze
+      RUBY
+      assert_equal 1, Ibex::CLI.start(["migrate-harness", "--samples=0", grammar.path], stdout: output, stderr: errors)
+      assert_includes errors.string, "--samples must be positive"
+    end
+  end
+
   def test_migrate_harness_does_not_overwrite_its_grammar
     Tempfile.create(["migration", ".y"]) do |grammar|
       source = "class Compatible\nrule\nstart: TOKEN\nend\n"

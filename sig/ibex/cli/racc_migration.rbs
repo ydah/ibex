@@ -5,9 +5,11 @@ module Ibex
   module CLIRaccMigration
     type migration_check_settings = { format: String, ?help: bool }
 
-    type migration_harness_settings = { ?output: String, ?help: bool }
+    type migration_harness_settings = { ?output: String, ?samples: Integer, ?help: bool }
 
     private def input_path: (Array[String]) -> String
+
+    private def normalize_grammar_path: (String) -> IR::Grammar
 
     private def atomic_write_ir: (String path, String source) -> void
 

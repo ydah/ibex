@@ -6,8 +6,15 @@ module Ibex
     class Harness
       CLASS_NAME: Regexp
 
-      # @rbs (String class_name) -> String
-      def self.generate: (String class_name) -> String
+      # @rbs (String class_name, ?cases: Array[String]) -> String
+      def self.generate: (String class_name, ?cases: Array[String]) -> String
+
+      # Ruby source of one case for each generated sentence. The value of a token is its text.
+      # @rbs (IR::Grammar grammar, count: Integer) -> Array[String]
+      def self.sample_cases: (IR::Grammar grammar, count: Integer) -> Array[String]
+
+      # @rbs (IR::Grammar grammar, String name) -> String
+      def self.sample_token: (IR::Grammar grammar, String name) -> String
 
       # @rbs () -> String
       def self.template: () -> String

@@ -15,10 +15,12 @@ module Ibex
     #   }
     #   type migration_harness_settings = {
     #     ?output: String,
+    #     ?samples: Integer,
     #     ?help: bool
     #   }
     #
     #   private def input_path: (Array[String]) -> String
+    #   private def normalize_grammar_path: (String) -> IR::Grammar
     #   private def atomic_write_ir: (String path, String source) -> void
     #   private def same_file_target?: (String left, String right) -> bool
 
@@ -56,7 +58,9 @@ module Ibex
         raise Ibex::Error, "(migration):1:1: grammar must pass migrate-check before harness generation"
       end
 
-      source = RaccMigration::Harness.generate(report.class_name)
+      samples = settings[:samples]
+      cases = RaccMigration::Harness.sample_cases(normalize_grammar_path(path), count: samples) if samples
+      source = RaccMigration::Harness.generate(report.class_name, cases: cases || [])
       output = settings[:output]
       if output && same_file_target?(path, output)
         raise Ibex::Error, "(migration):1:1: grammar and harness output paths must be distinct"
@@ -78,8 +82,13 @@ module Ibex
     # @rbs (migration_harness_settings settings) -> OptionParser
     def migrate_harness_options(settings)
       OptionParser.new do |options|
-        options.banner = "Usage: ibex migrate-harness [-o FILE] grammarfile"
+        options.banner = "Usage: ibex migrate-harness [-o FILE] [--samples=N] grammarfile"
         options.on("-o FILE", "--output=FILE", "write the harness atomically") { |value| settings[:output] = value }
+        options.on("--samples=N", Integer, "add N sentences of the grammar as cases") do |value|
+          raise InvalidOptionValue, "--samples must be positive" unless value.positive?
+
+          settings[:samples] = value
+        end
         options.on("--help", "show help") { settings[:help] = true }
       end
     end
