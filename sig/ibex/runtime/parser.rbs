@@ -742,6 +742,10 @@ module Ibex
       # @rbs (?report: bool) -> runtime_value
       def recover: (?report: bool) -> runtime_value
 
+      # The reduction that racc runs before it discards a token or a stack entry.
+      # @rbs () -> [:reduce, Integer]?
+      def recovery_reduction: () -> [ :reduce, Integer ]?
+
       # No token was shifted since the synthetic `error`: discard the offending
       # token and shift `error` again so its value is the last discarded one.
       # @rbs () -> runtime_value

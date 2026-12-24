@@ -8,20 +8,25 @@ require "tmpdir"
 # Runs racc and Ibex on seeded ambiguous grammars with precedence, and compares results and error stacks.
 class RandomGrammarCompatibilityTest < Minitest::Test
   SEEDS = (100..195)
+  RECOVERY_SEEDS = (1000..1095)
   TOKENS = %w[A B C D].freeze
   HELPERS = <<~RUBY
     ---- inner
     def self.observe(tokens) = new.observe(tokens)
     def observe(tokens)
-      @steps = 0
+      @reductions = []
+      @errors = []
       @tokens = tokens.map { |token| [token.to_sym, token.downcase] }
-      catch(:stop) { [:accepted, do_parse] }
+      catch(:stop) { [:accepted, do_parse, @errors, @reductions] }
     end
     def next_token = @tokens.shift || [false, nil]
-    def on_error(_token, value, _stack) = throw(:stop, [:rejected, value, @tokens.length])
+    def on_error(_token, value, _stack)
+      throw(:stop, [:rejected, value, @tokens.length]) unless RECOVER
+      @errors << value
+    end
     def node(name, values)
-      throw(:stop, :endless) if (@steps += 1) > 200
-      [name, *values]
+      throw(:stop, :endless) if @reductions.length > 200
+      [name, *values].tap { |result| @reductions << result }
     end
   RUBY
   RUNNER = <<~RUBY
@@ -40,9 +45,19 @@ class RandomGrammarCompatibilityTest < Minitest::Test
   end
 
   def test_parsers_agree_with_racc
+    assert_agreement(SEEDS, recover: false)
+  end
+
+  def test_error_recovery_agrees_with_racc
+    assert_agreement(RECOVERY_SEEDS, recover: true)
+  end
+
+  private
+
+  def assert_agreement(seeds, recover:)
     Dir.mktmpdir("ibex-random") do |directory|
-      workers = SEEDS.each_slice(24).map do |seeds|
-        Thread.new { seeds.map { |seed| [seed, generate(directory, seed)] } }
+      workers = seeds.each_slice(24).map do |slice|
+        Thread.new { slice.map { |seed| [seed, generate(directory, seed, recover)] } }
       end
       inputs = workers.flat_map(&:value).to_h
       File.binwrite(File.join(directory, "inputs"), Marshal.dump(inputs))
@@ -52,8 +67,6 @@ class RandomGrammarCompatibilityTest < Minitest::Test
       assert_operator compared, :>, 2_000
     end
   end
-
-  private
 
   # racc can reduce forever before it notices an invalid token, so those inputs have no racc result to compare.
   def compare(directory, seed, inputs, racc, ibex)
@@ -68,10 +81,11 @@ class RandomGrammarCompatibilityTest < Minitest::Test
     end
   end
 
-  def generate(directory, seed)
+  def generate(directory, seed, recover)
     random = Random.new(seed)
     source = File.join(directory, "#{seed}.y")
-    File.write(source, "class RandomGrammar#{seed}\n#{precedence(random)}rule\n#{rules(random)}end\n#{HELPERS}")
+    File.write(source, "class RandomGrammar#{seed}\n#{precedence(random)}rule\n#{rules(random, recover)}end\n" \
+                       "#{HELPERS}RECOVER = #{recover}\n")
     output, status = Open3.capture2e("racc", "-o", File.join(directory, "racc#{seed}.rb"), source)
     assert status.success?, output
     grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(File.read(source), file: source).parse).normalize
@@ -88,12 +102,13 @@ class RandomGrammarCompatibilityTest < Minitest::Test
   end
 
   # The first rule uses every token, because racc and Ibex treat undeclared tokens differently.
-  def rules(random)
+  def rules(random, recover)
     names = Array.new(random.rand(1..3)) { |index| "n#{index}" }
     names.map do |name|
       alternatives = Array.new(random.rand(1..3)) { alternative(random, names) }
       alternatives << [TOKENS.sample(random: random)]
       alternatives << TOKENS if name == "n0"
+      alternatives << ["error", *TOKENS.sample(random.rand(0..1), random: random)] if recover && name == names.last
       "#{name}: #{alternatives.uniq.map { |rhs| "#{rhs.join(' ')} { result = node(:#{name}, val) }" }.join("\n  | ")}\n"
     end.join
   end

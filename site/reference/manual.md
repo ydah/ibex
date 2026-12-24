@@ -775,9 +775,10 @@ end
 For the tokens `1 ; + ; 2 ;`, this parser returns `[1, :skipped, 2]` and records one error. It proceeds as follows.
 
 1. It calls `on_error`. If the method returns, recovery starts.
-2. It removes entries from its stack until it reaches a state in which `error` is possible, and shifts `error`.
-3. It discards tokens until one is possible after `error`. Here that is `;`.
-4. It continues. It does not call `on_error` again until it has shifted three tokens, so that one mistake is not reported many times. `yyerrok` ends this period.
+2. In compatible mode, it runs the default reduction of its state, if there is one, and repeats this in the next state. These actions run after `on_error`.
+3. It removes entries from its stack until it reaches a state in which `error` is possible, and shifts `error`.
+4. It discards tokens until one is possible after `error`. Here that is `;`.
+5. It continues. It does not call `on_error` again until it has shifted three tokens, so that one mistake is not reported many times. `yyerrok` ends this period.
 
 If no state on the stack accepts `error`, the parse fails.
 

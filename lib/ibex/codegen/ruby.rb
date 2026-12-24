@@ -2,6 +2,7 @@
 
 require "ibex/runtime/table_format"
 require_relative "../lalr/eager_reductions"
+require_relative "../lalr/recovery_reductions"
 require_relative "cst_metadata"
 require_relative "generated_action_abi"
 require_relative "ruby_actions"
@@ -184,7 +185,8 @@ module Ibex
         recovery = recovery_table_fields
         value_printers = @grammar.value_printers.empty? ? "" : " value_printers: VALUE_PRINTERS,"
         lines << "#{indent}                  productions: PRODUCTIONS,#{entries}#{value_printers} " \
-                 "#{recovery} eager_reductions: EAGER_REDUCTIONS, error_messages: ERROR_MESSAGES }.freeze"
+                 "#{recovery} eager_reductions: EAGER_REDUCTIONS,#{recovery_reductions_field} " \
+                 "error_messages: ERROR_MESSAGES }.freeze"
         return unless shareable_parser_tables?
 
         lines << "#{indent}Ractor.make_shareable(PARSER_TABLES) " \
@@ -375,6 +377,12 @@ module Ibex
           "#{production.id} => { #{fields.join(', ')} }.freeze"
         end
         entries.empty? ? "Hash.new.freeze" : "{ #{entries.join(', ')} }.freeze"
+      end
+
+      # @rbs () -> String
+      def recovery_reductions_field
+        reductions = LALR::RecoveryReductions.select(@automaton)
+        reductions.empty? ? "" : " recovery_reductions: #{reductions.inspect}.freeze,"
       end
 
       # Reductions that are the sole non-error behavior of a state may run

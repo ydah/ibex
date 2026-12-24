@@ -1,0 +1,18 @@
+# Generated from lib/ibex/lalr/recovery_reductions.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # Selects the reductions that racc runs by default when a token is not valid in a state.
+    module RecoveryReductions
+      # Each value is a production and the tokens that a nonassociative conflict rejects without reducing.
+      # @rbs (IR::Automaton automaton) -> Hash[Integer, [Integer, Array[Integer]]]
+      def self.select: (IR::Automaton automaton) -> Hash[Integer, [ Integer, Array[Integer] ]]
+
+      # @rbs (IR::AutomatonState state, Array[IR::GrammarSymbol] terminals) -> Integer?
+      def self.most_frequent_reduction: (IR::AutomatonState state, Array[IR::GrammarSymbol] terminals) -> Integer?
+
+      # @rbs (IR::AutomatonState state, IR::Grammar grammar) -> Array[Integer]
+      def self.rejected_tokens: (IR::AutomatonState state, IR::Grammar grammar) -> Array[Integer]
+    end
+  end
+end

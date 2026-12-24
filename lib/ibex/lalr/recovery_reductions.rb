@@ -1,0 +1,44 @@
+# frozen_string_literal: true
+
+module Ibex
+  module LALR
+    # Selects the reductions that racc runs by default when a token is not valid in a state.
+    module RecoveryReductions
+      # Each value is a production and the tokens that a nonassociative conflict rejects without reducing.
+      # @rbs (IR::Automaton automaton) -> Hash[Integer, [Integer, Array[Integer]]]
+      def self.select(automaton)
+        grammar = automaton.grammar
+        error = grammar.symbol("error")
+        reductions = {} #: Hash[Integer, [Integer, Array[Integer]]]
+        return reductions if grammar.mode == :extended || !error
+        return reductions if grammar.productions.none? { |production| production.rhs.include?(error.id) }
+
+        automaton.states.each_with_object(reductions) do |state, result|
+          production = most_frequent_reduction(state, grammar.terminals)
+          result[state.id] = [production, rejected_tokens(state, grammar)] if production
+        end
+      end
+
+      # @rbs (IR::AutomatonState state, Array[IR::GrammarSymbol] terminals) -> Integer?
+      def self.most_frequent_reduction(state, terminals)
+        productions = terminals.filter_map do |terminal|
+          action = state.actions[terminal.id] || state.default_action
+          next unless action && action[:type] == :reduce
+
+          reduction = action #: IR::reduce_action
+          reduction[:production]
+        end
+        counts = productions.tally
+        counts.min_by { |production, count| [-count, production] }&.first
+      end
+      private_class_method :most_frequent_reduction
+
+      # @rbs (IR::AutomatonState state, IR::Grammar grammar) -> Array[Integer]
+      def self.rejected_tokens(state, grammar)
+        conflicts = state.conflicts.select { |conflict| conflict[:resolution][:chose].to_s == "error" }
+        conflicts.filter_map { |conflict| grammar.symbol(conflict[:symbol])&.id }
+      end
+      private_class_method :rejected_tokens
+    end
+  end
+end

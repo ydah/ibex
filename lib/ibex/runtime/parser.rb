@@ -2478,10 +2478,21 @@ module Ibex
         @runtime_fast_path = false
         materialize_lookahead_token_display! unless @lookahead.equal?(NO_LOOKAHEAD)
         @semantic_error = false
+        reduction = recovery_reduction if report && @recovery_shifts.positive?
+        return perform(reduction) if reduction
         return resume_recovery if @recovery_shifts == RECOVERY_SHIFTS
         return reenter_recovery if @recovery_shifts.positive?
 
         begin_recovery(report)
+      end
+
+      # The reduction that racc runs before it discards a token or a stack entry.
+      # @rbs () -> [:reduce, Integer]?
+      def recovery_reduction
+        return if @lookahead.equal?(NO_LOOKAHEAD)
+
+        production, rejected = parser_tables.fetch(:recovery_reductions, EMPTY_ROW)[@state_stack.last]
+        [:reduce, production] if production && !rejected.include?(@lookahead)
       end
 
       # No token was shifted since the synthetic `error`: discard the offending
@@ -2556,6 +2567,10 @@ module Ibex
         notify_error_handler(context, repair) if report
         return commit_repair(repair) if repair.is_a?(RepairPlan)
 
+        while report && (reduction = recovery_reduction)
+          outcome = perform(reduction)
+          return outcome unless outcome.equal?(CONTINUE_OUTCOME)
+        end
         fallback_recovery(context, token_data, recovery_observers)
       end
 

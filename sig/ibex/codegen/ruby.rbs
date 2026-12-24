@@ -132,6 +132,9 @@ module Ibex
       # @rbs () -> String
       def compact_production_metadata_literal: () -> String
 
+      # @rbs () -> String
+      def recovery_reductions_field: () -> String
+
       # Reductions that are the sole non-error behavior of a state may run
       # before requesting another lexer token. This enables parser actions to
       # steer the lexer without speculative lookahead.
