@@ -37,8 +37,11 @@ module Ibex
       end
       private_class_method :eager?
 
+      # A nonassociative conflict rejects its token, so the parser must read that token before it reduces.
       # @rbs (IR::AutomatonState state) -> IR::reduce_action?
       def self.sole_reduction(state)
+        return if state.conflicts.any? { |conflict| conflict[:resolution][:chose].to_s == "error" }
+
         default_action = state.default_action
         candidates = default_action ? [default_action, *state.actions.values] : state.actions.values
         actions = candidates.reject { |action| action[:type] == :error }.uniq
