@@ -351,7 +351,7 @@
       },
       {
         "path": "lib/ibex/lalr.rb",
-        "sha256": "e39ec2a41ed08e7e0fb61315953707e52b4823b2bc498227d2b1c03fcbf9ff54"
+        "sha256": "c7a7e2e1579d249353f7b1f7018b7ef4e481954d28514215a04b2ce03bde8d26"
       },
       {
         "path": "lib/ibex/lalr/build_metrics.rb",
@@ -359,7 +359,11 @@
       },
       {
         "path": "lib/ibex/lalr/builder.rb",
-        "sha256": "b9295d3451581b122653cc18f18fc266693c2cc98b2addcf8b4ea83547371c88"
+        "sha256": "19adc79d3fda308955547f6234ed00daf88fd8d3dce5b5304eb6eabeefbc93f3"
+      },
+      {
+        "path": "lib/ibex/lalr/canonical_collection.rb",
+        "sha256": "a92913ed53b7bac2f368746f323e555ffeee187a89edb7382829f58974b6638e"
       },
       {
         "path": "lib/ibex/lalr/conflict.rb",
@@ -383,7 +387,7 @@
       },
       {
         "path": "lib/ibex/lalr/direct_lookaheads.rb",
-        "sha256": "92833437db91a1c09c2d3c077757c523041ece42264c211ae63a9e8c3960068b"
+        "sha256": "928d35546b5c417680d429b2caeefbf8a1094e105ed79eae4049780eae6474bc"
       },
       {
         "path": "lib/ibex/lalr/eager_reductions.rb",
@@ -391,7 +395,7 @@
       },
       {
         "path": "lib/ibex/lalr/goto_follows.rb",
-        "sha256": "14de52324e739fa1d606b85c4608eaa521e9cbe481a3bf58e843def4685f3e75"
+        "sha256": "c249a021a8b1f17c75b9386a7c390da7e5adb1092f1c8a9893cfe88bf7c1ea7d"
       },
       {
         "path": "lib/ibex/lalr/ielr/annotator.rb",
@@ -427,11 +431,11 @@
       },
       {
         "path": "lib/ibex/lalr/ielr_partition.rb",
-        "sha256": "842610d6ce3e2ae0850807e340a38864c85c27f513e42c26a6759cd865d9a506"
+        "sha256": "f532a2dcc3732616c0c4702485fb14f0018fb8c451593dc5d3c14318bc6601b5"
       },
       {
         "path": "lib/ibex/lalr/lookahead_propagation.rb",
-        "sha256": "08ebf8de10e734242f719d6d0dcd7ce658d2d222c74049d33f580b124eb0c189"
+        "sha256": "4c1b9e53bd491fd9c327a418f7b9189c890c70b372721ac6af2cad1055bba804"
       },
       {
         "path": "lib/ibex/lalr/on_error_reductions.rb",
@@ -691,7 +695,7 @@
       },
       {
         "path": "lib/ibex/tables/compact.rb",
-        "sha256": "51a1791c3f60e09a06d0dac8fa25656647d1745f9825f676cd4a8835365c4216"
+        "sha256": "53bb7165ba1b122e00562e7890cb963b50c9c61982dca9a8e17cf88117be54b6"
       },
       {
         "path": "lib/ibex/tables/compact_actions.rb",
