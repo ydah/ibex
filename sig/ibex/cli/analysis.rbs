@@ -3,6 +3,8 @@
 module Ibex
   # CLI entry points for deterministic grammar diff and metrics reports.
   module CLIAnalysis
+    include CLIDiffText
+
     type analysis_options = Hash[Symbol, untyped]
 
     private def normalize_grammar_path: (String) -> IR::Grammar

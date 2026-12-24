@@ -1544,7 +1544,7 @@ registrations:
 - id: lib/ibex/cli/analysis.rb#analysis_options#--algorithm=NAME
   source: lib/ibex/cli/analysis.rb
   method: analysis_options
-  line: 63
+  line: 66
   declaration_sha256: e4cdaab058a28a558564190e55845ad6c0a7cec6c6f7e8172be9f4d2d9a11e75
   context_sha256:
   surface: diff-or-metrics
@@ -1575,7 +1575,7 @@ registrations:
 - id: lib/ibex/cli/analysis.rb#analysis_options#--format=FORMAT
   source: lib/ibex/cli/analysis.rb
   method: analysis_options
-  line: 72
+  line: 75
   declaration_sha256: 03d0ea46cc73dfd89e8e1d7db753efada82431442e23693be017d52738438776
   context_sha256:
   surface: diff-or-metrics
@@ -1605,7 +1605,7 @@ registrations:
 - id: lib/ibex/cli/analysis.rb#analysis_options#--help
   source: lib/ibex/cli/analysis.rb
   method: analysis_options
-  line: 73
+  line: 76
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: diff-or-metrics
@@ -1634,7 +1634,7 @@ registrations:
 - id: lib/ibex/cli/analysis.rb#analysis_options#--mode=MODE
   source: lib/ibex/cli/analysis.rb
   method: analysis_options
-  line: 68
+  line: 71
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: diff-or-metrics

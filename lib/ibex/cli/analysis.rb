@@ -5,10 +5,13 @@ require "json"
 require "optparse"
 require_relative "../diff"
 require_relative "../metrics"
+require_relative "diff_text"
 
 module Ibex
   # CLI entry points for deterministic grammar diff and metrics reports.
   module CLIAnalysis
+    include CLIDiffText
+
     # @rbs!
     #   type analysis_options = Hash[Symbol, untyped]
     #   private def normalize_grammar_path: (String) -> IR::Grammar
@@ -115,11 +118,7 @@ module Ibex
         @stdout.puts("states=#{report.dig(:automaton, :states)} rules=#{report.dig(:grammar, :rules)} " \
                      "alternatives=#{report.dig(:grammar, :alternatives)}")
       else
-        %i[symbols rules conflicts warnings].each do |section|
-          values = report.fetch(section)
-          @stdout.puts("#{section}: +#{values.fetch(:added).length} " \
-                       "-#{values.fetch(:removed).length} ~#{values.fetch(:changed).length}")
-        end
+        write_diff_text(report)
       end
     end
 

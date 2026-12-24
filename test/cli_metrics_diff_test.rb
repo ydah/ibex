@@ -43,6 +43,23 @@ class CLIMetricsDiffTest < Minitest::Test
     end
   end
 
+  def test_diff_text_lists_each_change
+    before = "start: e\nspare: A\ne: e '+' e | A |\norder: A | B"
+    after = "start: e\nspare: A\nextra: A\ne: e '+' e = A | C\norder: B | A"
+    with_sources(before, after) do |old, new|
+      output = StringIO.new
+      status = Ibex::CLI.start(["diff", "--format=text", old, new], stdout: output, stderr: StringIO.new)
+
+      assert_equal 0, status
+      lines = output.string.lines(chomp: true)
+      assert_includes lines, "  + C (terminal)"
+      rules = lines.drop(lines.index("rules: +1 -0 ~2") + 1).take_while { |line| line.start_with?("  ") }
+      assert_equal ["  + extra: A", "  - e: e '+' e", "  - e: A", "  - e: (empty)", "  + e: e '+' e = A", "  + e: C",
+                    "  ~ order"], rules
+      assert_includes lines, "  + unreachable nonterminal extra"
+    end
+  end
+
   def test_metrics_accepts_automaton_ir
     Dir.mktmpdir("ibex-metrics") do |directory|
       grammar = normalize("class P\nrule\nstart: TOKEN\nend\n")

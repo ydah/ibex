@@ -668,7 +668,9 @@ of equivalence.
 rules, conflicts, and normalization warnings into `added`, `removed`, and
 `changed`. It also reports before/after/delta counts for states, productions,
 warnings, and unresolved conflicts. Conflict identities use token and
-production shapes rather than unstable state numbers.
+production shapes rather than unstable state numbers. `--format=text` lists each
+change below its section count: `+` and `-` mark added and removed content, and
+`~` marks an entry that differs only in order or in details that the text omits.
 
 `ibex metrics GRAMMAR` reports normalized rule and alternative counts, average
 and maximum branching, epsilon productions, recursive nonterminals, the
