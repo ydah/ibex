@@ -86,15 +86,16 @@ item propagator. Paper fixtures cover split and no-split cases, and the
 acceptance matrix checks direct IELR against LALR for the conflict examples.
 The independent verifier compares IELR states with the LALR(1) collection
 that it derives itself for V1/V2; strict IELR verification additionally runs
-the bounded V9 acceptance witness against canonical LR(1) states.
+V9, which compares the resolved actions with canonical LR(1) in every context.
 
 `Verify::ActionCorrespondence` and `LALR::InadequacyReport` are explicit
 diagnostic tools. They compare resolved actions and preserve a bounded search
 budget, but canonical-vs-target state pairing is not assumed to be a function.
-`Verify::LanguageWitness` supplies the strict IELR V9 bounded acceptance
-comparison; it reports token-level acceptance witnesses and fails closed when
-its finite case budget is exhausted. It does not prove unbounded equivalence,
-conflict preservation, or split correctness. Global minimum state merging and
+`Verify::ContextComparison` supplies strict IELR V9. It follows one lookahead
+terminal at a time, so it covers all canonical states without enumerating them.
+`Verify::LanguageWitness` is a diagnostic tool that compares acceptance for a
+finite set of token sequences; the tests use it to check V9 independently.
+Neither proves the preservation of conflict records or split correctness. Global minimum state merging and
 remergeable state optimization are intentionally out of scope. Normal parser
 construction never invokes these diagnostics. Existing canonical-core
 verification remains the trusted boundary for release decisions.

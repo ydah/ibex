@@ -413,19 +413,23 @@ reachability, productivity, epsilon termination, resolver consistency, and
 rebuilt plain/compact row equality. `--strict` adds collection completeness
 and reports that same row equality as V5 rather than V4. The verifier does not
 consume generated Ruby or a supplied executable table artifact. Strict IELR
-verification also runs the bounded V9 canonical acceptance witness; this is
-not an unbounded equivalence proof. Its exact
+verification also runs V9, which compares resolved actions with canonical
+LR(1) in every context. Its exact
 shared dependencies, algorithm limits, resource semantics, fault mapping, and
 non-goals are documented in the [verifier trust boundary](../policy/verifier-trust-boundary.md).
 `ibex verify` uses exit statuses 0 for valid, 1 for a violation, and 2 for
 reference-budget exhaustion.
 
-`Ibex::Equiv` first compares normalized grammar structure, then generates
-sentences in both directions and explores the product of two immutable LR
+`Ibex::Equiv` first compares normalized grammar structure. Two tables for one
+grammar are then compared in every LR(1) context: if all actions agree, they
+accept the same input of any length, and the report names
+`context_comparison`. If actions differ, it builds token sequences from the
+differing contexts and runs them. In all other cases it generates sentences in both directions and explores the product of two immutable LR
 state-stack machines in breadth-first order. The product key includes both
 stacks, statuses, and consumed-action counts; a supplied rule map also adds
-both postorder reduction traces. The first reported token witness is therefore
-shortest within the declared token/configuration bounds. Simulation uses only
+both postorder reduction traces. A witness from the product search is therefore
+shortest within the declared token/configuration bounds; other methods can
+report longer ones. Simulation uses only
 Automaton IR actions and gotos. It validates both inputs with the independent
 verifier and does not evaluate semantic actions. A rule map requests bounded
 tree comparison; without one, only accepted language is compared. Every

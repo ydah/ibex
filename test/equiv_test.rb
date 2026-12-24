@@ -121,6 +121,20 @@ class EquivTest < Minitest::Test
     assert_equal ["TOKEN"], error.details.fetch(:witness)
   end
 
+  def test_tables_for_one_large_grammar_are_compared_in_every_context
+    words = Array.new(60) { |index| "W#{index}" }.join(" | ")
+    same = grammar_tables("start: start word | word\nword: #{words}")
+    merged = grammar_tables("start: A x D | B y D | A y E | B x E | word\nx: C\ny: C\nword: #{words}")
+
+    report = Ibex::Equiv.new(*same, max_configurations: 1).run
+    error = assert_raises(Ibex::Equiv::Difference) { Ibex::Equiv.new(*merged, max_configurations: 1).run }
+
+    assert_equal %w[structural_comparison context_comparison], report.fetch(:methods)
+    assert_equal "context_comparison", error.details.fetch(:method)
+    assert_equal({ left: :error, right: :accepted }, error.details.fetch(:outcomes))
+    assert_equal 3, error.details.fetch(:witness).length
+  end
+
   def test_semantic_actions_are_opaque
     left = automaton("SafeLeft", 'start: TOKEN { raise "must not run" }')
     right = automaton("SafeRight", "start: TOKEN { exit! }")
@@ -129,6 +143,11 @@ class EquivTest < Minitest::Test
   end
 
   private
+
+  def grammar_tables(rules)
+    lalr = automaton("SharedGrammar", rules)
+    [lalr, Ibex::LALR::Builder.new(lalr.grammar, algorithm: :ielr).build]
+  end
 
   def extended?(rules)
     rules.include?("%empty")

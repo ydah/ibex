@@ -52,7 +52,7 @@ It records:
 
 A completed default report names V1, V3, V4, V6, V7, and V8. A completed
 strict report additionally names V2, V5, and V9. V9 executes only for IELR
-and records a bounded canonical acceptance witness. An exhausted report conservatively
+and compares resolved actions in every canonical LR(1) context. An exhausted report conservatively
 records no completed checks, includes the requested profile and bounds, and
 is not a pass. The meanings and limitations of V1-V9 remain those in
 [`verifier-trust-boundary.md`](../policy/verifier-trust-boundary.md).

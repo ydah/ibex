@@ -67,6 +67,24 @@ module Ibex
     def structural_identity?: () -> bool
 
     # @rbs () -> bool
+    def same_grammar?: () -> bool
+
+    # Two tables for one grammar accept the same input, of any length, if they agree in every LR(1) context.
+    # If they do not agree, the contexts give token sequences that may show a language difference.
+    # @rbs () -> bool
+    def same_actions?: () -> bool
+
+    # The result is nil if the tables have different grammars or too many contexts.
+    # @rbs () -> Array[Verify::ContextComparison::Difference]?
+    def context_differences: () -> Array[Verify::ContextComparison::Difference]?
+
+    # @rbs (Array[Verify::ContextComparison::Difference] differences) -> void
+    def compare_contexts: (Array[Verify::ContextComparison::Difference] differences) -> void
+
+    # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
+    def symbol_ids: (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
+
+    # @rbs () -> bool
     def tree_structural_identity?: () -> bool
 
     # @rbs (IR::Grammar grammar) -> Array[tree_node_signature]
@@ -114,8 +132,8 @@ module Ibex
     # @rbs (Machine::Configuration left, Machine::Configuration right) -> bool
     def both_rejected?: (Machine::Configuration left, Machine::Configuration right) -> bool
 
-    # @rbs (structural: bool, samples: Integer, configurations: Integer) -> untyped
-    def successful_report: (structural: bool, samples: Integer, configurations: Integer) -> untyped
+    # @rbs (structural: bool, samples: Integer, configurations: Integer, ?contexts: bool) -> untyped
+    def successful_report: (structural: bool, samples: Integer, configurations: Integer, ?contexts: bool) -> untyped
 
     # @rbs () -> bool
     def tree_requested?: () -> bool

@@ -7,24 +7,30 @@ module Ibex
     class Verifier
       type derived_state = [ Array[ReferenceCollection::item], Array[Integer] ]
 
+      @item_bits: Hash[IR::AutomatonItem, [ ReferenceCollection::item, Integer ]]
+
       @item_lookaheads: Hash[IR::AutomatonState, Hash[ReferenceCollection::item, Integer]]
 
       DEFAULT_CHECKS: Array[String]
 
       STRICT_CHECKS: Array[String]
 
+      DEFAULT_MAX_STATES: Integer
+
+      DEFAULT_MAX_ITEMS: Integer
+
       ERROR_ACTION: IR::error_action
 
-      # @rbs (IR::Automaton automaton, ?strict: bool, ?max_states: Integer, ?max_items: Integer) -> void
-      def initialize: (IR::Automaton automaton, ?strict: bool, ?max_states: Integer, ?max_items: Integer) -> void
+      # A complete automaton has as many states and items as its reference, so the default limits admit those.
+      # @rbs (IR::Automaton automaton, ?strict: bool, ?max_states: Integer?, ?max_items: Integer?) -> void
+      def initialize: (IR::Automaton automaton, ?strict: bool, ?max_states: Integer?, ?max_items: Integer?) -> void
 
       # @rbs () -> Result
       def verify: () -> Result
 
       private
 
-      # V9 is a bounded semantic witness for IELR only.  It deliberately does
-      # not replace V1/V2 or claim unbounded language equivalence.
+      # V9 compares the resolved actions of an IELR table with canonical LR(1) in every context.
       # @rbs () -> void
       def verify_ielr_adequacy: () -> void
 
@@ -60,8 +66,8 @@ module Ibex
       def compare_expected_states: (Array[derived_state] expected_states) -> void
 
       # A canonical state can be a subset of another with the same core, so an exact match comes first.
-      # @rbs (derived_state actual, Array[derived_state] candidates) -> derived_state?
-      def matching_state: (derived_state actual, Array[derived_state] candidates) -> derived_state?
+      # @rbs (derived_state actual, Hash[Array[Integer], derived_state]? candidates) -> derived_state?
+      def matching_state: (derived_state actual, Hash[Array[Integer], derived_state]? candidates) -> derived_state?
 
       # @rbs (Array[Integer] expected, Array[Integer] actual) -> Integer
       def count_missing: (Array[Integer] expected, Array[Integer] actual) -> Integer
@@ -155,6 +161,9 @@ module Ibex
       # The lookahead bits of each submitted item. An item without lookaheads selects nothing and is left out.
       # @rbs (IR::AutomatonState state) -> Hash[ReferenceCollection::item, Integer]
       def item_lookaheads: (IR::AutomatonState state) -> Hash[ReferenceCollection::item, Integer]
+
+      # @rbs (IR::AutomatonItem item) -> [ReferenceCollection::item, Integer]
+      def item_bits: (IR::AutomatonItem item) -> [ ReferenceCollection::item, Integer ]
 
       # @rbs (IR::AutomatonState state) -> derived_state
       def derived_state: (IR::AutomatonState state) -> derived_state

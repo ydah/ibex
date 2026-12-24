@@ -483,7 +483,7 @@ module Ibex
       options.separator("    metrics GRAMMAR           report deterministic grammar/table metrics")
       options.separator("    reduce                    delta-debug a failing token, line, or byte sequence")
       options.separator("    samples                   generate bounded terminal sentences")
-      options.separator("    verify AUTOMATON         independently verify Automaton IR semantics")
+      options.separator("    verify FILE              independently verify parser table semantics")
       options.separator("    validate-ir FILE          validate the current IR document")
       options.separator("    compare BEFORE AFTER      compare current IR documents")
     end

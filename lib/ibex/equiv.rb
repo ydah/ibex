@@ -4,6 +4,7 @@
 require_relative "samples"
 require_relative "verify"
 require_relative "equiv/machine"
+require_relative "equiv/context_witness"
 
 module Ibex
   # Bounded language comparison over two immutable parser automata.
@@ -72,6 +73,9 @@ module Ibex
       structural = structural_identity?
       tree_structural = tree_structural_identity?
       return successful_report(structural: true, samples: 0, configurations: 0) if structural && tree_structural
+      if tree_structural && same_actions?
+        return successful_report(structural: false, samples: 0, configurations: 0, contexts: true)
+      end
 
       samples = compare_samples
       configurations = search_product
@@ -190,9 +194,50 @@ module Ibex
     end
 
     # @rbs () -> bool
-    def structural_identity?
-      @left.algorithm == @right.algorithm &&
-        grammar_signature(@left.grammar, map_left: true) == grammar_signature(@right.grammar, map_left: false)
+    def structural_identity? = @left.algorithm == @right.algorithm && same_grammar?
+
+    # @rbs () -> bool
+    def same_grammar?
+      grammar_signature(@left.grammar, map_left: true) == grammar_signature(@right.grammar, map_left: false)
+    end
+
+    # Two tables for one grammar accept the same input, of any length, if they agree in every LR(1) context.
+    # If they do not agree, the contexts give token sequences that may show a language difference.
+    # @rbs () -> bool
+    def same_actions?
+      differences = context_differences
+      return false unless differences
+
+      compare_contexts(differences)
+      differences.empty?
+    end
+
+    # The result is nil if the tables have different grammars or too many contexts.
+    # @rbs () -> Array[Verify::ContextComparison::Difference]?
+    def context_differences
+      return unless same_grammar?
+      return unless symbol_ids(@left.grammar, map_left: true) == symbol_ids(@right.grammar, map_left: false)
+
+      Verify::ContextComparison.new(@left.grammar, [@left, @right]).differences.to_a
+    rescue Verify::BudgetExceeded
+      nil
+    end
+
+    # @rbs (Array[Verify::ContextComparison::Difference] differences) -> void
+    def compare_contexts(differences)
+      differences = differences.select { |difference| difference.entry == @left.grammar.start }
+      return if differences.empty?
+
+      witness = ContextWitness.new(@left.grammar, [[@left, @left_machine], [@right, @right_machine]])
+      candidates = differences.flat_map { |difference| witness.candidates(difference) }.uniq
+      candidates.sort_by { |tokens| [tokens.length, tokens] }.each do |tokens|
+        compare_tokens!(tokens, method: "context_comparison")
+      end
+    end
+
+    # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
+    def symbol_ids(grammar, map_left:)
+      grammar.symbols.to_h { |symbol| [symbol.id, mapped_name(grammar, symbol.name, map_left: map_left)] }
     end
 
     # @rbs () -> bool
@@ -332,10 +377,12 @@ module Ibex
       left.status == :error && right.status == :error
     end
 
-    # @rbs (structural: bool, samples: Integer, configurations: Integer) -> untyped
-    def successful_report(structural:, samples:, configurations:)
+    # @rbs (structural: bool, samples: Integer, configurations: Integer, ?contexts: bool) -> untyped
+    def successful_report(structural:, samples:, configurations:, contexts: false)
       methods = if structural
                   ["structural_comparison"]
+                elsif contexts
+                  %w[structural_comparison context_comparison]
                 else
                   %w[structural_comparison bidirectional_sampling bounded_product_bfs]
                 end

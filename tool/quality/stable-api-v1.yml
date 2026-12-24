@@ -45,6 +45,6 @@ files:
   sig/ibex/runtime/table_format.rbs: 74b32eb9849e69eccd8552c8202ef9999ea8b069757703f50be99718640b4ba4
   sig/ibex/runtime/version.rbs: a6da338424d25712f9538b5be147699f38dd62a3d85d1d6e027620df041b9f04
   sig/ibex/tables.rbs: 28c4f83b40aca336fb19079b9e79e3c256c4f65b373ace8b74aa6f7879f62eee
-  sig/ibex/tables/compact.rbs: 4f9338aa971ead6163cda61bed6ab28412973b55b8951350576b6b30dd9159f8
+  sig/ibex/tables/compact.rbs: 3d009db5ededa75fe65bee5d8d1661e05b7cde95112cc82c999820a6cb0ea3e4
   sig/ibex/tables/compact_actions.rbs: 109082dcaba11ac2b9b78dcd601df6b427e69c225dbaf73d650b18c6fe95e513
   sig/ibex/tables/compact_productions.rbs: 49c53008585ffad0755fa282b9d76b67d3ad1b1cb3ac6a27ca0461c98b417503

@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 204
-  runtime_registration_count: 213
+  call_site_count: 206
+  runtime_registration_count: 215
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -610,7 +610,7 @@ registrations:
   source: lib/ibex/cli.rb
   method: add_output_options
   line: 541
-  declaration_sha256: 01137593a952d57f3359b2085a512e5b97ecdfb70b050a8247b561876122b859
+  declaration_sha256: '01137593a952d57f3359b2085a512e5b97ecdfb70b050a8247b561876122b859'
   context_sha256:
   surface: generate
   declared_spellings:
@@ -2060,7 +2060,7 @@ registrations:
   source: lib/ibex/cli/config.rb
   method: add_config_contract_options
   line: 96
-  declaration_sha256: 0771299cbc33a7b7460268d3fd9133630b456ad9c5204a98bba523a8c8c43e55
+  declaration_sha256: '0771299cbc33a7b7460268d3fd9133630b456ad9c5204a98bba523a8c8c43e55'
   context_sha256:
   surface: config
   declared_spellings:
@@ -2780,7 +2780,7 @@ registrations:
   source: lib/ibex/cli/equiv.rb
   method: add_equiv_search_options
   line: 100
-  declaration_sha256: 1c786a1275f448c4620227b895e32c67c67b01aa59a3b5f508d1cbd23b3373c0
+  declaration_sha256: 0cf5bf62a46f186d8e755b009ecd7f18c11aca65b00b41a76636441fef35c3cf
   context_sha256:
   surface: equiv
   declared_spellings:
@@ -6191,6 +6191,68 @@ registrations:
   registration_api: 'on'
   source_value_type: boolean
   value_domain: true | false
+- id: lib/ibex/cli/verify.rb#add_verify_grammar_options#--algorithm=NAME
+  source: lib/ibex/cli/verify.rb
+  method: add_verify_grammar_options
+  line: 82
+  declaration_sha256: 97eda4df9798d13610aaa66f4f773d1f9fe792448fb4af9377db527da34813f0
+  context_sha256:
+  surface: verify
+  declared_spellings:
+  - "--algorithm=NAME"
+  effective_spellings:
+  - "--algorithm=NAME"
+  canonical_key: parser.algorithm
+  value_type: enum
+  default: lalr
+  affected_stages:
+  - frontend
+  - normalization
+  - parser_generation
+  public_contract_effect: Changes parser construction, grammar/action ABI, tree ownership,
+    or parser public contract (parser.algorithm).
+  owner_class: grammar_contract
+  grammar_admission: admitted_a1_a8
+  override_algebra: analysis_override
+  ir_presence: grammar_ir_current
+  manifest_presence: current
+  trust_implications: Validate statically; do not execute grammar actions or user
+    sections.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: enum
+  value_domain: slr | lalr | ielr | lr1
+- id: lib/ibex/cli/verify.rb#add_verify_grammar_options#--mode=MODE
+  source: lib/ibex/cli/verify.rb
+  method: add_verify_grammar_options
+  line: 87
+  declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
+  context_sha256:
+  surface: verify
+  declared_spellings:
+  - "--mode=MODE"
+  effective_spellings:
+  - "--mode=MODE"
+  canonical_key: grammar.mode
+  value_type: enum
+  default: default
+  affected_stages:
+  - frontend
+  - normalization
+  - parser_generation
+  public_contract_effect: Changes parser construction, grammar/action ABI, tree ownership,
+    or parser public contract (grammar.mode).
+  owner_class: grammar_contract
+  grammar_admission: admitted_a1_a8
+  override_algebra: analysis_override
+  ir_presence: grammar_ir_current
+  manifest_presence: current
+  trust_implications: Validate statically; do not execute grammar actions or user
+    sections.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: enum
+  value_domain: default | extended
 - id: lib/ibex/cli/verify.rb#verify_options#--format=FORMAT
   source: lib/ibex/cli/verify.rb
   method: verify_options
@@ -6292,7 +6354,7 @@ registrations:
   - "--max-items=N"
   canonical_key: invocation.verify.max_items
   value_type: integer
-  default: '1000000'
+  default: the larger of 1000000 and the submitted items
   affected_stages:
   - analysis
   - report
@@ -6322,7 +6384,7 @@ registrations:
   - "--max-states=N"
   canonical_key: invocation.verify.max_states
   value_type: integer
-  default: '100000'
+  default: the larger of 100000 and the submitted states
   affected_stages:
   - analysis
   - report

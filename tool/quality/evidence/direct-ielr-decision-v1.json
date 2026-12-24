@@ -36,7 +36,7 @@
       {
         "id": "noncanonical-verification-plan",
         "status": "not_satisfied",
-        "observed": "no accepted scale-independent verification plan; current verification does not require full canonical LR(1), but leaves IELR adequacy unverified"
+        "observed": "no accepted scale-independent verification plan; current verification does not require full canonical LR(1), but no independent IELR adequacy review has accepted it"
       },
       {
         "id": "maintenance-budget-accepted",
@@ -64,7 +64,7 @@
       {
         "id": "verifier-still-enumerates-full-canonical-collection",
         "status": "not_satisfied",
-        "observed": "ielr1 verification derives one state for each LR(0) kernel; strict V9 derives only the canonical states that its bounded witness reaches"
+        "observed": "ielr1 verification derives one state for each LR(0) kernel; strict V9 compares actions in every canonical context without deriving canonical states"
       },
       {
         "id": "only-state-count-benefit",
@@ -89,7 +89,7 @@
     },
     "canonical_scale_cost": {
       "status": "unresolved",
-      "current_verified_workflow": "ielr1_verification_derives_merged_lalr1_and_bounded_canonical_witness",
+      "current_verified_workflow": "ielr1_verification_derives_merged_lalr1_and_compares_canonical_contexts",
       "observed_exhaustions": 0,
       "scope": "completion is established only for the one measured real grammar; no general scale bound is claimed"
     }

@@ -3,7 +3,9 @@
 module Ibex
   # CLI entry point for bounded, independent Automaton IR verification.
   module CLIVerify
-    type verify_options = { paths: Array[String], strict: bool, max_states: Integer, max_items: Integer, ?grammar: String, format: String, ?help: String }
+    include CLIEquiv
+
+    type verify_options = Hash[Symbol, untyped]
 
     private
 
@@ -13,8 +15,12 @@ module Ibex
     # @rbs (Array[String] arguments) -> verify_options
     def verify_options: (Array[String] arguments) -> verify_options
 
-    # @rbs (String path) -> IR::Automaton
-    def load_verify_automaton: (String path) -> IR::Automaton
+    # @rbs (OptionParser options, verify_options settings) -> void
+    def add_verify_grammar_options: (OptionParser options, verify_options settings) -> void
+
+    # A grammar is built in memory, because the Automaton IR of a large canonical table takes gigabytes.
+    # @rbs (String path, verify_options settings) -> IR::Automaton
+    def load_verify_automaton: (String path, verify_options settings) -> IR::Automaton
 
     # @rbs (IR::Automaton automaton, String path) -> void
     def verify_supplied_grammar!: (IR::Automaton automaton, String path) -> void

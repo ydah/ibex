@@ -65,6 +65,28 @@ class CLIVerifyTest < Minitest::Test
     end
   end
 
+  def test_verify_builds_a_grammar_input_with_the_selected_algorithm
+    path = File.expand_path("fixtures/ielr/fig1.y", __dir__)
+    %w[lalr ielr lr1].zip(%w[lalr1 ielr1 lr1]).each do |option, algorithm|
+      output = StringIO.new
+      status = Ibex::CLI.start(
+        ["verify", "--strict", "--algorithm=#{option}", path], stdout: output, stderr: StringIO.new
+      )
+
+      assert_equal 0, status, output.string
+      assert_equal algorithm, JSON.parse(output.string).fetch("algorithm")
+    end
+  end
+
+  def test_verify_rejects_an_algorithm_for_automaton_ir
+    with_automaton do |path|
+      errors = StringIO.new
+
+      assert_equal 1, Ibex::CLI.start(["verify", "--algorithm=lr1", path], stdout: StringIO.new, stderr: errors)
+      assert_includes errors.string, "--algorithm cannot be combined with Automaton IR"
+    end
+  end
+
   def test_verify_does_not_execute_user_actions
     source = <<~GRAMMAR
       class SafeParser

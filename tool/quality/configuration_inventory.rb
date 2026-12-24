@@ -64,6 +64,7 @@ module Ibex
         ["lib/ibex/cli/samples.rb", "add_sample_generation_options"] => "samples",
         ["lib/ibex/cli/samples.rb", "add_sample_input_options"] => "samples",
         ["lib/ibex/cli/samples.rb", "samples_option_parser"] => "samples",
+        ["lib/ibex/cli/verify.rb", "add_verify_grammar_options"] => "verify",
         ["lib/ibex/cli/verify.rb", "verify_options"] => "verify"
       }.freeze
       REVIEWED_OPTION_PARSER_PARAMETER_POSITIONS = {
@@ -87,7 +88,8 @@ module Ibex
         ["lib/ibex/cli/fuzz.rb", "add_fuzz_generation_options"] => [0],
         ["lib/ibex/cli/generation_error_messages.rb", "add_error_messages_generation_option"] => [0],
         ["lib/ibex/cli/samples.rb", "add_sample_generation_options"] => [0],
-        ["lib/ibex/cli/samples.rb", "add_sample_input_options"] => [0]
+        ["lib/ibex/cli/samples.rb", "add_sample_input_options"] => [0],
+        ["lib/ibex/cli/verify.rb", "add_verify_grammar_options"] => [0]
       }.freeze
       SURFACE_OVERRIDES = {
         "lib/ibex/cli.rb#add_information_options#--lang=LANG" => "global"

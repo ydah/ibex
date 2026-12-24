@@ -3,51 +3,90 @@
 module Ibex
   module Verify
     # Independently derives LR(1) item collections. States are derived when they are first asked for.
-    # A merged collection has one state for each kernel and joins the lookaheads of all paths to it,
-    # which gives the LALR(1) collection without the canonical states.
+    # States with the same kernel items share one core, and a state adds only the lookaheads of its kernel.
+    # A merged collection has one state for each core and joins the lookaheads of all paths to it, which
+    # gives the LALR(1) collection without the canonical states.
     class ReferenceCollection
       type item = [ Integer, Integer ]
 
-      # The items of one derived state in sorted order, and the lookahead bits of each item.
-      class State
+      type shift = [ Integer, Integer, Array[Integer] ]
+
+      # The items of states with the same kernel in sorted order. An item has the lookaheads in `generated`
+      # in every state, and those of the kernel items in the bit set `inherited`.
+      class Core
         attr_reader items: Array[item]
 
-        attr_reader lookaheads: Array[Integer]
+        attr_reader generated: Array[Integer]
 
-        # @rbs (Hash[item, Integer] items) -> void
-        def initialize: (Hash[item, Integer] items) -> void
+        attr_reader inherited: Array[Integer]
+
+        attr_reader shifts: Array[shift]
+
+        attr_reader completed: Array[Integer]
+
+        @sources: Array[Array[Integer]]
+
+        # @rbs (items: Array[item], generated: Array[Integer], inherited: Array[Integer], shifts: Array[shift],
+        #   kernel_length: Integer) -> void
+        def initialize: (items: Array[item], generated: Array[Integer], inherited: Array[Integer], shifts: Array[shift], kernel_length: Integer) -> void
+
+        # @rbs (Array[Integer] kernel) -> Array[Integer]
+        def lookaheads: (Array[Integer] kernel) -> Array[Integer]
       end
 
-      @item_count: Integer
+      # One derived state.
+      class State
+        attr_reader core: Core
 
-      @pending: Hash[Integer, bool]
+        @kernel: Array[Integer]
 
-      @transitions: Array[Hash[Integer, Integer]]
+        # @rbs (Core core, Array[Integer] kernel) -> void
+        def initialize: (Core core, Array[Integer] kernel) -> void
 
-      @states: Array[State?]
+        # @rbs () -> Array[item]
+        def items: () -> Array[item]
 
-      @kernels: Array[Hash[item, Integer]]
-
-      @indexes: Hash[untyped, Integer]
-
-      @expansions: Hash[item, [ Array[item], Integer, bool ]]
-
-      @productions: Hash[Integer, Array[IR::Production]]
-
-      @sets: Analysis::Sets
-
-      @max_items: Integer
-
-      @max_states: Integer
-
-      @merged: bool
+        # The lookahead bits of each item.
+        # @rbs () -> Array[Integer]
+        def lookaheads: () -> Array[Integer]
+      end
 
       @grammar: IR::Grammar
 
+      @merged: bool
+
+      @max_states: Integer
+
+      @max_items: Integer
+
+      @sets: Analysis::Sets
+
+      @productions: Hash[Integer, Array[IR::Production]]
+
+      @core_indexes: Hash[Array[item], Integer]
+
+      @core_kernels: Array[Array[item]]
+
+      @cores: Array[Core?]
+
+      @indexes: Array[Hash[Array[Integer]?, Integer]]
+
+      @core_ids: Array[Integer]
+
+      @kernels: Array[Array[Integer]]
+
+      @states: Array[State?]
+
+      @targets: Array[Array[Integer]]
+
+      @pending: Hash[Integer, bool]
+
+      @item_count: Integer
+
       # The first states are the entries in the order of `starts`.
       # @rbs (IR::Grammar grammar, ?starts: Array[String], ?merged: bool, ?max_states: Integer,
-      #   ?max_items: Integer) -> void
-      def initialize: (IR::Grammar grammar, ?starts: Array[String], ?merged: bool, ?max_states: Integer, ?max_items: Integer) -> void
+      #   ?max_items: Integer, ?sets: Analysis::Sets) -> void
+      def initialize: (IR::Grammar grammar, ?starts: Array[String], ?merged: bool, ?max_states: Integer, ?max_items: Integer, ?sets: Analysis::Sets) -> void
 
       # @rbs () -> Array[State]
       def states: () -> Array[State]
@@ -58,36 +97,42 @@ module Ibex
       # @rbs (Integer id) -> Hash[Integer, Integer]
       def transitions: (Integer id) -> Hash[Integer, Integer]
 
+      # @rbs (Integer id) -> Core
+      def core: (Integer id) -> Core
+
       private
 
       # @rbs (Integer id) -> State
       def derive: (Integer id) -> State
 
-      # @rbs (Hash[item, Integer] kernel) -> Integer
-      def state_id: (Hash[item, Integer] kernel) -> Integer
+      # @rbs (Integer core_id, Array[Integer] kernel) -> Integer
+      def state_id: (Integer core_id, Array[Integer] kernel) -> Integer
 
       # New lookaheads in a merged kernel make its state pending again.
-      # @rbs (Integer id, Hash[item, Integer] kernel) -> void
-      def join: (Integer id, Hash[item, Integer] kernel) -> void
+      # @rbs (Integer id, Array[Integer] kernel) -> void
+      def join: (Integer id, Array[Integer] kernel) -> void
 
-      # @rbs (Hash[item, Integer] kernel) -> Hash[item, Integer]
-      def closure: (Hash[item, Integer] kernel) -> Hash[item, Integer]
+      # @rbs (Array[item] kernel) -> Integer
+      def core_id: (Array[item] kernel) -> Integer
+
+      # @rbs (Array[item] kernel) -> Core
+      def build_core: (Array[item] kernel) -> Core
+
+      # @rbs (Hash[item, [Integer, Integer]] items) -> void
+      def close: (Hash[item, [ Integer, Integer ]] items) -> void
 
       # The items for the symbol after the dot, and FIRST and nullability of what follows that symbol.
       # @rbs (item item) -> [Array[item], Integer, bool]
       def expansion: (item item) -> [ Array[item], Integer, bool ]
 
-      # @rbs (Hash[item, Integer] items) -> Hash[Integer, Hash[item, Integer]]
-      def shifted_kernels: (Hash[item, Integer] items) -> Hash[Integer, Hash[item, Integer]]
+      # @rbs (Array[item] items) -> Array[shift]
+      def shifts: (Array[item] items) -> Array[shift]
 
       # @rbs (Integer count) -> void
       def account_items: (Integer count) -> void
 
       # @rbs (Integer limit, String unit) -> bot
       def exceeded: (Integer limit, String unit) -> bot
-
-      # @rbs (item item) -> Integer?
-      def next_symbol: (item item) -> Integer?
 
       # @rbs (Integer production_id) -> Array[Integer]
       def rhs_for: (Integer production_id) -> Array[Integer]

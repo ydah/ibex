@@ -1,0 +1,48 @@
+# Generated from lib/ibex/equiv/context_witness.rb with RBS::Inline
+
+module Ibex
+  class Equiv
+    # Turns a context in which two tables act differently into token sequences that may show the difference.
+    # The caller must run them, because conflict resolution can reject a sequence that the grammar derives.
+    class ContextWitness
+      type position = [ Integer, Integer ]
+
+      @grammar: IR::Grammar
+
+      @sides: Array[[ IR::Automaton, Machine ]]
+
+      @yields: Hash[Integer, Array[String]]
+
+      # @rbs (IR::Grammar grammar, Array[[IR::Automaton, Machine]] sides) -> void
+      def initialize: (IR::Grammar grammar, Array[[ IR::Automaton, Machine ]] sides) -> void
+
+      # @rbs (Verify::ContextComparison::Difference difference) -> Array[Array[String]]
+      def candidates: (Verify::ContextComparison::Difference difference) -> Array[Array[String]]
+
+      private
+
+      # @rbs (String name) -> Integer
+      def symbol_id: (String name) -> Integer
+
+      # @rbs (Array[String] prefix) -> Array[Array[String]]
+      def completions: (Array[String] prefix) -> Array[Array[String]]
+
+      # The fewest tokens that complete every open production.
+      # @rbs (IR::Automaton automaton, Array[Integer] stack) -> Array[String]?
+      def completion: (IR::Automaton automaton, Array[Integer] stack) -> Array[String]?
+
+      # @rbs (IR::Automaton automaton, position position) -> bool
+      def accepting?: (IR::Automaton automaton, position position) -> bool
+
+      # The positions after each open production of the top state, and the tokens that complete it.
+      # @rbs (IR::Automaton automaton, Array[Integer] stack, position position) -> Array[[position, Array[String]]]
+      def reductions: (IR::Automaton automaton, Array[Integer] stack, position position) -> Array[[ position, Array[String] ]]
+
+      # @rbs (Array[Integer] symbol_ids) -> Array[String]?
+      def tokens: (Array[Integer] symbol_ids) -> Array[String]?
+
+      # @rbs () -> Hash[Integer, Array[String]]
+      def shortest_yields: () -> Hash[Integer, Array[String]]
+    end
+  end
+end

@@ -97,7 +97,7 @@ module Ibex
         settings[:sample_count] = positive_equiv_option(value, "samples")
       end
       options.on("--seed=N", Integer, "deterministic sampling seed") { |value| settings[:seed] = value }
-      options.on("--max-tokens=N", Integer, "maximum counterexample length") do |value|
+      options.on("--max-tokens=N", Integer, "maximum length of searched token sequences") do |value|
         settings[:max_tokens] = positive_equiv_option(value, "max-tokens")
       end
       options.on("--max-configurations=N", Integer, "product-state exploration budget") do |value|

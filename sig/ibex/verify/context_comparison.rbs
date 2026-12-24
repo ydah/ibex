@@ -1,0 +1,136 @@
+# Generated from lib/ibex/verify/context_comparison.rb with RBS::Inline
+
+module Ibex
+  module Verify
+    # Compares parser actions in every context of canonical LR(1) parsing, for inputs of any length.
+    #
+    # LR(1) closure and GOTO treat each lookahead terminal independently. One terminal therefore needs only
+    # the kernel items that it can follow, not whole lookahead sets, and all canonical states are covered
+    # without enumerating them. Each automaton must have passed the default verification.
+    #
+    # Where canonical LR(1) has no action, an automaton may reduce, because no later state shifts the terminal
+    # either. In all other contexts the actions must agree.
+    class ContextComparison
+      type action = [ Symbol, Integer? ]
+
+      type context = [ Position, Integer ]
+
+      ERROR: action
+
+      # The first context found with different actions. `symbols` lead to it from the entry.
+      class Difference
+        attr_reader entry: String
+
+        attr_reader symbols: Array[String]
+
+        attr_reader terminal: String
+
+        attr_reader states: Array[Integer]
+
+        attr_reader actions: Array[ContextComparison::action]
+
+        # @rbs (entry: String, symbols: Array[String], terminal: String, states: Array[Integer],
+        #   actions: Array[ContextComparison::action]) -> void
+        def initialize: (entry: String, symbols: Array[String], terminal: String, states: Array[Integer], actions: Array[ContextComparison::action]) -> void
+      end
+
+      # The states of the automata after the same symbols, for all lookaheads.
+      class Position
+        attr_reader core: ReferenceCollection::Core
+
+        attr_reader states: Array[IR::AutomatonState]
+
+        # The kernel sources and the position after each symbol. No position means that an automaton has no target.
+        attr_accessor edges: Array[[ Integer, Array[Integer], Position? ]]?
+
+        # @rbs (ReferenceCollection::Core core, Array[IR::AutomatonState] states) -> void
+        def initialize: (ReferenceCollection::Core core, Array[IR::AutomatonState] states) -> void
+      end
+
+      @resolved: Hash[[ Integer, Array[action] ], action]
+
+      @resolver: LALR::ConflictResolver
+
+      @positions: Hash[Array[Integer], Position]
+
+      @collection: ReferenceCollection
+
+      @max_contexts: Integer
+
+      @automata: Array[IR::Automaton]
+
+      @grammar: IR::Grammar
+
+      # One automaton is compared with canonical LR(1), and several automata with each other. They must number
+      # symbols and productions as `grammar` does. `max_contexts` bounds the contexts of one terminal.
+      # @rbs (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer, ?sets: Analysis::Sets) -> void
+      def initialize: (IR::Grammar grammar, Array[IR::Automaton] automata, ?max_contexts: Integer, ?sets: Analysis::Sets) -> void
+
+      # @rbs () -> Difference?
+      def difference: () -> Difference?
+
+      # The first difference for each terminal.
+      # @rbs () -> Array[Difference]
+      def differences: () -> Array[Difference]
+
+      private
+
+      # @rbs (Integer terminal_id) -> Difference?
+      def compare: (Integer terminal_id) -> Difference?
+
+      # @rbs (context context, [context, Integer]? origin,
+      #   Hash[Position, Hash[Integer, [context, Integer]?]] origins, Array[context] queue) -> void
+      def visit: (context context, [ context, Integer ]? origin, Hash[Position, Hash[Integer, [ context, Integer ]?]] origins, Array[context] queue) -> void
+
+      # @rbs (Array[action] candidates, Array[action] actions) -> bool
+      def agree?: (Array[action] candidates, Array[action] actions) -> bool
+
+      # @rbs (Integer terminal_id) -> Array[context]
+      def entry_contexts: (Integer terminal_id) -> Array[context]
+
+      # @rbs (Integer core_id, Array[Integer] state_ids) -> Position
+      def position: (Integer core_id, Array[Integer] state_ids) -> Position
+
+      # A terminal that no automaton shifts leads to no context.
+      # @rbs (Position position) -> Array[[Integer, Array[Integer], Position?]]
+      def edges: (Position position) -> Array[[ Integer, Array[Integer], Position? ]]
+
+      # @rbs (IR::AutomatonState state, IR::Automaton? automaton, Integer symbol_id) -> Integer?
+      def target: (IR::AutomatonState state, IR::Automaton? automaton, Integer symbol_id) -> Integer?
+
+      # Whether each item of the core has the terminal as a lookahead.
+      # @rbs (ReferenceCollection::Core core, Integer mask, Integer terminal_id) -> Array[bool]
+      def present_items: (ReferenceCollection::Core core, Integer mask, Integer terminal_id) -> Array[bool]
+
+      # @rbs (Array[Integer] indexes, Array[bool] present) -> Integer
+      def kernel_mask: (Array[Integer] indexes, Array[bool] present) -> Integer
+
+      # @rbs (ReferenceCollection::Core core, Array[bool] present, Integer terminal_id) -> Array[action]
+      def candidates: (ReferenceCollection::Core core, Array[bool] present, Integer terminal_id) -> Array[action]
+
+      # The action that conflict resolution chooses in a canonical state.
+      # @rbs (Integer terminal_id, Array[action] candidates) -> action
+      def resolve: (Integer terminal_id, Array[action] candidates) -> action
+
+      # @rbs (IR::AutomatonState state, Integer terminal_id) -> action
+      def action: (IR::AutomatonState state, Integer terminal_id) -> action
+
+      # Shift targets are compared as the states of the next context.
+      # @rbs (IR::parser_action? action) -> action
+      def normalize: (IR::parser_action? action) -> action
+
+      # @rbs (Hash[Position, Hash[Integer, [context, Integer]?]] origins, context context, Integer symbol_id,
+      #   Array[action] actions) -> Difference
+      def report: (Hash[Position, Hash[Integer, [ context, Integer ]?]] origins, context context, Integer symbol_id, Array[action] actions) -> Difference
+
+      # @rbs (Position position) -> String
+      def entry_name: (Position position) -> String
+
+      # @rbs (Integer id) -> String
+      def symbol_name: (Integer id) -> String
+
+      # @rbs () -> BudgetExceeded
+      def budget_exceeded: () -> BudgetExceeded
+    end
+  end
+end

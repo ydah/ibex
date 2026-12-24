@@ -10,22 +10,28 @@ module Ibex
       #   type derived_state = [Array[ReferenceCollection::item], Array[Integer]]
 
       # @rbs @item_lookaheads: Hash[IR::AutomatonState, Hash[ReferenceCollection::item, Integer]]
+      # @rbs @item_bits: Hash[IR::AutomatonItem, [ReferenceCollection::item, Integer]]
 
       DEFAULT_CHECKS = %w[V1 V3 V4 V6 V7 V8].freeze #: Array[String]
       STRICT_CHECKS = %w[V2 V5 V9].freeze #: Array[String]
+      DEFAULT_MAX_STATES = 100_000 #: Integer
+      DEFAULT_MAX_ITEMS = 1_000_000 #: Integer
       ERROR_ACTION = { type: :error }.freeze #: IR::error_action
 
-      # @rbs (IR::Automaton automaton, ?strict: bool, ?max_states: Integer, ?max_items: Integer) -> void
-      def initialize(automaton, strict: false, max_states: 100_000, max_items: 1_000_000)
+      # A complete automaton has as many states and items as its reference, so the default limits admit those.
+      # @rbs (IR::Automaton automaton, ?strict: bool, ?max_states: Integer?, ?max_items: Integer?) -> void
+      def initialize(automaton, strict: false, max_states: nil, max_items: nil)
         @automaton = automaton
         @grammar = automaton.grammar
         @strict = strict
-        @max_states = max_states
-        @max_items = max_items
+        @max_states = max_states || [DEFAULT_MAX_STATES, automaton.states.length].max
+        @max_items = max_items || [DEFAULT_MAX_ITEMS, automaton.states.sum { |state| state.items.length }].max
         @violations = [] #: Array[Violation]
         @sets = Analysis::Sets.new(@grammar)
         item_lookaheads = {} #: Hash[IR::AutomatonState, Hash[ReferenceCollection::item, Integer]]
         @item_lookaheads = item_lookaheads.compare_by_identity
+        item_bits = {} #: Hash[IR::AutomatonItem, [ReferenceCollection::item, Integer]]
+        @item_bits = item_bits.compare_by_identity
       end
 
       # @rbs () -> Result
@@ -49,35 +55,27 @@ module Ibex
 
       private
 
-      # V9 is a bounded semantic witness for IELR only.  It deliberately does
-      # not replace V1/V2 or claim unbounded language equivalence.
+      # V9 compares the resolved actions of an IELR table with canonical LR(1) in every context.
       # @rbs () -> void
       def verify_ielr_adequacy
         return unless @automaton.algorithm == "ielr1"
 
-        witness = LanguageWitness.new(
-          @grammar, @automaton, max_tokens: 3, max_cases: 10_000,
-                                max_states: @max_states, max_items: @max_items
-        ).verify
-        if witness.truncated
-          violation(
-            "V9", "$.states",
-            "bounded canonical acceptance witness exhausted its budget " \
-            "(max_tokens=#{witness.max_tokens}, max_cases=#{witness.max_cases})"
-          )
-        end
-        witness.differences.each do |difference|
-          violation(
-            "V9", "$.states",
-            "canonical/target acceptance differs for entry #{difference.entry.inspect} " \
-            "and tokens #{difference.tokens.inspect}: " \
-            "canonical=#{difference.canonical}, target=#{difference.target}"
-          )
-        end
-      rescue BudgetExceeded
-        raise
-      rescue StandardError => e
-        violation("V9", "$.states", "bounded canonical acceptance witness failed: #{e.message}")
+        difference = ContextComparison.new(
+          @grammar, [@automaton], max_contexts: @max_states, sets: @sets
+        ).difference
+        return unless difference
+
+        state_id = difference.states.fetch(0)
+        actual, expected = difference.actions.map { |type, production| [type, production].compact.join(" ") }
+        after = [difference.entry.inspect, *difference.symbols].join(" ")
+        violation(
+          "V9", "$.states[#{state_id}]",
+          if actual
+            "#{difference.terminal} selects #{actual} after #{after}, but canonical LR(1) selects #{expected}"
+          else
+            "#{difference.terminal} has no target after #{after}, but canonical LR(1) has one"
+          end
+        )
       end
 
       # @rbs () -> void
@@ -156,10 +154,12 @@ module Ibex
       # @rbs (Array[String] starts, bool merged) -> Array[derived_state]
       def collection_states(starts, merged)
         collection = ReferenceCollection.new(
-          @grammar, starts: starts, merged: merged, max_states: @max_states, max_items: @max_items
+          @grammar, starts: starts, merged: merged, max_states: @max_states, max_items: @max_items, sets: @sets
         )
+        cores = {} #: Hash[ReferenceCollection::Core, Array[ReferenceCollection::item]]
+        cores.compare_by_identity
         collection.states.map do |state|
-          core = state.items.map do |production, dot|
+          core = cores[state.core] ||= state.items.map do |production, dot|
             [[production, -1].max, dot] #: ReferenceCollection::item
           end
           [core, state.lookaheads] #: derived_state
@@ -168,10 +168,12 @@ module Ibex
 
       # @rbs (Array[derived_state] expected_states) -> void
       def compare_expected_states(expected_states)
-        expected_by_core = expected_states.group_by(&:first)
+        expected_by_core = expected_states.group_by(&:first).transform_values do |states|
+          states.to_h { |state| [state.last, state] }
+        end
         matched = @automaton.states.filter_map do |state|
           actual = derived_state(state)
-          expected = matching_state(actual, expected_by_core.fetch(actual.first, []))
+          expected = matching_state(actual, expected_by_core[actual.first])
           unless expected
             violation("V1", state_path(state), "item set is not a subset of an independently derived state")
             next
@@ -188,10 +190,11 @@ module Ibex
       end
 
       # A canonical state can be a subset of another with the same core, so an exact match comes first.
-      # @rbs (derived_state actual, Array[derived_state] candidates) -> derived_state?
+      # @rbs (derived_state actual, Hash[Array[Integer], derived_state]? candidates) -> derived_state?
       def matching_state(actual, candidates)
-        candidates.find { |candidate| actual.last == candidate.last } ||
-          candidates.find { |candidate| subset?(actual, candidate) }
+        return unless candidates
+
+        candidates[actual.last] || candidates.each_value.find { |candidate| subset?(actual, candidate) }
       end
 
       # @rbs (Array[Integer] expected, Array[Integer] actual) -> Integer
@@ -257,6 +260,7 @@ module Ibex
             next
           end
 
+          violation("V1", state_path(state), "no item shifts #{symbol.name}") unless shifted.key?(symbol_id)
           actual = item_lookaheads(target)
           missing = shifted.fetch(symbol_id, []).sum { |item, bits| count_bits(bits & ~actual.fetch(item, 0)) }
           if missing.positive?
@@ -579,10 +583,16 @@ module Ibex
         state.items.each do |item|
           next if item.lookaheads.empty?
 
-          core = [item.production, item.dot] #: ReferenceCollection::item
-          result[core] = item.lookaheads.reduce(result.fetch(core, 0)) { |bits, id| bits | (1 << id) }
+          core, bits = (@item_bits[item] ||= item_bits(item))
+          result[core] = result.fetch(core, 0) | bits
         end
         @item_lookaheads[state] = result
+      end
+
+      # @rbs (IR::AutomatonItem item) -> [ReferenceCollection::item, Integer]
+      def item_bits(item)
+        core = [item.production, item.dot] #: ReferenceCollection::item
+        [core, item.lookaheads.reduce(0) { |bits, id| bits | (1 << id) }]
       end
 
       # @rbs (IR::AutomatonState state) -> derived_state

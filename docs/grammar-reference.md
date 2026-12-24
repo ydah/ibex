@@ -647,8 +647,11 @@ checks cover soundness, lookaheads, default reductions and explicit error
 masks, reachability/productivity, epsilon termination, and conflict
 resolution consistency. Both modes rebuild and compare plain/compact rows;
 `--strict` adds complete collection checks and reports row mismatches under
-the strict V5 identifier. `--max-states` and `--max-items` bound only the
-reference derivation. JSON is the default report format; exit 0 means valid, 1
+the strict V5 identifier. For IELR, `--strict` also compares the actions with canonical
+LR(1) in every context. `--max-states` and `--max-items` bound only the
+reference work; their defaults admit any complete table. `ibex verify
+--algorithm=lr1 grammar.y` builds the table in memory, which avoids the very
+large Automaton IR of canonical LR(1). JSON is the default report format; exit 0 means valid, 1
 means a concrete violation, and 2 means the reference budget was exhausted.
 Opaque semantic actions are never executed. See the
 [verifier trust boundary](policy/verifier-trust-boundary.md) for the exact TCB,
@@ -656,10 +659,13 @@ algorithm-specific strength, resource non-goals, and generated-artifact
 boundary.
 
 `ibex equiv LEFT RIGHT` accepts grammar source, Grammar IR, or Automaton IR.
-It combines normalized structural comparison, deterministic samples generated
-in both directions, and a breadth-first product search over the two LR state
-stacks. A difference returns 1 with a shortest token witness found within
-`--max-tokens` and `--max-configurations`; an incomplete search returns 2.
+It first compares normalized structure. Two tables for one grammar, such as
+LALR and IELR, are compared in every LR(1) context, which decides whether all
+actions agree for inputs of any length. Otherwise it uses deterministic samples
+generated in both directions and a breadth-first product search over the two LR
+state stacks. A difference returns 1 with a token witness; an incomplete search
+returns 2. `--max-tokens` and `--max-configurations` bound the samples and the
+product search, and a witness from the context comparison can be longer.
 `--samples`, `--seed`, `--max-actions`, and `--max-stack` expose the remaining
 bounds. `--map=old_rule=new_rule` requests reduction-tree comparison for a
 declared one-to-one rule correspondence. Without a map, only language
