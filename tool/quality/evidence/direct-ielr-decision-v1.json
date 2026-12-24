@@ -8,7 +8,7 @@
     "basis": "repository_evidence",
     "review_state": "validated",
     "date": "2026-12-24",
-    "revision": "4a8d2159c4c54950c946403246d8a6c7e393bc4c",
+    "revision": "49b01c78bbfcf0aaa80852ac468ddaca4d89350f",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -136,9 +136,9 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "da585810894b5c41236d6255b1178d107e5ccb24",
-    "profile_bound_paths_sha256": "38119d0155818acbda146998841877f37c373c88e8033be3e13ed9c95d3ff10f",
-    "profile_implementation_sha256": "92ee020df6c196589b13d44d363f6b96bf24bdec01d905a6a70c23fe2ce0fdc6",
+    "profile_capture_base_revision": "faf80ee1511efb2e5c5b9e11708ee7a2834be40b",
+    "profile_bound_paths_sha256": "7c20b370a9c0fd29b1081d3ab92587d790e2ca9d8fa80745a0ec64f363621a33",
+    "profile_implementation_sha256": "922adbfdbd370dfbedfb186f1de4dce6400a58190d1efd9200655c098be10f14",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
       {
@@ -150,7 +150,7 @@
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "97e16fd9631026e1b9fd4215030d07a5abf95a7036c91a77fb5e0106363c125e",
+        "sha256": "52c9fff1e7d67b3f2d6f5afd5158e4873d501626e6bd6282e8887396d3a8549f",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -162,22 +162,22 @@
       {
         "id": "v001-trust-boundary",
         "path": "docs/policy/verifier-trust-boundary.md",
-        "sha256": "d9cc404c05742d774f5fbdb44ba46ee7e83d88605566e0bd96f0da1bf18a1769",
+        "sha256": "df2ecbb341fd2ac2d3f1ccc7837a00d5c14f40bd57d06c3307f40f16cbc8111d",
         "role": "verifier reference cost, assurance boundary, and explicit IELR non-goals"
       },
       {
         "id": "v001-reference-collection",
         "path": "lib/ibex/verify/reference_collection.rb",
-        "sha256": "d07e900652c61ddd942380d49edce0a3c811605cd82490c1e0e6db54010746fb",
+        "sha256": "624b0e7965af035fb56e12610ba8565dc952de967cc3417fa56fa0d7424dc4cf",
         "role": "independent reference collection implementation reviewed by V001"
       },
       {
         "id": "v001-verifier",
         "path": "lib/ibex/verify/verifier.rb",
-        "sha256": "e96478bf47cbe0917ce7af5ce599854a513a731c804bca8c9f6d51729ccf9a25",
+        "sha256": "7121939d28ba22b23324c4f4201cf936d5482e8bb083363c64f21ef3b1e2a35e",
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "a2e60c8cf29e368252feef84c1360336c658ad5c7ab224033685c8c34431738e"
+    "sources_sha256": "671acb2721f38d88cc4fdc9c017f870e59769c24f3a63ceac8a130232a05e554"
   }
 }
