@@ -24,6 +24,7 @@ module Ibex
 
       # @rbs!
       #   type step = [IR::GrammarSymbol, Symbol, Array[Integer] | Integer | nil]
+      #   type action_groups = Array[[IR::parser_action?, Array[Integer]]]
 
       # @rbs @automaton: IR::Automaton
       # @rbs @grammar: IR::Grammar
@@ -33,6 +34,8 @@ module Ibex
       # @rbs @explored: Integer
       # @rbs @targets: Array[Integer]?
       # @rbs @eager_reductions: Hash[Integer, IR::reduce_action]
+      # @rbs @candidate_indices: Array[Integer]
+      # @rbs @action_groups: Hash[Integer, Hash[Array[Integer], action_groups]]
 
       # @rbs (IR::Automaton automaton, ?max_tokens: Integer, ?max_configurations: Integer) -> void
       def initialize(automaton, max_tokens: DEFAULT_MAX_TOKENS,
@@ -47,6 +50,8 @@ module Ibex
         @candidates = grammar_terminals
         @explored = 0
         @eager_reductions = LALR::EagerReductions.select(automaton)
+        @candidate_indices = @candidates.each_index.to_a
+        @action_groups = {}
       end
 
       # Search every stack first, which gives shortest sentences. If that spends the budget, search again while treating
@@ -132,10 +137,7 @@ module Ibex
         until queue.empty? || witnesses.length == targets.length || @explored >= @max_configurations
           states, prefix = queue.shift
           @explored += 1
-          steps = @candidates.map do |symbol|
-            status, value = advance(states, symbol.id)
-            [symbol, status, value] #: step
-          end
+          steps = candidate_steps(states)
           collect_errors(entry, steps, prefix, witnesses)
           enqueue_shifts(queue, visited, steps, prefix, depth) if prefix.length < @max_tokens - 1
         end
@@ -162,6 +164,37 @@ module Ibex
           visited[key] = true
           queue << [shifted, [*prefix, symbol.name]]
         end
+      end
+
+      # Advance every candidate at once. Candidates that take the same reductions share the work.
+      # @rbs (Array[Integer] initial) -> Array[step]
+      def candidate_steps(initial)
+        steps = [] #: Array[step]
+        work = [[initial, @candidate_indices, 0]] #: Array[[Array[Integer], Array[Integer], Integer]]
+        while (entry = work.pop)
+          states, indices, reductions = entry
+          action_groups(states.last, indices).each do |action, group|
+            if action && action[:type] == :reduce && reductions < CYCLE_CHECK_REDUCTIONS
+              reduce = action #: IR::reduce_action
+              reduced = reduce_stack(states, reduce[:production])
+              next work << [reduced, group, reductions + 1] if reduced
+            end
+
+            status, value = advance(states, @candidates.fetch(group.first).id)
+            group.each { |index| steps[index] = [@candidates.fetch(index), status, value] }
+          end
+        end
+        steps
+      end
+
+      # @rbs (Integer state_id, Array[Integer] indices) -> action_groups
+      def action_groups(state_id, indices)
+        by_indices = {} #: Hash[Array[Integer], action_groups]
+        groups = (@action_groups[state_id] ||= by_indices.compare_by_identity)
+        groups[indices] ||= indices.group_by do |index|
+          state = @automaton.states.fetch(state_id)
+          @eager_reductions[state_id] || state.actions[@candidates.fetch(index).id] || state.default_action
+        end.to_a
       end
 
       # @rbs (Array[Integer] initial, Integer token_id) -> [Symbol, Array[Integer] | Integer | nil]

@@ -24,6 +24,12 @@ module Ibex
 
       type step = [ IR::GrammarSymbol, Symbol, Array[Integer] | Integer | nil ]
 
+      type action_groups = Array[[ IR::parser_action?, Array[Integer] ]]
+
+      @action_groups: Hash[Integer, Hash[Array[Integer], action_groups]]
+
+      @candidate_indices: Array[Integer]
+
       @eager_reductions: Hash[Integer, IR::reduce_action]
 
       @targets: Array[Integer]?
@@ -79,6 +85,13 @@ module Ibex
       # @rbs (Array[[Array[Integer], Array[String]]] queue, Hash[Array[Integer], bool] visited,
       #   Array[step] steps, Array[String] prefix, Integer? depth) -> void
       def enqueue_shifts: (Array[[ Array[Integer], Array[String] ]] queue, Hash[Array[Integer], bool] visited, Array[step] steps, Array[String] prefix, Integer? depth) -> void
+
+      # Advance every candidate at once. Candidates that take the same reductions share the work.
+      # @rbs (Array[Integer] initial) -> Array[step]
+      def candidate_steps: (Array[Integer] initial) -> Array[step]
+
+      # @rbs (Integer state_id, Array[Integer] indices) -> action_groups
+      def action_groups: (Integer state_id, Array[Integer] indices) -> action_groups
 
       # @rbs (Array[Integer] initial, Integer token_id) -> [Symbol, Array[Integer] | Integer | nil]
       def advance: (Array[Integer] initial, Integer token_id) -> [ Symbol, Array[Integer] | Integer | nil ]
