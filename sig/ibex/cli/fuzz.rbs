@@ -31,6 +31,9 @@ module Ibex
     # @rbs (OptionParser options) -> void
     def add_fuzz_execution_options: (OptionParser options) -> void
 
+    # @rbs (String value) -> Array[Symbol]
+    def fuzz_algorithms: (String value) -> Array[Symbol]
+
     # @rbs (OptionParser options) -> void
     def add_fuzz_external_options: (OptionParser options) -> void
 

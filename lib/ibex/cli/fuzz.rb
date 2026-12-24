@@ -9,7 +9,7 @@ require_relative "fuzz_regressions"
 
 module Ibex
   # CLI entry point for bounded grammar-derived differential fuzzing.
-  module CLIFuzz
+  module CLIFuzz # rubocop:disable Metrics/ModuleLength -- option registration stays with its command.
     include CLIFuzzRegressions
 
     # @rbs!
@@ -41,6 +41,7 @@ module Ibex
         max_stack: @options.fetch(:fuzz_max_stack, Fuzz::DEFAULT_MAX_STACK),
         coverage_guided: @options.fetch(:fuzz_coverage_guided, false),
         path_length: @options.fetch(:fuzz_path_length, 2),
+        algorithms: @options.fetch(:fuzz_algorithms, Fuzz::ALGORITHMS),
         against: external&.[](0), against_description: external&.[](1)
       )
       write_fuzz_report(fuzzer.run)
@@ -104,7 +105,19 @@ module Ibex
 
         @options[:fuzz_path_length] = value
       end
+      options.on("--algorithms=NAMES", "comma-separated algorithms to compare (default: all)") do |value|
+        @options[:fuzz_algorithms] = fuzz_algorithms(value)
+      end
       add_fuzz_external_options(options)
+    end
+
+    # @rbs (String value) -> Array[Symbol]
+    def fuzz_algorithms(value)
+      names = value.split(",", -1).uniq
+      known = Configuration::Registry::CLI_ALGORITHM_VALUES
+      return names.map(&:to_sym) if names.any? && (names - known).empty?
+
+      raise Ibex::Error, "(cli):1:1: --algorithms must list one or more of #{known.join(', ')}"
     end
 
     # @rbs (OptionParser options) -> void
