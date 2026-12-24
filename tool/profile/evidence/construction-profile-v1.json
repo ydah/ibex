@@ -20,7 +20,7 @@
     "logical_processors": 12
   },
   "provenance": {
-    "base_revision": "7c1bcb55d28b132da2b978df3cafe8394bb6304c",
+    "base_revision": "da585810894b5c41236d6255b1178d107e5ccb24",
     "base_revision_role": "Git base only; modified and untracked bound paths are identified separately",
     "capture_worktree_clean": true,
     "capture_worktree_status": [],
@@ -46,21 +46,21 @@
       },
       {
         "path": "docs/policy/workloads.md",
-        "sha256": "92d257eaecfef039137b39ed05a9c75f2e9ecd800a0de9a1a957b1c958ed0c3b",
+        "sha256": "9339d1175719687b08d29f331d022c8723c37f4d5273d2c4740d0ee3fb5864bf",
         "git_state": "base",
-        "base_sha256": "92d257eaecfef039137b39ed05a9c75f2e9ecd800a0de9a1a957b1c958ed0c3b"
+        "base_sha256": "9339d1175719687b08d29f331d022c8723c37f4d5273d2c4740d0ee3fb5864bf"
       },
       {
         "path": "docs/records/profiles/construction-profiling.md",
-        "sha256": "8d51feac02e75fb5972593fba1b74c95fc0c70d7e8a799765e89797c2284b629",
+        "sha256": "ca0bea0da194db0617e6dd4647828a5ced60020f89742f0284ca04479a7ad3b4",
         "git_state": "base",
-        "base_sha256": "8d51feac02e75fb5972593fba1b74c95fc0c70d7e8a799765e89797c2284b629"
+        "base_sha256": "ca0bea0da194db0617e6dd4647828a5ced60020f89742f0284ca04479a7ad3b4"
       },
       {
         "path": "docs/registry/maturity.yml",
-        "sha256": "58997fdea5a7c87180d5d5692e6363387f22bfb5becbab6f59d60219e27b9f95",
+        "sha256": "93ded0da1560ada33e789364a2b0b1e9bba10e7d2c5b0aebadb28d7dd73698fd",
         "git_state": "base",
-        "base_sha256": "58997fdea5a7c87180d5d5692e6363387f22bfb5becbab6f59d60219e27b9f95"
+        "base_sha256": "93ded0da1560ada33e789364a2b0b1e9bba10e7d2c5b0aebadb28d7dd73698fd"
       },
       {
         "path": "lib/ibex/analysis/digraph.rb",
@@ -267,7 +267,7 @@
         "base_sha256": "e1a1a025bb1e032ee934ef68e27fa1cecc67612892c0077e8f8ba66694f641f5"
       }
     ],
-    "bound_paths_sha256": "ad54c2134129acd7a41e8e2958ab035369f63470ce8145abfed6a2ea2e03fae1",
+    "bound_paths_sha256": "38119d0155818acbda146998841877f37c373c88e8033be3e13ed9c95d3ff10f",
     "implementation_sha256": "92ee020df6c196589b13d44d363f6b96bf24bdec01d905a6a70c23fe2ce0fdc6",
     "environment_observation_sha256": "3ced37961cad0c14f1057f26907ddebe738d5d70c3de0e8f9f5843ecfcfa4460",
     "measurement_policy_sha256": "b0de1ed81a9cb3f357206dea3bf8f16f457405c5b5d51a3c114cd6165a658006",
@@ -411,7 +411,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.00078,
+                  "value": 0.00079,
                   "release_gate": false
                 }
               },
@@ -512,7 +512,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001836,
+                  "value": 0.003143,
                   "release_gate": false
                 }
               },
@@ -636,7 +636,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001385,
+                  "value": 0.001576,
                   "release_gate": false
                 }
               },
@@ -737,7 +737,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001449,
+                  "value": 0.001479,
                   "release_gate": false
                 }
               },
@@ -861,7 +861,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000766,
+                  "value": 0.0007,
                   "release_gate": false
                 }
               },
@@ -962,7 +962,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000747,
+                  "value": 0.001164,
                   "release_gate": false
                 }
               },
@@ -1088,7 +1088,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001316,
+                  "value": 0.002073,
                   "release_gate": false
                 }
               },
@@ -1190,7 +1190,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000673,
+                  "value": 0.001567,
                   "release_gate": false
                 }
               },
@@ -1292,7 +1292,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000444,
+                  "value": 0.00062,
                   "release_gate": false
                 }
               },
@@ -1394,7 +1394,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.00046,
+                  "value": 0.000808,
                   "release_gate": false
                 }
               },
@@ -1435,8 +1435,8 @@
           "grammar": {
             "identity": "Ibex production self-hosted grammar frontend",
             "path": "lib/ibex/frontend/grammar.y",
-            "revision": "d4d2e2bd18f18d0f319c4549a15de7eef86610ce",
-            "sha256": "3e90409561a3ff5bcd04abbfdee87590a9f0878bc1b9ed51e1fe256eb293e0fe"
+            "revision": "7ccb23fbc46c4f69dc1feb3067f8ca83e565305b",
+            "sha256": "f12bd4710b1a02b8f31f277730ae0565dd9e2f226d982b32ca4b78c7d36521b8"
           },
           "registry_status": "registered",
           "availability": {
@@ -1462,11 +1462,11 @@
               "structural": {
                 "lr0_states": {
                   "status": "measured",
-                  "value": 229
+                  "value": 233
                 },
                 "lr0_items": {
                   "status": "measured",
-                  "value": 656
+                  "value": 668
                 },
                 "canonical_states": {
                   "status": "not_applicable",
@@ -1478,19 +1478,19 @@
                 },
                 "final_states": {
                   "status": "measured",
-                  "value": 229
+                  "value": 233
                 },
                 "final_items": {
                   "status": "measured",
-                  "value": 656
+                  "value": 668
                 },
                 "final_lookahead_items": {
                   "status": "measured",
-                  "value": 7666
+                  "value": 7885
                 },
                 "propagation_edges": {
                   "status": "measured",
-                  "value": 789
+                  "value": 808
                 },
                 "ielr_initial_partitions": {
                   "status": "not_applicable",
@@ -1540,7 +1540,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.008262,
+                  "value": 0.008782,
                   "release_gate": false
                 }
               },
@@ -1563,31 +1563,31 @@
               "structural": {
                 "lr0_states": {
                   "status": "measured",
-                  "value": 229
+                  "value": 233
                 },
                 "lr0_items": {
                   "status": "measured",
-                  "value": 656
+                  "value": 668
                 },
                 "canonical_states": {
                   "status": "measured",
-                  "value": 537
+                  "value": 593
                 },
                 "canonical_items": {
                   "status": "measured",
-                  "value": 13674
+                  "value": 14850
                 },
                 "final_states": {
                   "status": "measured",
-                  "value": 229
+                  "value": 233
                 },
                 "final_items": {
                   "status": "measured",
-                  "value": 656
+                  "value": 668
                 },
                 "final_lookahead_items": {
                   "status": "measured",
-                  "value": 7666
+                  "value": 7885
                 },
                 "propagation_edges": {
                   "status": "not_applicable",
@@ -1595,11 +1595,11 @@
                 },
                 "ielr_initial_partitions": {
                   "status": "measured",
-                  "value": 229
+                  "value": 233
                 },
                 "ielr_final_partitions": {
                   "status": "measured",
-                  "value": 229
+                  "value": 233
                 },
                 "ielr_annotations": {
                   "status": "not_applicable",
@@ -1641,7 +1641,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.060031,
+                  "value": 0.069741,
                   "release_gate": false
                 }
               },
