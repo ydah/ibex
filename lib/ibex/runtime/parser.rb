@@ -1711,13 +1711,14 @@ module Ibex
       # @rbs () -> runtime_value
       def action_for_current_state
         tables = parser_tables
+        eager = tables.fetch(:eager_reductions, EMPTY_ROW)[@state_stack.last]
         while @lookahead.equal?(NO_LOOKAHEAD)
-          eager = tables.fetch(:eager_reductions, EMPTY_ROW)[@state_stack.last]
           return eager if eager
 
           read_lookahead
         end
         return SYNC_RECOVER_ACTION if sync_recovery_active?
+        return eager if eager
         return ERROR_ACTION unless tables.fetch(:token_names).key?(@lookahead)
 
         state = @state_stack.last

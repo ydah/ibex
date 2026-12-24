@@ -115,7 +115,7 @@ module Ibex
 
         production.rhs.reverse_each do |symbol_id|
           grammar_symbol = required_symbol_by_id(symbol_id)
-          return grammar_symbol.precedence if grammar_symbol.terminal? && grammar_symbol.precedence
+          return grammar_symbol.precedence if grammar_symbol.terminal?
         end
         nil
       end

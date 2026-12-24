@@ -441,7 +441,7 @@ A conflict is a state in which the parser has two possible actions for the same 
 
 ### When precedence resolves a conflict
 
-For a shift/reduce conflict, Ibex compares the priority of the token with the priority of the rule. A rule has the priority of its last terminal that has one, unless `= TERMINAL` names another.
+For a shift/reduce conflict, Ibex compares the priority of the token with the priority of the rule. A rule has the priority of its last terminal, unless `= TERMINAL` names another. If the last terminal has no priority, neither has the rule.
 
 1. If the rule has the higher priority, the parser reduces.
 2. If the token has the higher priority, the parser shifts.

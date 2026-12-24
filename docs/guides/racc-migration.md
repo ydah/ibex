@@ -96,7 +96,8 @@ keep their existing explicit rejection path. Structured failures remain availabl
 - In compatible mode, `name:value` with no surrounding spaces is reported as an extended-mode named reference. Put a space
   after the colon when `name` starts a rule on the same line as the previous one.
 - When a state has several actions, Ibex reports a syntax error before running a default reduction, so `on_error` can see an
-  earlier value stack than under racc. Reductions that need no lookahead run first in both.
+  earlier value stack than under racc. Recovery then starts from that stack, so its result can differ too. Reductions that
+  need no lookahead run first in both.
 - The end-of-input token is displayed as `$eof`; racc displays `$end`.
 - After `yyerror` in an action, racc was observed to discard one more stack entry than Ibex before it looks for an `error`
   production.
