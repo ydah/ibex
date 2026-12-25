@@ -16,6 +16,7 @@ module Ibex
       unreachable_nonterminal: "warning.unreachable_nonterminal",
       duplicate_production: "warning.duplicate_production",
       implicit_empty: "warning.implicit_empty",
+      invalid_action: "warning.invalid_action",
       missing_value: "warning.missing_value",
       empty_language: "warning.empty_language",
       lexer_redos: "warning.lexer_redos"
@@ -38,16 +39,20 @@ module Ibex
     # @rbs (IR::Grammar grammar, String input_path) -> void
     def handle_grammar_warnings(grammar, input_path)
       categories = @options[:warnings]
-      return if categories.nil? || categories.include?(:none) || grammar.warnings.empty?
+      return if categories.nil? || categories.include?(:none)
+
+      require_relative "../codegen/action_syntax"
+      warnings = grammar.warnings + Codegen::ActionSyntax.warnings(grammar)
+      return if warnings.empty?
 
       if categories.include?(:error)
-        promoted = grammar.warnings.map do |warning|
+        promoted = warnings.map do |warning|
           format_grammar_warning(warning, input_path, promoted: true)
         end
         raise Ibex::Error, promoted.join("\n")
       end
 
-      grammar.warnings.each { |warning| @stderr.puts(format_grammar_warning(warning, input_path)) }
+      warnings.each { |warning| @stderr.puts(format_grammar_warning(warning, input_path)) }
     end
 
     # @rbs (IR::grammar_warning warning, String input_path, ?promoted: bool) -> String

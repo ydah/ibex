@@ -1,0 +1,22 @@
+# Generated from lib/ibex/codegen/action_syntax.rb with RBS::Inline
+
+module Ibex
+  module Codegen
+    # Finds semantic actions that Ruby cannot parse, before the generated file is loaded.
+    module ActionSyntax
+      # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
+      def self.warnings: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # An action that inlining composed keeps the code of each original action.
+      # @rbs (IR::Action action) -> Array[[String, IR::location, Array[String]]]
+      def self.action_sources: (IR::Action action) -> Array[[ String, IR::location, Array[String] ]]
+
+      # @rbs (Array[IR::named_ref] references) -> Array[String]
+      def self.reference_names: (Array[IR::named_ref] references) -> Array[String]
+
+      # Ruby reads `name /2` as a division only if `name` is a local variable.
+      # @rbs (String code, Array[String] names) -> bool
+      def self.valid?: (String code, Array[String] names) -> bool
+    end
+  end
+end
