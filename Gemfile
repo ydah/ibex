@@ -19,11 +19,11 @@ end
 
 group :docs do
   gem "rdoc", "8.0.0", require: false
-  gem "yard", "0.9.45", require: false
+  gem "yard", "0.9.47", require: false
 end
 
 group :mutation do
-  gem "mutant-minitest", "0.17.0", require: false
+  gem "mutant-minitest", "0.17.1", require: false
 end
 
 group :profile do
