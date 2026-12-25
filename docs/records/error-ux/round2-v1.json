@@ -203,7 +203,7 @@
       },
       {
         "path": "lib/ibex/frontend/generated_parser_base.rb",
-        "sha256": "52cc85d67905ae5bb831082698537a519e58036cbe290fed45ae62b5c9229b93"
+        "sha256": "db051e4adf1e3b59d326d110f92ecc9e12eb0b88cf153b9369ae2c0e42e45efa"
       },
       {
         "path": "lib/ibex/frontend/generated_parser_includes.rb",
@@ -267,7 +267,7 @@
       },
       {
         "path": "lib/ibex/frontend/syntax_hints.rb",
-        "sha256": "b5e263851e4e865873384ae2893e36eff492cae1a917b75883db6254b04a6e22"
+        "sha256": "25e8124217ab6f2bb809ca6847379662c962e5e27db11902a5d6345f8475bbe1"
       },
       {
         "path": "lib/ibex/frontend/token_adapter.rb",
@@ -283,7 +283,7 @@
       },
       {
         "path": "lib/ibex/frontend/token_adapter/declaration_state.rb",
-        "sha256": "5ea321eb17e5420ebd23276b323bc6740e04f440c2e68d576733b1f587eb3038"
+        "sha256": "0e4f26efb624981b80c349fe6bbaf4cb21e40a578cfea91230a9a5028a60d2fe"
       },
       {
         "path": "lib/ibex/frontend/token_adapter/delimiter_tracker.rb",
@@ -291,7 +291,7 @@
       },
       {
         "path": "lib/ibex/frontend/token_adapter/rule_state.rb",
-        "sha256": "a26ef5d5b875203de23deca87e81c8146f13977f1db18e5861db9a25d1291a2f"
+        "sha256": "1e4827fcc37c738fc4fbf8520266f5c2cd1832b7945e99025c2aa95d422987ec"
       },
       {
         "path": "lib/ibex/generation_input.rb",
