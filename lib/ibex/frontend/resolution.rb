@@ -34,6 +34,18 @@ module Ibex
         @include_chains.fetch(rule, EMPTY_CHAIN)
       end
 
+      # The same resolution for a rewritten root whose rules keep their order.
+      # @rbs (AST::Root root) -> Resolution
+      def with_root(root)
+        return self if root.equal?(@root)
+
+        chains = {} #: Hash[AST::Rule, Array[IR::source_provenance]]
+        chains.compare_by_identity
+        @root.rules.zip(root.rules) { |before, after| chains[after] = include_chain_for(before) if after }
+        Resolution.new(root: root, root_path: @root_path, root_directory: @root_directory, files: @files,
+                       include_chains: chains)
+      end
+
       private
 
       # AST payloads are recursively heterogeneous and are only traversed to freeze them.

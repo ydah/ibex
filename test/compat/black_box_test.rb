@@ -189,6 +189,30 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
     end
   end
 
+  def test_spellings_of_one_quoted_token_match
+    tokens = [[:NUM, 1], ["+", "+"], [:NUM, 2], [:star, "*"], [:NUM, 3], ["\n", "end"]]
+    compare_result(<<~'GRAMMAR', "CompatQuotes", tokens)
+      class CompatQuotes
+      token "+" '*' "\n" NUM
+      prechigh
+        left "*"
+        left '+'
+      preclow
+      convert
+        "*" ':star'
+      end
+      rule
+      line: sum "\x0a" { result = val }
+      sum: sum '+' sum { result = val }
+         | sum '*' sum { result = val }
+         | NUM
+      end
+      ---- inner
+      def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+      def next_token = @tokens.shift
+    GRAMMAR
+  end
+
   def test_legacy_and_decorated_user_code_markers_match
     compare_result(<<~GRAMMAR, "CompatMarkers", [])
       class CompatMarkers

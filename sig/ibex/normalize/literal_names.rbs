@@ -1,0 +1,21 @@
+# Generated from lib/ibex/normalize/literal_names.rb with RBS::Inline
+
+module Ibex
+  # Gives every spelling of one quoted token, such as `'+'` and `"+"`, the name that the grammar uses first.
+  module NormalizeLiteralNames
+    NAME_MEMBERS: Array[Symbol]
+
+    # @rbs (Frontend::AST::Root ast) -> Frontend::AST::Root
+    def self.unify: (Frontend::AST::Root ast) -> Frontend::AST::Root
+
+    # @rbs (untyped node, Hash[String, Array[String]] spellings, bool named) -> untyped
+    def self.rewrite: (untyped node, Hash[String, Array[String]] spellings, bool named) -> untyped
+
+    # @rbs (String name, Hash[String, Array[String]] spellings) -> String
+    def self.first_spelling: (String name, Hash[String, Array[String]] spellings) -> String
+
+    # The string that Ruby reads, or the spelling itself if it needs evaluation.
+    # @rbs (String name) -> String
+    def self.value: (String name) -> String
+  end
+end

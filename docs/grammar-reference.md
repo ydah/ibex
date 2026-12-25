@@ -152,7 +152,8 @@ no user-code sections; the current generated parser API is not that profile.
   its documentation as described above.
 - `token NAME ...` declares terminals for typo diagnostics. It is optional. Uppercase names and quoted strings are terminals;
   lowercase names are nonterminals unless they are `error`. In extended mode, `token PLUS "+"` declares `PLUS` and assigns
-  `"+"` as its display name; the dedicated `display` declaration remains available.
+  `"+"` as its display name; the dedicated `display` declaration remains available. Quoted strings with the same value, such as
+  `'+'` and `"+"`, are one terminal, as in racc. Its name is the spelling that the grammar uses first.
 - A `prechigh ... preclow` block lists precedence from high to low; `preclow ... prechigh` lists it from low to high. Each level
   begins with `left`, `right`, or `nonassoc` followed by one or more terminals. Extended `%precedence` assigns a level without
   associativity; an equal-level shift/reduce choice therefore remains an unresolved, counted default shift. If a block lists a

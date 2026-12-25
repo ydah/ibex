@@ -18,6 +18,7 @@ require_relative "normalize/nodes"
 require_relative "normalize/expander"
 require_relative "normalize/inline_expansion"
 require_relative "normalize/diagnostics"
+require_relative "normalize/literal_names"
 require_relative "frontend/resolution"
 
 module Ibex
@@ -106,14 +107,14 @@ module Ibex
       normalized_mode = mode.to_sym
       raise ArgumentError, "mode must be :default or :extended" unless %i[default extended].include?(normalized_mode)
 
-      @resolution = input if input.is_a?(Frontend::Resolution)
       ast = input.is_a?(Frontend::Resolution) ? input.root : input
       normalized_mode = :extended if ast.is_a?(Frontend::AST::Root) && ast.extended
       fail_at(ast.loc, "fragments must be resolved before normalization") if ast.is_a?(Frontend::AST::Fragment)
       unresolved = ast.declarations.find { |declaration| declaration.is_a?(Frontend::AST::Include) }
       fail_at(unresolved.loc, "includes must be resolved before normalization") if unresolved
 
-      @ast = ast
+      @ast = NormalizeLiteralNames.unify(ast)
+      @resolution = input.with_root(@ast) if input.is_a?(Frontend::Resolution)
       @mode = normalized_mode #: IR::grammar_mode
       @phase_guard = Normalize::PhaseGuard.new
       @symbols = [] #: Array[IR::GrammarSymbol]

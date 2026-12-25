@@ -21,6 +21,10 @@ module Ibex
       # @rbs (AST::Rule rule) -> Array[IR::source_provenance]
       def include_chain_for: (AST::Rule rule) -> Array[IR::source_provenance]
 
+      # The same resolution for a rewritten root whose rules keep their order.
+      # @rbs (AST::Root root) -> Resolution
+      def with_root: (AST::Root root) -> Resolution
+
       private
 
       # AST payloads are recursively heterogeneous and are only traversed to freeze them.
