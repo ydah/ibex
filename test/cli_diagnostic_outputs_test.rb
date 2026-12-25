@@ -3,6 +3,7 @@
 require_relative "test_helper"
 require "stringio"
 require "tempfile"
+require "tmpdir"
 
 class CLIDiagnosticOutputsTest < Minitest::Test
   def test_emits_deterministic_nullable_first_and_follow_sets
@@ -29,6 +30,25 @@ class CLIDiagnosticOutputsTest < Minitest::Test
         },
         JSON.parse(first)
       )
+    end
+  end
+
+  def test_output_file_receives_the_intermediate_form
+    Dir.mktmpdir("ibex-emit") do |directory|
+      grammar = File.join(directory, "grammar.y")
+      File.write(grammar, "class P\nrule\nstart: 'a'\nend\n")
+      %w[ast sets grammar-ir automaton-ir].each do |format|
+        output = File.join(directory, "#{format}.json")
+
+        assert_empty capture_cli(["--emit=#{format}", "-o", output, grammar])
+        assert_equal capture_cli(["--emit=#{format}", grammar]), File.read(output)
+      end
+      errors = StringIO.new
+      status = Ibex::CLI.start(["--emit=sets", "-o", grammar, grammar], stdout: StringIO.new, stderr: errors)
+
+      assert_equal 1, status
+      assert_match(/paths must be distinct/, errors.string)
+      assert_match(/\Aclass P/, File.read(grammar))
     end
   end
 

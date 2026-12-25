@@ -537,7 +537,7 @@ module Ibex
 
     # @rbs (OptionParser options) -> void
     def add_output_options(options)
-      options.on("-o", "--output-file=FILE", "generated parser path") { |value| @options[:output] = value }
+      options.on("-o", "--output-file=FILE", "output path") { |value| @options[:output] = value }
       options.on("-E", "--embedded", "embed the Pure Ruby runtime") do
         set_configuration_option(:embedded, true)
       end
@@ -816,12 +816,18 @@ module Ibex
         paths[:action_source] = action_source_output_path(output) if @options[:action_source]
         paths[:manifest] = manifest_output_path_for(output) if @options[:manifest]
       end
+      paths[:intermediate_form] = intermediate_output_path
       unless @options[:verify_output]
         paths.merge!(dot: @options[:dot], mermaid: @options[:mermaid], html: @options[:html],
                      railroad: @options[:railroad])
         paths[:report] = @options[:log_file] || default_output_path(input_path, ".output") if @options[:verbose]
       end
       paths
+    end
+
+    # @rbs () -> String?
+    def intermediate_output_path
+      @options[:output] unless @options[:emit] == "ruby" || @options[:check_only]
     end
 
     # @rbs (String path) -> Integer
@@ -970,15 +976,21 @@ module Ibex
 
     # @rbs (Frontend::AST::Root ast) -> Integer
     def emit_ast(ast)
-      @stdout.puts(JSON.pretty_generate(ast.to_h))
+      emit_intermediate("#{JSON.pretty_generate(ast.to_h)}\n")
+    end
+
+    # @rbs (String source) -> Integer
+    def emit_intermediate(source)
+      path = @options[:output]
+      register_artifact(:intermediate_form, path, source, status: true) if path
+      finish_artifact_generation(@generation_sources)
+      @stdout.write(source) unless path
       0
     end
 
     # @rbs (IR::Grammar grammar) -> Integer
     def emit_grammar(grammar)
-      finish_artifact_generation(@generation_sources)
-      @stdout.write(IR::Serialize.dump(grammar))
-      0
+      emit_intermediate(IR::Serialize.dump(grammar))
     end
 
     # @rbs (IR::Grammar grammar) -> Integer
@@ -986,9 +998,7 @@ module Ibex
       lexer = grammar.lexer
       raise Ibex::Error, "(cli):1:1: grammar does not declare a lexer" unless lexer
 
-      finish_artifact_generation(@generation_sources)
-      @stdout.write(IR::Serialize.dump(lexer))
-      0
+      emit_intermediate(IR::Serialize.dump(lexer))
     end
 
     # @rbs (IR::Grammar grammar) -> Integer
@@ -1000,17 +1010,13 @@ module Ibex
         first: nonterminals.to_h { |symbol| [symbol.name, sets.first(symbol).sort] },
         follow: nonterminals.to_h { |symbol| [symbol.name, sets.follow(symbol).sort] }
       }
-      finish_artifact_generation(@generation_sources)
-      @stdout.puts(JSON.pretty_generate(output))
-      0
+      emit_intermediate("#{JSON.pretty_generate(output)}\n")
     end
 
     # @rbs (IR::Grammar grammar, String input_path) -> Integer
     def emit_automaton(grammar, input_path)
       automaton = build_automaton(grammar, input_path)
-      finish_artifact_generation(@generation_sources)
-      @stdout.write(IR::Serialize.dump(automaton))
-      0
+      emit_intermediate(IR::Serialize.dump(automaton))
     end
 
     # @rbs (IR::Grammar grammar, String input_path) -> Integer
@@ -1115,9 +1121,7 @@ module Ibex
     # @rbs (IR::Automaton automaton, String input_path) -> Integer
     def emit_loaded_automaton(automaton, input_path)
       prepare_loaded_automaton(automaton, input_path)
-      finish_artifact_generation(@generation_sources)
-      @stdout.write(IR::Serialize.dump(automaton))
-      0
+      emit_intermediate(IR::Serialize.dump(automaton))
     end
 
     # @rbs (IR::Grammar grammar, String input_path) -> IR::Automaton

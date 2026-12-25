@@ -735,7 +735,7 @@ registrations:
   source: lib/ibex/cli.rb
   method: add_output_options
   line: 540
-  declaration_sha256: 56dc6d4839effdff14d0485bb012f7520e7d721cf44f05f82ebffa6e9f86fb8d
+  declaration_sha256: 5cf153d6dea363fcfaf12ecd859314f1a5e19df41e40cc1493b940f87e8676dc
   context_sha256:
   surface: generate
   declared_spellings:

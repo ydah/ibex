@@ -82,7 +82,7 @@ The first form generates a parser. Unless `-o` says otherwise, `calc.y` produces
 
 | Option | Effect |
 | --- | --- |
-| `-o`, `--output-file=FILE` | Write the parser to `FILE` |
+| `-o`, `--output-file=FILE` | Write the parser, or the form that `--emit` selects, to `FILE` |
 | `-E`, `--embedded` | Copy the runtime into the parser |
 | `-e`, `--executable [RUBY]` | Add a `#!` line and make the file executable |
 | `--superclass=CLASS` | Replace the superclass named in the grammar |
@@ -138,7 +138,7 @@ The first form generates a parser. Unless `-o` says otherwise, `calc.y` produces
 | Option | Effect |
 | --- | --- |
 | `--watch` | Generate again whenever the grammar changes |
-| `--emit=FORMAT` | Print an intermediate form: `ast`, `sets`, `lexer-ir`, `grammar-ir` or `automaton-ir` |
+| `--emit=FORMAT` | Write an intermediate form to the standard output, or to the file of `-o`: `ast`, `sets`, `lexer-ir`, `grammar-ir` or `automaton-ir` |
 | `--from=FORMAT` | Continue from an intermediate form |
 | `--version`, `--runtime-version`, `--copyright`, `--help` | Print information and exit |
 | `-F`, `--frozen`, `-P`, `-D FLAGS` | Accepted for racc compatibility, without effect |
@@ -630,7 +630,7 @@ A sentence that surprises you shows a rule that is too permissive. `--rule=NAME`
 `ibex debug` runs the tables on a list of tokens. Write them to a file first.
 
 ```shell
-ibex --emit=automaton-ir calc.y > calc.json
+ibex --emit=automaton-ir -o calc.json calc.y
 ibex debug calc.json NUMBER "'+'" NUMBER
 ```
 
