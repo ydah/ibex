@@ -104,6 +104,10 @@ keep their existing explicit rejection path. Structured failures remain availabl
   earlier value stack than under racc. If `on_error` returns, Ibex runs the default reductions and then recovers as racc does.
   Reductions that need no lookahead run first in both.
 - Recovery can still differ when a reduction, such as a middle action, comes directly before `error` in a rule.
+- `yyaccept` in an action returns the current `result` in Ibex. Racc was observed to return the bottom of the value stack without
+  the current rule, which is `nil` when the start rule calls it.
+- Racc raises an error when a token is not an array of two elements, or when the `yyparse` method returns before it yields an
+  end token. Ibex reads a bare type as a token without a value, and reads the return as the end of the input.
 - A token of type `nil`, such as `[nil, "?"]`, ends the input in Ibex, so the parser can accept only the part before it. Racc
   reports it as a syntax error. Make your lexer raise an error, or return another type, for text that it cannot read.
 - The end-of-input token is displayed as `$eof`; racc displays `$end`.

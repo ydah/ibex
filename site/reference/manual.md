@@ -675,7 +675,7 @@ A generated class has four interfaces. They use the same tables and actions.
 
 ### A method yields tokens
 
-`yyparse(object, :each_token)` calls that method on the object. The method yields each token, and yields `[false, nil]` at the end.
+`yyparse(object, :each_token)` calls that method on the object. The method yields each token, and yields `[false, nil]` at the end. It can also yield the type and the value as two arguments.
 
 ### The caller supplies tokens
 

@@ -43,6 +43,16 @@ class YyparseStreamTest < Minitest::Test
     end
   end
 
+  def test_a_token_can_be_yielded_as_separate_arguments
+    each_parser do |parser|
+      tokens = [[:N, 1], [";", ";"], [:N, 2], [";", ";"], [false, nil]]
+      separate = Enumerator.new { |yielder| tokens.each { |token| yielder.yield(*token) } }
+
+      assert_equal 3, parser.yyparse(separate, :each)
+      assert_equal 3, parser.yyparse(tokens, :each_with_index)
+    end
+  end
+
   def test_an_error_in_the_method_leaves_the_parser_usable
     each_parser do |parser|
       assert_raises(IOError) { parse(parser, [[:N, 1]], IOError) }

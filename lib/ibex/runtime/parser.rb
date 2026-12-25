@@ -507,7 +507,9 @@ module Ibex
       def yyparse(receiver, method_id)
         finished = false
         stream = Fiber.new do
-          receiver.__send__(method_id) { |token| Fiber.yield(token) }
+          receiver.__send__(method_id, &lambda { |token = nil, value = nil|
+            Fiber.yield(value.nil? || token.is_a?(Array) ? token : [token, value])
+          })
           nil
         ensure
           finished = true
