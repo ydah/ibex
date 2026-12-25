@@ -43,6 +43,8 @@ copy racc's internal table arrays, internal method names, native runtime, or gen
 | `--version`, `--runtime-version`, `--copyright`, `--help` | Informational output |
 
 Ibex defaults to `<input>.rb`; racc 1.8.1 was observed to default to `<input>.tab.rb`. Use `-o` for portable scripts.
+With `-v` and `-o out/p.rb`, racc writes the report to `out/p.output`. Ibex writes it next to the grammar. Use `-O` to choose the
+same file in both.
 By default, semantic actions and `inner` methods report grammar-file lines while `header` and `footer` retain generated-file
 lines. `--line-convert-all` maps every user-code section; `-l` maps none. The mapping is retained through IR JSON resumption.
 For static action checking, combine `--rbs --action-source`; configure the generated `.rbs` and `.actions.rb` in the
