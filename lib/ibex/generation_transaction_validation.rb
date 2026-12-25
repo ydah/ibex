@@ -78,18 +78,22 @@ module Ibex
       end
     end
 
-    # @rbs (String path, File lock) -> void
-    def validate_lock_identity!(path, lock)
+    # @rbs (String path, File lock) -> bool
+    def lock_at_path?(path, lock)
       path_stat = File.lstat(path)
       lock_stat = lock.stat
+      return false if path_stat.nlink.zero? || !same_inode?(path_stat, lock_stat)
+
       unless stable_lock_identity?(path_stat, lock_stat)
         raise GenerationTransaction::Error,
-              "(generation):1:1: generation lock identity changed while opening: #{path}"
+              "(generation):1:1: generation lock must have one link: #{path}"
       end
-      return unless protected_generation_stats.any? { |stat| same_inode?(stat, lock_stat) }
+      return true unless protected_generation_stats.any? { |stat| same_inode?(stat, lock_stat) }
 
       raise GenerationTransaction::Error,
             "(generation):1:1: generation lock aliases a protected inode: #{path}"
+    rescue Errno::ENOENT
+      false
     end
 
     # @rbs () -> Array[String]

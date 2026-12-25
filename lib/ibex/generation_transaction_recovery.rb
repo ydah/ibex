@@ -6,6 +6,7 @@ module Ibex
   module GenerationTransactionRecovery
     # @rbs!
     #   private def sync_directory!: (String directory) -> void
+    #   private def same_inode?: (File::Stat left, File::Stat right) -> bool
 
     private
 
@@ -107,6 +108,23 @@ module Ibex
         failures << "#{directory}: #{e.message}"
       end
       failures
+    end
+
+    # Each lock file is removed while its lock is held, unless another file has taken its path.
+    # @rbs () -> void
+    def release_locks
+      @locked_paths.zip(@locks).reverse_each do |path, lock|
+        next unless lock
+
+        begin
+          File.unlink(path) if same_inode?(File.lstat(path), lock.stat)
+        rescue SystemCallError
+          nil
+        end
+        lock.close
+      end
+      @locks = [] #: Array[File]
+      @locked_paths = [] #: Array[String]
     end
   end
 end

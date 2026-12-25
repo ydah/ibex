@@ -23,8 +23,8 @@ module Ibex
     # @rbs (Array[String] lock_paths) -> void
     def validate_lock_boundaries!: (Array[String] lock_paths) -> void
 
-    # @rbs (String path, File lock) -> void
-    def validate_lock_identity!: (String path, File lock) -> void
+    # @rbs (String path, File lock) -> bool
+    def lock_at_path?: (String path, File lock) -> bool
 
     # @rbs () -> Array[String]
     def protected_generation_paths: () -> Array[String]

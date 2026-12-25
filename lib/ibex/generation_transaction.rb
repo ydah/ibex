@@ -46,7 +46,7 @@ module Ibex
     # @rbs () -> void
     def commit
       @committed = false
-      prepare_records
+      prepare_records(validate_links: false)
       validate_source_boundaries!
       acquire_locks
       prepare_records
@@ -76,10 +76,11 @@ module Ibex
 
     private
 
-    # @rbs () -> void
-    def prepare_records
+    # Before the locks are held, a target can have the backup link of another generation.
+    # @rbs (?validate_links: bool) -> void
+    def prepare_records(validate_links: true)
       @records = @artifacts.map do |artifact|
-        target = resolved_target(artifact.path)
+        target = resolved_target(artifact.path, validate_links: validate_links)
         {
           artifact: artifact, target: target, directory: File.dirname(target),
           stage: nil, backup: nil, backed_up: false, installed: false,
@@ -113,14 +114,23 @@ module Ibex
       validate_lock_boundaries!(lock_paths)
       @locked_paths = lock_paths
       @locks = [] #: Array[File]
-      lock_paths.each do |path|
-        flags = File::RDWR | File::CREAT
-        flags |= File.const_get(:NOFOLLOW) if File.const_defined?(:NOFOLLOW)
+      lock_paths.each { |path| @locks << open_lock(path) }
+    end
+
+    # The previous owner removes its lock file, so a lock on a file that is no longer at the path does not count.
+    # @rbs (String path) -> File
+    def open_lock(path)
+      flags = File::RDWR | File::CREAT
+      flags |= File.const_get(:NOFOLLOW) if File.const_defined?(:NOFOLLOW)
+      loop do
         lock = File.new(path, flags, 0o600)
-        @locks << lock
-        validate_lock_identity!(path, lock)
-        acquire_lock(lock, path)
-        validate_lock_identity!(path, lock)
+        begin
+          acquire_lock(lock, path) if lock_at_path?(path, lock)
+          current = lock_at_path?(path, lock)
+          return lock if current
+        ensure
+          lock.close unless current
+        end
       end
     end
 
@@ -255,18 +265,6 @@ module Ibex
       @warning.call(message)
     rescue StandardError
       nil
-    end
-
-    # @rbs () -> void
-    def release_locks
-      @locks.reverse_each do |lock|
-        lock.flock(File::LOCK_UN)
-        lock.close
-      rescue StandardError
-        nil
-      end
-      @locks = [] #: Array[File]
-      @locked_paths = [] #: Array[String]
     end
   end
 end

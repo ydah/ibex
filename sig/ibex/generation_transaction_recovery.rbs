@@ -5,6 +5,8 @@ module Ibex
   module GenerationTransactionRecovery
     private def sync_directory!: (String directory) -> void
 
+    private def same_inode?: (File::Stat left, File::Stat right) -> bool
+
     private
 
     # @rbs (Exception cause) -> bot
@@ -34,5 +36,9 @@ module Ibex
 
     # @rbs () -> Array[String]
     def sync_directories_best_effort: () -> Array[String]
+
+    # Each lock file is removed while its lock is held, unless another file has taken its path.
+    # @rbs () -> void
+    def release_locks: () -> void
   end
 end

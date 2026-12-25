@@ -28,14 +28,19 @@ module Ibex
 
     private
 
-    # @rbs () -> void
-    def prepare_records: () -> void
+    # Before the locks are held, a target can have the backup link of another generation.
+    # @rbs (?validate_links: bool) -> void
+    def prepare_records: (?validate_links: bool) -> void
 
     # @rbs (Artifact artifact, String target) -> Integer
     def target_mode: (Artifact artifact, String target) -> Integer
 
     # @rbs () -> void
     def acquire_locks: () -> void
+
+    # The previous owner removes its lock file, so a lock on a file that is no longer at the path does not count.
+    # @rbs (String path) -> File
+    def open_lock: (String path) -> File
 
     # @rbs (File lock, String path) -> void
     def acquire_lock: (File lock, String path) -> void
@@ -81,8 +86,5 @@ module Ibex
 
     # @rbs (String message) -> void
     def warn_best_effort: (String message) -> void
-
-    # @rbs () -> void
-    def release_locks: () -> void
   end
 end
