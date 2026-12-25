@@ -49,6 +49,43 @@ class DiagnosticsTest < Minitest::Test
     refute(grammar.warnings.any? { |warning| warning[:type] == :unused_precedence })
   end
 
+  def test_warns_about_reads_of_values_that_no_symbol_fills
+    grammar = normalize(<<~'GRAMMAR')
+      class P
+      rule
+      start: A B { result = val[2] }
+           | A { val[1] } B {
+               result = [val[2], val[-3],
+                         val[3], val[-4]]
+             }
+           | { val[0] }
+           | B { result = "#{val[1]}" }
+      end
+    GRAMMAR
+
+    warnings = grammar.warnings.select { |warning| warning[:type] == :missing_value }
+    found = warnings.map { |warning| [warning[:symbol], *warning[:loc].values_at(:line, :column)] }
+    sorted = found.sort_by { |read| read.drop(1) }
+    assert_equal [["val[2]", 3, 23], ["val[1]", 4, 12], ["val[3]", 6, 20], ["val[-4]", 6, 28], ["val[0]", 8, 10],
+                  ["val[1]", 9, 24]], sorted
+  end
+
+  def test_does_not_warn_about_other_uses_of_val
+    grammar = normalize(<<~GRAMMAR)
+      class P
+      rule
+      start: A { result = "val[7]" # val[8]
+               }
+           | B { val = [1, 2, 3]; result = val[2] }
+           | A A { result = node.val[4] + node&.val[5] }
+           | B B { rows.each { |val| val[6] } }
+           | A B { result = val[index] }
+      end
+    GRAMMAR
+
+    refute(grammar.warnings.any? { |warning| warning[:type] == :missing_value })
+  end
+
   private
 
   def normalize(source)

@@ -1,0 +1,26 @@
+# Generated from lib/ibex/normalize/action_values.rb with RBS::Inline
+
+module Ibex
+  # Finds literal reads of `val` in an action that no symbol fills.
+  module NormalizeActionValues
+    READ: Regexp
+
+    REBINDING: Array[String]
+
+    # Each result is the read, its line in the code, and its zero-based column.
+    # @rbs (String code, Integer length) -> Array[[String, Integer, Integer]]
+    def self.missing: (String code, Integer length) -> Array[[ String, Integer, Integer ]]
+
+    # @rbs (Integer index, Integer length) -> bool
+    def self.filled?: (Integer index, Integer length) -> bool
+
+    # @rbs (String code) -> Array[untyped]
+    def self.tokens: (String code) -> Array[untyped]
+
+    # @rbs (Array[untyped] tokens, Integer index) -> String?
+    def self.read_at: (Array[untyped] tokens, Integer index) -> String?
+
+    # @rbs (String left, String right) -> bool
+    def self.rebinds?: (String left, String right) -> bool
+  end
+end

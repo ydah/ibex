@@ -15,6 +15,9 @@ module Ibex
     def warn_duplicate_productions: () -> void
 
     # @rbs () -> void
+    def warn_missing_values: () -> void
+
+    # @rbs () -> void
     def warn_unreachable_nonterminals: () -> void
 
     # @rbs () -> Hash[Integer, true]

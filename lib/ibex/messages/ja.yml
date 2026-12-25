@@ -15,6 +15,7 @@
     "warning.unreachable_nonterminal": "非終端記号 %{symbol} に到達できません",
     "warning.duplicate_production": "生成規則 %{production} は重複しています（最初の定義: %{original}）",
     "warning.implicit_empty": "暗黙の空選択肢です。意図を示すには %%empty を記述してください",
+    "warning.missing_value": "%{symbol} は常に nil です。アクションより前に、その位置の記号はありません",
     "warning.empty_language": "開始記号 %{symbol} は終端記号列を導出しません",
     "warning.lexer_redos": "字句パターンで過大なバックトラックが発生する可能性があります",
     "warning.lexer_redos_symbol": "%{symbol} の字句パターンで過大なバックトラックが発生する可能性があります",

@@ -16,6 +16,7 @@ module Ibex
       unreachable_nonterminal: "warning.unreachable_nonterminal",
       duplicate_production: "warning.duplicate_production",
       implicit_empty: "warning.implicit_empty",
+      missing_value: "warning.missing_value",
       empty_language: "warning.empty_language",
       lexer_redos: "warning.lexer_redos"
     }.freeze #: Hash[Symbol, String]

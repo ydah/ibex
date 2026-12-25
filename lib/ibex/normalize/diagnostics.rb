@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "action_values"
+
 module Ibex
   # Static grammar diagnostics used by Normalizer.
   module NormalizeDiagnostics
@@ -10,6 +12,7 @@ module Ibex
       # @type self: Normalizer
       validate_symbol_metadata
       warn_duplicate_productions
+      warn_missing_values
       warn_unreachable_nonterminals
       warn_unreachable_terminals
       warn_unused_terminals
@@ -45,6 +48,25 @@ module Ibex
                         loc: location }
         else
           seen[signature] = production.id
+        end
+      end
+    end
+
+    # @rbs () -> void
+    def warn_missing_values
+      # @type self: Normalizer
+      productions = @productions #: Array[IR::Production]
+      warnings = @warnings #: Array[IR::grammar_warning]
+      productions.each do |production|
+        action = production.action
+        next if action.nil? || action.composition
+
+        length = production.origin[:kind] == :inline_action ? action.context_length : production.rhs.length
+        NormalizeActionValues.missing(action.code, length).each do |read, line, column|
+          location = action.location.dup
+          location[:column] = line == 1 ? location.fetch(:column) + 1 + column : column + 1
+          location[:line] = location.fetch(:line) + line - 1
+          warnings << { type: :missing_value, symbol: read, loc: location }
         end
       end
     end
