@@ -11,6 +11,9 @@ module Ibex
     # @rbs () -> void
     def validate_symbol_metadata: () -> void
 
+    # @rbs (String name, ?Array[String] candidates) -> String
+    def suggestion: (String name, ?Array[String] candidates) -> String
+
     # @rbs () -> void
     def warn_duplicate_productions: () -> void
 

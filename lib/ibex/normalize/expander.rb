@@ -214,7 +214,10 @@ module Ibex
       lhs = symbol(lhs_name) || intern(lhs_name, :nonterminal, location: location)
       rhs = rhs_names.map { |name| symbol(name)&.id || fail_hash(location, "undefined symbol #{name}") }
       precedence = precedence_name && symbol(precedence_name)
-      fail_hash(location, "undefined precedence symbol #{precedence_name}") if precedence_name && !precedence
+      if precedence_name && !precedence
+        hint = suggestion(precedence_name, @precedence.keys)
+        fail_hash(location, "undefined precedence symbol #{precedence_name}#{hint}")
+      end
       @productions << IR::Production.new(id: @productions.length, lhs: lhs.id, rhs: rhs, action: action,
                                          precedence_override: precedence&.id, origin: origin,
                                          documentation: documentation, expansion: resolved_expansion, node: node)

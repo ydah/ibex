@@ -14,6 +14,7 @@
     "warning.unreachable_terminal": "宣言された終端記号 %{symbol} に到達できません",
     "warning.unreachable_nonterminal": "非終端記号 %{symbol} に到達できません",
     "warning.duplicate_production": "生成規則 %{production} は重複しています（最初の定義: %{original}）",
+    "warning.duplicate_precedence": "%{symbol} の優先順位が重複しています。最も高いものを使います",
     "warning.implicit_empty": "暗黙の空選択肢です。意図を示すには %%empty を記述してください",
     "warning.invalid_action": "アクションが Ruby の構文として正しくありません",
     "warning.missing_value": "%{symbol} は常に nil です。アクションより前に、その位置の記号はありません",

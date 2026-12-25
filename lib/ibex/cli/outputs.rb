@@ -15,6 +15,7 @@ module Ibex
       unreachable_terminal: "warning.unreachable_terminal",
       unreachable_nonterminal: "warning.unreachable_nonterminal",
       duplicate_production: "warning.duplicate_production",
+      duplicate_precedence: "warning.duplicate_precedence",
       implicit_empty: "warning.implicit_empty",
       invalid_action: "warning.invalid_action",
       missing_value: "warning.missing_value",

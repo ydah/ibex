@@ -155,7 +155,8 @@ no user-code sections; the current generated parser API is not that profile.
   `"+"` as its display name; the dedicated `display` declaration remains available.
 - A `prechigh ... preclow` block lists precedence from high to low; `preclow ... prechigh` lists it from low to high. Each level
   begins with `left`, `right`, or `nonassoc` followed by one or more terminals. Extended `%precedence` assigns a level without
-  associativity; an equal-level shift/reduce choice therefore remains an unresolved, counted default shift.
+  associativity; an equal-level shift/reduce choice therefore remains an unresolved, counted default shift. If a block lists a
+  terminal twice, the highest level applies, as in racc, and `--warnings=all` reports it. A second block is an error.
 - `options no_result_var` makes an action's final expression its value. `omit_action_call` is enabled by default;
   `no_omit_action_call` disables it.
 - `expect N` suppresses the warning when exactly N unresolved shift/reduce conflicts remain. Conflicts resolved by precedence are

@@ -400,6 +400,31 @@ class NormalizerTest < Minitest::Test
     end
   end
 
+  def test_suggests_a_similar_name_for_an_undefined_one
+    {
+      "rule\nstart: exprs\nexpr: X" => "3:8: undefined nonterminal exprs; did you mean expr?",
+      "start expresion\nrule\nexpression: X" => "2:1: undefined start symbol expresion; did you mean expression?",
+      "prechigh\nleft UMINUS\npreclow\nrule\nstart: X = UMINS" =>
+        "6:8: undefined precedence symbol UMINS; did you mean UMINUS?"
+    }.each do |body, message|
+      error = assert_raises(Ibex::Error, body) { normalize("class P\n#{body}\nend\n") }
+      assert_equal "normalize.y:#{message}", error.message
+    end
+  end
+
+  def test_uses_the_highest_of_duplicate_precedences_and_rejects_a_second_table
+    [%w[prechigh A B A preclow], %w[preclow A B A prechigh]].each do |first, *names, last|
+      table = "#{first}\n#{names.map { |name| "left #{name}\n" }.join}#{last}\n"
+      grammar = normalize("class P\n#{table}rule\nstart: A B\nend\n")
+
+      assert_equal([3, 2], %w[A B].map { |name| grammar.symbol(name).precedence[:level] })
+      assert_includes grammar.warnings.map { |warning| warning.slice(:type, :symbol) },
+                      { type: :duplicate_precedence, symbol: "A" }
+      error = assert_raises(Ibex::Error) { normalize("class P\n#{table}#{table}rule\nstart: A B\nend\n") }
+      assert_equal "normalize.y:7:1: precedence table defined twice", error.message
+    end
+  end
+
   def test_rejects_undefined_nonterminal_and_bad_named_references
     error = assert_raises(Ibex::Error) { normalize("class P\nrule\nstart: missing\nend\n") }
     assert_equal "normalize.y:3:8: undefined nonterminal missing", error.message

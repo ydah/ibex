@@ -196,7 +196,7 @@ module Ibex
       @start_names.each do |name|
         next if symbol(name)&.nonterminal?
 
-        fail_at(@start_location || @ast.loc, "undefined start symbol #{name}")
+        fail_at(@start_location || @ast.loc, "undefined start symbol #{name}#{suggestion(name)}")
       end
     end
 
@@ -290,7 +290,7 @@ module Ibex
 
     # @rbs (Frontend::AST::SymbolReference reference) -> bot
     def undefined_nonterminal(reference)
-      fail_at(reference.loc, "undefined nonterminal #{reference.name}")
+      fail_at(reference.loc, "undefined nonterminal #{reference.name}#{suggestion(reference.name)}")
     end
 
     # @rbs (Frontend::AST::SymbolReference reference) -> void

@@ -170,10 +170,16 @@ module Ibex
     # @rbs (Frontend::AST::Precedence declaration) -> void
     def read_precedence(declaration)
       # @type self: Normalizer
+      fail_at(declaration.loc, "precedence table defined twice") if @precedence.any?
+
       count = declaration.levels.length
       declaration.levels.each_with_index do |level, index|
         numeric_level = declaration.direction == :high_to_low ? count - index : index + 1
         level.symbols.each do |name|
+          known = @precedence[name]
+          @warnings << { type: :duplicate_precedence, symbol: name, loc: level.loc.to_h } if known
+          next if known && known[:level] >= numeric_level
+
           @precedence[name] = { associativity: level.associativity, level: numeric_level }
           @precedence_locations[name] = level.loc.to_h
         end

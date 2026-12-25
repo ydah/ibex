@@ -119,7 +119,10 @@ module Ibex
     def validate_parameter_call(reference)
       # @type self: Normalizer
       formals = @parameter_formals[reference.name]
-      fail_at(reference.loc, "undefined parameterized rule #{reference.name}") unless formals
+      unless formals
+        hint = suggestion(reference.name, @parameter_formals.keys)
+        fail_at(reference.loc, "undefined parameterized rule #{reference.name}#{hint}")
+      end
       return if reference.arguments.length == formals.length
 
       fail_at(

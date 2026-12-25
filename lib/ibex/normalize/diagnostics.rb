@@ -34,6 +34,15 @@ module Ibex
       end
     end
 
+    # @rbs (String name, ?Array[String] candidates) -> String
+    def suggestion(name, candidates = @ast.rules.map(&:lhs))
+      # @type self: Normalizer
+      return "" unless Object.const_defined?(:DidYouMean)
+
+      similar = Object.const_get(:DidYouMean)::SpellChecker.new(dictionary: candidates).correct(name).first
+      similar ? "; did you mean #{similar}?" : ""
+    end
+
     # @rbs () -> void
     def warn_duplicate_productions
       # @type self: Normalizer

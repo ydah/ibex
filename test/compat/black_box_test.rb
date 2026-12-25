@@ -168,6 +168,27 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
     end
   end
 
+  def test_the_highest_of_duplicate_precedences_matches
+    [%w[prechigh preclow], %w[preclow prechigh]].product([%w[* + *], %w[+ * +]]) do |(first, last), operators|
+      levels = operators.each_with_index.map { |operator, index| "#{index.zero? ? 'right' : 'left'} '#{operator}'" }
+      tokens = "1+2+3*4*5+6".chars.map { |char| char.match?(/\d/) ? [:NUM, char] : [char, char] }
+      compare_result(<<~GRAMMAR, "CompatDuplicates", tokens)
+        class CompatDuplicates
+        #{first}
+        #{levels.join("\n")}
+        #{last}
+        rule
+        sum: sum '+' sum { result = val }
+           | sum '*' sum { result = val }
+           | NUM
+        end
+        ---- inner
+        def parse_tokens(tokens) = (@tokens = tokens; do_parse)
+        def next_token = @tokens.shift
+      GRAMMAR
+    end
+  end
+
   def test_legacy_and_decorated_user_code_markers_match
     compare_result(<<~GRAMMAR, "CompatMarkers", [])
       class CompatMarkers
