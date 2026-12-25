@@ -691,7 +691,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "d7c7366b62fb9e1520ca73de6e430e01442147abf38b438f4d2533317366d26b"
+        "sha256": "ba585a244fdf1b3d415e228dfae9b3e60f1153f8889e58414bc6a2ebeda15862"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
