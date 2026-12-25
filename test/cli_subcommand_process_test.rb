@@ -39,15 +39,37 @@ class CLISubcommandProcessTest < Minitest::Test
     end
   end
 
+  def test_syntax_errors_are_reported_in_a_fresh_process
+    Dir.mktmpdir("ibex-cli-syntax") do |directory|
+      {
+        "class P\ntokens A\nrule\ns: A\nend\n" =>
+          "2:1: expected a declaration or rule, got tokens; did you mean `token`?",
+        "class P\n%token A\nrule\ns: A\nend\n" => "2:1: unexpected character \"%\"; write `token NAME`",
+        "class P\nconvert\nA 'x'\nrule\ns: A\nend\n" =>
+          "4:1: expected a quoted Ruby conversion expression; write `end` after the last conversion"
+      }.each do |source, message|
+        File.write(File.join(directory, "grammar.y"), source)
+        _stdout, stderr, process = capture_ibex(directory, "grammar.y")
+
+        assert_equal "#{File.realpath(directory)}/grammar.y:#{message}\n", stderr
+        assert_equal 1, process.exitstatus
+      end
+    end
+  end
+
   private
 
   def run_ibex(directory, command)
-    stdout, stderr, process = Open3.capture3(
-      RbConfig.ruby, "-I#{File.expand_path('../lib', __dir__)}", File.expand_path("../exe/ibex", __dir__),
-      *command.split, chdir: directory
-    )
+    stdout, stderr, process = capture_ibex(directory, command)
     assert_empty stderr, command
     assert_equal 0, process.exitstatus, command
     stdout
+  end
+
+  def capture_ibex(directory, command)
+    Open3.capture3(
+      RbConfig.ruby, "-I#{File.expand_path('../lib', __dir__)}", File.expand_path("../exe/ibex", __dir__),
+      *command.split, chdir: directory
+    )
   end
 end
