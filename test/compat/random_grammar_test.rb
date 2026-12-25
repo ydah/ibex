@@ -49,7 +49,7 @@ class RandomGrammarCompatibilityTest < Minitest::Test
   end
 
   def test_error_recovery_agrees_with_racc
-    skip "racc recovers differently on JRuby" if RUBY_ENGINE == "jruby"
+    skip "racc recovers differently on JRuby and TruffleRuby" unless RUBY_ENGINE == "ruby"
 
     assert_agreement(RECOVERY_SEEDS, recover: true)
   end

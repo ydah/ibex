@@ -212,7 +212,7 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
   end
 
   def test_error_values_and_repeated_errors_match
-    skip "racc on JRuby calls on_error again during recovery, unlike racc on CRuby" if RUBY_ENGINE == "jruby"
+    skip "only racc on CRuby calls on_error once during recovery" unless RUBY_ENGINE == "ruby"
 
     source = <<~GRAMMAR
       class CompatRepeatedErrors
