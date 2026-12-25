@@ -36,6 +36,7 @@ module Ibex
       # @rbs () -> void
       def initialize_item_encoding: () -> void
 
+      # Each symbol is expanded once and a kernel starts after a symbol, so no item occurs twice in a state.
       # A kernel determines its closure, so states are identified before closing them.
       # @rbs () -> [Array[core_set], transitions]
       def lr0_collection: () -> [ Array[core_set], transitions ]
@@ -43,9 +44,10 @@ module Ibex
       # @rbs (core_set seed) -> core_set
       def closure: (core_set seed) -> core_set
 
-      # Without a possible lookahead, the items that this item expands to belong to no LR(1) state.
-      # @rbs (Integer production_id, Integer dot) -> bool
-      def lookahead_after?: (Integer production_id, Integer dot) -> bool
+      # The terminals that can follow the symbol after the dot, and whether the rest of the production can be empty.
+      # Without either, the items that this item expands to belong to no LR(1) state.
+      # @rbs (Integer production_id, Integer dot) -> [Integer, bool]
+      def lookahead_after: (Integer production_id, Integer dot) -> [ Integer, bool ]
 
       # @rbs (core_set items) -> Hash[Integer, core_set]
       def shifted_kernels: (core_set items) -> Hash[Integer, core_set]

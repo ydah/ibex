@@ -84,7 +84,7 @@ class DirectLookaheadsTest < Minitest::Test
       end
     end
 
-    keys = cores.map { |core| lookaheads.send(:item_key, Set[core]).fetch(0) }
+    keys = cores.map { |core| lookaheads.send(:item_key, [core]).fetch(0) }
 
     assert_equal cores.length, keys.uniq.length
     assert(keys.all? { |key| key.is_a?(Integer) && key >= 0 })
@@ -127,7 +127,7 @@ class DirectLookaheadsTest < Minitest::Test
   def test_shifted_kernels_support_sparse_symbol_ids_and_multiple_items_per_symbol
     grammar = sparse_symbol_grammar
     lookaheads = Ibex::LALR::DirectLookaheads.new(grammar, Object.new)
-    items = Set[
+    items = [
       lookaheads.send(:item_core, -1, 0),
       lookaheads.send(:item_core, 0, 0),
       lookaheads.send(:item_core, 1, 0),
@@ -137,12 +137,12 @@ class DirectLookaheadsTest < Minitest::Test
     kernels = lookaheads.send(:shifted_kernels, items)
 
     assert_equal [7, 101, 103], kernels.keys.sort
-    assert_equal Set[
+    assert_equal [
       lookaheads.send(:item_core, 0, 1),
       lookaheads.send(:item_core, 1, 1)
     ], kernels.fetch(101)
-    assert_equal Set[lookaheads.send(:item_core, 2, 1)], kernels.fetch(7)
-    assert_equal Set[lookaheads.send(:item_core, -1, 1)], kernels.fetch(103)
+    assert_equal [lookaheads.send(:item_core, 2, 1)], kernels.fetch(7)
+    assert_equal [lookaheads.send(:item_core, -1, 1)], kernels.fetch(103)
   end
 
   def test_multi_entry_grammar_keeps_the_canonical_merge_collection
@@ -252,8 +252,8 @@ class DirectLookaheadsTest < Minitest::Test
       end
     GRAMMAR
     lookaheads = Ibex::LALR::DirectLookaheads.new(grammar, Ibex::Analysis::Sets.new(grammar))
-    first = lookaheads.send(:closure, Set[lookaheads.send(:item_core, -1, 0)])
-    second = lookaheads.send(:closure, Set[lookaheads.send(:item_core, -1, 0)])
+    first = lookaheads.send(:closure, [lookaheads.send(:item_core, -1, 0)])
+    second = lookaheads.send(:closure, [lookaheads.send(:item_core, -1, 0)])
     grammar.productions.each do |production|
       first_core = first.find { |production_id, dot| production_id == production.id && dot.zero? }
       second_core = second.find { |production_id, dot| production_id == production.id && dot.zero? }
@@ -367,7 +367,7 @@ class DirectLookaheadsTest < Minitest::Test
   end
 
   def legacy_lr0_collection(lookaheads)
-    seed = Set[lookaheads.send(:item_core, -1, 0)]
+    seed = [lookaheads.send(:item_core, -1, 0)]
     states = [lookaheads.send(:closure, seed)]
     transitions = []
     indexes = { states.first.to_a.sort => 0 }
@@ -400,7 +400,7 @@ class DirectLookaheadsTest < Minitest::Test
 
       lookaheads.send(:item_core, production_id, dot + 1)
     end
-    lookaheads.send(:closure, Set.new(moved))
+    lookaheads.send(:closure, moved)
   end
 
   def normalize(source, mode: :default)

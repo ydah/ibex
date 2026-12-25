@@ -46,8 +46,9 @@ module Ibex
           item_cores_for(production.id, production.rhs.length)
         end.freeze
         initialize_item_encoding
-        @terminal_ids = grammar.terminals.map(&:id).freeze
         @terminal_ids_by_bits = {} #: Hash[Integer, Array[Integer]]
+        @lookaheads_after = {} #: Hash[item_core, [Integer, bool]]
+        @lookaheads_after.compare_by_identity
         @lr0_state_count = nil
         @lr0_item_count = nil
         @propagation_edge_count = nil
@@ -90,10 +91,11 @@ module Ibex
         @node_stride = (@production_offset + @production_rhs.length) * @item_key_stride
       end
 
+      # Each symbol is expanded once and a kernel starts after a symbol, so no item occurs twice in a state.
       # A kernel determines its closure, so states are identified before closing them.
       # @rbs () -> [Array[core_set], transitions]
       def lr0_collection
-        starts = @starts.each_index.map { |index| Set[item_core(augmented_production(index), 0)] }
+        starts = @starts.each_index.map { |index| [item_core(augmented_production(index), 0)] }
         states = starts.map { |kernel| closure(kernel) }
         transitions = [] #: transitions
         indexes = {} #: Hash[Array[Integer], Integer]
@@ -118,29 +120,33 @@ module Ibex
       # @rbs (core_set seed) -> core_set
       def closure(seed)
         items = seed.dup
-        queue = seed.to_a
         expanded = {} #: Hash[Integer, bool]
         cursor = 0
-        while cursor < queue.length
-          production_id, dot = queue.fetch(cursor)
+        while cursor < items.length
+          production_id, dot = items.fetch(cursor)
           cursor += 1
           symbol_id = rhs_for(production_id)[dot]
-          next if symbol_id.nil? || expanded[symbol_id] || !lookahead_after?(production_id, dot)
+          next if symbol_id.nil? || expanded[symbol_id]
+
+          first, nullable = lookahead_after(production_id, dot)
+          next if first.zero? && !nullable
 
           expanded[symbol_id] = true
           @productions_by_lhs.fetch(symbol_id, EMPTY_PRODUCTIONS).each do |production|
-            item = item_core(production.id, 0)
-            queue << item if items.add?(item)
+            items << item_core(production.id, 0)
           end
         end
         items
       end
 
-      # Without a possible lookahead, the items that this item expands to belong to no LR(1) state.
-      # @rbs (Integer production_id, Integer dot) -> bool
-      def lookahead_after?(production_id, dot)
-        suffix = rhs_for(production_id).drop(dot + 1)
-        suffix.empty? || !@sets.first_of_sequence(suffix).zero? || @sets.sequence_nullable?(suffix)
+      # The terminals that can follow the symbol after the dot, and whether the rest of the production can be empty.
+      # Without either, the items that this item expands to belong to no LR(1) state.
+      # @rbs (Integer production_id, Integer dot) -> [Integer, bool]
+      def lookahead_after(production_id, dot)
+        @lookaheads_after[item_core(production_id, dot)] ||= begin
+          suffix = rhs_for(production_id).drop(dot + 1)
+          suffix.empty? ? [0, true] : [@sets.first_of_sequence(suffix), @sets.sequence_nullable?(suffix)]
+        end
       end
 
       # @rbs (core_set items) -> Hash[Integer, core_set]
@@ -150,7 +156,7 @@ module Ibex
           symbol_id = rhs_for(production_id)[dot]
           next unless symbol_id
 
-          (kernels[symbol_id] ||= Set.new) << item_core(production_id, dot + 1)
+          (kernels[symbol_id] ||= []) << item_core(production_id, dot + 1)
         end
         kernels
       end
@@ -194,17 +200,15 @@ module Ibex
       # @rbs (Hash[Integer, Array[Integer]] edges, Hash[Integer, Integer] lookahead_bits,
       #   Integer state_id, Integer production_id, Integer dot) -> void
       def add_closure_relations(edges, lookahead_bits, state_id, production_id, dot)
-        rhs = rhs_for(production_id)
-        symbol = @grammar.symbol_by_id(rhs[dot])
-        return unless symbol&.nonterminal?
+        symbol_id = rhs_for(production_id)[dot]
+        productions = @productions_by_lhs[symbol_id] if symbol_id
+        return unless productions
 
-        suffix = rhs.drop(dot + 1)
-        spontaneous = @sets.first_of_sequence(suffix)
-        nullable = @sets.sequence_nullable?(suffix)
+        spontaneous, nullable = lookahead_after(production_id, dot)
         return if spontaneous.zero? && !nullable
 
         source = node_id(state_id, production_id, dot)
-        @productions_by_lhs.fetch(symbol.id, EMPTY_PRODUCTIONS).each do |production|
+        productions.each do |production|
           target = node_id(state_id, production.id, 0)
           lookahead_bits[target] |= spontaneous
           edges[source] << target if nullable
@@ -243,7 +247,10 @@ module Ibex
       # @rbs (Integer bits) -> Array[Integer]
       def terminal_ids(bits)
         @terminal_ids_by_bits.fetch(bits) do
-          selected = @terminal_ids.select { |id| bits[id] == 1 }
+          selected = [] #: Array[Integer]
+          digits = bits.to_s(2).reverse
+          id = -1
+          selected << id while (id = digits.index("1", id + 1))
           @terminal_ids_by_bits[bits] = selected.freeze
         end
       end

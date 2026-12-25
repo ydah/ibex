@@ -28,7 +28,7 @@ module Ibex
   module LALR
     # @rbs!
     #   type item_core = [Integer, Integer]
-    #   type core_set = Set[item_core]
+    #   type core_set = Array[item_core]
     #   type packed_items = Hash[item_core, Set[Integer]]
     #   type transitions = Array[Hash[Integer, Integer]]
     #   type build_collection = {
