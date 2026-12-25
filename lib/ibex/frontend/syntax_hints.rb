@@ -32,8 +32,16 @@ module Ibex
         case expected
         when "a declaration or rule" then name == "//" ? for_notation(name) : for_declaration(name)
         when ASSOCIATIONS.join(" or ") then similar_name(name, ASSOCIATIONS)
+        when "rule", "a grammar symbol" then name == ":" ? "; write `rule` before the first rule" : ""
+        when /\Aa precedence symbol or (?:preclow|prechigh)\z/
+          name == ":" ? "; write `#{expected.split.last}` before `rule`" : ""
         else ""
         end
+      end
+
+      # @rbs (Token name) -> String
+      def self.for_conversion(name)
+        name.value == "rule" ? "; write `end` after the last conversion" : ""
       end
 
       # @rbs (String name) -> String

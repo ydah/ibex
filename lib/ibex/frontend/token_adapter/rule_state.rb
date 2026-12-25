@@ -63,6 +63,8 @@ module Ibex
 
         # @rbs (Token? token) -> String?
         def expectation(token)
+          return user_code_expectation(token) if @section == :user_code
+
           if @state == :rules_lhs && @section == :rules
             rules_lhs_expectation(token)
           elsif @state == :rule_colon
@@ -73,6 +75,11 @@ module Ibex
         end
 
         private
+
+        # @rbs (Token? token) -> String
+        def user_code_expectation(token)
+          !@rule_seen && token&.value == "end" ? "at least one rule" : "eof"
+        end
 
         # @rbs () -> external_token
         def classify_inline

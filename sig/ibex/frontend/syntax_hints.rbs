@@ -16,6 +16,9 @@ module Ibex
       # @rbs (String expected, Token? token) -> String
       def self.for_token: (String expected, Token? token) -> String
 
+      # @rbs (Token name) -> String
+      def self.for_conversion: (Token name) -> String
+
       # @rbs (String name) -> String
       def self.for_declaration: (String name) -> String
 

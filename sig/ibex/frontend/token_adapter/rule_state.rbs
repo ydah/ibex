@@ -40,6 +40,9 @@ module Ibex
 
         private
 
+        # @rbs (Token? token) -> String
+        def user_code_expectation: (Token? token) -> String
+
         # @rbs () -> external_token
         def classify_inline: () -> external_token
 

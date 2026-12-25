@@ -91,14 +91,12 @@ module Ibex
         return expectation if expectation
         return ")" if %i[separated parameter].include?(@adapter.open_delimiter_kind)
 
-        structural_expectation(token)
+        structural_expectation
       end
 
-      # @rbs (Token? token) -> String
-      def structural_expectation(token)
+      # @rbs () -> String
+      def structural_expectation
         return "rule" if @adapter.section == :declarations
-        return "at least one rule" if @adapter.section == :user_code && token&.value == "end"
-        return "eof" if @adapter.section == :user_code
         return "end" if @adapter.section == :rules && @adapter.eof_token
 
         "a grammar symbol or an action"

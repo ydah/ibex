@@ -447,14 +447,17 @@ module Ibex
           end
           return if rest.length == 1 && rest.first.type == :literal
 
-          raise Ibex::Error, "#{name.location}: expected a quoted Ruby conversion expression"
+          raise Ibex::Error, "#{name.location}: expected a quoted Ruby conversion expression" \
+                             "#{SyntaxHints.for_conversion(name)}"
         end
 
         # @rbs (Token? token) -> String?
         def precedence_expectation(token)
           return @precedence_closer if token&.type == :eof
 
-          "left or right or nonassoc or precedence" if @state == :precedence_association
+          return "left or right or nonassoc or precedence" if @state == :precedence_association
+
+          "a precedence symbol or #{@precedence_closer}"
         end
 
         # @rbs (Token token) -> String

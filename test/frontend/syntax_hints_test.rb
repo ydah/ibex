@@ -32,6 +32,25 @@ class SyntaxHintsTest < Minitest::Test
     }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
   end
 
+  def test_an_unclosed_block_or_a_missing_rule_keyword_gets_the_missing_word
+    {
+      "prechigh\nleft '+'\nrule\ns: A" =>
+        "5:2: expected a precedence symbol or preclow, got :; write `preclow` before `rule`",
+      "preclow\nleft '+'\nrule\ns: A" =>
+        "5:2: expected a precedence symbol or prechigh, got :; write `prechigh` before `rule`",
+      "prechigh\nleft 1\npreclow\nrule\ns: A" => "3:6: expected a precedence symbol or preclow, got 1",
+      "convert\nA 'x'\nrule\ns: A" =>
+        "4:1: expected a quoted Ruby conversion expression; write `end` after the last conversion",
+      "token A\ns: A" => "3:2: expected rule, got :; write `rule` before the first rule",
+      "start s\ns: A" => "3:2: expected a grammar symbol, got :; write `rule` before the first rule"
+    }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
+  end
+
+  def test_a_second_end_is_not_reported_as_a_missing_rule
+    assert_syntax_error "5:1: expected eof, got end", "class P\nrule\ns: A\nend\nend\n"
+    assert_syntax_error "3:1: expected at least one rule, got end", "class P\nrule\nend\n"
+  end
+
   def test_an_unexpected_token_in_a_rule_names_what_can_follow
     assert_syntax_error "3:4: expected a grammar symbol or an action, got :", "class P\nrule\ns: : A\nend\n"
   end

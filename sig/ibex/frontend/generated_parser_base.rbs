@@ -45,8 +45,8 @@ module Ibex
       # @rbs (Token? token) -> String
       def expected_description: (Token? token) -> String
 
-      # @rbs (Token? token) -> String
-      def structural_expectation: (Token? token) -> String
+      # @rbs () -> String
+      def structural_expectation: () -> String
 
       # @rbs (Token class_token, Array[String] class_parts, Array[String]? superclass,
       #   Array[AST::declaration] declarations, Array[AST::Rule] rules, AST::user_code user_code) -> AST::Root
