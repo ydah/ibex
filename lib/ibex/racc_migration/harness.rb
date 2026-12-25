@@ -5,6 +5,7 @@ module Ibex
   module RaccMigration
     # Emits, but never executes, a subprocess-separated differential harness.
     class Harness
+      LITERAL_TOKEN = /\A(?::\w+|'[^'\\]*'|"[^"\\#]*")\z/ #: Regexp
       CLASS_NAME = /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/ #: Regexp
 
       # @rbs (String class_name, ?cases: Array[String]) -> String
@@ -30,6 +31,7 @@ module Ibex
       def self.sample_token(grammar, name)
         literal = name.start_with?("'", '"')
         token = grammar.conversions[name] || (literal ? name : ":#{name}")
+        token = "{ code: #{token.dump} }" unless token.match?(LITERAL_TOKEN)
         "[#{token}, #{literal ? name : name.dump}]"
       end
       private_class_method :sample_token
@@ -53,7 +55,7 @@ module Ibex
           TIMEOUT_SECONDS = 15
           MAX_OUTPUT_BYTES = 1_048_576
           CASES = [
-            # { name: "example", tokens: [[:TOKEN, "value"], ["+", nil]] }
+            # { name: "example", tokens: [[:TOKEN, "value"], ["+", nil], [{ code: "Lexer::NUMBER" }, 1]] }
           ].freeze
 
           CHILD_RUNNER = <<~'CHILD'
@@ -64,7 +66,9 @@ module Ibex
             begin
               load ARGV.fetch(0)
               parser_class = ARGV.fetch(1).split("::").inject(Object) { |scope, name| scope.const_get(name, false) }
-              tokens = Marshal.load(ARGV.fetch(2).unpack1("m0"))
+              tokens = Marshal.load(ARGV.fetch(2).unpack1("m0")).map do |token, *value|
+                [token.is_a?(Hash) ? parser_class.class_eval(token.fetch(:code)) : token, *value]
+              end
               parser = parser_class.new
               parser.define_singleton_method(:next_token) { tokens.shift }
               finish.call([:ok, parser.do_parse.inspect])

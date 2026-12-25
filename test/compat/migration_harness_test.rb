@@ -17,12 +17,15 @@ class MigrationHarnessCompatibilityTest < Minitest::Test
     preclow
     convert
       NUM ':number'
+      '+' 'PLUS'
     end
     rule
     expr: expr '<' expr { result = Node.new(val) }
         | expr '+' expr { result = Node.new(val) }
         | NUM { raise ParseError, "too large" if val[0] == 100; result = val[0] }
     end
+    ---- header
+    PLUS = Object.new
     ---- inner
     Node = Class.new { def initialize(children) = @children = children }
   RUBY
@@ -33,7 +36,7 @@ class MigrationHarnessCompatibilityTest < Minitest::Test
 
   def test_sampled_and_rejected_inputs_agree
     rejected = [
-      '{ name: "syntax", tokens: [[:number, 1], ["+", "+"]] }',
+      '{ name: "syntax", tokens: [[:number, 1], [{ code: "PLUS" }, "+"]] }',
       '{ name: "action", tokens: [[:number, 100]] }'
     ]
     output, error, status = run_harness { |source| add_cases(source, rejected) }
@@ -44,8 +47,8 @@ class MigrationHarnessCompatibilityTest < Minitest::Test
 
   def test_a_changed_result_is_a_difference
     output, error, status = run_harness(ibex_grammar: GRAMMAR.sub("left '+'", "right '+'")) do |source|
-      add_cases(source,
-                ['{ name: "chain", tokens: [[:number, 1], ["+", "+"], [:number, 2], ["+", "+"], [:number, 3]] }'])
+      plus = '[{ code: "PLUS" }, "+"]'
+      add_cases(source, ["{ name: 'chain', tokens: [[:number, 1], #{plus}, [:number, 2], #{plus}, [:number, 3]] }"])
     end
 
     refute status.success?, output

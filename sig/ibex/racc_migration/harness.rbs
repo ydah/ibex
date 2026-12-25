@@ -4,6 +4,8 @@ module Ibex
   module RaccMigration
     # Emits, but never executes, a subprocess-separated differential harness.
     class Harness
+      LITERAL_TOKEN: Regexp
+
       CLASS_NAME: Regexp
 
       # @rbs (String class_name, ?cases: Array[String]) -> String
