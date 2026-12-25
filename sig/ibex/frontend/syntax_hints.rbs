@@ -1,0 +1,26 @@
+# Generated from lib/ibex/frontend/syntax_hints.rb with RBS::Inline
+
+module Ibex
+  module Frontend
+    # Advice that follows a syntax error, for notation of other generators and for misspelled declarations.
+    module SyntaxHints
+      NOTATIONS: Hash[String, String]
+
+      DECLARATIONS: Array[String]
+
+      ASSOCIATIONS: Array[String]
+
+      # @rbs (String rest, ?first: bool) -> String
+      def self.for_notation: (String rest, ?first: bool) -> String
+
+      # @rbs (String expected, Token? token) -> String
+      def self.for_token: (String expected, Token? token) -> String
+
+      # @rbs (String name) -> String
+      def self.for_declaration: (String name) -> String
+
+      # @rbs (String name, Array[String] candidates) -> String
+      def self.similar_name: (String name, Array[String] candidates) -> String
+    end
+  end
+end

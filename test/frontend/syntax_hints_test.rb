@@ -1,0 +1,54 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+
+class SyntaxHintsTest < Minitest::Test
+  def test_notation_of_other_generators_gets_the_ibex_form
+    {
+      "%token A\nrule\ns: A" => "2:1: unexpected character \"%\"; write `token NAME`",
+      "%left '+'\nrule\ns: A" => "2:1: unexpected character \"%\"; write `left NAME` between `prechigh` and `preclow`",
+      "rule\ns: '-' A %prec U" => "3:10: unexpected character \"%\"; write `= NAME`",
+      "rule\ns -> A" => "3:3: unexpected character \"-\"; write `:` after the name of a rule",
+      "// note\nrule\ns: A" =>
+        "2:1: expected a declaration or rule, got //; start a comment with `#`",
+      "%unknown A\nrule\ns: A" => "2:1: unexpected character \"%\""
+    }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
+  end
+
+  def test_a_bison_grammar_gets_the_import_command
+    assert_syntax_error "1:1: unexpected character \"%\"; run `ibex import bison` to convert a Bison grammar",
+                        "%token A\n%%\ns: A;\n"
+  end
+
+  def test_a_misspelled_or_misplaced_declaration_gets_a_suggestion
+    {
+      "tokens A\nrule\ns: A" => "2:1: expected a declaration or rule, got tokens; did you mean `token`?",
+      "rules\ns: A" => "2:1: expected a declaration or rule, got rules; did you mean `rule`?",
+      "s: A" => "2:1: expected a declaration or rule, got s; write `rule` before the first rule",
+      "left A\nrule\ns: A" =>
+        "2:1: expected a declaration or rule, got left; write `left NAME` between `prechigh` and `preclow`",
+      "prechigh\nleftt A\npreclow\nrule\ns: A" =>
+        "3:1: expected left or right or nonassoc or precedence, got leftt; did you mean `left`?"
+    }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
+  end
+
+  def test_an_unexpected_token_in_a_rule_names_what_can_follow
+    assert_syntax_error "3:4: expected a grammar symbol or an action, got :", "class P\nrule\ns: : A\nend\n"
+  end
+
+  def test_a_diagnostic_keeps_the_hint_out_of_the_received_text
+    result = Ibex::Frontend::Parser.new("class P\nrules\ns: A\nend\n", file: "p.y").parse_with_diagnostics
+    diagnostic = result.diagnostics.first
+
+    assert_equal ["a declaration or rule"], diagnostic.expected
+    assert_equal "rules", diagnostic.received
+    assert_includes diagnostic.message, "did you mean `rule`?"
+  end
+
+  private
+
+  def assert_syntax_error(message, source)
+    error = assert_raises(Ibex::Error, source) { Ibex::Frontend::Parser.new(source, file: "p.y").parse }
+    assert_equal "p.y:#{message}", error.message
+  end
+end

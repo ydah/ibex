@@ -268,7 +268,7 @@ module Ibex
 
       # @rbs (String message) -> [Array[String], String?]
       def expected_and_received(message)
-        match = message.match(/\Aexpected (.+), got (.+)\z/)
+        match = message.match(/\Aexpected (.+), got (.+?)(?:; (?:did you mean|start|write) .+)?\z/)
         return [[], nil] unless match
 
         expected = match[1]

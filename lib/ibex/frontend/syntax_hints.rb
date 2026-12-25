@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+# rbs_inline: enabled
+
+module Ibex
+  module Frontend
+    # Advice that follows a syntax error, for notation of other generators and for misspelled declarations.
+    module SyntaxHints
+      NOTATIONS = {
+        "%token" => "write `token NAME`", "%start" => "write `start NAME`", "%expect" => "write `expect NUMBER`",
+        "%left" => "write `left NAME` between `prechigh` and `preclow`",
+        "%right" => "write `right NAME` between `prechigh` and `preclow`",
+        "%nonassoc" => "write `nonassoc NAME` between `prechigh` and `preclow`",
+        "%prec" => "write `= NAME`", "%%" => "write `rule` before the rules and `end` after them",
+        "->" => "write `:` after the name of a rule", "//" => "start a comment with `#`"
+      }.freeze #: Hash[String, String]
+      DECLARATIONS = %w[
+        token prechigh preclow options expect start convert rule pragma include import lexer display type parser
+      ].freeze #: Array[String]
+      ASSOCIATIONS = %w[left right nonassoc precedence].freeze #: Array[String]
+
+      # @rbs (String rest, ?first: bool) -> String
+      def self.for_notation(rest, first: false)
+        return "; run `ibex import bison` to convert a Bison grammar" if first && rest.start_with?("%")
+
+        advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|->|//)}].to_s]
+        advice ? "; #{advice}" : ""
+      end
+
+      # @rbs (String expected, Token? token) -> String
+      def self.for_token(expected, token)
+        name = token&.value.to_s
+        case expected
+        when "a declaration or rule" then name == "//" ? for_notation(name) : for_declaration(name)
+        when ASSOCIATIONS.join(" or ") then similar_name(name, ASSOCIATIONS)
+        else ""
+        end
+      end
+
+      # @rbs (String name) -> String
+      def self.for_declaration(name)
+        return "" unless name.match?(/\A[A-Za-z_]/) && name != "end"
+        return "; #{NOTATIONS.fetch("%#{name}")}" if NOTATIONS.key?("%#{name}") && ASSOCIATIONS.include?(name)
+
+        similar = similar_name(name, DECLARATIONS)
+        similar.empty? ? "; write `rule` before the first rule" : similar
+      end
+      private_class_method :for_declaration
+
+      # @rbs (String name, Array[String] candidates) -> String
+      def self.similar_name(name, candidates)
+        return "" unless Object.const_defined?(:DidYouMean)
+
+        similar = Object.const_get(:DidYouMean)::SpellChecker.new(dictionary: candidates).correct(name).first
+        similar ? "; did you mean `#{similar}`?" : ""
+      end
+      private_class_method :similar_name
+    end
+  end
+end

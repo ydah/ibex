@@ -163,7 +163,8 @@ module Ibex
 
       # @rbs (String | Symbol expected) -> bot
       def fail_expected(expected)
-        fail_at(current.location, "expected #{expected}, got #{current.value || current.type}")
+        fail_at(current.location, "expected #{expected}, got #{current.value || current.type}" \
+                                  "#{SyntaxHints.for_token(expected.to_s, current)}")
       end
 
       # @rbs (Location location, String message) -> bot

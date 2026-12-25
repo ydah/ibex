@@ -96,7 +96,8 @@ module Ibex
         return scan_regexp if character == "/"
         return scan_punctuation if PUNCTUATION.key?(character)
 
-        raise Ibex::Error, "#{@cursor.location}: unexpected character #{character.inspect}"
+        raise Ibex::Error, "#{@cursor.location}: unexpected character #{character.inspect}" \
+                           "#{SyntaxHints.for_notation(@cursor.rest)}"
       end
 
       # @rbs () -> void
@@ -198,7 +199,10 @@ module Ibex
         directive = PERCENT_DIRECTIVES.each_key.find do |candidate|
           @cursor.rest.match?(/\A#{Regexp.escape(candidate)}(?=\s|\z)/)
         end
-        raise Ibex::Error, "#{location}: unexpected character \"%\"" unless directive
+        unless directive
+          hint = SyntaxHints.for_notation(@cursor.rest, first: @emitted_tokens.empty?)
+          raise Ibex::Error, "#{location}: unexpected character \"%\"#{hint}"
+        end
 
         type, value = PERCENT_DIRECTIVES.fetch(directive)
         @cursor.advance(directive.length)

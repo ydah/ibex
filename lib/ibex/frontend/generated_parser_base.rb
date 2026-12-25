@@ -53,7 +53,8 @@ module Ibex
         received = token&.value || token&.type || :eof
         location = token&.location || Location.new(file: "(grammar)", line: 1, column: 1)
         expected = expected_description(token)
-        raise Ibex::Error, "#{location}: expected #{expected}, got #{received}"
+        raise Ibex::Error, "#{location}: expected #{expected}, got #{received}" \
+                           "#{SyntaxHints.for_token(expected, token)}"
       end
 
       private
@@ -100,7 +101,7 @@ module Ibex
         return "eof" if @adapter.section == :user_code
         return "end" if @adapter.section == :rules && @adapter.eof_token
 
-        "grammar syntax"
+        "a grammar symbol or an action"
       end
 
       # @rbs (Token class_token, Array[String] class_parts, Array[String]? superclass,
