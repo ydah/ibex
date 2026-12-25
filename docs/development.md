@@ -217,12 +217,29 @@ bind its signature or provenance attestation to the printed artifact digest.
 ## Release preparation
 
 Release readiness is governed by the [release-readiness policy](policy/release-readiness.md)
-and the reproducibility task above. Keep publication credentials, signing
-identities, and external release automation outside this documentation layer;
-this guide records only repository-local checks.
+and the reproducibility task above. No publication credential is stored in the
+repository or in GitHub secrets.
 
-The same workflow can be started manually for an existing tag through
-`workflow_dispatch`.
+`.github/workflows/release.yml` publishes a version when its tag is pushed:
+
+1. Wait until CI succeeds on `main` for the release commit.
+2. Write the release notes to a file, and tag the commit with them. The option
+   keeps Markdown headings, which Git otherwise removes as comments:
+
+   ```sh
+   git tag -a --cleanup=verbatim -F release-notes.md vX.Y.Z COMMIT
+   git push origin vX.Y.Z
+   ```
+
+The workflow stops if CI has not succeeded for the commit, or if the tag differs
+from the version of either gem. It then pushes `ibex-runtime` and `ibex` through
+[trusted publishing](https://guides.rubygems.org/trusted-publishing), and creates
+the GitHub Release from the tag message. If a run fails, run it again: it skips
+what is already published. To publish a tag that existed before the workflow, start
+the workflow by hand with the tag name.
+
+Both gems on RubyGems.org must trust the repository `ydah/ibex`, the workflow
+`release.yml`, and the environment `release`.
 
 ## Browser site and API documentation
 

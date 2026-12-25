@@ -1,0 +1,121 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish, such as v0.5.3
+        required: true
+        type: string
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  verify:
+    name: Verify the tagged commit
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - name: Require a successful CI run on main
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(git rev-parse HEAD)"
+          runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow main.yml --branch main \
+            --commit "$sha" --status success --json databaseId --jq length)"
+          if [[ "$runs" == 0 ]]; then
+            echo "::error::CI has not succeeded on main for $sha"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+      - name: Require the tag to match both gem versions
+        run: |
+          for name in ibex-runtime ibex; do
+            version="$(ruby -e 'puts Gem::Specification.load(ARGV.fetch(0)).version' "$name.gemspec")"
+            if [[ "v$version" != "$TAG" ]]; then
+              echo "::error::$name is $version, but the tag is $TAG"
+              exit 1
+            fi
+          done
+
+  publish:
+    name: Publish to RubyGems.org
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # Trusted publishing and gem attestations
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.sha }}
+          persist-credentials: false
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0'
+          rubygems: '4.1.4' # The first series that signs a pushed gem by itself
+      - name: Build the gems
+        run: |
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          gem build ibex-runtime.gemspec
+          gem build ibex.gemspec
+          sha256sum ./*.gem
+      - name: Configure trusted publishing credentials
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+      - name: Push the gems, runtime first
+        run: |
+          for name in ibex-runtime ibex; do
+            url="https://rubygems.org/api/v2/rubygems/$name/versions/${TAG#v}.json"
+            if curl --fail --silent --output /dev/null "$url"; then
+              echo "$name ${TAG#v} is already published"
+            else
+              gem push "$name-${TAG#v}.gem"
+            fi
+          done
+
+  github-release:
+    name: Create the GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Use the message of the annotated tag as release notes
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already released"
+            exit 0
+          fi
+          object="$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)"
+          gh api "repos/$GH_REPO/git/tags/$object" --jq .message > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
