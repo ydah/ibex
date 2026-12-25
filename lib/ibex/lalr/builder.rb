@@ -341,14 +341,12 @@ module Ibex
         items.each do |item|
           next unless item.dot == rhs_for(item.production).length
 
-          item.lookaheads.each do |lookahead|
-            action = if item.production.negative?
-                       { type: :accept } #: IR::accept_action
-                     else
-                       { type: :reduce, production: item.production } #: IR::reduce_action
-                     end
-            candidates[lookahead] << action
-          end
+          action = if item.production.negative?
+                     { type: :accept } #: IR::accept_action
+                   else
+                     { type: :reduce, production: item.production } #: IR::reduce_action
+                   end
+          item.lookaheads.each { |lookahead| candidates[lookahead] << action }
         end
       end
 

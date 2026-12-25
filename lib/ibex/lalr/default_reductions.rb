@@ -39,21 +39,18 @@ module Ibex
 
       # @rbs skip
       def select_default(actions, terminal_ids)
-        candidates = [] #: Array[IR::reduce_action]
+        reductions = [] #: Array[Integer]
         actions.each_value do |action|
           next unless action[:type] == :reduce
 
           reduction = action #: IR::reduce_action
-          candidates << reduction
+          reductions << reduction[:production]
         end
-        candidates.uniq!
-        candidates.sort_by! { |action| action.fetch(:production) }
-        candidate = candidates.max_by do |action|
-          saved_entries = actions.count { |_token_id, candidate| candidate == action }
-          [saved_entries, -action.fetch(:production)]
-        end
-        return unless candidate
+        production, saved_entries = reductions.tally.max_by { |id, count| [count, -id] }
+        return unless production && saved_entries
+        return if terminal_ids.length - saved_entries + 1 >= actions.length
 
+        candidate = { type: :reduce, production: production } #: IR::reduce_action
         optimized_size = terminal_ids.count { |token_id| actions[token_id] != candidate } + 1
         candidate if optimized_size < actions.length
       end
