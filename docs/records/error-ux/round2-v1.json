@@ -299,15 +299,15 @@
       },
       {
         "path": "lib/ibex/generation_transaction.rb",
-        "sha256": "0928bd63d943660724de691d2ee654b00c72bb090ada70d9e0deca08ee24fb37"
+        "sha256": "0a3fab2103a4a4d0150ff388d4183122f11d2677246042965ab9a9048d71616d"
       },
       {
         "path": "lib/ibex/generation_transaction_recovery.rb",
-        "sha256": "2496bf0bc0038518459725c6daa818a26acf0b7cec81cc0e8128350caadb407a"
+        "sha256": "a06c1ab68d9f868d55b596340b1c35fdee1251ff3057029ec0c9e570bf17543d"
       },
       {
         "path": "lib/ibex/generation_transaction_validation.rb",
-        "sha256": "3d96fbbe2e40f88a063361623e680f62464b3876e01b930067ea87630b9fe9d6"
+        "sha256": "bf9ab55296bf25bbae544ec2944cdb1bbd797ed653c04188cf07969d7ceccd4a"
       },
       {
         "path": "lib/ibex/ir.rb",
