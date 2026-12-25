@@ -5,6 +5,17 @@ module Ibex
   module NormalizeRecoveryDeclarations
     private
 
+    # @rbs () -> void
+    def reject_duplicate_expectations
+      # @type self: Normalizer
+      [Frontend::AST::Expect, Frontend::AST::ExpectRR].each do |kind|
+        second = @ast.declarations.grep(kind)[1]
+        next unless second
+
+        fail_at(second.loc, "duplicate #{Frontend::AST::ROOT_ONLY_DECLARATION_NAMES.fetch(kind)} declaration")
+      end
+    end
+
     # @rbs (Frontend::AST::Start | Frontend::AST::Recovery | Frontend::AST::OnErrorReduce |
     #   Frontend::AST::GrammarTest declaration) -> void
     def read_parser_control_declaration(declaration)

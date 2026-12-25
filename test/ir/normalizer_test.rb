@@ -425,6 +425,13 @@ class NormalizerTest < Minitest::Test
     end
   end
 
+  def test_rejects_a_repeated_expectation
+    { "expect" => "", "%expect-rr" => "pragma extended\n" }.each do |name, pragma|
+      error = assert_raises(Ibex::Error) { normalize("class P\n#{pragma}#{name} 0\n#{name} 0\nrule\nstart: A\nend\n") }
+      assert_equal "normalize.y:#{pragma.lines.length + 3}:1: duplicate #{name} declaration", error.message
+    end
+  end
+
   def test_rejects_undefined_nonterminal_and_bad_named_references
     error = assert_raises(Ibex::Error) { normalize("class P\nrule\nstart: missing\nend\n") }
     assert_equal "normalize.y:3:8: undefined nonterminal missing", error.message

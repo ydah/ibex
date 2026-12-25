@@ -5,6 +5,9 @@ module Ibex
   module NormalizeRecoveryDeclarations
     private
 
+    # @rbs () -> void
+    def reject_duplicate_expectations: () -> void
+
     # @rbs (Frontend::AST::Start | Frontend::AST::Recovery | Frontend::AST::OnErrorReduce |
     #   Frontend::AST::GrammarTest declaration) -> void
     def read_parser_control_declaration: (Frontend::AST::Start | Frontend::AST::Recovery | Frontend::AST::OnErrorReduce | Frontend::AST::GrammarTest declaration) -> void

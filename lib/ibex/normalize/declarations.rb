@@ -30,6 +30,7 @@ module Ibex
       @lexer_declaration = nil #: Frontend::AST::Lexer?
       @parser_configuration = nil #: Frontend::AST::ParserConfiguration?
       @node_shapes = {} #: Hash[String, Array[String]]
+      reject_duplicate_expectations
       @ast.declarations.each { |declaration| read_declaration(declaration) }
     end
 

@@ -161,7 +161,7 @@ no user-code sections; the current generated parser API is not that profile.
 - `options no_result_var` makes an action's final expression its value. `omit_action_call` is enabled by default;
   `no_omit_action_call` disables it.
 - `expect N` suppresses the warning when exactly N unresolved shift/reduce conflicts remain. Conflicts resolved by precedence are
-  retained in Automaton IR but are not counted.
+  retained in Automaton IR but are not counted. A second `expect` is an error.
 - If the start symbol can derive itself, as in `s: s | A`, the parser can accept or reduce at the end of input. This is a
   shift/reduce conflict on `$eof`, as in racc, and accepting is the default. In Automaton IR, its `shift_to` is the
   accepting state.
