@@ -26,6 +26,9 @@ module Ibex
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def normalization_findings: (Frontend::AST::Root ast) -> Array[Finding]
 
+      # @rbs (IR::Grammar grammar) -> Array[Finding]
+      def yyerror_findings: (IR::Grammar grammar) -> Array[Finding]
+
       # @rbs (String message, Frontend::Location fallback) -> [Frontend::Location, String]
       def error_location: (String message, Frontend::Location fallback) -> [ Frontend::Location, String ]
 

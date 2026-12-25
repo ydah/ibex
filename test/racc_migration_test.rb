@@ -36,6 +36,16 @@ class RaccMigrationTest < Minitest::Test
     assert_equal %i[error warning], report.findings.map(&:severity)
   end
 
+  def test_yyerror_at_the_end_of_a_rule_is_reported_when_the_grammar_recovers
+    check = ->(rule) { Ibex::RaccMigration::Checker.new.check("class Yy\nrule\nitem: #{rule}\nend\n", file: "yy.y") }
+    report = check.call("N { yyerror } ';'\n | N N ';' { yyerror }\n | error ';'")
+
+    assert_predicate report, :compatible?
+    assert_equal ["racc.yyerror_recovery"], report.findings.map(&:code)
+    assert_equal "yy.y:4:12", report.findings.first.location.to_s
+    assert_empty check.call("N N ';' { yyerror }").findings
+  end
+
   def test_default_mode_syntax_and_normalization_errors_are_structured
     syntax = Ibex::RaccMigration::Checker.new.check(
       "class Extended\nrule\nstart: TOKEN?\nend\n",

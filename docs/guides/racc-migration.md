@@ -103,8 +103,9 @@ keep their existing explicit rejection path. Structured failures remain availabl
   Reductions that need no lookahead run first in both.
 - Recovery can still differ when a reduction, such as a middle action, comes directly before `error` in a rule.
 - The end-of-input token is displayed as `$eof`; racc displays `$end`.
-- After `yyerror` in an action, racc was observed to discard one more stack entry than Ibex before it looks for an `error`
-  production.
+- After `yyerror` in the action at the end of a rule, racc was observed to discard one more stack entry than Ibex before it
+  looks for an `error` production. In `list: item | list item`, racc then loses the items before the error, and Ibex keeps
+  them. Both agree if an action before the last symbol of the rule calls `yyerror`. `migrate-check` warns about these actions.
 - In a grammar whose start symbol derives itself, racc counts the conflict between accepting and reducing. Ibex accepts and
   does not report it.
 - `require "racc/parser"` replacement and previously generated racc parser table compatibility are out of scope.
