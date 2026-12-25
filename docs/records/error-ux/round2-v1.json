@@ -475,7 +475,7 @@
       },
       {
         "path": "lib/ibex/normalize/declarations.rb",
-        "sha256": "d3e3414b947f5d06ea60b807bc2cb959a445167b241ce8cab2f55b5e7992bb6a"
+        "sha256": "b8d25de6bac1e1b90faebb499cc61598c6287e5172c698cb57aad9c797bcfebe"
       },
       {
         "path": "lib/ibex/normalize/diagnostics.rb",
@@ -547,7 +547,7 @@
       },
       {
         "path": "lib/ibex/normalize/recovery_declarations.rb",
-        "sha256": "0d31899c592f9b69ad0e92193698add61c7eaad414bf84e3a778c01c39db19dd"
+        "sha256": "19ae4b794a2d143a4de0e0c74d9a14501d1ccf17d0139a6347a80f95cac228a2"
       },
       {
         "path": "lib/ibex/runtime.rb",
