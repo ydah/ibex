@@ -359,7 +359,7 @@
       },
       {
         "path": "lib/ibex/lalr.rb",
-        "sha256": "2f36b778a590bfde8ec4e4dfa6228b4180a399a49a6816e7fba231e08f320a44"
+        "sha256": "146103a59320787ce89c8fe8c23550261debc388740303c6a664eca25d0240b7"
       },
       {
         "path": "lib/ibex/lalr/build_metrics.rb",
@@ -395,7 +395,7 @@
       },
       {
         "path": "lib/ibex/lalr/direct_lookaheads.rb",
-        "sha256": "928d35546b5c417680d429b2caeefbf8a1094e105ed79eae4049780eae6474bc"
+        "sha256": "180b6410f50b384228d1dc7485021c11297cc8273c0a82fc93ec989caca039cf"
       },
       {
         "path": "lib/ibex/lalr/eager_reductions.rb",
