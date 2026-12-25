@@ -36,9 +36,9 @@ parser_tables:
   cst_readable: [6]
   fail_before_input: true
 versions:
-  generator: "0.5.4"
-  runtime: "0.5.4"
-  runtime_dependency: "~> 0.5.4"
+  generator: "0.5.5"
+  runtime: "0.5.5"
+  runtime_dependency: "~> 0.5.5"
 runtime_paths:
   - .github/pull_request_template.md
   - .github/workflows/main.yml
@@ -185,20 +185,20 @@ current reader retain every historical table branch.
 
 | Generated artifact | Runtime used | Status |
 | --- | --- | --- |
-| Ibex 0.5.4 non-embedded output (table v6) | `ibex-runtime` 0.5.4 | supported and covered by packaging/runtime tests |
-| Ibex 0.5.4 non-embedded output | a future version admitted by `~> 0.5.4` | dependency resolution permits it; compatibility is an obligation of that future release, not current execution evidence |
-| Ibex 0.5.4 embedded output | runtime sources copied by Ibex 0.5.4 | self-contained and covered by packaging/runtime tests |
+| Ibex 0.5.5 non-embedded output (table v6) | `ibex-runtime` 0.5.5 | supported and covered by packaging/runtime tests |
+| Ibex 0.5.5 non-embedded output | a future version admitted by `~> 0.5.5` | dependency resolution permits it; compatibility is an obligation of that future release, not current execution evidence |
+| Ibex 0.5.5 embedded output | runtime sources copied by Ibex 0.5.5 | self-contained and covered by packaging/runtime tests |
 | Ibex 0.3.0 non-embedded output (table v6) | `ibex-runtime` 0.3.0 | supported and covered by packaging/runtime tests |
 | Ibex 0.3.0 non-embedded output | a future version admitted by `~> 0.3.0` | dependency resolution permits it; compatibility is an obligation of that future release, not current execution evidence |
 | Ibex 0.3.0 embedded output | runtime sources copied by Ibex 0.3.0 | self-contained and covered by packaging/runtime tests |
 | Ibex 0.2.0 non-embedded output (table v6) | `ibex-runtime` 0.2.0 | supported and covered by packaging/runtime tests |
 | Ibex 0.2.0 non-embedded output | a future version admitted by `~> 0.2.0` | dependency resolution permits it; compatibility is an obligation of that future release, not current execution evidence |
 | Ibex 0.2.0 embedded output | runtime sources copied by Ibex 0.2.0 | self-contained and covered by packaging/runtime tests |
-| old non-CST or CST table v1-v5 | `ibex-runtime` 0.5.4 | rejected before input; regenerate or pin the matching pre-v1 runtime |
-| table v7 or later | `ibex-runtime` 0.5.4 | rejected before input; upgrade the runtime or regenerate to a supported format |
+| old non-CST or CST table v1-v5 | `ibex-runtime` 0.5.5 | rejected before input; regenerate or pin the matching pre-v1 runtime |
+| table v7 or later | `ibex-runtime` 0.5.5 | rejected before input; upgrade the runtime or regenerate to a supported format |
 
-`ibex` 0.5.4 declares `ibex-runtime ~> 0.5.4`; in RubyGems terms that admits
-runtime releases from 0.5.4 up to, but not including, 0.6.0. The previous
+`ibex` 0.5.5 declares `ibex-runtime ~> 0.5.5`; in RubyGems terms that admits
+runtime releases from 0.5.5 up to, but not including, 0.6.0. The previous
 0.4.0, 0.3.0, and 0.2.0 lines remain historical compatibility boundaries. The table format is
 still the executable compatibility check. A package requirement alone does not
 prove that an unpublished runtime can execute a generated parser.
