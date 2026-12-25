@@ -5,7 +5,7 @@
   "reason": "awaiting-at-least-two-independent-reviews",
   "evidence": {
     "path": "docs/records/error-ux/round2-v1.json",
-    "sha256": "6f0104fcf34da3a6248f713bf0c5e76fd338d0e8f7e17b7a45d5e791f7ebd468"
+    "sha256": "bff73bfc7ed044d0b8d696e4fd9d953ca5e3b3219cc95b4c494734d004e2799c"
   },
   "allowed_labels": [
     "useful",

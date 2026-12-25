@@ -11,7 +11,7 @@
     "implementation_sources": [
       {
         "path": "lib/ibex.rb",
-        "sha256": "847dc147392a1a1d842358c48233bcb4683a4f29c8225e1efa1028e013f06b1d"
+        "sha256": "513025d12481274dd13062165d627c08c2a5673b71933a13d633f3ac91dd6523"
       },
       {
         "path": "lib/ibex/analysis.rb",
@@ -40,6 +40,10 @@
       {
         "path": "lib/ibex/codegen/action_source.rb",
         "sha256": "14fdb71504bc6ce4e93aaf21053c2cc17188bbc9d3ef406cfb1c809393fbbaac"
+      },
+      {
+        "path": "lib/ibex/codegen/action_syntax.rb",
+        "sha256": "c68e8c6a68bb8cd8e2f7e39e9290d877990021dddae7e42ca671d140937ac88e"
       },
       {
         "path": "lib/ibex/codegen/ambiguity.rb",
