@@ -235,7 +235,7 @@
       },
       {
         "path": "lib/ibex/frontend/resolution.rb",
-        "sha256": "b6ab6eed610a75c2e900304c68b9b68b0387028ed1fc06e304d270bd89bc9812"
+        "sha256": "59a7e73dc177ab268fd6c91b290447569b26638777b92b2bf979b6059a70cafd"
       },
       {
         "path": "lib/ibex/frontend/resolver.rb",
@@ -463,7 +463,7 @@
       },
       {
         "path": "lib/ibex/normalize.rb",
-        "sha256": "e132faaec268c924726f8353dc86d6e95aa965d09d25686dbf5904b243b131da"
+        "sha256": "d67c796f14fcee51637c517a5591efdf6b5e47a52f1d6ded74df7f58e9b5e052"
       },
       {
         "path": "lib/ibex/normalize/action_values.rb",
@@ -504,6 +504,10 @@
       {
         "path": "lib/ibex/normalize/lexer.rb",
         "sha256": "bc98cf4ae5a4a0c7ffd8d08423c2207486d8c553e369c4360a55db023119fe32"
+      },
+      {
+        "path": "lib/ibex/normalize/literal_names.rb",
+        "sha256": "caf12101ee730e01abe4f3af47637c93d1a0b7be729983f9ac5dd42672a9f11a"
       },
       {
         "path": "lib/ibex/normalize/named_references.rb",
