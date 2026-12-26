@@ -18,6 +18,7 @@ module Ibex
       duplicate_precedence: "warning.duplicate_precedence",
       implicit_empty: "warning.implicit_empty",
       invalid_action: "warning.invalid_action",
+      invalid_user_code: "warning.invalid_user_code",
       missing_value: "warning.missing_value",
       empty_language: "warning.empty_language",
       lexer_redos: "warning.lexer_redos"

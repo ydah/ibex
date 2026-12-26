@@ -2,10 +2,14 @@
 
 module Ibex
   module Codegen
-    # Finds semantic actions that Ruby cannot parse, before the generated file is loaded.
+    # Finds semantic actions and user code that Ruby cannot parse, before the generated file is loaded.
     module ActionSyntax
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
       def self.warnings: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # The header can open a module that the footer closes, so only the whole code decides.
+      # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
+      def self.user_code_warnings: (IR::Grammar grammar) -> Array[IR::grammar_warning]
 
       # An action that inlining composed keeps the code of each original action.
       # @rbs (IR::Action action) -> Array[[String, IR::location, Array[String]]]
@@ -17,6 +21,9 @@ module Ibex
       # Ruby reads `name /2` as a division only if `name` is a local variable.
       # @rbs (String code, Array[String] names) -> bool
       def self.valid?: (String code, Array[String] names) -> bool
+
+      # @rbs (String source) -> bool
+      def self.ruby?: (String source) -> bool
     end
   end
 end

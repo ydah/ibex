@@ -518,8 +518,8 @@ Move the action or binding to a separately named ordinary rule and reference tha
 Grammar IR retains structured diagnostics for undeclared or unused terminals, unreachable nonterminals, duplicate productions,
 unused precedence declarations, explicitly declared terminals used only by unreachable rules, actions that read a literal
 `val[N]` with no symbol at that position before the action, and a start symbol that cannot derive any terminal sentence.
-They remain silent by default for compatibility. `--warnings=all` prints them, and also reports each action that is not valid
-Ruby. `--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
+They remain silent by default for compatibility. `--warnings=all` prints them, and also reports each action, and each
+`header`, `inner`, or `footer` block, that is not valid Ruby. `--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
 suppresses them.
 An unexpected LALR conflict also gets an advisory `--algorithm=ielr` note when IELR removes at least one unresolved
 conflict; this note does not change generation or exit status.

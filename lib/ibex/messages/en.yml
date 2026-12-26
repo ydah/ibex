@@ -17,6 +17,7 @@
     "warning.duplicate_precedence": "duplicate precedence for %{symbol}; the highest one applies",
     "warning.implicit_empty": "implicit empty alternative; write %%empty to document intent",
     "warning.invalid_action": "the action is not valid Ruby",
+    "warning.invalid_user_code": "the code of the %{symbol} block is not valid Ruby",
     "warning.missing_value": "%{symbol} is always nil; no symbol before the action has that position",
     "warning.empty_language": "start symbol %{symbol} derives no terminal sentence",
     "warning.lexer_redos": "lexer pattern may exhibit excessive backtracking",

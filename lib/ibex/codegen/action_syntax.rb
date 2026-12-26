@@ -3,7 +3,7 @@
 
 module Ibex
   module Codegen
-    # Finds semantic actions that Ruby cannot parse, before the generated file is loaded.
+    # Finds semantic actions and user code that Ruby cannot parse, before the generated file is loaded.
     module ActionSyntax
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
       def self.warnings(grammar)
@@ -11,8 +11,27 @@ module Ibex
         parameters = grammar.parser_parameters.map { |parameter| parameter[:name] }
         sources = grammar.productions.filter_map(&:action).flat_map { |action| action_sources(action) }
         invalid = sources.uniq.reject { |code, _location, names| valid?(code, names + parameters) }
-        invalid.map { |_code, location, _names| { type: :invalid_action, loc: location } }
+        warnings = invalid.map do |_code, location, _names|
+          { type: :invalid_action, loc: location }
+        end #: Array[IR::grammar_warning]
+        warnings + user_code_warnings(grammar)
       end
+
+      # The header can open a module that the footer closes, so only the whole code decides.
+      # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
+      def self.user_code_warnings(grammar)
+        code = grammar.user_code
+        header = code["header"].to_s
+        parser_class = "class Parser\n#{code['inner']}\nend\n"
+        return [] if ruby?("#{header}\n#{parser_class}#{code['footer']}")
+
+        name = if !ruby?(parser_class) then "inner"
+               elsif ruby?(header) then "footer"
+               else "header"
+               end
+        [{ type: :invalid_user_code, symbol: name, loc: grammar.user_code_chunks[name]&.first&.location }]
+      end
+      private_class_method :user_code_warnings
 
       # An action that inlining composed keeps the code of each original action.
       # @rbs (IR::Action action) -> Array[[String, IR::location, Array[String]]]
@@ -38,9 +57,15 @@ module Ibex
       def self.valid?(code, names)
         locals = (%w[val _values result] + names).uniq.join(", ")
         body = code.gsub(/@(?:\$|\d+)/) { |reference| "_" * reference.length }
-        !Object.const_get(:Ripper).__send__(:sexp, "def _(#{locals})\n#{body}\nend").nil?
+        ruby?("def _(#{locals})\n#{body}\nend")
       end
       private_class_method :valid?
+
+      # @rbs (String source) -> bool
+      def self.ruby?(source)
+        !Object.const_get(:Ripper).__send__(:sexp, source).nil?
+      end
+      private_class_method :ruby?
     end
   end
 end

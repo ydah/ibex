@@ -44,7 +44,28 @@ class ActionSyntaxTest < Minitest::Test
     GRAMMAR
   end
 
+  def test_reports_the_user_code_block_that_ruby_cannot_parse
+    broken = "def x\n  1 +\nend\n"
+    grammar = "class P\nrule\nstart: A\nend\n"
+    %w[header inner footer].each do |name|
+      warnings = user_code_warnings("#{grammar}---- #{name}\n#{broken}")
+
+      assert_equal [{ type: :invalid_user_code, symbol: name, line: 6 }], warnings
+    end
+    wrapped = "#{grammar}---- header\nmodule M\n---- footer\nend\n---- inner\n"
+
+    assert_empty user_code_warnings("#{wrapped}def x = 1\n")
+    assert_equal [{ type: :invalid_user_code, symbol: "inner", line: 10 }], user_code_warnings(wrapped + broken)
+  end
+
   private
+
+  def user_code_warnings(source)
+    grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "p.y").parse).normalize
+    Ibex::Codegen::ActionSyntax.warnings(grammar).map do |warning|
+      { type: warning[:type], symbol: warning[:symbol], line: warning[:loc][:line] }
+    end
+  end
 
   def invalid_actions(source)
     grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "p.y").parse).normalize

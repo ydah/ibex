@@ -119,7 +119,7 @@ The first form generates a parser. Unless `-o` says otherwise, `calc.y` produces
 | `-S`, `--output-status` | Print each step |
 | `--lang=LANG` | Print diagnostics in English (`en`) or Japanese (`ja`) |
 
-`--warnings=all` reports terminals that are undeclared or unused, rules that nothing reaches, precedence that nothing uses or that is declared twice, actions that are not valid Ruby, and actions that read a `val[N]` that no symbol fills. In CI, `ibex -C --warnings=error GRAMMAR` fails on any of these and on an unexpected conflict.
+`--warnings=all` reports terminals that are undeclared or unused, rules that nothing reaches, precedence that nothing uses or that is declared twice, actions and code blocks that are not valid Ruby, and actions that read a `val[N]` that no symbol fills. In CI, `ibex -C --warnings=error GRAMMAR` fails on any of these and on an unexpected conflict.
 
 ### Reports
 

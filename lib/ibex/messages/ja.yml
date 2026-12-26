@@ -17,6 +17,7 @@
     "warning.duplicate_precedence": "%{symbol} の優先順位が重複しています。最も高いものを使います",
     "warning.implicit_empty": "暗黙の空選択肢です。意図を示すには %%empty を記述してください",
     "warning.invalid_action": "アクションが Ruby の構文として正しくありません",
+    "warning.invalid_user_code": "%{symbol} ブロックのコードが Ruby の構文として正しくありません",
     "warning.missing_value": "%{symbol} は常に nil です。アクションより前に、その位置の記号はありません",
     "warning.empty_language": "開始記号 %{symbol} は終端記号列を導出しません",
     "warning.lexer_redos": "字句パターンで過大なバックトラックが発生する可能性があります",
