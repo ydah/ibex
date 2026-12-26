@@ -13,6 +13,12 @@ class ReductionLoopTest < Minitest::Test
     assert_equal ["a", ["X", "$eof"]], loop_in("class P\nstart s\nrule\na: a | X\ns: a\nend\n")
   end
 
+  def test_follows_reductions_that_do_not_read_the_next_token
+    source = "class P\nrule\ns: s s | b\na: X X s | b Y a\nb:\nend\n"
+
+    assert_equal ["s", ["Y"]], loop_in(source, algorithm: :slr)
+  end
+
   def test_accepts_conflicts_that_always_read_the_next_token
     assert_nil loop_in("class P\nrule\ns: list 'x'\nlist: | list opt\nopt: | 'o'\nend\n")
     assert_nil loop_in("class P\nrule\ns: IF s | IF s ELSE s | X\nend\n")
@@ -34,9 +40,9 @@ class ReductionLoopTest < Minitest::Test
 
   private
 
-  def loop_in(source)
+  def loop_in(source, algorithm: :lalr)
     grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "p.y").parse).normalize
-    found = Ibex::LALR::ReductionLoop.new(Ibex::LALR::Builder.new(grammar).build).call
+    found = Ibex::LALR::ReductionLoop.new(Ibex::LALR::Builder.new(grammar, algorithm: algorithm).build).call
     found && [grammar.symbol_by_id(found[:production].lhs).name, found[:tokens]]
   end
 end

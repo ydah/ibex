@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require_relative "eager_reductions"
+
 module Ibex
   module LALR
     # Finds a short input on which the parser repeats reductions forever and never reads the next token.
@@ -17,6 +19,7 @@ module Ibex
       def initialize(automaton)
         @automaton = automaton
         @grammar = automaton.grammar
+        @eager = EagerReductions.select(automaton) #: Hash[Integer, IR::reduce_action]
       end
 
       # @rbs () -> { production: IR::Production, tokens: Array[String] }?
@@ -89,6 +92,8 @@ module Ibex
 
       # @rbs (Integer state_id, Integer token) -> IR::parser_action
       def action_for(state_id, token)
+        return @eager.fetch(state_id) if @eager.key?(state_id)
+
         state = @automaton.states.fetch(state_id)
         state.actions[token] || state.default_action || { type: :error }
       end
