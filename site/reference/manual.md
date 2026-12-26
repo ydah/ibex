@@ -528,6 +528,26 @@ Ibex follows yacc. It prefers the shift, and between two rules it prefers the on
 
 For the grammar above, this gives the usual result, because `ELSE` joins the nearest `IF`. Do not rely on it without looking. The same default makes `1 - 2 - 3` mean `1 - (2 - 3)`.
 
+This choice can produce a parser that never stops. In the next grammar, both `opt` and `tail` can be empty.
+
+```text
+class Options
+rule
+  command : opts tail
+  opts    : | opts opt
+  opt     : 'o' |
+  tail    : 'x' |
+end
+```
+
+At the end of the input, the parser adds an empty `opt` to `opts` again and again. Ibex searches for such an input and reports the rule that repeats.
+
+```text
+options.y:4:15: the parser never stops on the input $eof; it repeats this rule of opts without reading a token
+```
+
+To correct this grammar, remove the empty alternative of `opt`. The list `opts` can already be empty.
+
 ### Removing a conflict
 
 - **State the priority.** For operators, a `prechigh` block is the shortest answer.

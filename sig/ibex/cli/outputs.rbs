@@ -31,6 +31,9 @@ module Ibex
     # @rbs (IR::Automaton automaton) -> bool
     def fatal_expect_mismatch?: (IR::Automaton automaton) -> bool
 
+    # @rbs (IR::Automaton automaton, String input_path) -> Array[String]
+    def loop_messages: (IR::Automaton automaton, String input_path) -> Array[String]
+
     # @rbs (IR::conflict_summary summary, String input_path) -> Array[String]
     def conflict_messages: (IR::conflict_summary summary, String input_path) -> Array[String]
 

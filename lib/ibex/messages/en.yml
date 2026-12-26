@@ -22,6 +22,7 @@
     "warning.empty_language": "start symbol %{symbol} derives no terminal sentence",
     "warning.lexer_redos": "lexer pattern may exhibit excessive backtracking",
     "warning.lexer_redos_symbol": "lexer pattern for %{symbol} may exhibit excessive backtracking",
+    "conflict.endless_reduction": "the parser never stops on the input %{sentence}; it repeats this rule of %{symbol} without reading a token",
     "conflict.shift_reduce_expected": "%{actual} shift/reduce conflicts; expected %{expected}",
     "conflict.reduce_reduce_expected": "%{actual} reduce/reduce conflicts; expected %{expected}",
     "conflict.reduce_reduce": "%{actual} reduce/reduce conflicts",

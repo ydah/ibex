@@ -1,0 +1,57 @@
+# Generated from lib/ibex/lalr/reduction_loop.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # Finds a short input on which the parser repeats reductions forever and never reads the next token.
+    # Only a resolved conflict in a grammar that derives a nonterminal from itself allows this.
+    class ReductionLoop
+      MAX_STACKS: Integer
+
+      # Stacks that agree on this many top states are searched once.
+      COMPARED_STATES: Integer
+
+      @automaton: IR::Automaton
+
+      @grammar: IR::Grammar
+
+      # @rbs (IR::Automaton automaton) -> void
+      def initialize: (IR::Automaton automaton) -> void
+
+      # @rbs () -> { production: IR::Production, tokens: Array[String] }?
+      def call: () -> { production: IR::Production, tokens: Array[String] }?
+
+      private
+
+      # @rbs (Array[[Array[Integer], Array[String]]] queue, Hash[Array[Integer], bool] visited, Array[Integer] stack,
+      #   Array[String] tokens) -> void
+      def enqueue: (Array[[ Array[Integer], Array[String] ]] queue, Hash[Array[Integer], bool] visited, Array[Integer] stack, Array[String] tokens) -> void
+
+      # @rbs () -> Array[IR::GrammarSymbol]
+      def terminals: () -> Array[IR::GrammarSymbol]
+
+      # The stack after the shift of the token, a production that repeats forever, or nil without a shift.
+      # @rbs (Array[Integer] initial, Integer token) -> (Array[Integer] | IR::Production)?
+      def read: (Array[Integer] initial, Integer token) -> (Array[Integer] | IR::Production)?
+
+      # @rbs (Integer state_id, Integer token) -> IR::parser_action
+      def action_for: (Integer state_id, Integer token) -> IR::parser_action
+
+      # Whether some state repeats reductions, reachable or not. This is much cheaper than the search for an input.
+      # @rbs () -> bool
+      def suspicious?: () -> bool
+
+      # @rbs (IR::AutomatonState state) -> bool
+      def empty_reduction?: (IR::AutomatonState state) -> bool
+
+      # The nonterminals that derive themselves with only empty symbols around them.
+      # @rbs () -> Array[Integer]
+      def cyclic_nonterminals: () -> Array[Integer]
+
+      # @rbs (Hash[Integer, Array[Integer]] edges, Integer from, Integer to) -> bool
+      def reaches?: (Hash[Integer, Array[Integer]] edges, Integer from, Integer to) -> bool
+
+      # @rbs (Integer id) -> bool
+      def nullable?: (Integer id) -> bool
+    end
+  end
+end

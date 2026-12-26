@@ -22,6 +22,7 @@
     "warning.empty_language": "開始記号 %{symbol} は終端記号列を導出しません",
     "warning.lexer_redos": "字句パターンで過大なバックトラックが発生する可能性があります",
     "warning.lexer_redos_symbol": "%{symbol} の字句パターンで過大なバックトラックが発生する可能性があります",
+    "conflict.endless_reduction": "入力 %{sentence} で構文解析が終わりません。トークンを読まずに %{symbol} のこの規則を繰り返します",
     "conflict.shift_reduce_expected": "shift/reduce 競合は %{actual} 件です（期待値: %{expected}）",
     "conflict.reduce_reduce_expected": "reduce/reduce 競合は %{actual} 件です（期待値: %{expected}）",
     "conflict.reduce_reduce": "reduce/reduce 競合が %{actual} 件あります",

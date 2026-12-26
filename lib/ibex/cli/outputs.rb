@@ -80,7 +80,7 @@ module Ibex
 
     # @rbs (IR::Automaton automaton, String input_path) -> void
     def report_conflicts(automaton, input_path)
-      messages = conflict_messages(automaton.conflict_summary, input_path)
+      messages = conflict_messages(automaton.conflict_summary, input_path) + loop_messages(automaton, input_path)
       if @options[:warnings]&.include?(:error) && messages.any?
         promoted = messages.map do |message|
           Messages.translate("conflict.treated_as_error", language: @language, detail: message)
@@ -98,6 +98,22 @@ module Ibex
       summary = automaton.conflict_summary
       automaton.grammar.options.fetch(:error_on_expect_mismatch, false) &&
         !summary[:expectation_met] && summary[:sr].positive?
+    end
+
+    # @rbs (IR::Automaton automaton, String input_path) -> Array[String]
+    def loop_messages(automaton, input_path)
+      require_relative "../lalr/reduction_loop"
+      found = LALR::ReductionLoop.new(automaton).call
+      return [] unless found
+
+      location = found[:production].origin[:loc] #: IR::location?
+      position = "#{input_path}:1:1"
+      position = "#{location[:file] || input_path}:#{location[:line]}:#{location[:column]}" if location
+      symbol = automaton.grammar.symbol_by_id(found[:production].lhs)&.name
+      detail = Messages.translate(
+        "conflict.endless_reduction", language: @language, symbol: symbol, sentence: found[:tokens].join(" ")
+      )
+      ["#{position}: #{detail}"]
     end
 
     # @rbs (IR::conflict_summary summary, String input_path) -> Array[String]
