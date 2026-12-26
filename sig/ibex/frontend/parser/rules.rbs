@@ -14,8 +14,8 @@ module Ibex
       # @rbs () -> AST::Rule
       def parse_rule: () -> AST::Rule
 
-      # @rbs (Token lhs) -> AST::Alternative
-      def parse_alternative: (Token lhs) -> AST::Alternative
+      # @rbs (Integer rule_column) -> AST::Alternative
+      def parse_alternative: (Integer rule_column) -> AST::Alternative
 
       # @rbs () -> AST::NodeAnnotation?
       def parse_node_annotation: () -> AST::NodeAnnotation?
@@ -44,11 +44,11 @@ module Ibex
       # @rbs () -> AST::SeparatedList
       def parse_separated_list: () -> AST::SeparatedList
 
-      # @rbs (Token lhs) -> bool
-      def alternative_end?: (Token lhs) -> bool
+      # @rbs (Integer rule_column) -> bool
+      def alternative_end?: (Integer rule_column) -> bool
 
-      # @rbs (Token lhs) -> bool
-      def rule_start?: (Token lhs) -> bool
+      # @rbs (Integer rule_column) -> bool
+      def rule_start?: (Integer rule_column) -> bool
 
       # @rbs () -> bool
       def separated_list?: () -> bool

@@ -14,6 +14,7 @@ module Ibex
 
         # @rbs @delimiters: DelimiterTracker
         # @rbs @lhs_column: Integer?
+        # @rbs @inline_column: Integer?
         # @rbs @rule_seen: bool?
         # @rbs @node_annotation: bool?
 
@@ -38,7 +39,7 @@ module Ibex
                        @node_annotation = true
                        :NODE
                      elsif token.type == :inline
-                       classify_inline
+                       classify_inline(token)
                      elsif token.type == :empty
                        :EMPTY
                      elsif SCALAR_TYPES.key?(token.type)
@@ -81,8 +82,9 @@ module Ibex
           !@rule_seen && token&.value == "end" ? "at least one rule" : "eof"
         end
 
-        # @rbs () -> external_token
-        def classify_inline
+        # @rbs (Token token) -> external_token
+        def classify_inline(token)
+          @inline_column = token.location.column
           reset_rule_boundary if @state == :rule_rhs && @delimiters.empty?
           :INLINE
         end
@@ -121,7 +123,8 @@ module Ibex
           end
 
           @rule_seen = true
-          @lhs_column = token.location.column
+          @lhs_column = [@inline_column, token.location.column].compact.min
+          @inline_column = nil
           @state = :rule_colon
           :LHS
         end

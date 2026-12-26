@@ -315,7 +315,7 @@ caused the error, or of the last token discarded before recovery succeeded. Its 
 recovery.
 
 In compatible mode an identifier followed by `:` starts a rule at any column. In extended mode an identifier indented further
-than the first rule name is a named reference instead.
+than the start of the current rule is a named reference instead. A rule marked `%inline` starts at that marker.
 
 Extended grammars can write `%empty` as the sole RHS item to document an empty alternative. An implicit empty alternative stays
 compatible but produces `implicit_empty` under extended warning analysis.

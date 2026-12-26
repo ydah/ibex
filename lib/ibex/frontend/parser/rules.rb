@@ -29,7 +29,7 @@ module Ibex
         expect(:":")
         alternatives = [] #: Array[AST::Alternative]
         loop do
-          alternatives << parse_alternative(lhs)
+          alternatives << parse_alternative([(inline || lhs).location.column, lhs.location.column].min)
           next if accept(:|)
 
           accept(:";")
@@ -41,13 +41,13 @@ module Ibex
         )
       end
 
-      # @rbs (Token lhs) -> AST::Alternative
-      def parse_alternative(lhs)
+      # @rbs (Integer rule_column) -> AST::Alternative
+      def parse_alternative(rule_column)
         # @type self: BootstrapParser
         location = current.location
         items = [] #: Array[AST::item]
         precedence = nil #: String?
-        until alternative_end?(lhs)
+        until alternative_end?(rule_column)
           if precedence.nil? && accept(:"=")
             precedence = parse_symbol_name
           else
@@ -182,19 +182,19 @@ module Ibex
                                named_reference: parse_named_reference, loc: function.location)
       end
 
-      # @rbs (Token lhs) -> bool
-      def alternative_end?(lhs)
+      # @rbs (Integer rule_column) -> bool
+      def alternative_end?(rule_column)
         # @type self: BootstrapParser
-        %i[| ; inline node eof user_code].include?(current.type) || keyword?("end") || rule_start?(lhs)
+        %i[| ; inline node eof user_code].include?(current.type) || keyword?("end") || rule_start?(rule_column)
       end
 
-      # @rbs (Token lhs) -> bool
-      def rule_start?(lhs)
+      # @rbs (Integer rule_column) -> bool
+      def rule_start?(rule_column)
         # @type self: BootstrapParser
         return false unless current.type == :identifier
 
         definition = lookahead.type == :":"
-        if current.location.column > lhs.location.column
+        if current.location.column > rule_column
           return definition && @mode == :default &&
                  !RuleBoundary.named_reference?(current, lookahead, @tokens[@index + 2])
         end

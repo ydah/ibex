@@ -31,8 +31,26 @@ class FrontendInlineRulesTest < Minitest::Test
     assert_predicate parse(source, mode: :default).rules.first, :inline
   end
 
+  def test_an_inline_rule_starts_at_its_marker
+    ast = parse(<<~GRAMMAR)
+      class P
+      pragma extended
+      rule
+      %inline helper: A
+        | B:name C { name }
+      %inline other:
+        B:name
+      start: helper other
+      end
+    GRAMMAR
+
+    assert_equal %w[helper other start], ast.rules.map(&:lhs)
+    assert_equal "name", ast.rules.first.alternatives.last.items.first.named_reference
+  end
+
   def test_bootstrap_and_generated_frontends_agree_for_roots_and_fragments
     sources = [
+      "class P\npragma extended\nrule\n%inline h: A\n | B:n C { n }\nstart: h\nend\n",
       <<~GRAMMAR,
         class P
         pragma extended
