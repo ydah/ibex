@@ -51,6 +51,14 @@ class SyntaxHintsTest < Minitest::Test
     assert_syntax_error "3:1: expected at least one rule, got end", "class P\nrule\nend\n"
   end
 
+  def test_a_class_name_that_ruby_cannot_load_is_an_error
+    { "class calc" => "1:7: %s, got calc", "class A::b" => "1:10: %s, got b", "class" => "2:1: %s, got rule" }
+      .each do |header, message|
+        assert_syntax_error format(message, "expected a class name that starts with an uppercase letter"),
+                            "#{header}\nrule\ns: A\nend\n"
+      end
+  end
+
   def test_an_unexpected_token_in_a_rule_names_what_can_follow
     assert_syntax_error "3:4: expected a grammar symbol or an action, got :", "class P\nrule\ns: : A\nend\n"
   end

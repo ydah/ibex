@@ -157,7 +157,7 @@ class FrontendSelfHostTest < Minitest::Test
 
   def test_contextual_keywords_match_bootstrap
     grammars = [
-      "class class::start < rule::convert\nrule\nleft: X\nend\n",
+      "class P < rule::convert\nrule\nleft: X\nend\n",
       "class P\nprechigh\nleft token start rule convert end\npreclow\nrule\ns: X\nend\n",
       "class P\nconvert\ntoken 'x'\nstart 'y'\nrule 'z'\nend\nrule\nconvert: X\nend\n",
       "class P\nrule\nstart: X\nrule: Y\nconvert: Z\nend\n"

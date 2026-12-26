@@ -134,7 +134,8 @@ module Ibex
 
           case @state
           when :class_keyword then class_keyword(token)
-          when :class_name, :superclass_name then constant_name(remaining)
+          when :class_name then class_name(token, remaining)
+          when :superclass_name then constant_name(remaining)
           when :declaration, :param_type then begin_declaration(token)
           when :token_symbols
             @token_alias_candidate = token
@@ -174,6 +175,15 @@ module Ibex
         def finish_parser_setting
           @state = :parser_key
           :IDENTIFIER
+        end
+
+        # @rbs (Token token, Array[Token] remaining) -> external_token
+        def class_name(token, remaining)
+          name = string_value(token)
+          return constant_name(remaining) if name.match?(/\A[A-Z]/)
+
+          raise Ibex::Error, "#{token.location}: expected a class name that starts with an uppercase letter, " \
+                             "got #{name}"
         end
 
         # @rbs (Array[Token] remaining) -> external_token

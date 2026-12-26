@@ -2,6 +2,7 @@
 
 require_relative "../test_helper"
 require_relative "../../benchmark/cst"
+require "ibex/runtime/cst"
 
 class CSTBenchmarkTest < Minitest::Test
   def test_report_includes_normal_recovery_and_identity_measurements

@@ -73,6 +73,9 @@ module Ibex
         # @rbs () -> external_token
         def finish_parser_setting: () -> external_token
 
+        # @rbs (Token token, Array[Token] remaining) -> external_token
+        def class_name: (Token token, Array[Token] remaining) -> external_token
+
         # @rbs (Array[Token] remaining) -> external_token
         def constant_name: (Array[Token] remaining) -> external_token
 
