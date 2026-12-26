@@ -408,6 +408,9 @@ module Ibex
 
         # @rbs (Integer child_index) -> Integer
         def offset_for(child_index)
+          previous = @children[child_index - 1] if child_index.positive?
+          return previous.offset + previous.green.full_width if previous
+
           @offset + @green.children.first(child_index).sum(&:full_width)
         end
 

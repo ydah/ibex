@@ -93,6 +93,18 @@ class CSTEditingTest < Minitest::Test
     assert_equal "", outer_editor.apply.children.fetch(0).children.fetch(0).to_source
   end
 
+  def test_editor_replaces_one_of_two_equal_empty_occurrences
+    source = parse("1+2")
+    empty = Ibex::Runtime::CST::GreenNode.new(kind: 1, children: [])
+    root = source.with_child(0, Ibex::Runtime::CST::GreenNode.new(kind: 1, children: [empty, empty]))
+    target = root.children.fetch(0).children.fetch(1)
+    replacement = token_like(source.first_token, "9")
+    edited = Ibex::Runtime::CST::SyntaxEditor.new(root).replace(target, replacement).apply
+
+    assert_equal target.replace_with(replacement), edited
+    assert_equal "9", edited.to_source
+  end
+
   def test_editor_rejects_conflicting_replacements_for_one_occurrence
     root = parse("1+2")
     first = root.first_token

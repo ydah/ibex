@@ -15,12 +15,13 @@ module Ibex
         # @rbs! type edit = [element, green]
 
         # @rbs @root: SyntaxNode
-        # @rbs @edits: Array[edit]
+        # @rbs @edits: Hash[element, green]
 
         # @rbs (SyntaxNode root) -> void
         def initialize(root)
           @root = root
-          @edits = []
+          edits = {} #: Hash[element, green]
+          @edits = edits.compare_by_identity
         end
 
         # @rbs (element target, green | element replacement) -> self
@@ -28,25 +29,20 @@ module Ibex
           raise ArgumentError, "edit target belongs to a different root" unless target.root.equal?(@root)
 
           green = Editing.green_element(replacement)
-          duplicate = @edits.find { |existing, _value| same_occurrence?(existing, target) }
-          if duplicate
-            raise EditConflictError, "the same syntax occurrence has conflicting replacements" unless
-              duplicate.fetch(1).equal?(green)
+          existing = @edits[target]
+          if existing && !existing.equal?(green)
+            return self if inside_replacement?(target)
 
-            return self
+            raise EditConflictError, "the same syntax occurrence has conflicting replacements"
           end
-          return self if @edits.any? { |existing, _value| ancestor?(existing, target) }
 
-          @edits.reject! { |existing, _value| ancestor?(target, existing) }
-          @edits << [target, green]
+          @edits[target] = green
           self
         end
 
         # @rbs () -> SyntaxNode
         def apply
-          replacement = lambda do |element|
-            @edits.find { |target, _green| same_position?(target, element) }&.fetch(1)
-          end #: ^(element) -> green?
+          replacement = ->(element) { @edits[element] } #: ^(element) -> green?
           green = Editing.rebuild(@root, replacement: replacement) { |_element, rebuilt| rebuilt }
           return @root if green.equal?(@root.green)
           raise TypeError, "a syntax root must remain a GreenNode" unless green.is_a?(GreenNode)
@@ -56,25 +52,15 @@ module Ibex
 
         private
 
-        # @rbs (element possible_ancestor, element element) -> bool
-        def ancestor?(possible_ancestor, element)
+        # @rbs (element element) -> bool
+        def inside_replacement?(element)
           parent = element.parent
           while parent
-            return true if same_occurrence?(parent, possible_ancestor)
+            return true if @edits.key?(parent)
 
             parent = parent.parent
           end
           false
-        end
-
-        # @rbs (element left, element right) -> bool
-        def same_occurrence?(left, right)
-          left.root.equal?(right.root) && same_position?(left, right)
-        end
-
-        # @rbs (element left, element right) -> bool
-        def same_position?(left, right)
-          left.green.equal?(right.green) && left.offset == right.offset
         end
       end
     end

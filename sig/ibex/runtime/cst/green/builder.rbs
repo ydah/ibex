@@ -11,6 +11,10 @@ module Ibex
         # @type var empty_trivia: Array[GreenTrivia]
         EMPTY_TRIVIA: Array[GreenTrivia]
 
+        @error_index: Integer
+
+        @discarded: Array[child]
+
         @stack: Array[child]
 
         @cache: NodeCache
@@ -55,6 +59,7 @@ module Ibex
         def finish_synthetic_root: (?Array[child] trailing, ?incomplete: bool) -> GreenNode
 
         # Append discarded input to the most recent error node unless source text follows it.
+        # The node is rebuilt once, when the stack is next used.
         # @rbs (child skipped) -> bool
         def append_to_last_error: (child skipped) -> bool
 
@@ -75,6 +80,12 @@ module Ibex
         def elements: () -> Array[child]
 
         private
+
+        # @rbs () -> Array[child]
+        def stack: () -> Array[child]
+
+        # @rbs () -> void
+        def attach_discarded: () -> void
 
         # @rbs (child element, Array[GreenTrivia] trivia) -> child?
         def with_rightmost_trailing: (child element, Array[GreenTrivia] trivia) -> child?

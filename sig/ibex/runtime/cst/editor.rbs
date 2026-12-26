@@ -16,7 +16,7 @@ module Ibex
 
         @root: SyntaxNode
 
-        @edits: Array[edit]
+        @edits: Hash[element, green]
 
         # @rbs (SyntaxNode root) -> void
         def initialize: (SyntaxNode root) -> void
@@ -29,14 +29,8 @@ module Ibex
 
         private
 
-        # @rbs (element possible_ancestor, element element) -> bool
-        def ancestor?: (element possible_ancestor, element element) -> bool
-
-        # @rbs (element left, element right) -> bool
-        def same_occurrence?: (element left, element right) -> bool
-
-        # @rbs (element left, element right) -> bool
-        def same_position?: (element left, element right) -> bool
+        # @rbs (element element) -> bool
+        def inside_replacement?: (element element) -> bool
       end
     end
   end

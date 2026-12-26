@@ -102,6 +102,26 @@ class CSTGreenTest < Minitest::Test
     assert_equal kind(:error_node), error.kind
   end
 
+  def test_builder_adds_discarded_tokens_to_an_error_node_in_one_step
+    cache = Ibex::Runtime::CST::NodeCache.new
+    builder = Ibex::Runtime::CST::GreenBuilder.new(kinds: kinds, cache: cache)
+    builder.absorb_into_error(0)
+    builder.node(4, 0)
+    created = count_calls(cache, :intern_node) do
+      3.times { assert builder.append_to_last_error(builder.make_token(2, "x")) }
+      builder.append_trailing_to_last_token([trivia(" ", :whitespace)])
+
+      assert_equal 2, builder.size
+    end
+
+    assert_equal 1, created
+    assert_equal ["xxx ", ""], builder.elements.map(&:to_source)
+    builder.token(2, "y")
+
+    refute builder.append_to_last_error(builder.make_token(2, "z"))
+    assert_equal ["xxx ", "", "y"], builder.elements.map(&:to_source)
+  end
+
   def test_green_tree_is_ractor_shareable
     skip "Ractor shareability is unavailable" unless defined?(Ractor) && Ractor.respond_to?(:shareable?)
 
@@ -142,6 +162,13 @@ class CSTGreenTest < Minitest::Test
   end
 
   private
+
+  def count_calls(object, name, &block)
+    count = 0
+    trace = TracePoint.new(:call) { |point| count += 1 if point.method_id == name && point.self.equal?(object) }
+    trace.enable(&block)
+    count
+  end
 
   def repeated_root(cache)
     builder = Ibex::Runtime::CST::GreenBuilder.new(kinds: kinds, cache: cache)

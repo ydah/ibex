@@ -18,8 +18,8 @@ files:
   sig/ibex/runtime/cst/cursor.rbs: a7834a9281de32aa35ec62458faec8c0e29238be2b88291d0305ab604be6638f
   sig/ibex/runtime/cst/diff.rbs: 46e1daadfd089fcdeac4394b1d21c47ca0345d73ccd4f9a93f06a521c7a4ee7f
   sig/ibex/runtime/cst/editing.rbs: 1aa4bac1926ac8293fcc959108e301ae6479c27623da198d2b5b48bcd7153eba
-  sig/ibex/runtime/cst/editor.rbs: c52d3daa746f7a92f9326d7d0d93fdf641d786379f7893b4456fe292a5b14e80
-  sig/ibex/runtime/cst/green/builder.rbs: 33687990cc3eeecc3c52bb811366a1b9b6d6c1593e8a46b63c1aaaad1b5cbbdc
+  sig/ibex/runtime/cst/editor.rbs: 9516cbd44a0b455980828cdd8138576b3e856a2a6fd1754c28aa68a850c1d50a
+  sig/ibex/runtime/cst/green/builder.rbs: 1975e55365524d60d54131a291c39556469ca1e3abbdf6fe3b28b291e7575aad
   sig/ibex/runtime/cst/green/cache.rbs: 2273a4b7d7f691e11c3e3631ff0a25fbc2691864ad05684295f6fb71c7ceafea
   sig/ibex/runtime/cst/green/node.rbs: 0967601f86bd98f4706d598b37b7059e0dc89549533f7cbed69b4d96b5d9ffa5
   sig/ibex/runtime/cst/green/token.rbs: d41a714a794bfce6cddf368e2fcc281382b4d45151fe5f295c6932eeff5e690e

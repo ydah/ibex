@@ -16,19 +16,23 @@ module Ibex
         # @rbs @kinds: Kind
         # @rbs @cache: NodeCache
         # @rbs @stack: Array[child]
+        # @rbs @discarded: Array[child]
+        # @rbs @error_index: Integer
 
         # @rbs (kinds: Kind, ?cache: NodeCache) -> void
         def initialize(kinds:, cache: NodeCache.new)
           @kinds = kinds
           @cache = cache
           @stack = []
+          @discarded = []
+          @error_index = 0
         end
 
         # @rbs (Integer kind, String text, ?leading: Array[GreenTrivia], ?trailing: Array[GreenTrivia],
         #   ?flags: Integer) -> GreenToken
         def token(kind, text, leading: EMPTY_TRIVIA, trailing: EMPTY_TRIVIA, flags: 0)
           value = make_token(kind, text, leading: leading, trailing: trailing, flags: flags)
-          @stack << value
+          stack << value
           value
         end
 
@@ -44,19 +48,19 @@ module Ibex
         # @rbs (Integer kind, Integer arity, ?flags: Integer) -> GreenNode
         def node(kind, arity, flags: 0)
           raise ArgumentError, "arity must be non-negative" if arity.negative?
-          raise ArgumentError, "green stack underflow" if arity > @stack.length
+          raise ArgumentError, "green stack underflow" if arity > stack.length
 
           empty = [] #: Array[child]
-          children = arity.zero? ? empty : @stack.pop(arity)
+          children = arity.zero? ? empty : stack.pop(arity)
           value = @cache.intern_node(GreenNode.new(kind: kind, children: children, flags: flags))
-          @stack << value
+          stack << value
           value
         end
 
         # Push one already validated nonterminal without rebuilding its descendants.
         # @rbs (GreenNode value) -> GreenNode
         def subtree(value)
-          @stack << value
+          stack << value
           value
         end
 
@@ -66,7 +70,7 @@ module Ibex
             kind: @kinds.fetch(:missing_token), text: "", expected_kind: expected_kind,
             flags: Flags::CONTAINS_MISSING | Flags::SYNTHETIC
           )
-          @stack << value
+          stack << value
           value
         end
 
@@ -76,7 +80,7 @@ module Ibex
             kind: @kinds.fetch(:lexical_error_token), text: text, leading: leading,
             flags: Flags::CONTAINS_ERROR
           )
-          @stack << value
+          stack << value
           value
         end
 
@@ -84,30 +88,30 @@ module Ibex
         # @rbs (Integer pop_count, ?skipped: Array[child]) -> GreenNode
         def absorb_into_error(pop_count, skipped: [])
           raise ArgumentError, "pop_count must be non-negative" if pop_count.negative?
-          raise ArgumentError, "green stack underflow" if pop_count > @stack.length
+          raise ArgumentError, "green stack underflow" if pop_count > stack.length
 
           empty = [] #: Array[child]
-          popped = pop_count.zero? ? empty : @stack.pop(pop_count)
+          popped = pop_count.zero? ? empty : stack.pop(pop_count)
           value = @cache.intern_node(
             GreenNode.new(
               kind: @kinds.fetch(:error_node), children: popped + skipped,
               flags: Flags::CONTAINS_ERROR
             )
           )
-          @stack << value
+          stack << value
           value
         end
 
         # Wrap the completed start node and explicit EOF token.
         # @rbs (GreenToken eof_token, ?incomplete: bool) -> GreenNode
         def finish_source_file(eof_token, incomplete: false)
-          raise ArgumentError, "expected one completed start node" unless @stack.one?
+          raise ArgumentError, "expected one completed start node" unless stack.one?
 
           flags = Flags::SYNTHETIC
           flags |= Flags::INCOMPLETE_INPUT if incomplete
           @cache.intern_node(
             GreenNode.new(
-              kind: @kinds.fetch(:source_file), children: [@stack.fetch(0), eof_token],
+              kind: @kinds.fetch(:source_file), children: [stack.fetch(0), eof_token],
               flags: flags
             )
           )
@@ -120,28 +124,24 @@ module Ibex
           flags |= Flags::INCOMPLETE_INPUT if incomplete
           @cache.intern_node(
             GreenNode.new(
-              kind: @kinds.fetch(:synthetic_root), children: @stack + trailing,
+              kind: @kinds.fetch(:synthetic_root), children: stack + trailing,
               flags: flags
             )
           )
         end
 
         # Append discarded input to the most recent error node unless source text follows it.
+        # The node is rebuilt once, when the stack is next used.
         # @rbs (child skipped) -> bool
         def append_to_last_error(skipped)
-          error_kind = @kinds.fetch(:error_node)
-          index = @stack.rindex { |element| element.kind == error_kind || element.full_width.positive? }
-          return false unless index
+          if @discarded.empty?
+            error_kind = @kinds.fetch(:error_node)
+            index = @stack.rindex { |element| element.kind == error_kind || element.full_width.positive? }
+            return false unless index && @stack.fetch(index).kind == error_kind
 
-          error = @stack.fetch(index)
-          return false unless error.is_a?(GreenNode) && error.kind == error_kind
-
-          @stack[index] = @cache.intern_node(
-            GreenNode.new(
-              kind: error.kind, children: error.children + [skipped],
-              flags: error.intrinsic_flags | Flags::CONTAINS_ERROR, annotations: error.annotations
-            )
-          )
+            @error_index = index
+          end
+          @discarded << skipped
           true
         end
 
@@ -150,11 +150,18 @@ module Ibex
         def append_trailing_to_last_token(trivia)
           return false if trivia.empty?
 
-          index = @stack.length - 1
+          discarded = @discarded.last
+          extended = with_rightmost_trailing(discarded, trivia) if discarded
+          if extended
+            @discarded[-1] = extended
+            return true
+          end
+
+          index = stack.length - 1
           while index >= 0
-            replacement = with_rightmost_trailing(@stack.fetch(index), trivia)
+            replacement = with_rightmost_trailing(stack.fetch(index), trivia)
             if replacement
-              @stack[index] = replacement
+              stack[index] = replacement
               return true
             end
             index -= 1
@@ -163,20 +170,41 @@ module Ibex
         end
 
         # @rbs () -> Array[child]
-        def snapshot = @stack.dup
+        def snapshot = stack.dup
 
         # @rbs (Array[child] elements) -> void
         def restore(elements)
           @stack = elements.dup
+          @discarded = []
         end
 
         # @rbs () -> Integer
-        def size = @stack.length
+        def size = stack.length
 
         # @rbs () -> Array[child]
-        def elements = @stack.dup.freeze
+        def elements = stack.dup.freeze
 
         private
+
+        # @rbs () -> Array[child]
+        def stack
+          attach_discarded unless @discarded.empty?
+          @stack
+        end
+
+        # @rbs () -> void
+        def attach_discarded
+          error = @stack.fetch(@error_index)
+          return unless error.is_a?(GreenNode)
+
+          @stack[@error_index] = @cache.intern_node(
+            GreenNode.new(
+              kind: error.kind, children: error.children + @discarded,
+              flags: error.intrinsic_flags | Flags::CONTAINS_ERROR, annotations: error.annotations
+            )
+          )
+          @discarded = []
+        end
 
         # @rbs (child element, Array[GreenTrivia] trivia) -> child?
         def with_rightmost_trailing(element, trivia)
