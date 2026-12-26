@@ -19,6 +19,14 @@ class ReductionLoopTest < Minitest::Test
     assert_equal ["s", ["Y"]], loop_in(source, algorithm: :slr)
   end
 
+  def test_follows_the_parser_through_error_recovery
+    source = "class P\ntoken B D\nrule\ns: s s error | B | s | t\nt:\nend\n"
+
+    assert_equal ["s", ["D"]], loop_in(source)
+    assert_nil loop_in("class P\nrule\ns: | s item\nitem: X ';' | error ';' | X\nend\n")
+    assert_nil loop_in("class P\nrule\ns: e | error\ne: e '+' e | N\nend\n")
+  end
+
   def test_accepts_conflicts_that_always_read_the_next_token
     assert_nil loop_in("class P\nrule\ns: list 'x'\nlist: | list opt\nopt: | 'o'\nend\n")
     assert_nil loop_in("class P\nrule\ns: IF s | IF s ELSE s | X\nend\n")

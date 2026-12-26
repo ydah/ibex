@@ -1,0 +1,55 @@
+# Generated from lib/ibex/lalr/reduction_loop_stack.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # Moves a state stack over one token as the runtime does, also through error recovery.
+    # Throws the production to `:repeated` if the reductions before the token never end.
+    class ReductionLoopStack
+      # The runtime stays in recovery until it has shifted this many tokens.
+      RECOVERY_SHIFTS: Integer
+
+      @eof: Integer?
+
+      @error: Integer?
+
+      @recovery: Hash[Integer, [ Integer, Array[Integer] ]]
+
+      @eager: Hash[Integer, IR::reduce_action]
+
+      @productions: Array[IR::Production]
+
+      @automaton: IR::Automaton
+
+      # @rbs (IR::Automaton automaton) -> void
+      def initialize: (IR::Automaton automaton) -> void
+
+      # The stack and the shifts left in recovery after the token, or nil if the parser ends.
+      # @rbs (Array[Integer] stack, Integer token, Integer shifts) -> [Array[Integer], Integer]?
+      def follow: (Array[Integer] stack, Integer token, Integer shifts) -> [ Array[Integer], Integer ]?
+
+      # Run the reductions before the token on the stack, and shift the token if possible.
+      # @rbs (Array[Integer] stack, Integer token, :parse | :recover | :unwind mode) -> (:shift | :error | :end)
+      def read: (Array[Integer] stack, Integer token, :parse | :recover | :unwind mode) -> (:shift | :error | :end)
+
+      private
+
+      # @rbs (Array[Integer] stack, IR::parser_action action) -> (:shift | :error | :end)
+      def finish: (Array[Integer] stack, IR::parser_action action) -> (:shift | :error | :end)
+
+      # @rbs (Array[Integer] stack, Integer token, Integer shifts) -> [Array[Integer], Integer]?
+      def recover: (Array[Integer] stack, Integer token, Integer shifts) -> [ Array[Integer], Integer ]?
+
+      # @rbs (Array[Integer] stack) -> Array[Integer]?
+      def shift_error: (Array[Integer] stack) -> Array[Integer]?
+
+      # @rbs (Integer state_id, Integer token, :parse | :recover | :unwind mode) -> IR::parser_action
+      def action_for: (Integer state_id, Integer token, :parse | :recover | :unwind mode) -> IR::parser_action
+
+      # @rbs (Integer state_id, Integer token) -> IR::parser_action?
+      def table_action: (Integer state_id, Integer token) -> IR::parser_action?
+
+      # @rbs (Integer state_id, Integer token) -> IR::parser_action?
+      def recovery_action: (Integer state_id, Integer token) -> IR::parser_action?
+    end
+  end
+end

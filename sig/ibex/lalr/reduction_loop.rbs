@@ -3,16 +3,16 @@
 module Ibex
   module LALR
     # Finds a short input on which the parser repeats reductions forever and never reads the next token.
-    # Only a resolved conflict in a grammar that derives a nonterminal from itself allows this.
+    # Follows the runtime through error recovery too, for a handler that returns from on_error.
     class ReductionLoop
       MAX_STACKS: Integer
 
       # Stacks that agree on this many top states are searched once.
       COMPARED_STATES: Integer
 
-      @automaton: IR::Automaton
-
       @grammar: IR::Grammar
+
+      @automaton: IR::Automaton
 
       # @rbs (IR::Automaton automaton) -> void
       def initialize: (IR::Automaton automaton) -> void
@@ -22,23 +22,26 @@ module Ibex
 
       private
 
-      # @rbs (Array[[Array[Integer], Array[String]]] queue, Hash[Array[Integer], bool] visited, Array[Integer] stack,
-      #   Array[String] tokens) -> void
-      def enqueue: (Array[[ Array[Integer], Array[String] ]] queue, Hash[Array[Integer], bool] visited, Array[Integer] stack, Array[String] tokens) -> void
+      # @rbs () -> { production: IR::Production, tokens: Array[String] }?
+      def search: () -> { production: IR::Production, tokens: Array[String] }?
+
+      # The production that the parser repeats forever in the block.
+      # @rbs () { () -> void } -> IR::Production?
+      def repeated: () { () -> void } -> IR::Production?
+
+      # @rbs (Array[[Array[Integer], Integer, Array[String]]] queue, Hash[[Integer, Array[Integer]], bool] visited,
+      #   [Array[Integer], Integer] following, Array[String] tokens) -> void
+      def enqueue: (Array[[ Array[Integer], Integer, Array[String] ]] queue, Hash[[ Integer, Array[Integer] ], bool] visited, [ Array[Integer], Integer ] following, Array[String] tokens) -> void
 
       # @rbs () -> Array[IR::GrammarSymbol]
       def terminals: () -> Array[IR::GrammarSymbol]
 
-      # The stack after the shift of the token, a production that repeats forever, or nil without a shift.
-      # @rbs (Array[Integer] initial, Integer token) -> (Array[Integer] | IR::Production)?
-      def read: (Array[Integer] initial, Integer token) -> (Array[Integer] | IR::Production)?
-
-      # @rbs (Integer state_id, Integer token) -> IR::parser_action
-      def action_for: (Integer state_id, Integer token) -> IR::parser_action
-
       # Whether some state repeats reductions, reachable or not. This is much cheaper than the search for an input.
       # @rbs () -> bool
       def suspicious?: () -> bool
+
+      # @rbs (Array[Integer] stack, Integer token) -> boolish
+      def repeats?: (Array[Integer] stack, Integer token) -> boolish
 
       # @rbs (IR::AutomatonState state) -> bool
       def empty_reduction?: (IR::AutomatonState state) -> bool
@@ -46,6 +49,10 @@ module Ibex
       # The nonterminals that derive themselves with only empty symbols around them.
       # @rbs () -> Array[Integer]
       def cyclic_nonterminals: () -> Array[Integer]
+
+      # Whether a rule can start with itself behind symbols that are all empty. Only this lets empty rules pile up.
+      # @rbs () -> bool
+      def hidden_left_recursion?: () -> bool
 
       # @rbs (Hash[Integer, Array[Integer]] edges, Integer from, Integer to) -> bool
       def reaches?: (Hash[Integer, Array[Integer]] edges, Integer from, Integer to) -> bool

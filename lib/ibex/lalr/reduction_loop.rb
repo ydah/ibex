@@ -1,17 +1,16 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require_relative "eager_reductions"
+require_relative "reduction_loop_stack"
 
 module Ibex
   module LALR
     # Finds a short input on which the parser repeats reductions forever and never reads the next token.
-    # Only a resolved conflict in a grammar that derives a nonterminal from itself allows this.
+    # Follows the runtime through error recovery too, for a handler that returns from on_error.
     class ReductionLoop
       MAX_STACKS = 5_000 #: Integer
       # Stacks that agree on this many top states are searched once.
       COMPARED_STATES = 4 #: Integer
-
       # @rbs @automaton: IR::Automaton
       # @rbs @grammar: IR::Grammar
 
@@ -19,38 +18,54 @@ module Ibex
       def initialize(automaton)
         @automaton = automaton
         @grammar = automaton.grammar
-        @eager = EagerReductions.select(automaton) #: Hash[Integer, IR::reduce_action]
       end
 
       # @rbs () -> { production: IR::Production, tokens: Array[String] }?
       def call
-        return if @automaton.states.all? { |state| state.conflicts.empty? } || !suspicious?
+        return if @automaton.states.all? { |state| state.conflicts.empty? }
 
-        queue = [] #: Array[[Array[Integer], Array[String]]]
-        visited = {} #: Hash[Array[Integer], bool]
-        @automaton.entry_states.each_value { |state| enqueue(queue, visited, [state], []) }
-        queue.each do |stack, prefix|
+        @stack = ReductionLoopStack.new(@automaton) #: ReductionLoopStack
+        search if suspicious?
+      end
+
+      private
+
+      # @rbs () -> { production: IR::Production, tokens: Array[String] }?
+      def search
+        queue = [] #: Array[[Array[Integer], Integer, Array[String]]]
+        visited = {} #: Hash[[Integer, Array[Integer]], bool]
+        @automaton.entry_states.each_value { |state| enqueue(queue, visited, [[state], 0], []) }
+        queue.each do |stack, shifts, prefix|
           terminals.each do |terminal|
             tokens = prefix + [terminal.name]
-            result = read(stack, terminal.id)
-            return { production: result, tokens: tokens } if result.is_a?(IR::Production)
-
-            enqueue(queue, visited, result, tokens) if result
+            production = repeated do
+              following = @stack.follow(stack.dup, terminal.id, shifts)
+              enqueue(queue, visited, following, tokens) if following
+            end
+            return { production: production, tokens: tokens } if production
           end
         end
         nil
       end
 
-      private
+      # The production that the parser repeats forever in the block.
+      # @rbs () { () -> void } -> IR::Production?
+      def repeated
+        catch(:repeated) do
+          yield
+          nil
+        end
+      end
 
-      # @rbs (Array[[Array[Integer], Array[String]]] queue, Hash[Array[Integer], bool] visited, Array[Integer] stack,
-      #   Array[String] tokens) -> void
-      def enqueue(queue, visited, stack, tokens)
-        key = stack.last(COMPARED_STATES)
+      # @rbs (Array[[Array[Integer], Integer, Array[String]]] queue, Hash[[Integer, Array[Integer]], bool] visited,
+      #   [Array[Integer], Integer] following, Array[String] tokens) -> void
+      def enqueue(queue, visited, following, tokens)
+        stack, shifts = following
+        key = [shifts, stack.last(COMPARED_STATES)] #: [Integer, Array[Integer]]
         return if visited[key] || queue.length >= MAX_STACKS
 
         visited[key] = true
-        queue << [stack, tokens]
+        queue << [stack, shifts, tokens]
       end
 
       # @rbs () -> Array[IR::GrammarSymbol]
@@ -58,55 +73,23 @@ module Ibex
         @terminals ||= @grammar.terminals.reject { |symbol| symbol.reserved && symbol.name != "$eof" }
       end
 
-      # The stack after the shift of the token, a production that repeats forever, or nil without a shift.
-      # @rbs (Array[Integer] initial, Integer token) -> (Array[Integer] | IR::Production)?
-      def read(initial, token)
-        stack = initial.dup
-        floor = stack.length - 1
-        visited = {} #: Hash[Array[Integer], bool]
-        loop do
-          action = action_for(stack.last, token)
-          if action[:type] == :shift
-            shift = action #: IR::shift_action
-            return stack << shift[:state]
-          end
-          return unless action[:type] == :reduce
-
-          reduce = action #: IR::reduce_action
-          production = @grammar.productions.fetch(reduce[:production])
-          return if production.rhs.length >= stack.length
-
-          stack.pop(production.rhs.length)
-          floor = [floor, stack.length].min
-          target = @automaton.states.fetch(stack.last).gotos[production.lhs]
-          return unless target
-
-          # The states above the floor were on top for this token, so the same reductions follow again.
-          repeated = stack.drop(floor).include?(target)
-          stack << target
-          return production if repeated || visited[stack]
-
-          visited[stack.dup] = true
-        end
-      end
-
-      # @rbs (Integer state_id, Integer token) -> IR::parser_action
-      def action_for(state_id, token)
-        return @eager.fetch(state_id) if @eager.key?(state_id)
-
-        state = @automaton.states.fetch(state_id)
-        state.actions[token] || state.default_action || { type: :error }
-      end
-
       # Whether some state repeats reductions, reachable or not. This is much cheaper than the search for an input.
       # @rbs () -> bool
       def suspicious?
         cyclic = cyclic_nonterminals
+        hidden = hidden_left_recursion?
+        return false if cyclic.empty? && !hidden
+
         @automaton.states.any? do |state|
           starts = state.gotos.slice(*cyclic).values.map { |target| [state.id, target] }
-          starts << [state.id] if empty_reduction?(state)
-          starts.any? { |stack| terminals.any? { |terminal| read(stack, terminal.id).is_a?(IR::Production) } }
+          starts << [state.id] if hidden && empty_reduction?(state)
+          starts.any? { |stack| terminals.any? { |terminal| repeats?(stack, terminal.id) } }
         end
+      end
+
+      # @rbs (Array[Integer] stack, Integer token) -> boolish
+      def repeats?(stack, token)
+        repeated { @stack.read(stack.dup, token, :recover) } || repeated { @stack.read(stack.dup, token, :unwind) }
       end
 
       # @rbs (IR::AutomatonState state) -> bool
@@ -128,6 +111,18 @@ module Ibex
           edges[production.lhs].concat(filled.empty? ? production.rhs : filled) if filled.length < 2
         end
         edges.keys.select { |id| reaches?(edges, id, id) }
+      end
+
+      # Whether a rule can start with itself behind symbols that are all empty. Only this lets empty rules pile up.
+      # @rbs () -> bool
+      def hidden_left_recursion?
+        edges = Hash.new { |hash, key| hash[key] = [] } #: Hash[Integer, Array[Integer]]
+        hidden = @grammar.productions.flat_map do |production|
+          first = production.rhs.index { |id| !nullable?(id) } || production.rhs.length
+          edges[production.lhs].concat(production.rhs.take(first + 1))
+          production.rhs.take(first + 1).drop(1).map { |id| [production.lhs, id] }
+        end #: Array[[Integer, Integer]]
+        hidden.uniq.any? { |lhs, id| lhs == id || reaches?(edges, id, lhs) }
       end
 
       # @rbs (Hash[Integer, Array[Integer]] edges, Integer from, Integer to) -> bool

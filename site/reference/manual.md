@@ -548,6 +548,8 @@ options.y:4:15: the parser never stops on the input $eof; it repeats this rule o
 
 To correct this grammar, remove the empty alternative of `opt`. The list `opts` can already be empty.
 
+If the grammar uses `error`, the input can contain a syntax error. The parser then stops only if `on_error` raises an exception.
+
 ### Removing a conflict
 
 - **State the priority.** For operators, a `prechigh` block is the shortest answer.
