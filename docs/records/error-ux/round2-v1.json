@@ -43,7 +43,7 @@
       },
       {
         "path": "lib/ibex/codegen/action_syntax.rb",
-        "sha256": "c68e8c6a68bb8cd8e2f7e39e9290d877990021dddae7e42ca671d140937ac88e"
+        "sha256": "45e903c85da799938a8f475735460bf3be6201845a1f95173f85a5414ad87f48"
       },
       {
         "path": "lib/ibex/codegen/ambiguity.rb",
@@ -283,7 +283,7 @@
       },
       {
         "path": "lib/ibex/frontend/token_adapter/declaration_state.rb",
-        "sha256": "0e4f26efb624981b80c349fe6bbaf4cb21e40a578cfea91230a9a5028a60d2fe"
+        "sha256": "3a7511db54645b265623909bfcf73264fc859201e59ece9271eb8c6e03c6ebde"
       },
       {
         "path": "lib/ibex/frontend/token_adapter/delimiter_tracker.rb",
