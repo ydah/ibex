@@ -451,7 +451,7 @@
       },
       {
         "path": "lib/ibex/lalr/recovery_reductions.rb",
-        "sha256": "424d5e92c6dfdab94db9c616d9f58dd46b235448d234cf920cb0d29de1910a71"
+        "sha256": "1102bad2c7d5845df14b682cd183a3e5a2aff303fab361ca8db51ddd46a29c32"
       },
       {
         "path": "lib/ibex/lalr/unreachable_states.rb",
