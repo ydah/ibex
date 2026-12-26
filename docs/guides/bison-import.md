@@ -19,6 +19,7 @@ ibex metrics parser.y
 
 `explain`, `metrics`, `diff`, and the other read-only grammar analysis paths
 recognize a file with two Bison `%%` section markers and import it in memory.
+`ibex import bison` also accepts a file without the second marker.
 Source-repair commands need a canonical imported file because edits against
 the generated analysis source do not map byte-for-byte onto the Bison input.
 
@@ -34,6 +35,8 @@ the generated analysis source do not map byte-for-byte onto the Bison input.
 `result_loc` inside an opaque hexadecimal action sentinel. Ordinary `@1`
 locations remain `@1`. Balanced action scanning handles nested braces,
 strings, character literals, and C comments iteratively.
+
+A token and its string alias, such as `%token EQ "=="`, become one terminal.
 
 Bison permits uppercase nonterminals, lowercase terminals, names that collide
 after punctuation removal, and names that are Ibex declaration words. The

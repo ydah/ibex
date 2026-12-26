@@ -27,6 +27,36 @@ class BisonImportTest < Minitest::Test
     int main(void) { return 0; }
   BISON
 
+  def test_reads_declarations_and_sections_as_bison_tokens
+    rules = "e: e '+' e | e '*' e | NUM ;"
+    [
+      "%{ int x; %}\n%token NUM\n%left '+'\n%left '*'\n%%\n#{rules}\n%%\n",
+      "%{\nint x;\n%} /* done */\n%token NUM %left '+' %left '*'\n%%\n#{rules}",
+      "%token NUM\n/*\n%%\n%left '!'\n*/\n%left '+' // 日本語 %left '?'\n%left '*'\n%% #{rules} %%\nint y;\n",
+      "%union { int a; /*\n%left '!'\n*/ }\n%token NUM\n%left '+'\n%left '*'\n%%\n" \
+      "e: e '+' e | e '*' e | NUM { f(\"%%\"); /*\n%%\n*/ } ;\n%%\n"
+    ].each do |source|
+      grammar = normalize_import(source)
+
+      assert_equal([1, 2], ["'+'", "'*'"].map { |name| grammar.symbol(name).precedence.fetch(:level) })
+      assert_nil grammar.symbol("'!'"), source
+      assert_equal 0, Ibex::LALR::Builder.new(grammar).build.conflict_summary[:sr], source
+    end
+  end
+
+  def test_uses_one_terminal_for_a_token_and_its_string_alias
+    grammar = normalize_import("%token EQ \"==\" NUM\n%left \"==\"\n%%\ne: e EQ e | e \"==\" e | NUM ;\n")
+
+    assert_equal %w[$eof error EQ NUM], grammar.terminals.map(&:name)
+    assert_equal 1, grammar.productions.map(&:rhs).tally.values.count(2)
+  end
+
+  def test_accepts_a_prec_terminal_without_a_declaration
+    grammar = normalize_import("%token NUM\n%left '+'\n%%\ne: e '+' e %prec LOW | NUM ;\n")
+
+    assert_equal 1, Ibex::LALR::Builder.new(grammar).build.conflict_summary[:sr]
+  end
+
   def test_imports_structure_lists_unsupported_and_transforms_action_references
     result = import(SOURCE)
     report = result.to_h
@@ -142,6 +172,11 @@ class BisonImportTest < Minitest::Test
   end
 
   private
+
+  def normalize_import(source)
+    imported = Ibex::BisonImport::Importer.new(source, file: "parser.y").run
+    Ibex::Normalizer.new(Ibex::Frontend::Parser.new(imported.source, mode: :extended).parse, mode: :extended).normalize
+  end
 
   def import(source)
     Ibex::BisonImport::Importer.new(source, file: "sample.y", class_name: "ImportedSample").run

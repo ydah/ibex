@@ -42,8 +42,12 @@ module Ibex
       # @rbs () -> Result
       def run
         validate_source
-        declarations, grammar, grammar_line = split_sections
-        parse_declarations(declarations)
+        source = @source #: String
+        sections = Sections.new(source)
+        raise Ibex::Error, "#{@file}:1:1: expected a Bison %% section marker" unless sections.grammar?
+
+        parse_declarations(sections.declarations)
+        grammar, grammar_line = sections.grammar
         tokens = Tokenizer.new(grammar, start_line: grammar_line, max_tokens: @max_tokens).tokenize
         register_nonterminals(tokens)
         rules = parse_rules(tokens)
@@ -69,30 +73,8 @@ module Ibex
         raise Ibex::Error, "#{@file}:1:1: Bison grammar must be valid UTF-8" unless source.valid_encoding?
       end
 
-      # @rbs () -> [String, String, Integer]
-      def split_sections
-        source = @source #: String
-        lines = source.lines
-        markers = [] #: Array[Integer]
-        percent_code = false
-        lines.each_with_index do |line, index|
-          percent_code = true if line.match?(/^\s*%\{/)
-          markers << index if !percent_code && line.match?(%r{^\s*%%(?:\s|/|$)})
-          percent_code = false if percent_code && line.match?(/%\}\s*$/)
-          break if markers.length == 2
-        end
-        raise Ibex::Error, "#{@file}:1:1: expected two Bison %% section markers" if markers.length < 2
-
-        first = markers.fetch(0)
-        second = markers.fetch(1)
-        header_lines = lines[0...first] #: Array[String]
-        grammar_lines = lines[(first + 1)...second] #: Array[String]
-        [header_lines.join, grammar_lines.join, first + 2]
-      end
-
-      # @rbs (String source) -> void
-      def parse_declarations(source)
-        chunks = declaration_chunks(source)
+      # @rbs (Array[Sections::declaration] chunks) -> void
+      def parse_declarations(chunks)
         chunks.each do |chunk|
           name = chunk.fetch(:name)
           detail = chunk.fetch(:detail)
@@ -105,38 +87,6 @@ module Ibex
           when "expect-rr" then @expected_rr = first_integer(detail)
           end
         end
-      end
-
-      # @rbs (String source) -> Array[{ name: String, detail: String, line: Integer, column: Integer }]
-      def declaration_chunks(source)
-        chunks = [] #: Array[{ name: String, detail: String, line: Integer, column: Integer }]
-        current = nil #: { name: String, detail: String, line: Integer, column: Integer }?
-        in_percent_code = false
-        source.lines.each_with_index do |line, index|
-          if line.match?(/^\s*%\{/)
-            in_percent_code = true
-            next
-          end
-          if in_percent_code
-            in_percent_code = false if line.match?(/%\}\s*$/)
-            next
-          end
-
-          match = line.match(/^(\s*)%([A-Za-z][A-Za-z0-9_-]*)(.*)$/)
-          if match
-            chunks << current if current
-            current = {
-              name: match[2].to_s,
-              detail: match[3].to_s,
-              line: index + 1,
-              column: match[1].to_s.bytesize + 1
-            }
-          elsif current
-            current[:detail] = "#{current.fetch(:detail)}\n#{line}"
-          end
-        end
-        chunks << current if current
-        chunks
       end
 
       # @rbs (String detail) -> void
@@ -262,8 +212,7 @@ module Ibex
         if name == "prec"
           following = tokens[cursor + 1]
           if following && %i[symbol literal].include?(following.type)
-            alternative[:precedence] =
-              following.type == :literal ? following.value : terminal_name(following.value)
+            alternative[:precedence] = declared_terminal(following.value)
             return cursor + 1
           end
           raise Ibex::Error, "#{@file}:#{token.line}:#{token.column}: %prec requires a symbol"
@@ -274,12 +223,20 @@ module Ibex
         cursor
       end
 
+      # A string alias such as `%token EQ "=="` is another spelling of the terminal and not a second one.
+      # @rbs (String name) -> String
+      def declared_terminal(name)
+        return terminal_name(name) unless literal_atom?(name)
+
+        token_entries = @token_entries #: Array[[String, String?]]
+        terminal, = token_entries.find { |_, alias_name| alias_name == name }
+        terminal ? terminal_name(terminal) : name
+      end
+
       # @rbs (Tokenizer::Token token) -> String
       def render_symbol(token)
-        return token.value if token.type == :literal
-
         nonterminal_names = @nonterminal_names #: Hash[String, String]
-        nonterminal_names.fetch(token.value) { terminal_name(token.value) }
+        nonterminal_names.fetch(token.value) { declared_terminal(token.value) }
       end
 
       # @rbs (Tokenizer::Token token) -> String
@@ -309,7 +266,6 @@ module Ibex
       # @rbs (Array[rule] rules) -> String
       def render_source(rules)
         directives = @directives #: Array[Directive]
-        token_entries = @token_entries #: Array[[String, String?]]
         starts = @starts #: Array[String]
         lines = [
           "# Imported from #{@file} for analysis only.",
@@ -320,11 +276,7 @@ module Ibex
           lines << "# unsupported %#{directive.name} at #{directive.line}:#{directive.column}"
         end
         lines.push("class #{resolved_class_name}", "pragma extended")
-        token_entries.uniq.sort.each do |name, alias_name|
-          rendered = "token #{terminal_name(name)}"
-          rendered = "#{rendered} #{alias_name}" if alias_name
-          lines << rendered
-        end
+        render_tokens(lines, rules)
         render_precedence(lines)
         lines << "expect #{@expected_sr}" if @expected_sr
         lines << "%expect-rr #{@expected_rr}" if @expected_rr
@@ -345,6 +297,28 @@ module Ibex
         unsupported.empty? ? "complete" : "incomplete"
       end
 
+      # @rbs (Array[String] lines, Array[rule] rules) -> void
+      def render_tokens(lines, rules)
+        token_entries = @token_entries #: Array[[String, String?]]
+        token_entries.uniq.sort.each do |name, alias_name|
+          rendered = "token #{terminal_name(name)}"
+          rendered = "#{rendered} #{alias_name}" if alias_name
+          lines << rendered
+        end
+        precedence_only_terminals(rules).each { |name| lines << "token #{name}" }
+      end
+
+      # Bison lets %prec name a terminal that no declaration or rule mentions. Such a terminal has no priority.
+      # @rbs (Array[rule] rules) -> Array[String]
+      def precedence_only_terminals(rules)
+        token_entries = @token_entries #: Array[[String, String?]]
+        precedence_levels = @precedence_levels #: Array[[String, Array[String]]]
+        alternatives = rules.flat_map { |rule| rule.fetch(:alternatives) }
+        known = (token_entries.map(&:first) + precedence_levels.flat_map(&:last)).map { |name| declared_terminal(name) }
+        alternatives.filter_map { |alternative| alternative[:precedence] }.uniq - known -
+          alternatives.flat_map { |alternative| alternative.fetch(:items) }
+      end
+
       # @rbs (Array[String] lines) -> void
       def render_precedence(lines)
         precedence_levels = @precedence_levels #: Array[[String, Array[String]]]
@@ -352,7 +326,7 @@ module Ibex
 
         lines << "preclow"
         precedence_levels.each do |association, symbols|
-          rendered = symbols.map { |symbol| literal_atom?(symbol) ? symbol : terminal_name(symbol) }
+          rendered = symbols.map { |symbol| declared_terminal(symbol) }
           lines << "  #{association} #{rendered.join(' ')}"
         end
         lines << "prechigh"

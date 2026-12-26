@@ -1,0 +1,60 @@
+# Generated from lib/ibex/bison_import/sections.rb with RBS::Inline
+
+module Ibex
+  module BisonImport
+    # Separates the declarations and the grammar rules of a Bison source.
+    # Comments, literals, prologues, and braced code hide the directives and section markers inside them.
+    # Offsets count bytes, because character offsets are slow in a long multibyte source.
+    class Sections
+      LITERAL_OR_COMMENT: Regexp
+
+      PROLOGUE: Regexp
+
+      HIDDEN: Regexp
+
+      PLAIN_TEXT: Regexp
+
+      DIRECTIVE: Regexp
+
+      type declaration = { name: String, detail: String, line: Integer, column: Integer }
+
+      @line_starts: Array[Integer]
+
+      @markers: Array[Integer]
+
+      @visible: String
+
+      @source: String
+
+      # @rbs (String source) -> void
+      def initialize: (String source) -> void
+
+      # @rbs () -> bool
+      def grammar?: () -> bool
+
+      # @rbs () -> Array[declaration]
+      def declarations: () -> Array[declaration]
+
+      # The grammar rules, indented so that columns on the line of the marker stay correct, and their first line.
+      # @rbs () -> [String, Integer]
+      def grammar: () -> [ String, Integer ]
+
+      private
+
+      # @rbs () -> void
+      def scan: () -> void
+
+      # @rbs (String plain, Integer depth) -> Integer
+      def scan_text: (String plain, Integer depth) -> Integer
+
+      # @rbs (String text) -> void
+      def hide: (String text) -> void
+
+      # @rbs (Integer start, Integer finish) -> String
+      def text: (Integer start, Integer finish) -> String
+
+      # @rbs (Integer offset) -> [Integer, Integer]
+      def position: (Integer offset) -> [ Integer, Integer ]
+    end
+  end
+end

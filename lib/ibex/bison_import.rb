@@ -196,5 +196,6 @@ module Ibex
   end
 end
 
+require_relative "bison_import/sections"
 require_relative "bison_import/tokenizer"
 require_relative "bison_import/importer"

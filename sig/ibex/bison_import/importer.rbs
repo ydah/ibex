@@ -30,14 +30,8 @@ module Ibex
       # @rbs () -> void
       def validate_source: () -> void
 
-      # @rbs () -> [String, String, Integer]
-      def split_sections: () -> [ String, String, Integer ]
-
-      # @rbs (String source) -> void
-      def parse_declarations: (String source) -> void
-
-      # @rbs (String source) -> Array[{ name: String, detail: String, line: Integer, column: Integer }]
-      def declaration_chunks: (String source) -> Array[{ name: String, detail: String, line: Integer, column: Integer }]
+      # @rbs (Array[Sections::declaration] chunks) -> void
+      def parse_declarations: (Array[Sections::declaration] chunks) -> void
 
       # @rbs (String detail) -> void
       def parse_token_declaration: (String detail) -> void
@@ -68,6 +62,10 @@ module Ibex
       # @rbs (Array[Tokenizer::Token] tokens, Integer cursor, alternative alternative) -> Integer
       def consume_rule_directive: (Array[Tokenizer::Token] tokens, Integer cursor, alternative alternative) -> Integer
 
+      # A string alias such as `%token EQ "=="` is another spelling of the terminal and not a second one.
+      # @rbs (String name) -> String
+      def declared_terminal: (String name) -> String
+
       # @rbs (Tokenizer::Token token) -> String
       def render_symbol: (Tokenizer::Token token) -> String
 
@@ -82,6 +80,13 @@ module Ibex
 
       # @rbs () -> String
       def structural_status: () -> String
+
+      # @rbs (Array[String] lines, Array[rule] rules) -> void
+      def render_tokens: (Array[String] lines, Array[rule] rules) -> void
+
+      # Bison lets %prec name a terminal that no declaration or rule mentions. Such a terminal has no priority.
+      # @rbs (Array[rule] rules) -> Array[String]
+      def precedence_only_terminals: (Array[rule] rules) -> Array[String]
 
       # @rbs (Array[String] lines) -> void
       def render_precedence: (Array[String] lines) -> void
