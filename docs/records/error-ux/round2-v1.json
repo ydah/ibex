@@ -51,7 +51,7 @@
       },
       {
         "path": "lib/ibex/codegen/cst_metadata.rb",
-        "sha256": "fc2ed04a48d7a0199d4b20967673c6f97f6e2b373e0aac616124eae286c2c6ee"
+        "sha256": "5d7cacbc888739f3c211692b1cb92eaa99e293a565f72d92ce6c534d0e05df19"
       },
       {
         "path": "lib/ibex/codegen/documentation.rb",
@@ -87,7 +87,7 @@
       },
       {
         "path": "lib/ibex/codegen/rbs.rb",
-        "sha256": "80dead575a27ed8c4d78d57e7d47bbab815864c474b170ffd3da4411e7c74c4a"
+        "sha256": "4ca55460099d55e71602958b1357dc784b156d303d20d43f30f5de3272e8fc31"
       },
       {
         "path": "lib/ibex/codegen/report.rb",
@@ -115,7 +115,7 @@
       },
       {
         "path": "lib/ibex/codegen/ruby_syntax.rb",
-        "sha256": "553b4a002337b7d82fc91eec6efe3a866aa35040cba9185016d3491589cba734"
+        "sha256": "c7d8c330aee7eeee4016ef5df3735840d3275104a79c48273c4ab5329fabde6a"
       },
       {
         "path": "lib/ibex/codegen/ruby_table_metadata.rb",
@@ -291,7 +291,7 @@
       },
       {
         "path": "lib/ibex/frontend/token_adapter/rule_state.rb",
-        "sha256": "1e4827fcc37c738fc4fbf8520266f5c2cd1832b7945e99025c2aa95d422987ec"
+        "sha256": "dde1d8c29baedc9db7c9012c74dfd60dfd08b14dcf67490e6f6263379150522e"
       },
       {
         "path": "lib/ibex/generation_input.rb",
@@ -495,7 +495,7 @@
       },
       {
         "path": "lib/ibex/normalize/grammar_builder.rb",
-        "sha256": "03a29e87a75295d51ec5c057e805a8e9bf25fcb429c230f3f1fcd523ddd95e75"
+        "sha256": "7764961f483f25341e67c6c512056a2f9e75214adca50848276aa54eb3413593"
       },
       {
         "path": "lib/ibex/normalize/inline_expansion.rb",
@@ -527,11 +527,11 @@
       },
       {
         "path": "lib/ibex/normalize/parameter_lowering.rb",
-        "sha256": "a69b822214311b9f5ae50efdc70418afa5cf236f1e4ee892b06d0b29ff2ba789"
+        "sha256": "4b92c0e5cf01033fecb395d590118ca9537ee8c9580db102f5a8802ccfd07f90"
       },
       {
         "path": "lib/ibex/normalize/parameter_substitution.rb",
-        "sha256": "248272199634091524ee96ab8b722b43b8e16ff4d8bea1b2bf612785a232f083"
+        "sha256": "e41a517b2ddee5ae470bbbef488c354902509d0d21dff124ff4d8436fe0e8eac"
       },
       {
         "path": "lib/ibex/normalize/parameter_validation.rb",
