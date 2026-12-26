@@ -649,11 +649,10 @@ A sentence that surprises you shows a rule that is too permissive. `--rule=NAME`
 
 ### Running the tables
 
-`ibex debug` runs the tables on a list of tokens. Write them to a file first.
+`ibex debug` runs the tables on a list of tokens.
 
 ```shell
-ibex --emit=automaton-ir -o calc.json calc.y
-ibex debug calc.json NUMBER "'+'" NUMBER
+ibex debug calc.y NUMBER "'+'" NUMBER
 ```
 
 It prints each shift and reduction and ends with `status=accepted` or `status=error`. The exit status is 0 or 1.

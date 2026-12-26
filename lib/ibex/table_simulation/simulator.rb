@@ -2,6 +2,7 @@
 # rbs_inline: enabled
 
 require_relative "../error"
+require_relative "../lalr/eager_reductions"
 
 module Ibex
   module TableSimulation
@@ -17,6 +18,7 @@ module Ibex
       attr_reader :max_steps #: Integer
       attr_reader :max_stack #: Integer
       attr_reader :eof #: IR::GrammarSymbol
+      attr_reader :eager_reductions #: Hash[Integer, IR::reduce_action]
 
       # @rbs (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer) -> void
       def initialize(automaton, max_steps: DEFAULT_MAX_STEPS, max_stack: DEFAULT_MAX_STACK)
@@ -26,6 +28,7 @@ module Ibex
         @automaton = automaton
         @max_steps = max_steps
         @max_stack = max_stack
+        @eager_reductions = LALR::EagerReductions.select(automaton).freeze
         @terminals = automaton.grammar.terminals.to_h { |symbol| [symbol.name, symbol] }.freeze
         @terminal_aliases = terminal_aliases(automaton.grammar.terminals).freeze
         @eof = @terminals[EOF_NAME] || raise(Ibex::Error, "(debug):1:1: automaton has no $eof terminal")
@@ -157,7 +160,11 @@ module Ibex
 
       # @rbs (IR::AutomatonState state, Integer token_id) -> [IR::parser_action, String]
       def action_for(state, token_id)
-        return [state.actions.fetch(token_id), "explicit"] if state.actions.key?(token_id)
+        explicit = state.actions[token_id]
+        # A generated parser reduces in these states before it reads the token, so also before a syntax error.
+        eager = @simulator.eager_reductions[state.id]
+        return [eager, "default"] if eager && explicit != eager
+        return [explicit, "explicit"] if explicit
         return [state.default_action, "default"] if state.default_action
 
         [Simulator::IMPLICIT_ERROR, "implicit"]

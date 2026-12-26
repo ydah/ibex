@@ -464,7 +464,7 @@ module Ibex
       options.separator("Subcommands:")
       options.separator("    check --ambiguity         search for ambiguity within explicit budgets")
       options.separator(CONFIG_SUBCOMMAND_HELP)
-      options.separator("    debug AUTOMATON [TOKEN]  simulate validated Automaton IR tables")
+      options.separator("    debug GRAMMAR [TOKEN]     simulate parser tables without running actions")
       options.separator("    diagnose                  collect frontend diagnostics")
       options.separator("    diff OLD NEW              classify grammar and automaton changes")
       options.separator("    impact GRAMMAR            report grammar change propagation")

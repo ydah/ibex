@@ -7,6 +7,8 @@ require_relative "../table_simulation"
 module Ibex
   # Safe parser-table simulation subcommand.
   module CLIDebug
+    include CLIAnalysis
+
     # @rbs!
     #   type debug_options = {
     #     paths: Array[String],
@@ -21,14 +23,12 @@ module Ibex
     def run_debug_command(arguments)
       settings = debug_options(arguments)
       operands = settings.fetch(:paths)
-      raise Ibex::Error, "(cli):1:1: debug requires an Automaton IR file" if operands.empty?
+      raise Ibex::Error, "(cli):1:1: debug requires a grammar or IR file" if operands.empty?
 
       path = operands.first
-      value = IR::Validator.validate(File.read(path))
-      raise Ibex::Error, "#{path}:1:1: debug requires Automaton IR" unless value.is_a?(IR::Automaton)
-
+      algorithm = Configuration::Registry.fetch("parser.algorithm").default #: Symbol
       simulator = TableSimulation::Simulator.new(
-        value,
+        load_analysis_automaton(path, algorithm, explicit: false),
         max_steps: settings.fetch(:max_steps),
         max_stack: settings.fetch(:max_stack)
       )
@@ -51,7 +51,7 @@ module Ibex
         max_stack: TableSimulation::Simulator::DEFAULT_MAX_STACK
       } #: debug_options
       parser = OptionParser.new do |options|
-        options.banner = "Usage: ibex debug AUTOMATON.json [TOKEN...]"
+        options.banner = "Usage: ibex debug GRAMMAR [TOKEN...]"
         options.on("--format=FORMAT", %w[text json], "text or json") { |value| settings[:format] = value }
         options.on("--max-steps=N", Integer, "maximum simulated actions") do |value|
           settings[:max_steps] = positive_debug_budget(value, "max-steps")

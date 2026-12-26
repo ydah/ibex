@@ -3,6 +3,8 @@
 module Ibex
   # Safe parser-table simulation subcommand.
   module CLIDebug
+    include CLIAnalysis
+
     type debug_options = { paths: Array[String], format: String, max_steps: Integer, max_stack: Integer }
 
     private

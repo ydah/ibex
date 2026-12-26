@@ -22,6 +22,8 @@ module Ibex
 
       attr_reader eof: IR::GrammarSymbol
 
+      attr_reader eager_reductions: Hash[Integer, IR::reduce_action]
+
       # @rbs (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer) -> void
       def initialize: (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer) -> void
 
