@@ -67,7 +67,45 @@ class LSPSymbolIndexRegressionTest < Minitest::Test
     skip "symlinks are not available"
   end
 
+  def test_rename_updates_lexer_rules_and_emitted_terminals
+    source = <<~GRAMMAR
+      class P
+      pragma extended
+      token NUM OPEN
+      lexer
+        NUM /\\d+/ { |s| s.to_i }
+        on '"' { "あ"; push_state :STRING; emit :OPEN }
+        state STRING do
+          on '!' { pop_state; emit(:NUM, 1) }
+          NUM /x/
+        end
+      end
+      rule
+      start: OPEN NUM
+      end
+    GRAMMAR
+    Dir.mktmpdir("ibex-lsp-symbol") do |directory|
+      root = write(directory, "root.y", source)
+      store = open_store(directory, root, source)
+      root = store.workspace.path(file_uri(root))
+      index = Ibex::LSP::SymbolIndex.new(store, root)
+
+      { "NUM" => "NUMBER", "OPEN" => "BEGINS" }.each do |name, renamed|
+        edits = index.rename(root, position(store, root, name, 0), renamed).dig("documentChanges", 0, "edits")
+        assert_equal source.gsub(name, renamed), apply(source, edits)
+      end
+    end
+  end
+
   private
+
+  def apply(source, edits)
+    codec = Ibex::LSP::PositionCodec.new(source)
+    edits.reverse.reduce(source.b) do |bytes, edit|
+      first, last = edit.fetch("range").values_at("start", "end").map { |place| codec.byte_offset(place) }
+      bytes[0...first] + edit.fetch("newText").b + bytes[last..]
+    end.force_encoding(Encoding::UTF_8)
+  end
 
   def with_precedence_index
     Dir.mktmpdir("ibex-lsp-precedence") do |directory|

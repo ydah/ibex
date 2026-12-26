@@ -1,0 +1,22 @@
+# Generated from lib/ibex/lsp/symbol_index_lexer_references.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Indexes the terminals that lexer rules name and that their actions emit.
+    module SymbolIndexLexerReferences
+      EMITTED_TERMINAL: Regexp
+
+      private
+
+      # @rbs (String path, Frontend::SourceDocument document, Frontend::AST::declaration lexer,
+      #   Frontend::Location? following) -> void
+      def collect_lexer_references: (String path, Frontend::SourceDocument document, Frontend::AST::declaration lexer, Frontend::Location? following) -> void
+
+      # @rbs (String path, Frontend::SourceDocument document, Array[Frontend::AST::lexer_entry] definitions) -> void
+      def collect_lexer_rules: (String path, Frontend::SourceDocument document, Array[Frontend::AST::lexer_entry] definitions) -> void
+
+      # @rbs (String path, Frontend::SourceDocument document, Frontend::Token token) -> void
+      def collect_emitted_terminals: (String path, Frontend::SourceDocument document, Frontend::Token token) -> void
+    end
+  end
+end

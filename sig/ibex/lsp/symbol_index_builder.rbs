@@ -8,6 +8,8 @@ module Ibex
 
       include SymbolIndexPrecedenceReferences
 
+      include SymbolIndexLexerReferences
+
       # @rbs (DocumentStore store, Array[String] files) -> void
       def initialize: (DocumentStore store, Array[String] files) -> void
 
@@ -59,8 +61,8 @@ module Ibex
       #   Frontend::AST::Rule rule, Integer rule_id) -> void
       def collect_named_item: (String path, Frontend::SourceDocument document, Frontend::AST::SymbolReference | Frontend::AST::ParameterizedReference item, Frontend::AST::Rule rule, Integer rule_id) -> void
 
-      # @rbs (String path, Frontend::Token token, String name) -> void
-      def add_global_reference: (String path, Frontend::Token token, String name) -> void
+      # @rbs (String path, Frontend::SourceSpan? span, String name) -> void
+      def add_global_reference: (String path, Frontend::SourceSpan? span, String name) -> void
 
       # @rbs (Symbol kind, String name) -> symbol_data
       def symbol_data: (Symbol kind, String name) -> symbol_data

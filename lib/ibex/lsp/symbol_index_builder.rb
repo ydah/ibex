@@ -6,6 +6,7 @@ module Ibex
     class SymbolIndexBuilder
       include SymbolIndexSourceQueries
       include SymbolIndexPrecedenceReferences
+      include SymbolIndexLexerReferences
 
       # @rbs (DocumentStore store, Array[String] files) -> void
       def initialize(store, files)
@@ -148,6 +149,7 @@ module Ibex
         ast.declarations.each_with_index do |declaration, index|
           following = ast.declarations[index + 1]&.loc || ast.rules.first&.loc
           collect_declaration_references(path, document, declaration, following)
+          collect_lexer_references(path, document, declaration, following)
         end
         ast.rules.each_with_index do |rule, index|
           collect_rule_references(path, document, rule, ast.rules[index + 1]&.loc)
@@ -164,7 +166,7 @@ module Ibex
         names.each do |name|
           index = remaining.index { |token| token.value == name }
           token = index && remaining.delete_at(index)
-          add_global_reference(path, token, name) if token
+          add_global_reference(path, token.span, name) if token
         end
       end
 
@@ -208,15 +210,13 @@ module Ibex
         add_rule_reference(path, token, item.name, rule, rule_id)
       end
 
-      # @rbs (String path, Frontend::Token token, String name) -> void
-      def add_global_reference(path, token, name)
-        span = token.span
+      # @rbs (String path, Frontend::SourceSpan? span, String name) -> void
+      def add_global_reference(path, span, name)
         return unless span
 
         kind = @global_kinds[name] || :terminal
-        data = symbol_data(kind, name)
         add_occurrence(name: name, kind: kind, role: :reference, key: global_key(name),
-                       path: path, span: span, data: data)
+                       path: path, span: span, data: symbol_data(kind, name))
       end
 
       # @rbs (Symbol kind, String name) -> symbol_data
