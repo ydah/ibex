@@ -21,7 +21,9 @@ This is the potential-impact mode. It follows reference, FIRST, and FOLLOW
 dependencies, reports shortest witnesses, and groups recursive symbols into
 strongly connected components. It is intentionally conservative. A nullable
 boundary is called out because a later nullable change can change the edge set
-itself.
+itself. An edit can also change the FOLLOW set of a symbol that the seed's own
+rules use. This mode lists it only when a dependency reaches it, so use the
+second mode after the edit.
 
 Use two inputs after editing:
 
