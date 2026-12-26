@@ -1,0 +1,68 @@
+# Generated from lib/ibex/samples/shortest_derivations.rb with RBS::Inline
+
+module Ibex
+  class Samples
+    # Finds how few tokens and how little height the derivations of a grammar need.
+    class ShortestDerivations
+      # A rank holds a token count in the high bits and a derivation height in the low bits. The height decides a tie.
+      HEIGHT_BITS: Integer
+
+      TOKEN_RANK: Integer
+
+      @lowest_tokens: Hash[Integer, Integer?]
+
+      @heights: Hash[Integer, Integer?]
+
+      @production_ranks: Hash[Integer, Integer?]
+
+      @ranks: Hash[Integer, Integer?]
+
+      @grammar: IR::Grammar
+
+      # @rbs (IR::Grammar grammar) -> void
+      def initialize: (IR::Grammar grammar) -> void
+
+      # The fewest tokens of a symbol, or nil if it derives no sentence.
+      # @rbs (Integer symbol_id) -> Integer?
+      def tokens: (Integer symbol_id) -> Integer?
+
+      # The rank of a production, or nil if it derives no sentence.
+      # @rbs (IR::Production production) -> Integer?
+      def rank: (IR::Production production) -> Integer?
+
+      # @rbs (IR::Production production) -> Integer?
+      def production_tokens: (IR::Production production) -> Integer?
+
+      # The productions of the lowest derivations that fit the budget, or the one with the fewest tokens. Both ways end.
+      # @rbs (Array[IR::Production] candidates, Integer budget) -> Array[IR::Production]
+      def finishing: (Array[IR::Production] candidates, Integer budget) -> Array[IR::Production]
+
+      private
+
+      # @rbs (IR::Production production) -> Integer?
+      def compute_rank: (IR::Production production) -> Integer?
+
+      # @rbs (Array[Integer] children) -> Integer
+      def rank_of: (Array[Integer] children) -> Integer
+
+      # @rbs (IR::Production production) -> bool
+      def lowest?: (IR::Production production) -> bool
+
+      # Children of a lowest production are lower than it, so this order knows them first.
+      # @rbs () -> Hash[Integer, Integer?]
+      def tokens_of_lowest_derivations: () -> Hash[Integer, Integer?]
+
+      # @rbs (IR::Production production, Hash[Integer, Integer?] values) -> Array[Integer]?
+      def child_values: (IR::Production production, Hash[Integer, Integer?] values) -> Array[Integer]?
+
+      # @rbs (Integer terminal_value) { (Array[Integer]) -> Integer } -> Hash[Integer, Integer?]
+      def minimum_values: (Integer terminal_value) { (Array[Integer]) -> Integer } -> Hash[Integer, Integer?]
+
+      # @rbs (Hash[Integer, Integer?] values, Integer terminal_value) -> Array[Integer]
+      def seed_terminal_values: (Hash[Integer, Integer?] values, Integer terminal_value) -> Array[Integer]
+
+      # @rbs (Hash[Integer, Integer?] values, Array[Integer] queue, Integer symbol_id, Integer candidate) -> void
+      def update_minimum: (Hash[Integer, Integer?] values, Array[Integer] queue, Integer symbol_id, Integer candidate) -> void
+    end
+  end
+end

@@ -106,6 +106,32 @@ class SamplesTest < Minitest::Test
     assert_equal %w[A B C], first.flatten.uniq.sort
   end
 
+  def test_coverage_strategy_uses_a_new_production_in_every_sample_until_none_is_left
+    path = File.expand_path("../benchmark/grammars/representative.y", __dir__)
+    grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(File.read(path), file: path).parse).normalize
+    generator = Ibex::Samples.new(grammar, strategy: :coverage)
+
+    generator.generate(count: 100)
+
+    assert_equal grammar.productions.map { |production| [production.id] }.sort,
+                 generator.instance_variable_get(:@path_coverage).keys.sort
+  end
+
+  def test_coverage_strategy_finishes_when_nullable_symbols_multiply
+    grammar = normalize("class Nullable\nrule\ns: s b |  | s s s\nb: Z b Z | Z Z s\nend\n")
+
+    samples = Ibex::Samples.new(grammar, seed: 1, strategy: :coverage).generate(count: 20)
+
+    assert_equal 20, samples.length
+    assert_operator samples.map(&:length).max, :<=, 32
+  end
+
+  def test_depth_limit_ends_a_derivation_when_the_lowest_one_exceeds_the_token_limit
+    grammar = normalize("class Low\nrule\ns: P Q R T U | b\nb: s | c\nc: d\nd: f\nf: h\nh: X Y\nend\n")
+
+    assert_equal [%w[X Y]], Ibex::Samples.new(grammar, seed: 1, max_tokens: 2, max_depth: 1).generate
+  end
+
   def test_rejects_a_count_that_cannot_fit_the_expansion_limit
     grammar = normalize("class Empty\nrule\nstart:\nend\n")
     generator = Ibex::Samples.new(grammar, max_expansions: 2)

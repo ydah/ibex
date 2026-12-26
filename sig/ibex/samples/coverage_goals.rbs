@@ -1,0 +1,71 @@
+# Generated from lib/ibex/samples/coverage_goals.rb with RBS::Inline
+
+module Ibex
+  class Samples
+    # Leads an expansion to productions that no sample has used yet.
+    class CoverageGoals
+      # The shortest way from a nonterminal to an unused path: the production to take, and the position of the child
+      # that leads there.
+      class Route < Struct[Integer | IR::Production | Array[Integer]]
+        attr_accessor tokens(): Integer
+
+        attr_accessor production(): IR::Production
+
+        attr_accessor position(): Integer
+
+        attr_accessor target(): Array[Integer]
+
+        def self.new: (?Integer tokens, ?IR::Production production, ?Integer position, ?Array[Integer] target) -> instance
+                    | (?tokens: Integer, ?production: IR::Production, ?position: Integer, ?target: Array[Integer]) -> instance
+      end
+
+      @routes: Hash[Integer, Route]
+
+      @uses: Hash[Integer, Array[[ IR::Production, Integer ]]]
+
+      @unused: Hash[[ Integer?, Integer ], Array[IR::Production]]
+
+      @path_length: Integer
+
+      @path_coverage: Hash[Array[Integer], Integer]
+
+      @costs: Hash[Integer, Integer]
+
+      @shortest: ShortestDerivations
+
+      @productions: Hash[Integer, Array[IR::Production]]
+
+      # @rbs (Hash[Integer, Array[IR::Production]] productions, shortest: ShortestDerivations,
+      #   path_coverage: Hash[Array[Integer], Integer], path_length: Integer) -> void
+      def initialize: (Hash[Integer, Array[IR::Production]] productions, shortest: ShortestDerivations, path_coverage: Hash[Array[Integer], Integer], path_length: Integer) -> void
+
+      # Find the routes again, because the last sample used some of the targets.
+      # @rbs () -> void
+      def refresh: () -> void
+
+      # The production to take within the budget, with the position of the child that leads on to the target. A `direct`
+      # nonterminal stands before that child, so it ends soon and leaves the budget to the target.
+      # @rbs (Array[Integer] path, Integer nonterminal, Integer budget, direct: bool) -> [IR::Production, Integer?]?
+      def choose: (Array[Integer] path, Integer nonterminal, Integer budget, direct: bool) -> [ IR::Production, Integer? ]?
+
+      private
+
+      # @rbs (Array[IR::Production] productions) -> Array[IR::Production]
+      def finite_productions: (Array[IR::Production] productions) -> Array[IR::Production]
+
+      # @rbs () -> Hash[Integer, Array[[IR::Production, Integer]]]
+      def child_uses: () -> Hash[Integer, Array[[ IR::Production, Integer ]]]
+
+      # @rbs (Array[Integer] queue, IR::Production production, Integer position, Integer child_tokens,
+      #   Array[Integer] target) -> void
+      def add_route: (Array[Integer] queue, IR::Production production, Integer position, Integer child_tokens, Array[Integer] target) -> void
+
+      # The cheapest unused production. Coverage only grows, so used ones are dropped for good.
+      # @rbs (Array[Integer] path, Integer nonterminal) -> IR::Production?
+      def unused_production: (Array[Integer] path, Integer nonterminal) -> IR::Production?
+
+      # @rbs (Array[Integer] path, IR::Production production) -> Array[Integer]
+      def path_key: (Array[Integer] path, IR::Production production) -> Array[Integer]
+    end
+  end
+end

@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require_relative "samples/coverage_goals"
+require_relative "samples/shortest_derivations"
+
 module Ibex
   # Generates bounded terminal sentences from Grammar IR.
   class Samples
     DEFAULT_MAX_EXPANSIONS = 100_000 #: Integer
+
+    # @rbs @goals: CoverageGoals?
 
     # @rbs (IR::Grammar grammar, ?seed: Integer, ?max_tokens: Integer, ?max_depth: Integer,
     #   ?max_expansions: Integer, ?strategy: Symbol | String, ?path_length: Integer) -> void
@@ -29,8 +34,11 @@ module Ibex
       @path_length = path_length
       @path_coverage = Hash.new(0) #: Hash[Array[Integer], Integer]
       @productions = grammar.productions.group_by(&:lhs)
-      @minimum_costs = compute_minimum_costs
-      @minimum_heights = compute_minimum_heights
+      @shortest = ShortestDerivations.new(grammar)
+      return unless @strategy == :coverage
+
+      @goals = CoverageGoals.new(@productions, shortest: @shortest, path_coverage: @path_coverage,
+                                               path_length: @path_length)
     end
 
     # @rbs (?count: Integer, ?rule: String?) -> Array[Array[String]]
@@ -38,7 +46,7 @@ module Ibex
       raise ArgumentError, "count must be positive" unless count.positive?
 
       start = sampled_symbol(rule)
-      minimum = @minimum_costs.fetch(start.id, nil)
+      minimum = @shortest.tokens(start.id)
       unless minimum
         raise Ibex::Error,
               "(samples):1:1: #{rule ? 'rule' : 'start symbol'} #{start.name} derives no terminal sentence"
@@ -52,8 +60,10 @@ module Ibex
       end
 
       remaining_expansions = @max_expansions
-      Array.new(count) do
-        sample, remaining_expansions = expand(start, remaining_expansions)
+      Array.new(count) do |index|
+        # A sample that uses half of its share has to finish, so that the later ones do not exceed the limit.
+        finish_at = remaining_expansions - (remaining_expansions / (count - index) / 2)
+        sample, remaining_expansions = expand(start, remaining_expansions, finish_at)
         sample
       end
     end
@@ -68,81 +78,12 @@ module Ibex
       raise Ibex::Error, "(samples):1:1: #{rule ? "unknown rule #{rule.inspect}" : 'missing start symbol'}"
     end
 
-    # @rbs () -> Hash[Integer, Integer?]
-    def compute_minimum_costs
-      compute_minimum_values(1) do |production, values|
-        rhs_values = resolved_rhs_values(production, values)
-        rhs_values&.sum
-      end
-    end
-
-    # @rbs () -> Hash[Integer, Integer?]
-    def compute_minimum_heights
-      compute_minimum_values(0) do |production, values|
-        rhs_values = resolved_rhs_values(production, values)
-        rhs_values && ((rhs_values.max || 0) + 1)
-      end
-    end
-
-    # @rbs (Integer terminal_value) { (IR::Production, Hash[Integer, Integer?]) -> Integer? }
-    #   -> Hash[Integer, Integer?]
-    def compute_minimum_values(terminal_value)
-      values = @grammar.symbols.to_h { |symbol| [symbol.id, nil] } #: Hash[Integer, Integer?]
-      dependents = {} #: Hash[Integer, Array[IR::Production]]
-      queue = seed_terminal_values(values, terminal_value)
-
-      @grammar.productions.each do |production|
-        update_minimum(values, queue, production.lhs, yield(production, values)) if production.rhs.empty?
-        production.rhs.uniq.each do |symbol_id|
-          (dependents[symbol_id] ||= []) << production
-        end
-      end
-
-      index = 0
-      while index < queue.length
-        dependents.fetch(queue.fetch(index), []).each do |production|
-          update_minimum(values, queue, production.lhs, yield(production, values))
-        end
-        index += 1
-      end
-
-      values
-    end
-
-    # @rbs (Hash[Integer, Integer?] values, Integer terminal_value) -> Array[Integer]
-    def seed_terminal_values(values, terminal_value)
-      @grammar.symbols.filter_map do |symbol|
-        next unless symbol.terminal? && !symbol.reserved
-
-        values[symbol.id] = terminal_value
-        symbol.id
-      end
-    end
-
-    # @rbs (Hash[Integer, Integer?] values, Array[Integer] queue, Integer symbol_id, Integer? candidate) -> void
-    def update_minimum(values, queue, symbol_id, candidate)
-      return unless candidate
-
-      current = values.fetch(symbol_id)
-      return if current && current <= candidate
-
-      values[symbol_id] = candidate
-      queue << symbol_id
-    end
-
-    # @rbs (IR::Production production, Hash[Integer, Integer?] values) -> Array[Integer]?
-    def resolved_rhs_values(production, values)
-      rhs_values = production.rhs.map { |symbol_id| values.fetch(symbol_id) }
-      return nil if rhs_values.any?(&:nil?)
-
-      rhs_values.compact
-    end
-
-    # @rbs (IR::GrammarSymbol start, Integer remaining_expansions) -> [Array[String], Integer]
-    def expand(start, remaining_expansions)
+    # @rbs (IR::GrammarSymbol start, Integer remaining_expansions, Integer finish_at) -> [Array[String], Integer]
+    def expand(start, remaining_expansions, finish_at)
       result = [] #: Array[String]
-      work = [[start.id, 0, []]] #: Array[[Integer, Integer, Array[Integer]]]
+      work = [[start.id, 0, [], false]] #: Array[[Integer, Integer, Array[Integer], bool]]
       pending_minimum = minimum_cost!(start.id)
+      goals = coverage_goals(start.id)
 
       while (entry = work.pop)
         if remaining_expansions.zero?
@@ -150,31 +91,59 @@ module Ibex
         end
 
         remaining_expansions -= 1
-        symbol_id, depth, path = entry
+        symbol_id, depth, path, direct = entry
         pending_minimum -= minimum_cost!(symbol_id)
-        symbol = @grammar.symbol_by_id(symbol_id) ||
-                 raise(Ibex::Error, "(samples):1:1: missing symbol #{symbol_id}")
-        if symbol.terminal?
-          result << symbol.name
-          next
-        end
+        symbol = symbol!(symbol_id)
+        next result << symbol.name if symbol.terminal?
 
         budget = @max_tokens - result.length - pending_minimum
-        production = choose_production(symbol_id, budget, depth, path)
-        production_path = (path + [production.id]).last(@path_length)
-        @path_coverage[production_path] += 1
-        pending_minimum += production_cost(production) ||
-                           raise(Ibex::Error, "(samples):1:1: no bounded derivation for symbol #{symbol_id}")
-        production.rhs.reverse_each { |child_id| work << [child_id, depth + 1, production_path] }
+        depth = @max_depth if remaining_expansions < finish_at
+        production, target = goals&.choose(path, symbol_id, budget, direct: direct)
+        production ||= choose_production(symbol_id, budget, depth, path)
+        pending_minimum += production.rhs.sum { |id| minimum_cost!(id) }
+        work.concat(child_entries(production, depth + 1, record_path(path, production),
+                                  direct ? production.rhs.length : target || 0))
       end
 
       [result, remaining_expansions]
     end
 
+    # @rbs (Integer symbol_id) -> IR::GrammarSymbol
+    def symbol!(symbol_id)
+      @grammar.symbol_by_id(symbol_id) || raise(Ibex::Error, "(samples):1:1: missing symbol #{symbol_id}")
+    end
+
+    # The last entry is expanded first. Children before `target` take the direct way to their end.
+    # @rbs (IR::Production production, Integer depth, Array[Integer] path, Integer target) ->
+    #   Array[[Integer, Integer, Array[Integer], bool]]
+    def child_entries(production, depth, path, target)
+      entries = production.rhs.each_with_index.map do |id, position|
+        [id, depth, path, position < target] #: [Integer, Integer, Array[Integer], bool]
+      end
+      entries.reverse
+    end
+
+    # @rbs (Array[Integer] path, IR::Production production) -> Array[Integer]
+    def record_path(path, production)
+      production_path = (path + [production.id]).last(@path_length)
+      @path_coverage[production_path] += 1
+      production_path
+    end
+
+    # Goals for the next sample, or nil when it cannot reach an unused production.
+    # @rbs (Integer start_id) -> CoverageGoals?
+    def coverage_goals(start_id)
+      goals = @goals
+      return unless goals
+
+      goals.refresh
+      goals if goals.choose([], start_id, @max_tokens, direct: false)
+    end
+
     # @rbs (Integer nonterminal_id, Integer budget, Integer depth, Array[Integer] path) -> IR::Production
     def choose_production(nonterminal_id, budget, depth, path)
       candidates = bounded_productions(nonterminal_id, budget)
-      candidates = minimum_height_productions(candidates) if depth >= @max_depth
+      candidates = @shortest.finishing(candidates, budget) if depth >= @max_depth
       return candidates.fetch(@random.rand(candidates.length)) if @strategy == :random
 
       minimum_coverage = candidates.map { |production| path_count(path, production) }.min
@@ -188,18 +157,12 @@ module Ibex
       raise Ibex::Error, "(samples):1:1: no bounded derivation for symbol #{nonterminal_id}" unless productions
 
       candidates = productions.select do |production|
-        cost = production_cost(production)
+        cost = @shortest.production_tokens(production)
         cost && cost <= budget
       end
       raise Ibex::Error, "(samples):1:1: no bounded derivation for symbol #{nonterminal_id}" if candidates.empty?
 
       candidates
-    end
-
-    # @rbs (Array[IR::Production] candidates) -> Array[IR::Production]
-    def minimum_height_productions(candidates)
-      minimum = candidates.filter_map { |production| production_height(production) }.min
-      candidates.select { |production| production_height(production) == minimum }
     end
 
     # @rbs (Array[Integer] path, IR::Production production) -> Integer
@@ -209,19 +172,8 @@ module Ibex
 
     # @rbs (Integer symbol_id) -> Integer
     def minimum_cost!(symbol_id)
-      @minimum_costs.fetch(symbol_id) ||
+      @shortest.tokens(symbol_id) ||
         raise(Ibex::Error, "(samples):1:1: no bounded derivation for symbol #{symbol_id}")
-    end
-
-    # @rbs (IR::Production production) -> Integer?
-    def production_cost(production)
-      resolved_rhs_values(production, @minimum_costs)&.sum
-    end
-
-    # @rbs (IR::Production production) -> Integer?
-    def production_height(production)
-      child_heights = resolved_rhs_values(production, @minimum_heights)
-      child_heights && ((child_heights.max || 0) + 1)
     end
   end
 end

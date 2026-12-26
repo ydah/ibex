@@ -5,6 +5,8 @@ module Ibex
   class Samples
     DEFAULT_MAX_EXPANSIONS: Integer
 
+    @goals: CoverageGoals?
+
     # @rbs (IR::Grammar grammar, ?seed: Integer, ?max_tokens: Integer, ?max_depth: Integer,
     #   ?max_expansions: Integer, ?strategy: Symbol | String, ?path_length: Integer) -> void
     def initialize: (IR::Grammar grammar, ?seed: Integer, ?max_tokens: Integer, ?max_depth: Integer, ?max_expansions: Integer, ?strategy: Symbol | String, ?path_length: Integer) -> void
@@ -17,27 +19,23 @@ module Ibex
     # @rbs (String? rule) -> IR::GrammarSymbol
     def sampled_symbol: (String? rule) -> IR::GrammarSymbol
 
-    # @rbs () -> Hash[Integer, Integer?]
-    def compute_minimum_costs: () -> Hash[Integer, Integer?]
+    # @rbs (IR::GrammarSymbol start, Integer remaining_expansions, Integer finish_at) -> [Array[String], Integer]
+    def expand: (IR::GrammarSymbol start, Integer remaining_expansions, Integer finish_at) -> [ Array[String], Integer ]
 
-    # @rbs () -> Hash[Integer, Integer?]
-    def compute_minimum_heights: () -> Hash[Integer, Integer?]
+    # @rbs (Integer symbol_id) -> IR::GrammarSymbol
+    def symbol!: (Integer symbol_id) -> IR::GrammarSymbol
 
-    # @rbs (Integer terminal_value) { (IR::Production, Hash[Integer, Integer?]) -> Integer? }
-    #   -> Hash[Integer, Integer?]
-    def compute_minimum_values: (Integer terminal_value) { (IR::Production, Hash[Integer, Integer?]) -> Integer? } -> Hash[Integer, Integer?]
+    # The last entry is expanded first. Children before `target` take the direct way to their end.
+    # @rbs (IR::Production production, Integer depth, Array[Integer] path, Integer target) ->
+    #   Array[[Integer, Integer, Array[Integer], bool]]
+    def child_entries: (IR::Production production, Integer depth, Array[Integer] path, Integer target) -> Array[[ Integer, Integer, Array[Integer], bool ]]
 
-    # @rbs (Hash[Integer, Integer?] values, Integer terminal_value) -> Array[Integer]
-    def seed_terminal_values: (Hash[Integer, Integer?] values, Integer terminal_value) -> Array[Integer]
+    # @rbs (Array[Integer] path, IR::Production production) -> Array[Integer]
+    def record_path: (Array[Integer] path, IR::Production production) -> Array[Integer]
 
-    # @rbs (Hash[Integer, Integer?] values, Array[Integer] queue, Integer symbol_id, Integer? candidate) -> void
-    def update_minimum: (Hash[Integer, Integer?] values, Array[Integer] queue, Integer symbol_id, Integer? candidate) -> void
-
-    # @rbs (IR::Production production, Hash[Integer, Integer?] values) -> Array[Integer]?
-    def resolved_rhs_values: (IR::Production production, Hash[Integer, Integer?] values) -> Array[Integer]?
-
-    # @rbs (IR::GrammarSymbol start, Integer remaining_expansions) -> [Array[String], Integer]
-    def expand: (IR::GrammarSymbol start, Integer remaining_expansions) -> [ Array[String], Integer ]
+    # Goals for the next sample, or nil when it cannot reach an unused production.
+    # @rbs (Integer start_id) -> CoverageGoals?
+    def coverage_goals: (Integer start_id) -> CoverageGoals?
 
     # @rbs (Integer nonterminal_id, Integer budget, Integer depth, Array[Integer] path) -> IR::Production
     def choose_production: (Integer nonterminal_id, Integer budget, Integer depth, Array[Integer] path) -> IR::Production
@@ -45,19 +43,10 @@ module Ibex
     # @rbs (Integer nonterminal_id, Integer budget) -> Array[IR::Production]
     def bounded_productions: (Integer nonterminal_id, Integer budget) -> Array[IR::Production]
 
-    # @rbs (Array[IR::Production] candidates) -> Array[IR::Production]
-    def minimum_height_productions: (Array[IR::Production] candidates) -> Array[IR::Production]
-
     # @rbs (Array[Integer] path, IR::Production production) -> Integer
     def path_count: (Array[Integer] path, IR::Production production) -> Integer
 
     # @rbs (Integer symbol_id) -> Integer
     def minimum_cost!: (Integer symbol_id) -> Integer
-
-    # @rbs (IR::Production production) -> Integer?
-    def production_cost: (IR::Production production) -> Integer?
-
-    # @rbs (IR::Production production) -> Integer?
-    def production_height: (IR::Production production) -> Integer?
   end
 end
