@@ -163,10 +163,13 @@ class CSTGreenTest < Minitest::Test
 
   private
 
-  def count_calls(object, name, &block)
+  def count_calls(object, name)
     count = 0
-    trace = TracePoint.new(:call) { |point| count += 1 if point.method_id == name && point.self.equal?(object) }
-    trace.enable(&block)
+    object.define_singleton_method(name) do |*arguments|
+      count += 1
+      super(*arguments)
+    end
+    yield
     count
   end
 
