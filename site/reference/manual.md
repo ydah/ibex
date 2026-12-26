@@ -557,7 +557,7 @@ If the grammar uses `error`, the input can contain a syntax error. The parser th
 - **Inline a rule** that hides an operator. See [Inlining](#inlining).
 - **Accept it.** If the default is what you want, write `expect 1`.
 
-`ibex fix GRAMMAR` proposes changes. It offers only those that keep what the parser accepts and builds today, within its search limits. For `expr : expr '-' expr`, it proposes `right`, because the parser shifts today. If you want `left`, you have to decide that yourself.
+`ibex fix GRAMMAR` proposes changes. It offers only those that keep what the parser accepts and builds today, within its search limits. For `expr : expr '-' expr`, it proposes `right`, because the parser shifts today. For an `if` rule with an optional `ELSE`, it proposes `right THEN ELSE`. If you want `left`, you have to decide that yourself.
 
 `ibex check --ambiguity GRAMMAR` searches for a sentence with two parses. Status 1 means that it found one, and status 2 that it reached its limit. Status 0 means that it found none within the limits, which is not a proof.
 

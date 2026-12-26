@@ -102,6 +102,38 @@ class FixTest < Minitest::Test
     DIFF
   end
 
+  def test_dangling_else_gets_one_level_for_both_terminals
+    source = "class Dangling\nrule\ns: IF e THEN s | IF e THEN s ELSE s | X\ne: N\nend\n"
+
+    assert_equal ["declare right precedence for THEN and ELSE"], proposal_descriptions(source)
+  end
+
+  def test_repairs_extend_an_existing_precedence_table
+    { "prechigh\n  left '*'\n  left '+'\npreclow\n" =>
+        "prechigh\n  left '*'\n  left '+'\n  right THEN ELSE\npreclow\n",
+      "preclow\n  left '+'\n  left '*'\nprechigh\n" =>
+        "preclow\n  right THEN ELSE\n  left '+'\n  left '*'\nprechigh\n" }
+      .each do |table, repaired|
+      source = "class Dangling\n#{table}rule\ns: IF e THEN s | IF e THEN s ELSE s | X\ne: e '+' e | e '*' e | N\nend\n"
+      fixer = new_fixer(*build(source), source: source)
+
+      assert_equal(["FX001"], fixer.run.fetch(:proposals).map { |proposal| proposal.fetch(:id) })
+      assert_includes fixer.sources.fetch("FX001"), repaired
+    end
+  end
+
+  def test_repairs_that_remove_several_conflicts_expect_the_rest
+    source = "class Operators\nrule\ne: e P e | e Q e | e R e | N\nend\n"
+    fixer = new_fixer(*build(source), source: source, conflict_index: 1)
+
+    proposal = fixer.run.fetch(:proposals).fetch(0)
+
+    assert_equal "declare right precedence for P and Q", proposal.fetch(:description)
+    assert_equal 4, proposal.dig(:side_effects, :removed_conflicts)
+    _grammar, repaired = build(fixer.sources.fetch(proposal.fetch(:id)))
+    assert_equal true, repaired.conflict_summary.fetch(:expectation_met)
+  end
+
   def test_candidate_enumeration_budget_is_distinct
     grammar, automaton = build(SOURCE)
 
@@ -157,13 +189,19 @@ class FixTest < Minitest::Test
 
   private
 
-  def new_fixer(grammar, automaton, source: SOURCE, max_candidates: 32, verify_max_items: 1_000_000)
+  def proposal_descriptions(source)
+    report = new_fixer(*build(source), source: source).run
+    report.fetch(:proposals).map { |proposal| proposal.fetch(:description) }
+  end
+
+  def new_fixer(grammar, automaton, source: SOURCE, max_candidates: 32, verify_max_items: 1_000_000,
+                conflict_index: nil)
     Ibex::Fix.new(
       source,
       file: "ambiguous.y", grammar: grammar, automaton: automaton,
       algorithm: :lalr, mode: :extended, max_candidates: max_candidates,
       equiv_samples: 10, equiv_max_tokens: 6, equiv_max_configurations: 1_000,
-      verify_max_items: verify_max_items
+      verify_max_items: verify_max_items, conflict_index: conflict_index
     )
   end
 

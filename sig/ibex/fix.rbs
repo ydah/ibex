@@ -14,6 +14,8 @@ module Ibex
 
     EXPECT_RR: Regexp
 
+    LOWEST_LEVEL: Regexp
+
     CATEGORIES: Array[String]
 
     ADVICE_CATEGORIES: Array[String]
@@ -54,6 +56,13 @@ module Ibex
     # @rbs (IR::conflict conflict) -> Array[candidate]
     def precedence_declaration_candidates: (IR::conflict conflict) -> Array[candidate]
 
+    # The terminal that gives the reduced rule its precedence, when neither side of the conflict has a level yet.
+    # @rbs (IR::conflict conflict) -> String?
+    def undeclared_rule_terminal: (IR::conflict conflict) -> String?
+
+    # @rbs (String level) -> String
+    def insert_lowest_level: (String level) -> String
+
     # A grammar cannot give the reserved `$eof` a precedence.
     # @rbs (IR::conflict conflict) -> bool
     def precedence_applies?: (IR::conflict conflict) -> bool
@@ -78,6 +87,10 @@ module Ibex
 
     # @rbs (candidate candidate, IR::conflict target) -> Hash[Symbol, Object?]
     def evaluate_candidate: (candidate candidate, IR::conflict target) -> Hash[Symbol, Object?]
+
+    # One edit can remove several conflicts, so write the number that is left.
+    # @rbs (candidate original, IR::Automaton automaton, IR::conflict target) -> [candidate, IR::Automaton]
+    def correct_expectation: (candidate original, IR::Automaton automaton, IR::conflict target) -> [ candidate, IR::Automaton ]
 
     # @rbs (IR::Automaton candidate, IR::conflict target) -> Hash[Symbol, String]?
     def conflict_safety_failure: (IR::Automaton candidate, IR::conflict target) -> Hash[Symbol, String]?

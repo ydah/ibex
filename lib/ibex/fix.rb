@@ -16,7 +16,8 @@ module Ibex
     DIFF_CONTEXT_LINES = 3 #: Integer
     EXPECT = /^[ \t]*\Kexpect\s+\d+[ \t]*$/ #: Regexp
     EXPECT_RR = /^[ \t]*\K%expect-rr\s+\d+[ \t]*$/ #: Regexp
-    private_constant :DIFF_CONTEXT_LINES, :EXPECT, :EXPECT_RR
+    LOWEST_LEVEL = /^[ \t]*(?:prechigh\b.*?\n\K(?=[ \t]*preclow\b)|preclow\b[^\n]*\n\K)/m #: Regexp
+    private_constant :DIFF_CONTEXT_LINES, :EXPECT, :EXPECT_RR, :LOWEST_LEVEL
     CATEGORIES = %w[
       precedence_declaration precedence_override algorithm_change
       mechanical_rewrite
@@ -101,7 +102,8 @@ module Ibex
         outcome = evaluate_candidate(candidate, conflict)
         outcome_status = outcome.fetch(:status) #: String
         if outcome_status == "safe"
-          proposals << proposal(candidate, outcome, conflict, proposals.length + 1)
+          corrected = outcome.fetch(:candidate) #: candidate
+          proposals << proposal(corrected, outcome, conflict, proposals.length + 1)
         else
           outcome_reason = outcome.fetch(:reason) #: String
           incomplete ||= %w[equivalence_budget_exhausted verification_budget_exhausted]
@@ -162,15 +164,43 @@ module Ibex
     def precedence_declaration_candidates(conflict)
       return [] unless precedence_applies?(conflict)
 
-      %w[left right nonassoc %precedence].map do |associativity|
-        block = "preclow\n  #{associativity} #{conflict.fetch(:symbol)}\nprechigh\n"
-        edited = update_expectation(insert_before_rule(block), conflict)
+      symbol = conflict.fetch(:symbol) #: String
+      levels = %w[left right nonassoc %precedence].map { |associativity| [associativity, symbol] }
+      other = undeclared_rule_terminal(conflict)
+      # One `right` level for both terminals shifts, as the parser does without a declaration.
+      levels << ["right", other, symbol] if other
+      levels.map do |associativity, *symbols|
+        source = insert_lowest_level("  #{associativity} #{symbols.join(' ')}\n")
         candidate(
           "precedence_declaration",
-          "declare #{associativity} precedence for #{conflict.fetch(:symbol)}",
-          source: edited
+          "declare #{associativity} precedence for #{symbols.join(' and ')}",
+          source: update_expectation(source, conflict)
         )
       end
+    end
+
+    # The terminal that gives the reduced rule its precedence, when neither side of the conflict has a level yet.
+    # @rbs (IR::conflict conflict) -> String?
+    def undeclared_rule_terminal(conflict)
+      grammar = @grammar #: IR::Grammar
+      value = conflict #: IR::shift_reduce_conflict
+      production = grammar.productions.fetch(value.fetch(:reduce))
+      return if production.precedence_override
+
+      terminal = production.rhs.reverse.filter_map { |id| grammar.symbol_by_id(id) }.find(&:terminal?)
+      return if terminal.nil? || terminal.precedence || terminal.name == value.fetch(:symbol)
+
+      terminal.name unless grammar.symbol(value.fetch(:symbol))&.precedence
+    end
+
+    # @rbs (String level) -> String
+    def insert_lowest_level(level)
+      source = @source #: String
+      declarations = source[0...source.index(/^[ \t]*rule\b/)] || source
+      position = declarations.match(LOWEST_LEVEL)&.end(0)
+      return insert_before_rule("preclow\n#{level}prechigh\n") unless position
+
+      source.dup.insert(position, level)
     end
 
     # A grammar cannot give the reserved `$eof` a precedence.
@@ -273,6 +303,8 @@ module Ibex
       failure = conflict_safety_failure(candidate_automaton, target)
       return failure if failure
 
+      candidate, candidate_automaton = correct_expectation(candidate, candidate_automaton, target)
+
       failure = verification_safety_failure(candidate_automaton)
       return failure if failure
 
@@ -283,7 +315,7 @@ module Ibex
         rule_map: identity_rule_map(candidate_automaton.grammar)
       ).run
       {
-        status: "safe", automaton: candidate_automaton, equivalence: equivalence,
+        status: "safe", candidate: candidate, automaton: candidate_automaton, equivalence: equivalence,
         removed_conflicts: active_conflicts(@automaton).length - active_conflicts(candidate_automaton).length
       }
     rescue Equiv::Difference
@@ -296,6 +328,25 @@ module Ibex
       raise
     rescue Ibex::Error, ArgumentError => e
       { status: "rejected", reason: "candidate_build_failed", message: e.message }
+    end
+
+    # One edit can remove several conflicts, so write the number that is left.
+    # @rbs (candidate original, IR::Automaton automaton, IR::conflict target) -> [candidate, IR::Automaton]
+    def correct_expectation(original, automaton, target)
+      source = original[:source]
+      return [original, automaton] unless source
+
+      reduce_reduce = target.fetch(:type).to_sym == :reduce_reduce
+      met = automaton.conflict_summary.fetch(reduce_reduce ? :rr_expectation_met : :expectation_met)
+      return [original, automaton] if met
+
+      count = automaton.conflict_summary.fetch(reduce_reduce ? :rr : :sr)
+      directive = reduce_reduce ? "%expect-rr #{count}" : "expect #{count}"
+      corrected = candidate(
+        original.fetch(:category), original.fetch(:description),
+        source: source.sub(reduce_reduce ? EXPECT_RR : EXPECT, directive), algorithm: original.fetch(:algorithm)
+      )
+      [corrected, build_candidate(corrected)]
     end
 
     # @rbs (IR::Automaton candidate, IR::conflict target) -> Hash[Symbol, String]?
