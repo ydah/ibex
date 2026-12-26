@@ -30,4 +30,13 @@ class DeltaReducerTest < Minitest::Test
 
     assert_includes error.message, "does not reproduce"
   end
+
+  def test_scattered_items_fit_the_default_trial_limit
+    needed = (0...1_000).step(33).to_a
+
+    result = Ibex::DeltaReducer.new.minimize((0...1_000).to_a) { |items| (needed - items).empty? }
+
+    assert result.complete
+    assert_equal needed, result.items
+  end
 end

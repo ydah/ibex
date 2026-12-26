@@ -26,8 +26,9 @@ module Ibex
 
     private
 
-    # @rbs (Integer length, Integer count) -> Array[Range[Integer]]
-    def partitions: (Integer length, Integer count) -> Array[Range[Integer]]
+    # The largest power of two below the length. Even chunks keep pairs, such as brackets, together.
+    # @rbs (Integer length) -> Integer
+    def initial_chunk_size: (Integer length) -> Integer
 
     # @rbs (Integer trials) -> Integer
     def checked_trial!: (Integer trials) -> Integer

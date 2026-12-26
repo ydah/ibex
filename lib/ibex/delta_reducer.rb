@@ -41,27 +41,26 @@ module Ibex
         raise Ibex::Error, "(reduce):1:1: original input does not reproduce the failure"
       end
 
-      granularity = 2
-      while current.length >= 1
-        chunks = partitions(current.length, granularity)
+      size = initial_chunk_size(current.length)
+      loop do
         reduced = false
-        chunks.each do |range|
+        start = 0
+        while start < current.length
           return result(current, trials, false, original_size) if trials >= @max_trials
 
           candidate = current.dup
-          candidate.slice!(range)
+          candidate.slice!(start, size)
           trials = checked_trial!(trials)
-          next unless failure.call(candidate.freeze)
-
-          current = candidate
-          granularity = [granularity - 1, 2].max
-          reduced = true
-          break
+          if failure.call(candidate.freeze)
+            current = candidate
+            reduced = true
+          else
+            start += size
+          end
         end
-        next if reduced
-        break if granularity >= current.length
+        break if size == 1 && !reduced
 
-        granularity = [granularity * 2, current.length].min
+        size = [size / 2, 1].max
       end
 
       result(current, trials, true, original_size)
@@ -69,17 +68,12 @@ module Ibex
 
     private
 
-    # @rbs (Integer length, Integer count) -> Array[Range[Integer]]
-    def partitions(length, count)
-      width = (length.to_f / count).ceil
-      ranges = [] #: Array[Range[Integer]]
-      count.times do |index|
-        start = index * width
-        break if start >= length
-
-        ranges << (start...[start + width, length].min)
-      end
-      ranges
+    # The largest power of two below the length. Even chunks keep pairs, such as brackets, together.
+    # @rbs (Integer length) -> Integer
+    def initial_chunk_size(length)
+      size = 1
+      size *= 2 while size * 2 < length
+      size
     end
 
     # @rbs (Integer trials) -> Integer
