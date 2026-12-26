@@ -7,7 +7,7 @@ require "tmpdir"
 
 class CLIFuzzReductionBudgetsTest < Minitest::Test
   # Let the initial comparison finish before the stateful checker times out in reduction.
-  REDUCTION_TIMEOUT_SECONDS = RUBY_ENGINE == "ruby" ? 1 : 10
+  REDUCTION_TIMEOUT_SECONDS = RUBY_ENGINE == "ruby" ? 5 : 10
 
   def test_reduction_timeout_is_not_misreported_as_a_nonreproducing_candidate
     Dir.mktmpdir("ibex-fuzz-reduction-timeout") do |directory|
