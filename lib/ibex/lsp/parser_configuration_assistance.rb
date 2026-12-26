@@ -57,7 +57,7 @@ module Ibex
         start = line_start(source, offset)
         return unless parser_block_open?(source.byteslice(0, start) || "")
 
-        finish = source.index("\n", start) || source.bytesize
+        finish = source.b.index("\n", start) || source.bytesize
         line = source.byteslice(start, finish - start) || ""
         match = line.match(
           /\A\s*(algorithm|entries|cst_trivia)\s+(slr|lalr|ielr|lr1|shared|isolated|leading|balanced|drop)\s*(?:#.*)?\z/
@@ -86,7 +86,7 @@ module Ibex
 
       # @rbs (String source, Integer offset) -> Integer
       def line_start(source, offset)
-        newline = offset.positive? ? source.rindex("\n", offset - 1) : nil
+        newline = offset.positive? ? source.b.rindex("\n", offset - 1) : nil
         newline ? newline + 1 : 0
       end
 

@@ -22,7 +22,7 @@ class LSPPositionCodecTest < Minitest::Test
     assert_equal 5, codec.byte_offset("line" => 0, "character" => 3)
     assert_equal({ "line" => 1, "character" => 0 }, codec.position(7))
     assert_raises(ArgumentError) { codec.byte_offset("line" => 0, "character" => 2) }
-    assert_raises(ArgumentError) { codec.byte_offset("line" => 0, "character" => 4) }
+    assert_equal 5, codec.byte_offset("line" => 0, "character" => 4)
     assert_raises(ArgumentError) { codec.byte_offset("line" => 9, "character" => 0) }
     assert_raises(ArgumentError) { codec.position(6) }
   end

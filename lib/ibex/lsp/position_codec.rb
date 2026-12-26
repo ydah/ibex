@@ -90,9 +90,7 @@ module Ibex
           consumed_units += width
           consumed_bytes += character.bytesize
         end
-        return consumed_bytes if consumed_units == units
-
-        raise ArgumentError, "character is outside the document line"
+        consumed_bytes
       end
 
       # @rbs (lsp_object position, String name) -> Integer

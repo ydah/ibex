@@ -43,6 +43,19 @@ class LSPParserConfigurationAssistanceTest < Minitest::Test
     end
   end
 
+  def test_completion_and_hover_count_bytes_after_multibyte_comments
+    source = "# 日本語のコメント\nclass P\nparser\n  algorithm ielr\nend\nrule\nstart: TOKEN # 開始\nend\n"
+
+    with_assistance(source) do |assistance|
+      values = assistance.completion("line" => 3, "character" => 12).fetch("items").map { |item| item["label"] }
+      hover = assistance.hover("line" => 3, "character" => 14)
+
+      assert_equal %w[slr lalr ielr lr1], values
+      assert_includes hover.dig("contents", "value"), "IELR"
+      assert_equal({ "line" => 3, "character" => 12 }, hover.dig("range", "start"))
+    end
+  end
+
   private
 
   def with_assistance(source)
