@@ -8,8 +8,11 @@ module Ibex
       # @rbs (IR::Automaton automaton) -> Hash[Integer, [Integer, Array[Integer]]]
       def self.select: (IR::Automaton automaton) -> Hash[Integer, [ Integer, Array[Integer] ]]
 
-      # @rbs (IR::AutomatonState state, Array[IR::GrammarSymbol] terminals) -> Integer?
-      def self.most_frequent_reduction: (IR::AutomatonState state, Array[IR::GrammarSymbol] terminals) -> Integer?
+      # @rbs (IR::AutomatonState state, Integer terminal_count) -> Integer?
+      def self.most_frequent_reduction: (IR::AutomatonState state, Integer terminal_count) -> Integer?
+
+      # @rbs (Hash[Integer, Integer] counts, IR::parser_action? action, Integer count) -> void
+      def self.count_reduction: (Hash[Integer, Integer] counts, IR::parser_action? action, Integer count) -> void
 
       # @rbs (IR::AutomatonState state, IR::Grammar grammar) -> Array[Integer]
       def self.rejected_tokens: (IR::AutomatonState state, IR::Grammar grammar) -> Array[Integer]
