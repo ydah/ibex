@@ -195,7 +195,7 @@
       },
       {
         "path": "lib/ibex/frontend/formatter.rb",
-        "sha256": "3370bdaa0347111b39dd8ec5dd83ec3e24bb6c7d1ae32fb397b775ac69b7319e"
+        "sha256": "6ead693d544c0a20b90e0de03f5f79266e2b292ba2eba24d60800b4dd8af351d"
       },
       {
         "path": "lib/ibex/frontend/generated_parser.rb",
@@ -467,7 +467,7 @@
       },
       {
         "path": "lib/ibex/normalize.rb",
-        "sha256": "d67c796f14fcee51637c517a5591efdf6b5e47a52f1d6ded74df7f58e9b5e052"
+        "sha256": "5be48b1658577d01950c41927f86c1ed9a0ea9a55ce3299ff7b0994bc7410e7b"
       },
       {
         "path": "lib/ibex/normalize/action_values.rb",
@@ -515,7 +515,7 @@
       },
       {
         "path": "lib/ibex/normalize/named_references.rb",
-        "sha256": "977023683eae077529b2ca1c0c6ff63574032cae421287826a36f40e3548924c"
+        "sha256": "1c6628f6d45c6a9d958372564c8d2f876cf6fc127674c8b6c4709ea0bf9e7d4f"
       },
       {
         "path": "lib/ibex/normalize/nodes.rb",
