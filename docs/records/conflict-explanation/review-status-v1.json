@@ -5,9 +5,9 @@
   "review_phase": "blind_collection",
   "reason": "awaiting_at_least_two_independent_human_reviews",
   "study_path": "test/fixtures/conflict_explanations/study-v1.json",
-  "study_sha256": "85a48cfac760d661e3c6e72e2c490a7718e5f18c7d57ef7d955edc3df4d428a5",
+  "study_sha256": "46b9d2461748d580d98d9c22c1caaca456657489b21ce44485229605669207c2",
   "blind_artifact_path": "docs/records/conflict-explanation/reviews/v1/blind-study-v1.json",
-  "blind_artifact_sha256": "d5272d26e61d8b54dabd7aa87e501b0c6e348f02464335744e8d91207aef0ef3",
+  "blind_artifact_sha256": "f70f402ffea1ca50c00f925b4ed9a2272d646ad2b42174d639369d16ee62bf9c",
   "records": [],
   "disagreement_summary": "not_available_without_reviews"
 }

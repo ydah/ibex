@@ -1005,7 +1005,7 @@
             }
           ],
           "repair": {
-            "result": "no_safe_proposal",
+            "result": "proposals_found",
             "bounds": {
               "max_candidates": 32,
               "max_builds": 32,
@@ -1015,7 +1015,37 @@
               "verify_max_states": 100000,
               "verify_max_items": 1000000
             },
-            "proposals": [],
+            "proposals": [
+              {
+                "id": "FX001",
+                "category": "precedence_declaration",
+                "description": "declare right precedence for THEN and ELSE",
+                "applyable": true,
+                "unified_diff": "--- test/fixtures/conflict_explanations/dangling_else.y\n+++ test/fixtures/conflict_explanations/dangling_else.y\n@@ -1,7 +1,10 @@\n class H004DanglingElse\n pragma extended\n token IF THEN ELSE ID\n-expect 1\n+expect 0\n+preclow\n+  right THEN ELSE\n+prechigh\n rule\n statement: IF expression THEN statement\n          | IF expression THEN statement ELSE statement\n",
+                "verification": {
+                  "equivalence_result": "no_difference_within_bounds",
+                  "tree_result": "no_difference_within_bounds",
+                  "checked": {
+                    "samples": 20,
+                    "product_configurations": 87
+                  },
+                  "bounds": {
+                    "sample_count": 10,
+                    "seed": 0,
+                    "max_tokens": 12,
+                    "max_configurations": 50000,
+                    "max_actions": 100000,
+                    "max_stack": 10000
+                  },
+                  "removed_conflicts": 1,
+                  "states": {
+                    "before": 10,
+                    "after": 10,
+                    "delta": 0
+                  }
+                }
+              }
+            ],
             "rejections": [
               {
                 "category": "precedence_declaration",
@@ -1487,7 +1517,7 @@
               {
                 "category": "mechanical_rewrite",
                 "description": "inline nonterminal first",
-                "reason": "conflict_expectation_mismatch",
+                "reason": "bounded_language_or_tree_difference",
                 "message": null
               }
             ],
@@ -1667,7 +1697,7 @@
               {
                 "category": "mechanical_rewrite",
                 "description": "inline nonterminal first",
-                "reason": "conflict_expectation_mismatch",
+                "reason": "bounded_language_or_tree_difference",
                 "message": null
               }
             ],

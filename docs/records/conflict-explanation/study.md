@@ -10,12 +10,13 @@ conflicts:
 
 Each case binds its grammar bytes, Automaton IR digest, conflicting state items,
 competing actions, resolution, and bounded witness. It also runs the existing
-`fix` candidate search with fixed limits. Only the expression case currently
-has a machine-verified proposal: declaring right associativity for `PLUS`
-removes the conflict and finds no language or mapped-tree difference within the
-recorded bounds. The other cases truthfully record `no_safe_proposal`; advice
-that merely acknowledges a conflict or changes recovery is labeled as not a
-verified repair.
+`fix` candidate search with fixed limits. Two cases currently have a
+machine-verified proposal: right associativity for `PLUS` in the expression
+case, and one right-associative level for `THEN` and `ELSE` in the dangling
+`else` case. Each removes the conflict and finds no language or mapped-tree
+difference within the recorded bounds. The other cases truthfully record
+`no_safe_proposal`; advice that merely acknowledges a conflict or changes
+recovery is labeled as not a verified repair.
 
 Every witness records its typed search outcome, explored configuration count,
 exhaustion flag, and token/configuration bounds. A configuration-budget
