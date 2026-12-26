@@ -119,7 +119,9 @@ module Ibex
           kind = named.fetch(node.fetch(:name))
           current = result[kind]
           if current && current != production.lhs
-            raise ArgumentError, "@node #{node.fetch(:name)} spans multiple nonterminals"
+            location = node.fetch(:loc)
+            raise Ibex::Error, "#{location[:file]}:#{location[:line]}:#{location[:column]}: @node " \
+                               "#{node.fetch(:name)} cannot be shared by two nonterminals with pragma cst"
           end
 
           result[kind] = production.lhs

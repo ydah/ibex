@@ -13,8 +13,10 @@ module Ibex
       # @rbs (Array[String] lines) -> void
       def append_syntax(lines)
         # @type self: Ruby
+        return unless cst?
+
         definitions = syntax_node_definitions
-        return if definitions.empty? || !cst?
+        return if definitions.empty?
 
         lines << "  module Syntax"
         definitions.each_value { |definition| append_syntax_node(lines, definition) }

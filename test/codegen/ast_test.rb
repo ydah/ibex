@@ -34,6 +34,30 @@ class ASTCodegenTest < Minitest::Test
     assert_predicate tree, :frozen?
   end
 
+  def test_two_nonterminals_can_share_a_node_unless_the_parser_builds_a_cst
+    source = <<~GRAMMAR
+      class SharedNodeParser
+      pragma extended
+      rule
+      start: left right
+      left: A B @node Pair(first, last)
+      right: C B @node Pair(first, last)
+      end
+    GRAMMAR
+    build = lambda do |text|
+      ast = Ibex::Frontend::Parser.new(text, file: "shared.y", mode: :extended).parse
+      Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast, mode: :extended).normalize).build
+    end
+    automaton = build.call(source)
+
+    assert_equal 1, Ibex::Codegen::Ruby.new(automaton).generate.scan("Pair = ").length
+    assert_equal 1, Ibex::Codegen::RBS.new(automaton).generate.scan("class Pair").length
+    error = assert_raises(Ibex::Error) do
+      Ibex::Codegen::Ruby.new(build.call(source.sub("rule", "pragma cst\nrule"))).generate
+    end
+    assert_equal "shared.y:7:12: @node Pair cannot be shared by two nonterminals with pragma cst", error.message
+  end
+
   def test_generated_visitor_and_listener_cover_every_node_type
     parser_class, = generated
     tree = parser_class.new.parse("1 + 2")

@@ -59,8 +59,10 @@ module Ibex
 
       # @rbs (Array[String] lines) -> void
       def append_syntax_contract(lines)
+        return unless @grammar.options[:cst] == true
+
         definitions = syntax_node_definitions
-        return if definitions.empty? || @grammar.options[:cst] != true
+        return if definitions.empty?
 
         lines << "  module Syntax"
         definitions.each_value { |definition| append_syntax_node_contract(lines, definition) }

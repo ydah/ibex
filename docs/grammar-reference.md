@@ -283,7 +283,7 @@ end
 Fields map positionally to normalized RHS values. Their count must match, each
 must be a unique non-keyword Ruby local identifier, and a node name must be a
 Ruby constant identifier. Reusing a node name is allowed only with the same
-ordered fields. `@node` cannot be combined with a trailing or middle semantic
+ordered fields, and with `pragma cst` only within one nonterminal. `@node` cannot be combined with a trailing or middle semantic
 action, and neither an `%inline` rule nor an alternative that uses one can have it; write the explicit action instead.
 
 The generated parser defines the classes under its `AST` module. Ruby 3.2 and
