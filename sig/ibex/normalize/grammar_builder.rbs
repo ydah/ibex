@@ -5,6 +5,10 @@ module Ibex
   module NormalizeGrammarBuilder
     private
 
+    # A rule can take the priority of a terminal that first appears in a later rule.
+    # @rbs () -> void
+    def resolve_late_precedences: () -> void
+
     # @rbs (IR::ParserContract? parser_contract) -> IR::Grammar
     def build_grammar: (IR::ParserContract? parser_contract) -> IR::Grammar
   end

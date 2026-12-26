@@ -8,12 +8,14 @@ module Ibex
     # @rbs () -> void
     def normalize_user_productions
       # @type self: Normalizer
+      @late_precedences = {} #: Hash[Integer, [String, IR::location]]
       @ast.rules.each do |rule|
         next if parameterized_rule?(rule)
 
         @current_include_chain = @resolution&.include_chain_for(rule) || []
         rule.alternatives.each { |alternative| normalize_alternative(rule, alternative) }
       end
+      resolve_late_precedences
     end
 
     # @rbs (Frontend::AST::Rule rule, Frontend::AST::Alternative alternative) -> void
@@ -214,10 +216,7 @@ module Ibex
       lhs = symbol(lhs_name) || intern(lhs_name, :nonterminal, location: location)
       rhs = rhs_names.map { |name| symbol(name)&.id || fail_hash(location, "undefined symbol #{name}") }
       precedence = precedence_name && symbol(precedence_name)
-      if precedence_name && !precedence
-        hint = suggestion(precedence_name, @precedence.keys)
-        fail_hash(location, "undefined precedence symbol #{precedence_name}#{hint}")
-      end
+      @late_precedences[@productions.length] = [precedence_name, location] if precedence_name && !precedence
       @productions << IR::Production.new(id: @productions.length, lhs: lhs.id, rhs: rhs, action: action,
                                          precedence_override: precedence&.id, origin: origin,
                                          documentation: documentation, expansion: resolved_expansion, node: node)

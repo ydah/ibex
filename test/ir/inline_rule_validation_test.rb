@@ -15,6 +15,24 @@ class IRInlineRuleValidationTest < Minitest::Test
     GRAMMAR
   end
 
+  def test_keeps_node_annotations_of_other_rules_and_rejects_them_on_expanded_ones
+    source = <<~GRAMMAR
+      class P
+      pragma extended
+      rule
+      list: item | list separator item
+      item: NUM @node Number(value)
+      %inline separator: COMMA
+      end
+    GRAMMAR
+    grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, mode: :extended).parse, mode: :extended).normalize
+
+    assert_equal(["Number"], grammar.productions.filter_map { |production| production.node&.fetch(:name) })
+    message = "@node cannot be combined with %inline expansion; write an action instead"
+    assert_normalization_error("inline.y:4:34: #{message}", source.sub("separator item", "\\0 @node List(a, b, c)"))
+    assert_normalization_error("inline.y:6:26: #{message}", source.sub("COMMA", "\\0 @node Comma(text)"))
+  end
+
   def test_rejects_terminal_collisions_and_inline_start
     assert_normalization_error("inline.y:5:9: inline rule helper collides with terminal helper", <<~GRAMMAR)
       class P

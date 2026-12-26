@@ -56,7 +56,7 @@ module Ibex
             charge_inline_expansion!(production)
             expanded << composed_inline_production(production, variant, expanded.length)
           else
-            expanded << copy_inline_production(production, expanded.length)
+            expanded << copy_production(production, expanded.length)
           end
         end
       end
@@ -301,6 +301,11 @@ module Ibex
     # @rbs (IR::Production production, Array[inline_reference] inputs, Integer lookahead,
     #   :inline | :rule kind, String? rule) -> inline_step
     def inline_action_step(production, inputs, lookahead, kind, rule)
+      # @type self: Normalizer
+      if (node = production.node)
+        fail_hash(node.fetch(:loc), "@node cannot be combined with %inline expansion; write an action instead")
+      end
+
       action = production.action
       location = action&.location || production.origin.fetch(:loc)
       typed_location = location #: IR::location
@@ -405,12 +410,12 @@ module Ibex
       }
     end
 
-    # @rbs (IR::Production production, Integer id) -> IR::Production
-    def copy_inline_production(production, id)
+    # @rbs (IR::Production production, Integer id, ?precedence_override: Integer?) -> IR::Production
+    def copy_production(production, id, precedence_override: production.precedence_override)
       IR::Production.new(
         id: id, lhs: production.lhs, rhs: production.rhs, action: production.action,
-        precedence_override: production.precedence_override, origin: production.origin,
-        documentation: production.documentation, expansion: production.expansion
+        precedence_override: precedence_override, origin: production.origin,
+        documentation: production.documentation, expansion: production.expansion, node: production.node
       )
     end
 
@@ -457,7 +462,8 @@ module Ibex
         rhs: production.rhs.map { |symbol_id| id_map.fetch(symbol_id) },
         action: production.action,
         precedence_override: production.precedence_override && id_map.fetch(production.precedence_override),
-        origin: production.origin, documentation: production.documentation, expansion: production.expansion
+        origin: production.origin, documentation: production.documentation, expansion: production.expansion,
+        node: production.node
       )
     end
   end

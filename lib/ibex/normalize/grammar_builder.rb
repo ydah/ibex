@@ -5,6 +5,19 @@ module Ibex
   module NormalizeGrammarBuilder
     private
 
+    # A rule can take the priority of a terminal that first appears in a later rule.
+    # @rbs () -> void
+    def resolve_late_precedences
+      # @type self: Normalizer
+      late = @late_precedences #: Hash[Integer, [String, IR::location]]
+      late.each do |id, (name, location)|
+        precedence = symbol(name)
+        hint = suggestion(name, @precedence.keys)
+        fail_hash(location, "undefined precedence symbol #{name}#{hint}") unless precedence
+        @productions[id] = copy_production(@productions.fetch(id), id, precedence_override: precedence.id)
+      end
+    end
+
     # @rbs (IR::ParserContract? parser_contract) -> IR::Grammar
     def build_grammar(parser_contract)
       # @type self: Normalizer

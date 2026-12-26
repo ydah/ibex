@@ -108,8 +108,8 @@ module Ibex
     # @rbs (IR::Production production, inline_variant variant) -> IR::production_expansion
     def inline_production_expansion: (IR::Production production, inline_variant variant) -> IR::production_expansion
 
-    # @rbs (IR::Production production, Integer id) -> IR::Production
-    def copy_inline_production: (IR::Production production, Integer id) -> IR::Production
+    # @rbs (IR::Production production, Integer id, ?precedence_override: Integer?) -> IR::Production
+    def copy_production: (IR::Production production, Integer id, ?precedence_override: Integer?) -> IR::Production
 
     # @rbs (IR::Production production) -> void
     def charge_inline_expansion!: (IR::Production production) -> void

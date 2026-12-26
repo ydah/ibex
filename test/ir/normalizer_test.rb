@@ -421,6 +421,14 @@ class NormalizerTest < Minitest::Test
     assert normalize(source).symbol("list").nonterminal?
   end
 
+  def test_accepts_the_precedence_of_a_terminal_that_a_later_rule_introduces
+    grammar = normalize("class P\nprechigh\nleft '+'\npreclow\nrule\ne: e '+' e = LOW | X\nf: LOW\nend\n")
+    production = grammar.productions.find { |entry| entry.rhs.length == 3 }
+
+    assert_equal grammar.symbol("LOW").id, production.precedence_override
+    assert_equal 1, Ibex::LALR::Builder.new(grammar).build.conflict_summary[:sr]
+  end
+
   def test_uses_the_highest_of_duplicate_precedences_and_rejects_a_second_table
     [%w[prechigh A B A preclow], %w[preclow A B A prechigh]].each do |first, *names, last|
       table = "#{first}\n#{names.map { |name| "left #{name}\n" }.join}#{last}\n"

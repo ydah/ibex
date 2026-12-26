@@ -284,7 +284,7 @@ Fields map positionally to normalized RHS values. Their count must match, each
 must be a unique non-keyword Ruby local identifier, and a node name must be a
 Ruby constant identifier. Reusing a node name is allowed only with the same
 ordered fields. `@node` cannot be combined with a trailing or middle semantic
-action; write the explicit action instead when construction is not positional.
+action, and neither an `%inline` rule nor an alternative that uses one can have it; write the explicit action instead.
 
 The generated parser defines the classes under its `AST` module. Ruby 3.2 and
 later use `Data`; Ruby 3.0 and 3.1 use an immutable keyword-Struct compatibility
