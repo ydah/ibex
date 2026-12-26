@@ -156,7 +156,7 @@ module Ibex
       #   IR::parser_action right_action) -> search_result?
       def search_common_suffix(left, right, prefix, left_action, right_action)
         return accepted_result(prefix, [], left, right, left_action, right_action) if accepted_pair?(left, right)
-        return unless shifted_pair?(left, right)
+        return if exhausted? || !shifted_pair?(left, right)
 
         queue = [[left.last, right.last, Array.new(0)]] #: Array[[Configuration, Configuration, Array[Integer]]]
         visited = { pair_key(left.last, right.last) => true }
@@ -186,6 +186,9 @@ module Ibex
           left = shifted_results(left_config, token_id)
           right = shifted_results(right_config, token_id)
           left.product(right).each do |left_candidate, right_candidate|
+            # Each queued pair costs at least one configuration, so the budget never reaches a later pair.
+            break if queue.length >= @max_configurations - @explored
+
             key = pair_key(left_candidate, right_candidate)
             next if visited[key]
 
