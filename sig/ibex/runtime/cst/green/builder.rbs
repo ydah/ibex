@@ -54,7 +54,7 @@ module Ibex
         # @rbs (?Array[child] trailing, ?incomplete: bool) -> GreenNode
         def finish_synthetic_root: (?Array[child] trailing, ?incomplete: bool) -> GreenNode
 
-        # Append discarded input to the most recent error node on the stack.
+        # Append discarded input to the most recent error node unless source text follows it.
         # @rbs (child skipped) -> bool
         def append_to_last_error: (child skipped) -> bool
 

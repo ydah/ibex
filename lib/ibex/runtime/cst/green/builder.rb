@@ -126,14 +126,15 @@ module Ibex
           )
         end
 
-        # Append discarded input to the most recent error node on the stack.
+        # Append discarded input to the most recent error node unless source text follows it.
         # @rbs (child skipped) -> bool
         def append_to_last_error(skipped)
-          index = @stack.rindex { |element| element.is_a?(GreenNode) && element.kind == @kinds.fetch(:error_node) }
+          error_kind = @kinds.fetch(:error_node)
+          index = @stack.rindex { |element| element.kind == error_kind || element.full_width.positive? }
           return false unless index
 
           error = @stack.fetch(index)
-          return false unless error.is_a?(GreenNode)
+          return false unless error.is_a?(GreenNode) && error.kind == error_kind
 
           @stack[index] = @cache.intern_node(
             GreenNode.new(
@@ -180,6 +181,8 @@ module Ibex
         # @rbs (child element, Array[GreenTrivia] trivia) -> child?
         def with_rightmost_trailing(element, trivia)
           if element.is_a?(GreenToken)
+            return if element.kind == @kinds.fetch(:missing_token)
+
             combined_trailing = element.trailing.empty? ? trivia : element.trailing + trivia
             return @cache.intern_token_fields(
               kind: element.kind, text: element.text, leading: element.leading,
@@ -187,16 +190,13 @@ module Ibex
               expected_kind: element.expected_kind
             )
           end
-          return if element.children.empty?
 
-          child = element.children.last
-          return unless child
-
-          replacement = with_rightmost_trailing(child, trivia)
-          return unless replacement
+          replacement = nil #: child?
+          index = element.children.rindex { |child| replacement = with_rightmost_trailing(child, trivia) }
+          return unless index && replacement
 
           children = element.children.dup
-          children[-1] = replacement
+          children[index] = replacement
           @cache.intern_node(
             GreenNode.new(
               kind: element.kind, children: children, flags: element.intrinsic_flags,

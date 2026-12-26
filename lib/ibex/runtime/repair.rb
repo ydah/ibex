@@ -127,14 +127,27 @@ module Ibex
       attr_reader :token_name #: String
       attr_reader :value #: Object?
       attr_reader :location #: Object?
+      attr_reader :deleted #: Array[RepairInput]
 
-      # @rbs (token_id: Integer, token_name: String, value: Object?, location: Object?) -> void
-      def initialize(token_id:, token_name:, value:, location:)
+      # @rbs (token_id: Integer, token_name: String, value: Object?, location: Object?,
+      #   ?deleted: Array[RepairInput]) -> void
+      def initialize(token_id:, token_name:, value:, location:, deleted: [])
         @token_id = token_id
         @token_name = token_name.dup.freeze
         @value = value
         @location = location
+        @deleted = deleted.dup.freeze
         freeze
+      end
+
+      # Keep repair deletions with the input that follows them.
+      # @rbs (Array[RepairInput] inputs) -> RepairInput
+      def after_deleted(inputs)
+        return self if inputs.empty?
+
+        RepairInput.new(
+          token_id: @token_id, token_name: @token_name, value: @value, location: @location, deleted: inputs + @deleted
+        )
       end
 
       # @rbs () -> bool

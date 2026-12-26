@@ -2196,7 +2196,6 @@ module Ibex
       def commit_green_token_shift(
         builder, kinds, token_id, from_state, trailing, location_leading, repair, token_text, lexer_state
       )
-        builder.append_trailing_to_last_token(trailing) if !@green_reused_right_edge && !trailing.empty?
         if repair == :insert
           builder.missing(token_id)
           @green_token_states << lexer_state
@@ -2204,6 +2203,7 @@ module Ibex
           return
         end
 
+        attach_green_trailing(builder, trailing) unless trailing.empty?
         if @green_pending_skipped.empty?
           leading = location_leading
           flags = 0
@@ -2218,6 +2218,15 @@ module Ibex
         @green_token_states << lexer_state
         @green_memo_stack << CST::ParseMemo::Entry.new(from_state)
         @green_reused_right_edge = false
+      end
+
+      # Keep trivia in source order: after discarded input, or else on the last token.
+      # @rbs (CST::GreenBuilder builder, Array[CST::GreenTrivia] trailing) -> void
+      def attach_green_trailing(builder, trailing)
+        return if trailing.empty? || @green_reused_right_edge
+        return if @green_pending_skipped.empty? && builder.append_trailing_to_last_token(trailing)
+
+        @green_pending_skipped.concat(trailing)
       end
 
       # @rbs (Integer production_id, Hash[Symbol, runtime_value] production, Integer length, Integer left_state) -> void
@@ -2270,8 +2279,8 @@ module Ibex
         builder = @green_builder || raise(ParseError, "(cst):1:1: Green builder is unavailable")
         kinds = @green_kinds || raise(ParseError, "(cst):1:1: kind metadata is unavailable")
         incomplete = @lookahead != EOF_TOKEN
-        unless incomplete || @green_reused_right_edge
-          builder.append_trailing_to_last_token(green_location_trivia(@lookahead_location, :cst_previous_trailing))
+        unless incomplete
+          attach_green_trailing(builder, green_location_trivia(@lookahead_location, :cst_previous_trailing))
         end
         empty_trivia = [] #: Array[CST::GreenTrivia]
         eof_leading = incomplete ? empty_trivia : green_location_trivia(@lookahead_location, :leading_trivia)
@@ -2298,7 +2307,7 @@ module Ibex
         builder = @green_builder || raise(ParseError, "(cst):1:1: Green builder is unavailable")
         kinds = @green_kinds || raise(ParseError, "(cst):1:1: kind metadata is unavailable")
         trailing = [] #: Array[CST::GreenNode | CST::GreenToken]
-        builder.append_trailing_to_last_token(green_location_trivia(@lookahead_location, :cst_previous_trailing))
+        attach_green_trailing(builder, green_location_trivia(@lookahead_location, :cst_previous_trailing))
         leading = @green_pending_skipped + green_location_trivia(@lookahead_location, :leading_trivia)
         @green_pending_skipped.clear
         if @lookahead.equal?(NO_LOOKAHEAD)
@@ -2320,24 +2329,37 @@ module Ibex
       def finalize_lexical_green_cst(error)
         builder = @green_builder || raise(ParseError, "(cst):1:1: Green builder is unavailable")
         kinds = @green_kinds || raise(ParseError, "(cst):1:1: kind metadata is unavailable")
-        unmatched_text = cst_location_value(error.location, :ibex_cst_unmatched_text)
-        text = if unmatched_text.is_a?(String)
-                 unmatched_text
-               elsif error.token_value.is_a?(String)
-                 error.token_value
-               else
-                 error.token_value.to_s
-               end
+        at_lookahead = !@lookahead.equal?(NO_LOOKAHEAD) && @lookahead_location.equal?(error.location)
+        retain_buffered_green_inputs
+        leading = @green_pending_skipped + pending_green_trivia
+        leading += green_location_trivia(error.location, :leading_trivia) unless at_lookahead
         token = builder.make_token(
-          kinds.fetch(:lexical_error_token), text,
-          leading: pending_green_trivia + green_location_trivia(error.location, :leading_trivia),
-          flags: CST::Flags::CONTAINS_ERROR
+          kinds.fetch(:lexical_error_token), at_lookahead ? "" : green_lexical_error_text(error),
+          leading: leading, flags: CST::Flags::CONTAINS_ERROR
         )
+        @green_pending_skipped.clear
         file = cst_location_value(error.location, :file)
         install_syntax_root(
           builder.finish_synthetic_root([token]), kinds,
           file: file.is_a?(String) ? file : nil
         )
+      end
+
+      # @rbs (ParseError error) -> String
+      def green_lexical_error_text(error)
+        unmatched_text = cst_location_value(error.location, :ibex_cst_unmatched_text)
+        unmatched_text.is_a?(String) ? unmatched_text : error.token_value.to_s
+      end
+
+      # Keep the tokens that were read but not shifted before parsing stopped.
+      # @rbs () -> void
+      def retain_buffered_green_inputs
+        inputs = @repair_input_buffer || [] #: Array[RepairInput]
+        inputs = [current_repair_input] + inputs unless @lookahead.equal?(NO_LOOKAHEAD)
+        inputs.each do |input|
+          input.deleted.each { |deleted| preserve_deleted_repair_input(deleted) }
+          shift_green_token(input.token_id, input.value, input.location, @state_stack.last)
+        end
       end
 
       # @rbs () -> Array[CST::GreenTrivia]
@@ -2466,13 +2488,15 @@ module Ibex
         kinds = @green_kinds
         return unless builder && kinds
 
+        attach_green_trailing(builder, green_location_trivia(@lookahead_location, :cst_previous_trailing))
+        @green_reused_right_edge = false
         kind = @lookahead.is_a?(Integer) && @lookahead >= 0 ? @lookahead : kinds.fetch(:lexical_error_token)
         token = builder.make_token(
           kind, green_token_text(@lookahead_value, @lookahead_location),
           leading: green_location_trivia(@lookahead_location, :leading_trivia),
           flags: CST::Flags::CONTAINS_ERROR
         )
-        return if builder.append_to_last_error(token)
+        return if @green_pending_skipped.empty? && builder.append_to_last_error(token)
 
         @green_pending_skipped << CST::GreenTrivia.new(
           kind: kinds.fetch(:skipped_tokens), text: token.to_source
@@ -2895,10 +2919,20 @@ module Ibex
       def replay_repair_edits(source, edits)
         by_position = edits.group_by(&:position)
         repaired = [] #: Array[RepairInput]
+        deleted = [] #: Array[RepairInput]
         source.each_with_index do |input, position|
-          consumed = append_repair_edits(repaired, input, by_position.fetch(position, []))
-          repaired << input unless consumed
+          position_edits = by_position.fetch(position, [])
+          outputs = [] #: Array[RepairInput]
+          consumed = append_repair_edits(outputs, input, position_edits)
+          outputs << input unless consumed
+          deleted += input.deleted + [input] if position_edits.any? { |edit| edit.kind == :delete }
+          next if outputs.empty?
+
+          repaired << outputs.first.after_deleted(deleted)
+          repaired.concat(outputs.drop(1))
+          deleted = []
         end
+        deleted.each { |input| preserve_deleted_repair_input(input) }
         by_position.fetch(source.length, []).each do |edit|
           repaired << synthetic_repair_input(edit, value: nil, location: @lookahead_location)
         end
@@ -2907,7 +2941,6 @@ module Ibex
 
       # @rbs (Array[RepairInput] output, RepairInput input, Array[RepairEdit] edits) -> bool
       def append_repair_edits(output, input, edits)
-        preserve_deleted_repair_input(input) if edits.any? { |edit| edit.kind == :delete }
         edits.each do |edit|
           if edit.kind == :insert
             output << synthetic_repair_input(edit, value: nil, location: input.location)
@@ -2928,10 +2961,9 @@ module Ibex
         kinds = @green_kinds
         return unless builder && kinds
 
-        previous = green_location_trivia(input.location, :cst_previous_trailing)
-        empty = [] #: Array[CST::GreenTrivia]
-        previous = empty if builder.append_trailing_to_last_token(previous)
-        leading = previous + green_location_trivia(input.location, :leading_trivia)
+        attach_green_trailing(builder, green_location_trivia(input.location, :cst_previous_trailing))
+        @green_reused_right_edge = false
+        leading = green_location_trivia(input.location, :leading_trivia)
         source = leading.each_with_object(String.new(encoding: Encoding::BINARY)) do |trivia, text|
           text << trivia.text
         end
@@ -3079,6 +3111,7 @@ module Ibex
 
       # @rbs (RepairInput input) -> void
       def assign_repair_input(input)
+        input.deleted.each { |deleted| preserve_deleted_repair_input(deleted) }
         @lookahead = input.token_id
         @lookahead_value = input.value
         @lookahead_location = input.location

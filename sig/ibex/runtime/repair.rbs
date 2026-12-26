@@ -92,8 +92,15 @@ module Ibex
 
       attr_reader location: Object?
 
-      # @rbs (token_id: Integer, token_name: String, value: Object?, location: Object?) -> void
-      def initialize: (token_id: Integer, token_name: String, value: Object?, location: Object?) -> void
+      attr_reader deleted: Array[RepairInput]
+
+      # @rbs (token_id: Integer, token_name: String, value: Object?, location: Object?,
+      #   ?deleted: Array[RepairInput]) -> void
+      def initialize: (token_id: Integer, token_name: String, value: Object?, location: Object?, ?deleted: Array[RepairInput]) -> void
+
+      # Keep repair deletions with the input that follows them.
+      # @rbs (Array[RepairInput] inputs) -> RepairInput
+      def after_deleted: (Array[RepairInput] inputs) -> RepairInput
 
       # @rbs () -> bool
       def eof?: () -> bool

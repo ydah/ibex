@@ -688,6 +688,10 @@ module Ibex
       #   String token_text, Symbol lexer_state) -> void
       def commit_green_token_shift: (CST::GreenBuilder builder, CST::Kind kinds, Integer token_id, Integer from_state, Array[CST::GreenTrivia] trailing, Array[CST::GreenTrivia] location_leading, runtime_value repair, String token_text, Symbol lexer_state) -> void
 
+      # Keep trivia in source order: after discarded input, or else on the last token.
+      # @rbs (CST::GreenBuilder builder, Array[CST::GreenTrivia] trailing) -> void
+      def attach_green_trailing: (CST::GreenBuilder builder, Array[CST::GreenTrivia] trailing) -> void
+
       # @rbs (Integer production_id, Hash[Symbol, runtime_value] production, Integer length, Integer left_state) -> void
       def reduce_green: (Integer production_id, Hash[Symbol, runtime_value] production, Integer length, Integer left_state) -> void
 
@@ -705,6 +709,13 @@ module Ibex
 
       # @rbs (ParseError error) -> void
       def finalize_lexical_green_cst: (ParseError error) -> void
+
+      # @rbs (ParseError error) -> String
+      def green_lexical_error_text: (ParseError error) -> String
+
+      # Keep the tokens that were read but not shifted before parsing stopped.
+      # @rbs () -> void
+      def retain_buffered_green_inputs: () -> void
 
       # @rbs () -> Array[CST::GreenTrivia]
       def pending_green_trivia: () -> Array[CST::GreenTrivia]
