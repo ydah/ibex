@@ -53,6 +53,10 @@ module Ibex
       #   Hash[[Integer, bool], LALR::ConflictSearch::PrefixSpace] prefix_spaces) -> ambiguity_check
       def check_conflict: (IR::AutomatonState state, IR::conflict conflict, Hash[[ Integer, bool ], LALR::ConflictSearch::PrefixSpace] prefix_spaces) -> ambiguity_check
 
+      # The reductions that the shift of this conflict also competes with. A separate reduce/reduce conflict holds them.
+      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> Array[Integer]
+      def other_reductions: (IR::AutomatonState state, IR::conflict conflict) -> Array[Integer]
+
       # @rbs (Array[Integer] ids) -> Array[String]
       def symbol_names: (Array[Integer] ids) -> Array[String]
 

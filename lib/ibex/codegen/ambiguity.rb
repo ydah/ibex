@@ -143,7 +143,8 @@ module Ibex
       def check_conflict(state, conflict, prefix_spaces)
         search = LALR::ConflictSearch.new(
           @automaton, state, conflict,
-          max_tokens: @max_tokens, max_configurations: @max_configurations, prefix_spaces: prefix_spaces
+          max_tokens: @max_tokens, max_configurations: @max_configurations, prefix_spaces: prefix_spaces,
+          other_reductions: other_reductions(state, conflict)
         )
         outcome = search.call
         result = outcome[:result]
@@ -158,6 +159,21 @@ module Ibex
           explored_configurations: outcome.fetch(:explored),
           configuration_budget_exhausted: outcome.fetch(:exhausted)
         }
+      end
+
+      # The reductions that the shift of this conflict also competes with. A separate reduce/reduce conflict holds them.
+      # @rbs (IR::AutomatonState state, IR::conflict conflict) -> Array[Integer]
+      def other_reductions(state, conflict)
+        return [] unless conflict[:type] == :shift_reduce
+
+        shift_reduce = conflict #: IR::shift_reduce_conflict
+        rivals = state.conflicts.flat_map do |other|
+          next [] unless other[:type] == :reduce_reduce && other[:symbol] == conflict[:symbol]
+
+          reduce_reduce = other #: IR::reduce_reduce_conflict
+          reduce_reduce[:reductions]
+        end
+        rivals.uniq - [shift_reduce[:reduce]]
       end
 
       # @rbs (Array[Integer] ids) -> Array[String]

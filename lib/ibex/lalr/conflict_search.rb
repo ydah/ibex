@@ -37,14 +37,16 @@ module Ibex
       # @rbs @input_tokens: Array[Integer]
       # @rbs @initial_state: Integer
       # @rbs @prefixes: PrefixSpace
+      # @rbs @action_pairs: Array[[IR::parser_action, IR::parser_action]]
 
       attr_reader :explored #: Integer
 
+      # A shift/reduce conflict names one reduction. `other_reductions` are the others of the same state and token.
       # @rbs (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict,
       #   ?max_tokens: Integer, ?max_configurations: Integer,
-      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace]) -> void
+      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace], ?other_reductions: Array[Integer]) -> void
       def initialize(automaton, state, conflict, max_tokens: DEFAULT_MAX_TOKENS,
-                     max_configurations: DEFAULT_MAX_CONFIGURATIONS, prefix_spaces: {})
+                     max_configurations: DEFAULT_MAX_CONFIGURATIONS, prefix_spaces: {}, other_reductions: [])
         ConflictSearchLimits.validate!(max_tokens: max_tokens, max_configurations: max_configurations)
         @automaton = automaton
         @grammar = automaton.grammar
@@ -54,6 +56,7 @@ module Ibex
         @max_tokens = max_tokens
         @max_configurations = max_configurations
         @explored = 0
+        @action_pairs = action_pairs(other_reductions)
         @input_tokens = @grammar.terminals.reject(&:reserved).sort_by(&:name).map(&:id)
         entry = conflict[:entries]&.first || @grammar.start
         @initial_state = automaton.entry_states.fetch(entry)
@@ -139,9 +142,7 @@ module Ibex
       def unify_from(current, prefix)
         return unless within_token_budget?(prefix, [])
 
-        actions_from(@conflict).combination(2) do |left_action, right_action|
-          next unless left_action && right_action
-
+        @action_pairs.each do |left_action, right_action|
           left_results = advance(current, required_lookahead, forced_action: left_action)
           right_results = advance(current, required_lookahead, forced_action: right_action)
           left_results.product(right_results).each do |left, right|
@@ -150,6 +151,15 @@ module Ibex
           end
         end
         nil
+      end
+
+      # @rbs (Array[Integer] other_reductions) -> Array[[IR::parser_action, IR::parser_action]]
+      def action_pairs(other_reductions)
+        actions = actions_from(@conflict)
+        pairs = actions.combination(2).to_a #: Array[[IR::parser_action, IR::parser_action]]
+        pairs + other_reductions.map do |production|
+          [actions.fetch(0), { type: :reduce, production: production }] #: [IR::parser_action, IR::parser_action]
+        end
       end
 
       # @rbs (search_entry left, search_entry right, Array[Integer] prefix, IR::parser_action left_action,

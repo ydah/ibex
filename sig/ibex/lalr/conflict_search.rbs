@@ -35,34 +35,37 @@ module Ibex
                     | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Array[Integer], bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]] }) -> instance
       end
 
-      @prefixes: PrefixSpace
-
-      @initial_state: Integer
-
-      @input_tokens: Array[Integer]
-
-      @explored: Integer
-
-      @max_configurations: Integer
-
-      @max_tokens: Integer
-
-      @lookahead: Integer?
-
-      @conflict: IR::conflict
-
-      @state: IR::AutomatonState
+      @automaton: IR::Automaton
 
       @grammar: IR::Grammar
 
-      @automaton: IR::Automaton
+      @state: IR::AutomatonState
+
+      @conflict: IR::conflict
+
+      @lookahead: Integer?
+
+      @max_tokens: Integer
+
+      @max_configurations: Integer
+
+      @explored: Integer
+
+      @input_tokens: Array[Integer]
+
+      @initial_state: Integer
+
+      @prefixes: PrefixSpace
+
+      @action_pairs: Array[[ IR::parser_action, IR::parser_action ]]
 
       attr_reader explored: Integer
 
+      # A shift/reduce conflict names one reduction. `other_reductions` are the others of the same state and token.
       # @rbs (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict,
       #   ?max_tokens: Integer, ?max_configurations: Integer,
-      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace]) -> void
-      def initialize: (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict, ?max_tokens: Integer, ?max_configurations: Integer, ?prefix_spaces: Hash[[ Integer, bool ], PrefixSpace]) -> void
+      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace], ?other_reductions: Array[Integer]) -> void
+      def initialize: (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict, ?max_tokens: Integer, ?max_configurations: Integer, ?prefix_spaces: Hash[[ Integer, bool ], PrefixSpace], ?other_reductions: Array[Integer]) -> void
 
       # @rbs () -> search_outcome
       def call: () -> search_outcome
@@ -90,6 +93,9 @@ module Ibex
 
       # @rbs (Configuration current, Array[Integer] prefix) -> search_result?
       def unify_from: (Configuration current, Array[Integer] prefix) -> search_result?
+
+      # @rbs (Array[Integer] other_reductions) -> Array[[IR::parser_action, IR::parser_action]]
+      def action_pairs: (Array[Integer] other_reductions) -> Array[[ IR::parser_action, IR::parser_action ]]
 
       # @rbs (search_entry left, search_entry right, Array[Integer] prefix, IR::parser_action left_action,
       #   IR::parser_action right_action) -> search_result?

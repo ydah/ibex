@@ -76,6 +76,16 @@ class CLIAmbiguityTest < Minitest::Test
     end
   end
 
+  def test_compares_a_shift_with_every_reduction_of_the_same_token
+    source = "class Rivals\nrule\ns: Y |  | a a Z\na: Z | Y s\nend\n"
+    with_grammar(source) do |path|
+      result = invoke(["check", "--ambiguity", "--max-tokens=5", path])
+
+      assert_equal 1, result.fetch(:status)
+      assert_includes result.fetch(:stdout), "Sentence: Y Y Y Z"
+    end
+  end
+
   def test_configuration_exhaustion_is_distinct_and_machine_readable
     with_grammar(AMBIGUOUS) do |path|
       result = invoke(
