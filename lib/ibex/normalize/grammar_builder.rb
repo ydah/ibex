@@ -29,7 +29,7 @@ module Ibex
         grammar_tests: @grammar_tests, lexer: normalize_lexer,
         recovery: { sync_tokens: @recovery_sync_tokens, on_error_reduce: @on_error_reduce_groups },
         productions: @productions, user_code: normalized_user_code,
-        conversions: @conversions, warnings: @warnings, user_code_chunks: normalized_user_code_chunks,
+        conversions: @conversions, warnings: @warnings.uniq, user_code_chunks: normalized_user_code_chunks,
         source_provenance: { file: @ast.loc.file, root: @resolution&.root_directory, byte_span: nil }
       } #: { class_name: String, superclass: String?, start: String, expect: Integer, options: IR::grammar_options, symbols: Array[IR::GrammarSymbol], productions: Array[IR::Production], user_code: Hash[String, String], conversions: Hash[String, String], warnings: Array[IR::grammar_warning] } # rubocop:disable Layout/LineLength -- inline Steep shape mirrors the normalized builder contract.
 

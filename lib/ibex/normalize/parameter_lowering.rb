@@ -133,9 +133,10 @@ module Ibex
       # @type self: Normalizer
       _template, rule, alternative = frame.fetch(:current) || raise(Ibex::Error, "missing parameter alternative")
       action = normalize_action(alternative.action, frame.fetch(:named_refs))
+      node = normalize_node_annotation(alternative, frame.fetch(:rhs))
       add_production(
         rule.lhs, frame.fetch(:rhs), action, alternative.precedence,
-        { kind: :user, loc: alternative.loc.to_h }, rule.documentation
+        { kind: :user, loc: alternative.loc.to_h }, rule.documentation, node
       )
       clear_parameter_alternative(frame)
     end

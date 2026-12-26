@@ -3,6 +3,24 @@
 require_relative "../test_helper"
 
 class IRParameterizedRuleOrderingTest < Minitest::Test
+  def test_specialized_alternatives_keep_nodes_and_empty_markers
+    grammar = normalize(<<~GRAMMAR)
+      class P
+      pragma extended
+      token A B
+      rule
+      start: pair(A) pair(B) maybe(A) maybe(B)
+      pair(X): X X @node Pair(left, right)
+      maybe(X): %empty | X |
+      end
+    GRAMMAR
+    nodes = grammar.productions.filter_map(&:node)
+
+    assert_equal([%w[left right]] * 2, nodes.map { |node| node.fetch(:fields) })
+    assert_equal(4, grammar.productions.count { |production| production.rhs.empty? })
+    assert_equal(1, grammar.warnings.count { |warning| warning[:type] == :implicit_empty })
+  end
+
   def test_lowers_an_earlier_ebnf_item_before_scheduling_a_later_parameter_call
     grammar = normalize(<<~GRAMMAR)
       class P
