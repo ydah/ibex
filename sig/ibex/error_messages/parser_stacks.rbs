@@ -1,0 +1,93 @@
+# Generated from lib/ibex/error_messages/parser_stacks.rb with RBS::Inline
+
+module Ibex
+  module ErrorMessages
+    # Runs LR actions on stacks that share their lower states, so searches do not repeat the same reductions.
+    class ParserStacks
+      # One state on top of a shared stack. Stacks with equal states are the same object.
+      class Stack
+        attr_reader state: Integer
+
+        attr_reader parent: Stack?
+
+        attr_reader height: Integer
+
+        @pushed: Hash[Integer, Stack]?
+
+        @outcomes: Hash[Array[Integer], Array[outcome]]?
+
+        # @rbs (Integer state, ?Stack? parent) -> void
+        def initialize: (Integer state, ?Stack? parent) -> void
+
+        # @rbs (Integer state) -> Stack
+        def push: (Integer state) -> Stack
+
+        # Known outcomes by terminal group. The same group is always the same array.
+        # @rbs () -> Hash[Array[Integer], Array[outcome]]
+        def outcomes: () -> Hash[Array[Integer], Array[outcome]]
+
+        # @rbs (Integer count) -> Stack?
+        def pop: (Integer count) -> Stack?
+
+        # @rbs (Integer count) -> Array[Integer]
+        def top: (Integer count) -> Array[Integer]
+      end
+
+      type outcome = [ Stack | Integer | nil, Array[Integer] ]
+
+      type action_groups = Array[[ IR::parser_action?, Array[Integer] ]]
+
+      type open_lists = [ Array[outcome], open_lists? ]
+
+      type work = Array[[ Stack, Array[Integer], open_lists ]]
+
+      @action_groups: Hash[Integer, Hash[Array[Integer], action_groups]]
+
+      @bottoms: Hash[Integer, Stack]
+
+      @indices: Array[Integer]
+
+      @eager_reductions: Hash[Integer, IR::reduce_action]
+
+      @terminals: Array[Integer]
+
+      @automaton: IR::Automaton
+
+      # @rbs (IR::Automaton automaton, terminals: Array[Integer],
+      #   eager_reductions: Hash[Integer, IR::reduce_action]) -> void
+      def initialize: (IR::Automaton automaton, terminals: Array[Integer], eager_reductions: Hash[Integer, IR::reduce_action]) -> void
+
+      # @rbs (Integer state) -> Stack
+      def bottom: (Integer state) -> Stack
+
+      # What the parser does next, as groups of indices into `terminals`: the stack after a shift, the state that
+      # reports an error, or nil for neither.
+      # @rbs (Stack initial) -> Array[outcome]
+      def outcomes: (Stack initial) -> Array[outcome]
+
+      private
+
+      # @rbs (work work, Stack stack, Array[Integer] group, open_lists lists, Integer height_limit) -> void
+      def follow: (work work, Stack stack, Array[Integer] group, open_lists lists, Integer height_limit) -> void
+
+      # @rbs (open_lists? lists, Array[outcome] outcomes) -> void
+      def add: (open_lists? lists, Array[outcome] outcomes) -> void
+
+      # A list that is still open belongs to this chain of reductions, so meeting it again is a cycle.
+      # @rbs (open_lists? lists, Array[outcome] outcomes) -> bool
+      def open?: (open_lists? lists, Array[outcome] outcomes) -> bool
+
+      # @rbs (Stack stack, IR::parser_action? action) -> (Stack | Integer | nil)
+      def final_result: (Stack stack, IR::parser_action? action) -> (Stack | Integer | nil)
+
+      # @rbs (Stack stack, IR::parser_action? action) -> Stack?
+      def reduce_stack: (Stack stack, IR::parser_action? action) -> Stack?
+
+      # @rbs (Integer state_id, Array[Integer] indices) -> action_groups
+      def action_groups: (Integer state_id, Array[Integer] indices) -> action_groups
+
+      # @rbs (Integer state_id, Array[Integer] indices) -> action_groups
+      def group_by_action: (Integer state_id, Array[Integer] indices) -> action_groups
+    end
+  end
+end
