@@ -26,6 +26,20 @@ module Ibex
       reference.alternatives.flatten.filter_map { |child| named_reference_in(child) }.first
     end
 
+    # In extended mode, NAME: at the start of an indented line names a value and does not start a rule.
+    # @rbs (String name) -> String
+    def undefined_nonterminal_hint(name)
+      # @type self: Normalizer
+      pairs = @ast.rules.flat_map(&:alternatives).flat_map { |alternative| alternative.items.each_cons(2).to_a }
+      _, item = pairs.find do |previous, current|
+        current.is_a?(Frontend::AST::SymbolReference) && current.name == name && current.named_reference &&
+          previous && previous.loc.line < current.loc.line
+      end
+      return suggestion(name) unless item
+
+      "; #{name}: on line #{item.loc.line} does not start a rule, because it is indented more than the rule before it"
+    end
+
     # @rbs (Frontend::AST::item item, Array[IR::named_ref] refs, Integer index) -> void
     def add_named_reference(item, refs, index)
       # @type self: Normalizer

@@ -291,7 +291,7 @@ module Ibex
 
     # @rbs (Frontend::AST::SymbolReference reference) -> bot
     def undefined_nonterminal(reference)
-      fail_at(reference.loc, "undefined nonterminal #{reference.name}#{suggestion(reference.name)}")
+      fail_at(reference.loc, "undefined nonterminal #{reference.name}#{undefined_nonterminal_hint(reference.name)}")
     end
 
     # @rbs (Frontend::AST::SymbolReference reference) -> void

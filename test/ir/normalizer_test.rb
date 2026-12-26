@@ -412,6 +412,15 @@ class NormalizerTest < Minitest::Test
     end
   end
 
+  def test_explains_an_indented_rule_that_extended_mode_reads_as_a_named_reference
+    source = "class P\nrule\nprogram: list\n  list: A\n    | list A\nend\n"
+    error = assert_raises(Ibex::Error) { normalize(source, mode: :extended) }
+
+    assert_equal "normalize.y:3:10: undefined nonterminal list; list: on line 4 does not start a rule, " \
+                 "because it is indented more than the rule before it", error.message
+    assert normalize(source).symbol("list").nonterminal?
+  end
+
   def test_uses_the_highest_of_duplicate_precedences_and_rejects_a_second_table
     [%w[prechigh A B A preclow], %w[preclow A B A prechigh]].each do |first, *names, last|
       table = "#{first}\n#{names.map { |name| "left #{name}\n" }.join}#{last}\n"
