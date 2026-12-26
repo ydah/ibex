@@ -90,7 +90,8 @@ scalar values. Input is interpreted as UTF-8 without transcoding and invalid byt
 and `fmt --write FILE...` validates and stages the complete batch before transactionally replacing changed files. Standard input
 is available as `fmt -`; `--stdin-filename=FILE` supplies its control-byte-free diagnostic name. Check and write modes require
 file paths. Formatting changes only whitespace/newline trivia, retains token, comment, action/heredoc, and user-code bytes in
-order, and preserves existing mixed newline spellings at required boundaries. A new boundary uses the first newline even inside
+order, and preserves existing mixed newline spellings at required boundaries. Each lexer rule starts a line, and `token` and
+precedence lists keep the line breaks of the source. A new boundary uses the first newline even inside
 opaque text. The output must reparse to an identical location-free AST through a stack-safe iterative comparison and is
 idempotent. Write mode rejects aliased targets, preserves full modes and symlinks, and rolls back every target if rename or
 directory synchronization fails. Same-directory hard-link backups are synchronized before installation. A backup whose target

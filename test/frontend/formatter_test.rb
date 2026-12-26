@@ -45,6 +45,41 @@ class FrontendFormatterTest < Minitest::Test
     assert_equal expected, format(expected, mode: :extended)
   end
 
+  def test_formats_one_lexer_rule_on_each_line
+    expected = <<~'GRAMMAR'
+      class P
+      pragma extended
+      token NUM QUOTE TEXT
+      lexer
+        skip /\s+/ # blank
+        # number
+        NUM /\d+/ { |s| s.to_i }
+        state STRING do
+          on '"' { pop_state; emit :QUOTE }
+          # text
+          TEXT /[^"]+/
+        end
+        on '"' { push_state :STRING; emit :QUOTE }
+      end
+      rule
+        start : NUM
+      end
+    GRAMMAR
+    joined = expected.gsub(/(?<=\}|do|lexer)\n +(?![ #])/, " ")
+
+    refute_equal expected, joined
+    [expected, joined, expected.gsub(/^ +/, "")].each do |source|
+      assert_equal expected, format(source, mode: :extended)
+    end
+  end
+
+  def test_keeps_the_line_breaks_of_token_and_precedence_lists
+    source = "class P\ntoken A  B\n  ',' C\nprechigh\nleft '*'\n'/'\npreclow\nrule\nstart: A ',' B\nend\n"
+    expected = "class P\ntoken A B\n    ',' C\nprechigh\n  left '*'\n    '/'\npreclow\nrule\n  start : A ',' B\nend\n"
+
+    %i[default extended].each { |mode| assert_equal expected, format(source, mode: mode) }
+  end
+
   def test_preserves_comments_actions_heredocs_and_user_code_byte_for_byte
     source = <<~'GRAMMAR'
       class   P

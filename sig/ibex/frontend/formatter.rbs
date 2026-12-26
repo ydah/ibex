@@ -9,6 +9,10 @@ module Ibex
 
       ASSOCIATIONS: Array[Symbol]
 
+      LEXER_ENTRIES: Array[Symbol]
+
+      LIST_ITEMS: Array[Symbol]
+
       CALLABLES: Array[Symbol]
 
       SUFFIXES: Array[String]
@@ -19,7 +23,7 @@ module Ibex
 
       type formatter_element = { segment: Segment, external: external_token?, role: Symbol?, gap: Array[Segment] }
 
-      type formatter_state = { section: :declarations | :rules, precedence_closer: external_token?, conversion: bool, conversion_name: bool, parser: bool, parser_key: bool, depth: Integer, rule_colon: bool }
+      type formatter_state = { section: :declarations | :rules, precedence_closer: external_token?, conversion: bool, conversion_name: bool, parser: bool, parser_key: bool, lexer: :rules | :state_name | :state_rules | nil, list: bool, depth: Integer, rule_colon: bool }
 
       # @rbs (String source, ?file: String, ?mode: Symbol) -> String
       def self.format: (String source, ?file: String, ?mode: Symbol) -> String
@@ -56,6 +60,9 @@ module Ibex
       # @rbs (external_token external, formatter_state state) -> Symbol?
       def nested_declaration_role: (external_token external, formatter_state state) -> Symbol?
 
+      # @rbs (external_token external, formatter_state state) -> Symbol?
+      def lexer_role: (external_token external, formatter_state state) -> Symbol?
+
       # @rbs (formatter_state state) -> Symbol?
       def section_end_role: (formatter_state state) -> Symbol?
 
@@ -67,6 +74,9 @@ module Ibex
 
       # @rbs (external_token external, Symbol? role, formatter_state state) -> void
       def advance_role_state: (external_token external, Symbol? role, formatter_state state) -> void
+
+      # @rbs (external_token external, Symbol? role, formatter_state state) -> void
+      def advance_lexer_state: (external_token external, Symbol? role, formatter_state state) -> void
 
       # @rbs (external_token external, Symbol? role, formatter_state state) -> void
       def advance_parser_state: (external_token external, Symbol? role, formatter_state state) -> void

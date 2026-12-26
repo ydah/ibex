@@ -11,6 +11,8 @@ module Ibex
         ON_ERROR_REDUCE TEST LEXER CONVERT DISPLAY TYPE PARAM PRINTER PARSER RULE
       ].freeze #: Array[Symbol]
       ASSOCIATIONS = %i[LEFT RIGHT NONASSOC].freeze #: Array[Symbol]
+      LEXER_ENTRIES = %i[SKIP ON STATE IDENTIFIER].freeze #: Array[Symbol]
+      LIST_ITEMS = %i[IDENTIFIER LITERAL].freeze #: Array[Symbol]
       CALLABLES = %i[LHS PARAMETERIZED_REFERENCE SEPARATED_LIST SEPARATED_NONEMPTY_LIST].freeze #: Array[Symbol]
       SUFFIXES = %w[? * +].freeze #: Array[String]
       CLOSERS = %w[) , ;].freeze #: Array[String]
@@ -30,6 +32,8 @@ module Ibex
       #     conversion_name: bool,
       #     parser: bool,
       #     parser_key: bool,
+      #     lexer: :rules | :state_name | :state_rules | nil,
+      #     list: bool,
       #     depth: Integer,
       #     rule_colon: bool
       #   }
@@ -116,7 +120,8 @@ module Ibex
       def annotate_roles(elements)
         state = {
           section: :declarations, precedence_closer: nil, conversion: false,
-          conversion_name: true, parser: false, parser_key: true, depth: 0, rule_colon: false
+          conversion_name: true, parser: false, parser_key: true, lexer: nil, list: false,
+          depth: 0, rule_colon: false
         } #: formatter_state
         elements.each do |element|
           external = element.fetch(:external)
@@ -134,8 +139,9 @@ module Ibex
         elements.reverse_each do |element|
           segment = element.fetch(:segment)
           if comment?(segment)
-            element[:role] = :rule_comment if following_role == :rule_start
-            element[:role] = :alternative_comment if following_role == :alternative
+            element[:role] = :rule_comment if %i[rule_start lexer_rule lexer_end].include?(following_role)
+            element[:role] = :alternative_comment if %i[alternative lexer_state_rule
+                                                        lexer_state_end].include?(following_role)
           elsif element.fetch(:external)
             following_role = element.fetch(:role)
           end
@@ -153,6 +159,8 @@ module Ibex
       # @rbs (external_token external, formatter_state state) -> Symbol?
       def document_token_role(external, state)
         return :user_code if external == :USER_CODE
+        return lexer_role(external, state) if state[:lexer]
+        return :list_item if state.fetch(:list) && LIST_ITEMS.include?(external)
 
         nested_role = nested_declaration_role(external, state)
         return nested_role if nested_role
@@ -172,6 +180,15 @@ module Ibex
         return section_end_role(state) if external == :END
 
         nil
+      end
+
+      # @rbs (external_token external, formatter_state state) -> Symbol?
+      def lexer_role(external, state)
+        nested = state[:lexer] == :state_rules
+        return nested ? :lexer_state_end : :lexer_end if external == :END
+        return if state[:lexer] == :state_name || !LEXER_ENTRIES.include?(external)
+
+        nested ? :lexer_state_rule : :lexer_rule
       end
 
       # @rbs (formatter_state state) -> Symbol?
@@ -209,7 +226,22 @@ module Ibex
         advance_precedence_state(external, role, state)
         advance_conversion_state(external, role, state)
         advance_parser_state(external, role, state)
+        advance_lexer_state(external, role, state)
         advance_rule_state(external, role, state)
+        state[:list] = external == :TOKEN || role == :precedence_level if role && role != :list_item
+      end
+
+      # @rbs (external_token external, Symbol? role, formatter_state state) -> void
+      def advance_lexer_state(external, role, state)
+        if role == :lexer_end
+          state[:lexer] = nil
+        elsif role == :lexer_state_end || (external == :LEXER && role == :declaration)
+          state[:lexer] = :rules
+        elsif role == :lexer_rule && external == :STATE
+          state[:lexer] = :state_name
+        elsif state[:lexer] == :state_name
+          state[:lexer] = :state_rules
+        end
       end
 
       # @rbs (external_token external, Symbol? role, formatter_state state) -> void
@@ -344,9 +376,10 @@ module Ibex
       def line_boundary?(previous_role, current_role, previous, current)
         return false if current_role == :rule_start && previous.fetch(:external) == :INLINE
 
+        return newline_in?(current.fetch(:gap)) if current_role == :list_item
         return true if %i[declaration rule_keyword precedence_level precedence_end conversion_entry
-                          conversion_end parser_setting parser_end rule_start alternative grammar_end
-                          user_code].include?(current_role)
+                          conversion_end parser_setting parser_end lexer_rule lexer_state_rule lexer_end
+                          lexer_state_end rule_start alternative grammar_end user_code].include?(current_role)
         return true if previous_role == :rule_keyword
         return false unless current.fetch(:segment).kind == :user_code_marker
 
@@ -356,8 +389,9 @@ module Ibex
       # @rbs (formatter_element element) -> Integer
       def indentation(element)
         case element.fetch(:role)
-        when :rule_start, :precedence_level, :conversion_entry, :parser_setting, :rule_comment then 2
-        when :alternative, :alternative_comment then 4
+        when :rule_start, :precedence_level, :conversion_entry, :parser_setting, :lexer_rule, :lexer_state_end,
+             :rule_comment then 2
+        when :alternative, :list_item, :lexer_state_rule, :alternative_comment then 4
         else 0
         end
       end
