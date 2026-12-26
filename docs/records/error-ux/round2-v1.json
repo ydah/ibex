@@ -150,6 +150,10 @@
         "sha256": "8158c0feec56b4e7656d1c78e64cd075a115f74a48426254eb7ea0781bb546bd"
       },
       {
+        "path": "lib/ibex/error_messages/parser_stacks.rb",
+        "sha256": "a0430c8b894974e27ace61a8e1b99c3dbb115aed8d6183c4057afc77388c5523"
+      },
+      {
         "path": "lib/ibex/error_messages/parser_v2.rb",
         "sha256": "50df0e76ceaea93a11ca662e1015f7ec68050ddbda58e8302c74f32d7e5c67bb"
       },
@@ -163,7 +167,7 @@
       },
       {
         "path": "lib/ibex/error_messages/sentence_search.rb",
-        "sha256": "59136ab7e50f52bb453127afd039bfecdd5e6a653356dd2fdd8e0f9019b050b4"
+        "sha256": "592788ede87e8579fba7344fd0ca343ebaeb6e1d2f19e13acffd40fb221ea83e"
       },
       {
         "path": "lib/ibex/error_messages/update.rb",
