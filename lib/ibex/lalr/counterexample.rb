@@ -16,6 +16,7 @@ module Ibex
         @max_configurations = max_configurations
         @shortest_yields = compute_shortest_yields
         @prefix_spaces = {} #: Hash[[Integer, bool], ConflictSearch::PrefixSpace]
+        @conflict_paths = ConflictPaths.new(automaton, max_nodes: max_configurations)
       end
 
       # @rbs () -> Array[search_counterexample]
@@ -75,6 +76,9 @@ module Ibex
       def shortest_state_path(target, conflict)
         entry = conflict[:entries]&.first || @grammar.start
         initial = @automaton.entry_states.fetch(entry)
+        conflict_path = @conflict_paths.find(initial, target, conflict)
+        return conflict_path if conflict_path
+
         queue = [[initial, Array.new(0)]] #: Array[[Integer, Array[Integer]]]
         visited = { initial => true }
         until queue.empty?

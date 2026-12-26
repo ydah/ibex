@@ -71,6 +71,14 @@ class CounterexampleTest < Minitest::Test
     assert_equal :not_found, examples.first.dig(:search, :status)
   end
 
+  def test_nonunifying_path_is_one_on_which_the_conflict_occurs
+    automaton = build("class Merged\nrule\ns: P a X | P b Y | Q R a Z W | Q R b Z V\na: T\nb: T\nend\n")
+    example = Ibex::LALR::Counterexample.new(automaton).all.fetch(0)
+
+    refute example[:unifying]
+    assert_equal %w[Q R T Z], example[:sentence]
+  end
+
   def test_report_includes_unifying_counterexample_and_derivations
     automaton = build("class P\nexpect 1\nrule\nstart: start start | TOKEN\nend\n")
     report = Ibex::Codegen::Report.render(automaton)

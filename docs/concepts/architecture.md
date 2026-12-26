@@ -397,8 +397,9 @@ identify merge-created composite conflicts. All strategies use the same conflict
 `Ibex::LALR::Counterexample` consumes only Automaton IR. For each conflict it explores parser-stack configurations, forces the
 competing actions, and searches for a common accepting suffix. A successful result contains both complete derivation trees and is
 marked `unifying: true`. Search defaults to 32 tokens and 50,000 configurations; the Ruby and CLI APIs can set both positive
-budgets. If no common sentence is found within them, the result is explicitly marked nonunifying and contains the deterministic
-shortest reachability witness instead of claiming ambiguity.
+budgets. If no common sentence is found within them, the result is explicitly marked nonunifying and contains the
+shortest path on which the conflict occurs instead of claiming ambiguity. If only state merging creates the conflict, it
+contains the shortest path to the state.
 
 `Ibex::Codegen::Explain` filters those immutable conflicts by state and canonical token identity before asking
 `Counterexample#for_conflict` to search only the selected entries, then renders text or the versioned `explain` JSON analysis

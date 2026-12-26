@@ -1,0 +1,95 @@
+# Generated from lib/ibex/lalr/conflict_paths.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # Finds shortest symbol paths on which a conflict really occurs. States merge the lookaheads of several contexts, so
+    # the shortest path to a state can be one where the token never follows. Only one token is followed at a time.
+    class ConflictPaths
+      # An item set of a state, with one bit for each item that the token can follow.
+      class Node < Struct[Integer | Node? | Integer?]
+        attr_accessor state(): Integer
+
+        attr_accessor followed(): Integer
+
+        attr_accessor parent(): Node?
+
+        attr_accessor symbol(): Integer?
+
+        def self.new: (?Integer state, ?Integer followed, ?Node? parent, ?Integer? symbol) -> instance
+                    | (?state: Integer, ?followed: Integer, ?parent: Node?, ?symbol: Integer?) -> instance
+      end
+
+      # Breadth-first nodes from one entry state for one token.
+      class Space < Struct[Integer | Array[Node] | Hash[Integer, Array[Integer]]]
+        attr_accessor token(): Integer
+
+        attr_accessor nodes(): Array[Node]
+
+        attr_accessor cursor(): Integer
+
+        attr_accessor visited(): Hash[Integer, Array[Integer]]
+
+        def self.new: (?Integer token, ?Array[Node] nodes, ?Integer cursor, ?Hash[Integer, Array[Integer]] visited) -> instance
+                    | (?token: Integer, ?nodes: Array[Node], ?cursor: Integer, ?visited: Hash[Integer, Array[Integer]]) -> instance
+      end
+
+      @closures: Hash[[ Integer, Integer ], Array[[ Integer, Array[Integer], bool ]]]
+
+      @indexes: Hash[Integer, Hash[item_core, Integer]]
+
+      @spaces: Hash[[ Integer, Integer ], Space]
+
+      @max_nodes: Integer
+
+      @sets: Analysis::Sets
+
+      @grammar: IR::Grammar
+
+      @automaton: IR::Automaton
+
+      # @rbs (IR::Automaton automaton, max_nodes: Integer) -> void
+      def initialize: (IR::Automaton automaton, max_nodes: Integer) -> void
+
+      # @rbs (Integer initial, Integer target, IR::conflict conflict) -> Array[Integer]?
+      def find: (Integer initial, Integer target, IR::conflict conflict) -> Array[Integer]?
+
+      private
+
+      # @rbs (Space space) -> Enumerator[Node, void]
+      def each_node: (Space space) -> Enumerator[Node, void]
+
+      # @rbs (Integer state_id, IR::conflict conflict) -> Array[Integer]
+      def reduction_bits: (Integer state_id, IR::conflict conflict) -> Array[Integer]
+
+      # @rbs (Integer initial, Integer token) -> Space
+      def initial_space: (Integer initial, Integer token) -> Space
+
+      # @rbs (Space space) -> void
+      def expand: (Space space) -> void
+
+      # A set that an earlier node of the state covers cannot show a new conflict.
+      # @rbs (Space space, Integer state_id, Integer kernel, Node? parent, Integer? symbol) -> void
+      def add_node: (Space space, Integer state_id, Integer kernel, Node? parent, Integer? symbol) -> void
+
+      # @rbs (Integer state_id, Integer followed, Integer token) -> Integer
+      def close: (Integer state_id, Integer followed, Integer token) -> Integer
+
+      # The items before a nonterminal, the items of its productions, and whether the token always follows these.
+      # @rbs (Integer state_id, Integer token) -> Array[[Integer, Array[Integer], bool]]
+      def closure_edges: (Integer state_id, Integer token) -> Array[[ Integer, Array[Integer], bool ]]
+
+      # @rbs (Integer state_id) -> Hash[item_core, Integer]
+      def item_indexes: (Integer state_id) -> Hash[item_core, Integer]
+
+      # @rbs (Integer id) -> IR::Production
+      def production: (Integer id) -> IR::Production
+
+      # A negative production derives an entry symbol.
+      # @rbs (Integer id) -> Array[Integer]
+      def right_side: (Integer id) -> Array[Integer]
+
+      # @rbs (Node node) -> Array[Integer]
+      def path_to: (Node node) -> Array[Integer]
+    end
+  end
+end

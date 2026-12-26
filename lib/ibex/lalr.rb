@@ -22,6 +22,7 @@ require_relative "lalr/ielr_partition"
 require_relative "lalr/builder"
 require_relative "lalr/conflict_search_limits"
 require_relative "lalr/conflict_search"
+require_relative "lalr/conflict_paths"
 require_relative "lalr/counterexample"
 
 module Ibex
