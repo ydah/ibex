@@ -363,7 +363,7 @@
       },
       {
         "path": "lib/ibex/lalr.rb",
-        "sha256": "146103a59320787ce89c8fe8c23550261debc388740303c6a664eca25d0240b7"
+        "sha256": "f147c2b4e72584ef891a209900c7b0c73ab4869be1697ad2b0efcce45eabf635"
       },
       {
         "path": "lib/ibex/lalr/build_metrics.rb",
@@ -382,6 +382,10 @@
         "sha256": "26f197d72e420b2d27c9279b57d6799575505e74d281ecf81073f4b7d74bf119"
       },
       {
+        "path": "lib/ibex/lalr/conflict_paths.rb",
+        "sha256": "c9f122eda8bea87f4880aaef77183f3b8bcf8f8d37672d82537b70938a048860"
+      },
+      {
         "path": "lib/ibex/lalr/conflict_search.rb",
         "sha256": "16ac0b40a128dc9a6354a9c9137e91866465d9e13536acd85fffd0faef0b4129"
       },
@@ -391,7 +395,7 @@
       },
       {
         "path": "lib/ibex/lalr/counterexample.rb",
-        "sha256": "e9d7f36b439c2681c1df4b0c313f9fd2ea14a00cc6e6cece4dce1f4d2cd62e24"
+        "sha256": "943c9aa00cd7f7ddd1dbf8045ef1fe46fd3f14de9b3128dca2f13424c013469a"
       },
       {
         "path": "lib/ibex/lalr/default_reductions.rb",
