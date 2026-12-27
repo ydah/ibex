@@ -431,7 +431,7 @@
                   "tree_result": "no_difference_within_bounds",
                   "checked": {
                     "samples": 20,
-                    "product_configurations": 25
+                    "product_configurations": 13
                   },
                   "bounds": {
                     "sample_count": 10,
@@ -1027,7 +1027,7 @@
                   "tree_result": "no_difference_within_bounds",
                   "checked": {
                     "samples": 20,
-                    "product_configurations": 87
+                    "product_configurations": 46
                   },
                   "bounds": {
                     "sample_count": 10,

@@ -87,6 +87,15 @@ class EquivTest < Minitest::Test
     assert_equal "product_bfs", error.details.fetch(:phase)
   end
 
+  def test_rejected_pairs_do_not_use_the_product_budget
+    left = automaton("DirectLive", "start: A B | A C")
+    right = automaton("IndirectLive", "start: A wrapper\nwrapper: B | C")
+
+    report = Ibex::Equiv.new(left, right, sample_count: 1, max_tokens: 3, max_configurations: 4).run
+
+    assert_equal 4, report.dig(:checked, :product_configurations)
+  end
+
   def test_empty_sentence_is_the_shortest_witness
     left = automaton("AcceptEmpty", "start: %empty", extended: true)
     right = automaton("RejectEmpty", "start: TOKEN", extended: true)

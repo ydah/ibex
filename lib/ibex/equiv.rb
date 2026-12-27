@@ -129,17 +129,19 @@ module Ibex
         left, right, tokens = queue.fetch(cursor)
         cursor += 1
         compare_configurations!(left, right, tokens)
-        next if tokens.length >= @max_tokens || both_rejected?(left, right)
+        next if truncated || tokens.length >= @max_tokens
 
         alphabet.each do |token|
           next_left = @left_machine.push(left, token)
           next_right = @right_machine.push(right, token)
+          next if both_rejected?(next_left, next_right)
+
           key = product_key(next_left, next_right)
           next if seen[key]
 
           if queue.length >= @max_configurations
             truncated = true
-            next
+            break
           end
           seen[key] = true
           queue << [next_left, next_right, tokens + [token]]
@@ -367,7 +369,7 @@ module Ibex
 
     # @rbs (Machine::Configuration left, Machine::Configuration right) -> Array[Object?]
     def product_key(left, right)
-      key = [left.stack, left.status, left.actions, right.stack, right.status, right.actions]
+      key = [left.stack, left.status, right.stack, right.status]
       key.push(left.reductions, right.reductions) if tree_requested?
       key
     end

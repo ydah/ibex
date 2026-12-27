@@ -38,6 +38,12 @@ module Ibex
 
       private
 
+      # @rbs (Configuration configuration, Integer token_id) -> bool
+      def immediate_error?: (Configuration configuration, Integer token_id) -> bool
+
+      # @rbs (Configuration configuration) -> Configuration
+      def rejected: (Configuration configuration) -> Configuration
+
       # @rbs (Configuration configuration, Integer token_id, eof: bool) -> Configuration
       def consume: (Configuration configuration, Integer token_id, eof: bool) -> Configuration
 

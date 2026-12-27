@@ -49,12 +49,7 @@ module Ibex
         return configuration if configuration.status
 
         token_id = @terminals[token]
-        unless token_id
-          return Configuration.new(
-            stack: configuration.stack, status: :error, actions: configuration.actions,
-            reductions: configuration.reductions
-          )
-        end
+        return rejected(configuration) if token_id.nil? || immediate_error?(configuration, token_id)
 
         consume(configuration, token_id, eof: false)
       end
@@ -67,6 +62,20 @@ module Ibex
       end
 
       private
+
+      # @rbs (Configuration configuration, Integer token_id) -> bool
+      def immediate_error?(configuration, token_id)
+        state = @automaton.states.fetch(configuration.stack.fetch(-1))
+        state.default_action.nil? && !state.actions.key?(token_id)
+      end
+
+      # @rbs (Configuration configuration) -> Configuration
+      def rejected(configuration)
+        Configuration.new(
+          stack: configuration.stack, status: :error, actions: configuration.actions,
+          reductions: configuration.reductions
+        )
+      end
 
       # @rbs (Configuration configuration, Integer token_id, eof: bool) -> Configuration
       def consume(configuration, token_id, eof:)

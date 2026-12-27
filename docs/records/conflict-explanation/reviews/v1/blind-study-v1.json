@@ -1,7 +1,7 @@
 {
   "ibex_conflict_explanation_blind_review": "h004",
   "schema_version": 1,
-  "source_study_sha256": "46b9d2461748d580d98d9c22c1caaca456657489b21ce44485229605669207c2",
+  "source_study_sha256": "f897f1702938feea3f149afb5066874ebcee1fbb5c5103f2b9eeded18c50aec0",
   "protocol": {
     "phase": "blind",
     "required_tasks": [
@@ -403,7 +403,7 @@
                   "tree_result": "no_difference_within_bounds",
                   "checked": {
                     "samples": 20,
-                    "product_configurations": 25
+                    "product_configurations": 13
                   },
                   "bounds": {
                     "sample_count": 10,
@@ -993,7 +993,7 @@
                   "tree_result": "no_difference_within_bounds",
                   "checked": {
                     "samples": 20,
-                    "product_configurations": 87
+                    "product_configurations": 46
                   },
                   "bounds": {
                     "sample_count": 10,
