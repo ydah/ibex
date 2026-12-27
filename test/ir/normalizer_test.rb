@@ -412,6 +412,32 @@ class NormalizerTest < Minitest::Test
     end
   end
 
+  def test_reports_every_grammar_error_in_one_run
+    source = "class P\npragma extended\nrule\nstart: exp stmt exp | wrap(oops) N\nexpr: N:a N:a\nstmt: foo wrap(N)\n" \
+             "wrap(X): X | wrap(X) X\nend\n"
+    error = assert_raises(Ibex::Error) { normalize(source, mode: :extended) }
+
+    assert_equal ["normalize.y:4:8: undefined nonterminal exp; did you mean expr?",
+                  "normalize.y:4:28: undefined nonterminal oops",
+                  "normalize.y:5:11: duplicate named reference a",
+                  "normalize.y:6:7: undefined nonterminal foo"], error.messages
+  end
+
+  def test_an_error_inside_a_parameterized_rule_does_not_cause_others
+    source = "class P\npragma extended\nrule\nstart: A pair(A) | pair(B) | gone\npair(X): X:x X:x\nend\n"
+    error = assert_raises(Ibex::Error) { normalize(source, mode: :extended) }
+
+    assert_equal ["normalize.y:4:15: duplicate named reference x", "normalize.y:4:25: duplicate named reference x",
+                  "normalize.y:4:30: undefined nonterminal gone"], error.messages
+  end
+
+  def test_limits_the_errors_of_one_run
+    rules = Array.new(30) { |index| "missing#{index}" }.join(" | ")
+    error = assert_raises(Ibex::Error) { normalize("class P\nrule\nstart: #{rules}\nend\n") }
+
+    assert_equal Ibex::NormalizeErrors::MAX_ERRORS, error.messages.length
+  end
+
   def test_explains_an_indented_rule_that_extended_mode_reads_as_a_named_reference
     source = "class P\nrule\nprogram: list\n  list: A\n    | list A\nend\n"
     error = assert_raises(Ibex::Error) { normalize(source, mode: :extended) }

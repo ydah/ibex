@@ -35,6 +35,8 @@ module Ibex
 
     include NormalizeDiagnostics
 
+    include NormalizeErrors
+
     RESERVED_NAMES: Array[String]
 
     RUBY_KEYWORDS: Array[String]
@@ -191,8 +193,9 @@ module Ibex
     # @rbs (String name) -> bool
     def nonterminal_name?: (String name) -> bool
 
-    # @rbs (Frontend::AST::SymbolReference reference) -> bot
-    def undefined_nonterminal: (Frontend::AST::SymbolReference reference) -> bot
+    # Report the name once, and keep reading the rules to find other errors.
+    # @rbs (Frontend::AST::SymbolReference reference) -> IR::GrammarSymbol
+    def undefined_nonterminal: (Frontend::AST::SymbolReference reference) -> IR::GrammarSymbol
 
     # @rbs (Frontend::AST::SymbolReference reference) -> void
     def warn_undeclared_terminal: (Frontend::AST::SymbolReference reference) -> void

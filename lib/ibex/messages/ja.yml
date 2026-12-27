@@ -5,6 +5,7 @@
     "diagnostic.frontend.lexical_error": "字句エラー: %{detail}",
     "diagnostic.frontend.syntax_error": "構文エラー: %{detail}",
     "diagnostic.frontend.resolution_error": "解決エラー: %{detail}",
+    "diagnostic.grammar.error": "文法エラー: %{detail}",
     "diagnostic.generic": "診断: %{detail}",
     "label.warning": "警告",
     "label.warning_as_error": "エラーとして扱われた警告",

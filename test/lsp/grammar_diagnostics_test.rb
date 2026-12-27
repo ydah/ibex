@@ -13,6 +13,15 @@ class LSPGrammarDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_every_grammar_error_has_its_own_position
+    with_store do |store, uri|
+      found = diagnostics(store.open(uri, 1, "class P\nrule\ns: one\nt: two\nend\n"), uri)
+
+      assert_equal [[2, 3, 1, "ibex.grammar", "undefined nonterminal one"],
+                    [3, 3, 1, "ibex.grammar", "undefined nonterminal two"]], found
+    end
+  end
+
   def test_grammar_warnings_are_reported_in_the_file_that_causes_them
     with_store do |store, uri, directory|
       File.write(File.join(directory, "part.y"), "fragment\nrule\nitem: A { result = val[2] }\nend\n")

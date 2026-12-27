@@ -5,6 +5,7 @@
     "diagnostic.frontend.lexical_error": "%{detail}",
     "diagnostic.frontend.syntax_error": "%{detail}",
     "diagnostic.frontend.resolution_error": "%{detail}",
+    "diagnostic.grammar.error": "%{detail}",
     "diagnostic.generic": "%{detail}",
     "label.warning": "warning",
     "label.warning_as_error": "warning treated as error",

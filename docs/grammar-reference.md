@@ -113,7 +113,8 @@ The result may expose a partial AST containing later valid rules, but `success?`
 does not adopt that AST. `ibex diagnose` renders the same records as text or versioned JSON. After a clean root parse it resolves
 includes and emits the first cross-file security, missing-target, cycle, or fragment-syntax failure as
 `frontend.resolution_error`; cross-file recovery is intentionally bounded to that one record. Permission and other actual
-filesystem read failures remain CLI invocation errors on stderr and do not produce a JSON envelope.
+filesystem read failures remain CLI invocation errors on stderr and do not produce a JSON envelope. When the includes resolve,
+it also emits the errors of the rules, such as undefined nonterminals, as `grammar.error`. One run reports at most 20 of them.
 
 ## Generated parser execution boundary
 

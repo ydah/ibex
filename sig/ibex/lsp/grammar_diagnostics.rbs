@@ -23,6 +23,9 @@ module Ibex
 
       private
 
+      # @rbs (String message, Frontend::Resolution resolution) -> WorkspaceAnalyzer::lsp_diagnostic
+      def grammar_error: (String message, Frontend::Resolution resolution) -> WorkspaceAnalyzer::lsp_diagnostic
+
       # @rbs (IR::Grammar grammar) -> IR::Automaton
       def build: (IR::Grammar grammar) -> IR::Automaton
 

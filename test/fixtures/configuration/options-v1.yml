@@ -2448,7 +2448,7 @@ registrations:
 - id: lib/ibex/cli/diagnostics.rb#diagnostics_option_parser#--format=FORMAT
   source: lib/ibex/cli/diagnostics.rb
   method: diagnostics_option_parser
-  line: 76
+  line: 88
   declaration_sha256: efb19236ef76ce0b3ad34e82e292cbecdc03f590762ae752efb6ab773d3b2dfb
   context_sha256:
   surface: diagnostics
@@ -2478,7 +2478,7 @@ registrations:
 - id: lib/ibex/cli/diagnostics.rb#diagnostics_option_parser#--help
   source: lib/ibex/cli/diagnostics.rb
   method: diagnostics_option_parser
-  line: 83
+  line: 95
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: diagnostics
@@ -2507,7 +2507,7 @@ registrations:
 - id: lib/ibex/cli/diagnostics.rb#diagnostics_option_parser#--max-diagnostics=N
   source: lib/ibex/cli/diagnostics.rb
   method: diagnostics_option_parser
-  line: 77
+  line: 89
   declaration_sha256: 17152386dd52bc0a6fa6fe822e15e194bd278e9068c9a9c978a3f9fc8bb33bac
   context_sha256:
   surface: diagnostics
@@ -2537,7 +2537,7 @@ registrations:
 - id: lib/ibex/cli/diagnostics.rb#diagnostics_option_parser#--mode=MODE
   source: lib/ibex/cli/diagnostics.rb
   method: diagnostics_option_parser
-  line: 80
+  line: 92
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: diagnostics

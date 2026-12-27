@@ -18,6 +18,7 @@ require_relative "normalize/nodes"
 require_relative "normalize/expander"
 require_relative "normalize/inline_expansion"
 require_relative "normalize/diagnostics"
+require_relative "normalize/errors"
 require_relative "normalize/literal_names"
 require_relative "frontend/resolution"
 
@@ -40,6 +41,7 @@ module Ibex
     include NormalizeExpander
     include NormalizeInlineExpansion
     include NormalizeDiagnostics
+    include NormalizeErrors
 
     RESERVED_NAMES = %w[result val _values].freeze #: Array[String]
     RUBY_KEYWORDS = %w[
@@ -129,6 +131,7 @@ module Ibex
       @max_parameter_specializations = max_parameter_specializations
       @max_inline_expansions = max_inline_expansions
       @inline_expansion_count = 0
+      @errors = [] #: Array[String]
       @inline_symbol_ids = Set.new #: Set[Integer]
       @inline_rule_by_symbol = {} #: Hash[Integer, String]
     end
@@ -289,9 +292,12 @@ module Ibex
       name.match?(/\A[a-z_]/) && name != "error"
     end
 
-    # @rbs (Frontend::AST::SymbolReference reference) -> bot
+    # Report the name once, and keep reading the rules to find other errors.
+    # @rbs (Frontend::AST::SymbolReference reference) -> IR::GrammarSymbol
     def undefined_nonterminal(reference)
-      fail_at(reference.loc, "undefined nonterminal #{reference.name}#{undefined_nonterminal_hint(reference.name)}")
+      hint = undefined_nonterminal_hint(reference.name)
+      @errors << "#{reference.loc}: undefined nonterminal #{reference.name}#{hint}"
+      intern(reference.name, :nonterminal, location: source_location(reference.loc))
     end
 
     # @rbs (Frontend::AST::SymbolReference reference) -> void

@@ -31,14 +31,19 @@ module Ibex
 
         found + conflicts(build(grammar), resolution)
       rescue Ibex::Error => e
-        match = e.message.match(/\A([^:\n]+):(\d+):(\d+): (.*)\z/m)
-        return [diagnostic(resolution, nil, e.message, "ibex.grammar", ERROR)] unless match
-
-        location = { file: match[1].to_s, line: match[2].to_i, column: match[3].to_i } #: IR::location
-        [diagnostic(resolution, location, match[4].to_s, "ibex.grammar", ERROR)]
+        e.messages.map { |message| grammar_error(message, resolution) }
       end
 
       private
+
+      # @rbs (String message, Frontend::Resolution resolution) -> WorkspaceAnalyzer::lsp_diagnostic
+      def grammar_error(message, resolution)
+        match = message.match(/\A([^:\n]+):(\d+):(\d+): (.*)\z/m)
+        return diagnostic(resolution, nil, message, "ibex.grammar", ERROR) unless match
+
+        location = { file: match[1].to_s, line: match[2].to_i, column: match[3].to_i } #: IR::location
+        diagnostic(resolution, location, match[4].to_s, "ibex.grammar", ERROR)
+      end
 
       # @rbs (IR::Grammar grammar) -> IR::Automaton
       def build(grammar)

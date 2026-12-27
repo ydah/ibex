@@ -28,6 +28,7 @@ class MessagesTest < Minitest::Test
       diagnostic.frontend.lexical_error
       diagnostic.frontend.syntax_error
       diagnostic.frontend.resolution_error
+      diagnostic.grammar.error
     ]
     used = (literal_ids + dynamic_frontend_ids).uniq.sort
 

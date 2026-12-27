@@ -144,6 +144,25 @@ class CLIDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_diagnose_reports_the_errors_of_a_grammar_that_parses
+    Tempfile.create(["grammar", ".y"]) do |file|
+      file.write("class P\nrule\nstart: one two\nother: three\nend\n")
+      file.flush
+      result = invoke(["diagnose", "--format=json", "--max-diagnostics=2", file.path])
+      document = JSON.parse(result.fetch(:stdout))
+
+      assert_equal 1, result.fetch(:status)
+      assert SCHEMA.valid?(document), SCHEMA.validate(document).to_a.inspect
+      found = document.fetch("diagnostics").map do |entry|
+        [entry.fetch("code"), entry.fetch("message"), entry.dig("location", "column")]
+      end
+      assert_equal [["grammar.error", "undefined nonterminal one", 8],
+                    ["grammar.error", "undefined nonterminal two", 12]], found
+      text = invoke(["--lang=ja", "diagnose", file.path]).fetch(:stdout)
+      assert_equal 3, text.lines.grep(/文法エラー: undefined nonterminal/).length
+    end
+  end
+
   private
 
   def grammar_file

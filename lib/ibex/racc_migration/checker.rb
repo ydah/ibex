@@ -81,8 +81,8 @@ module Ibex
       def normalization_findings(ast)
         yyerror_findings(Normalizer.new(ast, mode: :default).normalize)
       rescue Ibex::Error => e
-        location, message = error_location(e.message, ast.loc)
-        [
+        e.messages.map do |rendered|
+          location, message = error_location(rendered, ast.loc)
           Finding.new(
             code: "racc.normalization",
             severity: :error,
@@ -90,7 +90,7 @@ module Ibex
             location: location,
             suggestion: "apply the diagnostic before generating either parser"
           )
-        ]
+        end
       end
 
       # @rbs (IR::Grammar grammar) -> Array[Finding]

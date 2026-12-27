@@ -13,8 +13,9 @@ module Ibex
         next if parameterized_rule?(rule)
 
         @current_include_chain = @resolution&.include_chain_for(rule) || []
-        rule.alternatives.each { |alternative| normalize_alternative(rule, alternative) }
+        rule.alternatives.each { |alternative| collect_errors { normalize_alternative(rule, alternative) } }
       end
+      raise_collected_errors
       resolve_late_precedences
     end
 
