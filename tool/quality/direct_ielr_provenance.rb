@@ -10,7 +10,7 @@ module Ibex
     # The dossier remains the semantic source of truth; this class only checks
     # that its published evidence was not silently replaced.
     class DirectIELRProvenance
-      DOSSIER_REVISION = "a0494ec4b45165e0cd46a32f203bf5b7c6380673"
+      DOSSIER_REVISION = "db5951346d1ad90f13e800cb0d92fbabb9f8ec85"
       DOSSIER_PATH = "tool/quality/evidence/direct-ielr-decision-v1.json"
       DOSSIER_DIGEST = "3a3aa9c4dd56dd60c7d67c8c50cd4977714bb5c0c1039c59cd79b10c24e3da76"
       DECISION_REVISION = "c4c779a01e2bf097b3d288d3cc142e3f55329209"
