@@ -68,6 +68,19 @@ module Ibex
         [nil, [diagnostic(e.message, source_for_error(e.message, root), file_for_error(e.message, root))]]
       end
 
+      # @rbs (String path, Integer line, Integer column, String message, code: String, severity: Integer) ->
+      #   lsp_diagnostic
+      def located_diagnostic(path, line, column, message, code:, severity:)
+        {
+          "range" => diagnostic_range(readable_source(path), line, column),
+          "severity" => severity,
+          "code" => code,
+          "source" => "ibex",
+          "message" => message,
+          "data" => { "file" => path }
+        }
+      end
+
       private
 
       # Read a grammar like the command line does, and in extended mode only when that explains it better.

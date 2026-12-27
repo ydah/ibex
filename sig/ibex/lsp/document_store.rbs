@@ -53,14 +53,14 @@ module Ibex
 
       private
 
-      # @rbs (String path) -> Array[publication]
-      def refresh: (String path) -> Array[publication]
+      # @rbs (String path, ?editing: bool) -> Array[publication]
+      def refresh: (String path, ?editing: bool) -> Array[publication]
 
       # @rbs (String path) -> Array[publication]
       def refresh_dependents: (String path) -> Array[publication]
 
-      # @rbs (String root) -> void
-      def refresh_root: (String root) -> void
+      # @rbs (String root, ?editing: bool) -> void
+      def refresh_root: (String root, ?editing: bool) -> void
 
       # @rbs () -> void
       def rebuild_reverse_dependencies: () -> void

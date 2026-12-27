@@ -27,6 +27,10 @@ module Ibex
       # @rbs (String root, ?mode: Symbol) -> [Frontend::Resolution?, Array[lsp_diagnostic]]
       def resolve: (String root, ?mode: Symbol) -> [ Frontend::Resolution?, Array[lsp_diagnostic] ]
 
+      # @rbs (String path, Integer line, Integer column, String message, code: String, severity: Integer) ->
+      #   lsp_diagnostic
+      def located_diagnostic: (String path, Integer line, Integer column, String message, code: String, severity: Integer) -> lsp_diagnostic
+
       private
 
       # Read a grammar like the command line does, and in extended mode only when that explains it better.

@@ -30,6 +30,7 @@ module Ibex
         @workspace = workspace
         @loader = loader
         @analyzer = WorkspaceAnalyzer.new(workspace, loader)
+        @grammar_diagnostics = GrammarDiagnostics.new(@analyzer)
         @snapshots = {} #: Hash[String, snapshot]
         @roots = {} #: Hash[String, bool]
         @closures = {} #: Hash[String, Array[String]]
@@ -63,7 +64,7 @@ module Ibex
         validate_source(source)
         loader.set_overlay(path, source)
         @snapshots[path] = snapshot(uri, path, version, source, true, nil)
-        refresh(path)
+        refresh(path, editing: true)
       end
 
       # @rbs (String uri, ?source: String?) -> Array[publication]
@@ -144,8 +145,8 @@ module Ibex
 
       private
 
-      # @rbs (String path) -> Array[publication]
-      def refresh(path)
+      # @rbs (String path, ?editing: bool) -> Array[publication]
+      def refresh(path, editing: false)
         old_files = files_for(path)
         previous_roots = affected_roots(path)
         was_root = @roots[path]
@@ -155,7 +156,7 @@ module Ibex
         remove_root_state(path) if was_root && !@roots[path]
         roots = (previous_roots + affected_roots(path)).uniq
         roots.delete(path) unless @roots[path]
-        roots.each { |root| refresh_root(root) }
+        roots.each { |root| refresh_root(root, editing: editing) }
         publish_paths((old_files + files_for(path) + [path]).uniq)
       end
 
@@ -166,8 +167,8 @@ module Ibex
         publish_paths(roots.flat_map { |root| @closures.fetch(root, [root]) }.uniq)
       end
 
-      # @rbs (String root) -> void
-      def refresh_root(root)
+      # @rbs (String root, ?editing: bool) -> void
+      def refresh_root(root, editing: false)
         files, analyzed = @analyzer.closure(root)
         @closures[root] = files
         rebuild_reverse_dependencies
@@ -177,6 +178,7 @@ module Ibex
         end
         resolution, errors = parse_failed ? [nil, []] : @analyzer.resolve(root, mode: mode_for(root))
         resolution ? @resolutions[root] = resolution : @resolutions.delete(root)
+        errors += @grammar_diagnostics.call(resolution, mode: mode_for(root), editing: editing) if resolution
         replace_root_diagnostics(root, files, analyzed, errors)
       end
 

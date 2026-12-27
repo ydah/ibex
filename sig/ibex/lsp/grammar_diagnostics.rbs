@@ -1,0 +1,58 @@
+# Generated from lib/ibex/lsp/grammar_diagnostics.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Reports what the command line reports after parsing: grammar errors, warnings, and unexpected conflicts.
+    class GrammarDiagnostics
+      # A larger grammar is checked for conflicts when it is opened or saved, not on every edit.
+      LIVE_PRODUCTIONS: Integer
+
+      TOKENS_PER_CONFLICT: Integer
+
+      ERROR: Integer
+
+      WARNING: Integer
+
+      HINT: Integer
+
+      # @rbs (WorkspaceAnalyzer analyzer) -> void
+      def initialize: (WorkspaceAnalyzer analyzer) -> void
+
+      # @rbs (Frontend::Resolution resolution, mode: Symbol, editing: bool) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+      def call: (Frontend::Resolution resolution, mode: Symbol, editing: bool) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+
+      private
+
+      # @rbs (IR::Grammar grammar) -> IR::Automaton
+      def build: (IR::Grammar grammar) -> IR::Automaton
+
+      # @rbs (IR::Grammar grammar, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+      def warnings: (IR::Grammar grammar, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+
+      # @rbs (IR::Automaton automaton, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+      def conflicts: (IR::Automaton automaton, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+
+      # The rules that lose an unresolved conflict, with the tokens on which they lose it.
+      # @rbs (IR::Automaton automaton, Array[Symbol] types) -> Hash[[Symbol, Integer, Integer], Array[String]]
+      def grouped_conflicts: (IR::Automaton automaton, Array[Symbol] types) -> Hash[[ Symbol, Integer, Integer ], Array[String]]
+
+      # @rbs (IR::conflict conflict) -> Array[[Integer, Integer]]
+      def lost_rules: (IR::conflict conflict) -> Array[[ Integer, Integer ]]
+
+      # @rbs (IR::Automaton automaton, Integer id) -> IR::location?
+      def production_location: (IR::Automaton automaton, Integer id) -> IR::location?
+
+      # A grammar that declares how many conflicts it expects also needs the number that it has.
+      # @rbs (IR::conflict_summary summary, Frontend::Resolution resolution) ->
+      #   Array[WorkspaceAnalyzer::lsp_diagnostic]
+      def expectations: (IR::conflict_summary summary, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+
+      # @rbs (Array[String] tokens) -> String
+      def token_list: (Array[String] tokens) -> String
+
+      # @rbs (Frontend::Resolution resolution, IR::location? location, String message, String code, Integer severity) ->
+      #   WorkspaceAnalyzer::lsp_diagnostic
+      def diagnostic: (Frontend::Resolution resolution, IR::location? location, String message, String code, Integer severity) -> WorkspaceAnalyzer::lsp_diagnostic
+    end
+  end
+end

@@ -26,6 +26,8 @@
     "conflict.shift_reduce_expected": "%{actual} shift/reduce conflicts; expected %{expected}",
     "conflict.reduce_reduce_expected": "%{actual} reduce/reduce conflicts; expected %{expected}",
     "conflict.reduce_reduce": "%{actual} reduce/reduce conflicts",
+    "conflict.shift_reduce_rule": "shift/reduce conflict on %{tokens}; the parser shifts instead of reducing this rule",
+    "conflict.reduce_reduce_rule": "reduce/reduce conflict on %{tokens}; the parser reduces the earlier rule at line %{line} instead of this rule",
     "conflict.treated_as_error": "%{detail}; conflict treated as error",
     "conflict.count": "%{count} %{kind} conflict%{plural}",
     "note.ielr": "note: --algorithm=ielr avoids %{avoided}; consider --algorithm=ielr --ielr-strategy=direct"

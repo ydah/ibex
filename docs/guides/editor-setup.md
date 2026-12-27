@@ -18,6 +18,7 @@ that writes banners or logs to stdout; Ibex writes its own logs to stderr.
 The server negotiates UTF-16 positions and full-document text synchronization. It provides:
 
 - bounded parse and include diagnostics, including unsaved included fragments;
+- grammar errors, the warnings of `--warnings=all`, and conflicts that `expect` does not cover;
 - definition and references for rules, formal parameters, terminals, and include targets;
 - guarded cross-file prepare-rename and rename;
 - hover for rule signatures/documentation, terminal metadata/precedence, and include targets;
@@ -25,6 +26,9 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - whole-document formatting with the same result as `ibex fmt`.
 
 Formatting returns no edits while the grammar has a syntax error.
+
+A conflict appears at each rule that the parser does not reduce, with the tokens of the conflict. A grammar with more than 500
+productions is checked for conflicts when you open or save it, not on every edit.
 
 Only local `file:` URIs below the initialized workspace roots are accepted. Symlink escapes, traversal, remote authorities,
 query/fragment URI components, and ambiguous encoded separators are rejected. Open buffers override disk until `didClose`;
