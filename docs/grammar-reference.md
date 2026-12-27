@@ -484,7 +484,7 @@ grammar source or IR must be the one that generated the parser. Complete session
 
 `ibex debug GRAMMAR [TOKEN...]` simulates shifts, reductions, gotos, accept, and error from a grammar source, Grammar IR, or
 validated Automaton IR. It never executes actions. When tokens are omitted, supply one terminal name or unique display name per stdin line; a blank
-line or EOF finishes the input. Use `--format=json` for `schema/table-simulation-v1.schema.json`, and bound pathological tables
+line or EOF finishes the input. `--start=NAME` begins at another start symbol than the first one. Use `--format=json` for `schema/table-simulation-v1.schema.json`, and bound pathological tables
 with positive `--max-steps` and `--max-stack`. See [ADR 0012](decisions/0012-bounded-nonexecuting-analysis.md).
 
 ## Grammar-declared tests

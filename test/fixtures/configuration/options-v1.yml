@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 209
-  runtime_registration_count: 218
+  call_site_count: 210
+  runtime_registration_count: 219
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -2358,7 +2358,7 @@ registrations:
 - id: lib/ibex/cli/debug.rb#debug_options#--format=FORMAT
   source: lib/ibex/cli/debug.rb
   method: debug_options
-  line: 55
+  line: 57
   declaration_sha256: efb19236ef76ce0b3ad34e82e292cbecdc03f590762ae752efb6ab773d3b2dfb
   context_sha256:
   surface: debug
@@ -2388,7 +2388,7 @@ registrations:
 - id: lib/ibex/cli/debug.rb#debug_options#--max-stack=N
   source: lib/ibex/cli/debug.rb
   method: debug_options
-  line: 59
+  line: 62
   declaration_sha256: 6918d78a5a3bf638019db40f05487d45219444e38e9cdecfb0302b55f9f01b4b
   context_sha256:
   surface: debug
@@ -2418,7 +2418,7 @@ registrations:
 - id: lib/ibex/cli/debug.rb#debug_options#--max-steps=N
   source: lib/ibex/cli/debug.rb
   method: debug_options
-  line: 56
+  line: 59
   declaration_sha256: cdd20ae80a10c0c670cf81c887e8f3565228bf05064199dc5033d945e58f8b56
   context_sha256:
   surface: debug
@@ -2445,6 +2445,35 @@ registrations:
   registration_api: 'on'
   source_value_type: integer
   value_domain: integer constrained by command validation
+- id: lib/ibex/cli/debug.rb#debug_options#--start=NAME
+  source: lib/ibex/cli/debug.rb
+  method: debug_options
+  line: 58
+  declaration_sha256: f9bb0e8cc077c5b65bf3cd74f4e1e0c4ffd9d411f061373b40cf335d573780f5
+  context_sha256:
+  surface: debug
+  declared_spellings:
+  - "--start=NAME"
+  effective_spellings:
+  - "--start=NAME"
+  canonical_key: invocation.debug.start
+  value_type: string
+  default: unset
+  affected_stages:
+  - invocation
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x1_operation
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: string
+  value_domain: string constrained by command validation
 - id: lib/ibex/cli/diagnostics.rb#diagnostics_option_parser#--format=FORMAT
   source: lib/ibex/cli/diagnostics.rb
   method: diagnostics_option_parser

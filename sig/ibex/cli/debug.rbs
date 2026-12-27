@@ -5,7 +5,7 @@ module Ibex
   module CLIDebug
     include CLIAnalysis
 
-    type debug_options = { paths: Array[String], format: String, max_steps: Integer, max_stack: Integer }
+    type debug_options = { paths: Array[String], format: String, max_steps: Integer, max_stack: Integer, start: String? }
 
     private
 

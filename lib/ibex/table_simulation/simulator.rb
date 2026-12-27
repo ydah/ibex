@@ -28,7 +28,7 @@ module Ibex
         raise ArgumentError, "max_stack must be positive" unless max_stack.positive?
 
         @automaton = automaton
-        @entry_state = automaton.entry_states.fetch(entry)
+        @entry_state = automaton.entry_states[entry] || raise(ArgumentError, "unknown start symbol #{entry}")
         @max_steps = max_steps
         @max_stack = max_stack
         @eager_reductions = LALR::EagerReductions.select(automaton).freeze

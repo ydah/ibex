@@ -14,7 +14,8 @@ module Ibex
     #     paths: Array[String],
     #     format: String,
     #     max_steps: Integer,
-    #     max_stack: Integer
+    #     max_stack: Integer,
+    #     start: String?
     #   }
 
     private
@@ -27,10 +28,10 @@ module Ibex
 
       path = operands.first
       algorithm = Configuration::Registry.fetch("parser.algorithm").default #: Symbol
+      automaton = load_analysis_automaton(path, algorithm, explicit: false)
       simulator = TableSimulation::Simulator.new(
-        load_analysis_automaton(path, algorithm, explicit: false),
-        max_steps: settings.fetch(:max_steps),
-        max_stack: settings.fetch(:max_stack)
+        automaton, max_steps: settings.fetch(:max_steps), max_stack: settings.fetch(:max_stack),
+                   entry: settings.fetch(:start) || automaton.grammar.start
       )
       tokens = operands.drop(1)
       interactive = tokens.empty?
@@ -48,11 +49,13 @@ module Ibex
         paths: [],
         format: "text",
         max_steps: TableSimulation::Simulator::DEFAULT_MAX_STEPS,
-        max_stack: TableSimulation::Simulator::DEFAULT_MAX_STACK
+        max_stack: TableSimulation::Simulator::DEFAULT_MAX_STACK,
+        start: nil
       } #: debug_options
       parser = OptionParser.new do |options|
         options.banner = "Usage: ibex debug GRAMMAR [TOKEN...]"
         options.on("--format=FORMAT", %w[text json], "text or json") { |value| settings[:format] = value }
+        options.on("--start=NAME", "start symbol (default: the first one)") { |value| settings[:start] = value }
         options.on("--max-steps=N", Integer, "maximum simulated actions") do |value|
           settings[:max_steps] = positive_debug_budget(value, "max-steps")
         end

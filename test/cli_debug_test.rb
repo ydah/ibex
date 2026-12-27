@@ -114,6 +114,19 @@ class CLIDebugTest < Minitest::Test
     end
   end
 
+  def test_simulation_can_begin_at_another_start_symbol
+    Dir.mktmpdir("ibex-debug") do |directory|
+      path = File.join(directory, "grammar.y")
+      File.write(path, "class P\npragma extended\nstart first second\nrule\nfirst: A\nsecond: B\nend\n")
+      errors = StringIO.new
+
+      assert_equal 1, run_cli(["debug", path, "B"])
+      assert_equal 0, run_cli(["debug", "--start=second", path, "B"])
+      assert_equal 1, run_cli(["debug", "--start=third", path, "B"], stderr: errors)
+      assert_includes errors.string, "unknown start symbol third"
+    end
+  end
+
   private
 
   def run_cli(arguments, stdin: StringIO.new, stdout: StringIO.new, stderr: StringIO.new)
