@@ -44,11 +44,13 @@ module Ibex
       end
     end
 
+    # `verified` names the inputs that the caller already verified, so that they are not verified again.
     # @rbs (IR::Automaton left, IR::Automaton right, ?sample_count: Integer, ?seed: Integer,
     #   ?max_tokens: Integer, ?max_configurations: Integer, ?max_actions: Integer, ?max_stack: Integer,
-    #   ?rule_map: Hash[String, String]) -> void
+    #   ?rule_map: Hash[String, String], ?verified: Array[IR::Automaton]) -> void
     def initialize(left, right, sample_count: 100, seed: 0, max_tokens: 8, max_configurations: 50_000,
-                   max_actions: DEFAULT_MAX_ACTIONS, max_stack: DEFAULT_MAX_STACK, rule_map: {})
+                   max_actions: DEFAULT_MAX_ACTIONS, max_stack: DEFAULT_MAX_STACK, rule_map: {},
+                   verified: [])
       budgets = {
         sample_count: sample_count, max_tokens: max_tokens, max_configurations: max_configurations,
         max_actions: max_actions, max_stack: max_stack
@@ -65,6 +67,7 @@ module Ibex
       @max_actions = max_actions
       @max_stack = max_stack
       @rule_map = rule_map.dup.freeze
+      @verified = verified
       validate_rule_map!
       @entries = paired_starts.map do |left_name, right_name|
         Entry.new(left_name, right_name, machine(left, left_name), machine(right, right_name))
@@ -441,6 +444,8 @@ module Ibex
     # @rbs () -> void
     def verify_inputs!
       { left: @left, right: @right }.each do |side, automaton|
+        next if @verified.any? { |known| known.equal?(automaton) }
+
         result = Verify::Verifier.new(automaton).verify
         next if result.valid?
 

@@ -46,10 +46,11 @@ module Ibex
       def initialize: (Hash[Symbol, Object?] details) -> void
     end
 
+    # `verified` names the inputs that the caller already verified, so that they are not verified again.
     # @rbs (IR::Automaton left, IR::Automaton right, ?sample_count: Integer, ?seed: Integer,
     #   ?max_tokens: Integer, ?max_configurations: Integer, ?max_actions: Integer, ?max_stack: Integer,
-    #   ?rule_map: Hash[String, String]) -> void
-    def initialize: (IR::Automaton left, IR::Automaton right, ?sample_count: Integer, ?seed: Integer, ?max_tokens: Integer, ?max_configurations: Integer, ?max_actions: Integer, ?max_stack: Integer, ?rule_map: Hash[String, String]) -> void
+    #   ?rule_map: Hash[String, String], ?verified: Array[IR::Automaton]) -> void
+    def initialize: (IR::Automaton left, IR::Automaton right, ?sample_count: Integer, ?seed: Integer, ?max_tokens: Integer, ?max_configurations: Integer, ?max_actions: Integer, ?max_stack: Integer, ?rule_map: Hash[String, String], ?verified: Array[IR::Automaton]) -> void
 
     # @rbs () -> Hash[Symbol, Object?]
     def run: () -> Hash[Symbol, Object?]

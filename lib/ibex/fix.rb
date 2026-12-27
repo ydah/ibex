@@ -312,7 +312,8 @@ module Ibex
         @automaton, candidate_automaton,
         sample_count: @equiv_samples, max_tokens: @equiv_max_tokens,
         max_configurations: @equiv_max_configurations,
-        rule_map: identity_rule_map(candidate_automaton.grammar)
+        rule_map: identity_rule_map(candidate_automaton.grammar),
+        verified: [candidate_automaton, *verified_original]
       ).run
       {
         status: "safe", candidate: candidate, automaton: candidate_automaton, equivalence: equivalence,
@@ -377,6 +378,13 @@ module Ibex
                     !candidate.conflict_summary.fetch(:rr_expectation_met)
 
       { status: "rejected", reason: "conflict_expectation_mismatch" }
+    end
+
+    # Empty when the original is not valid, so that the comparison reports why.
+    # @rbs () -> Array[IR::Automaton]
+    def verified_original
+      automaton = @automaton #: IR::Automaton
+      @verified_original ||= [automaton].select { |original| Verify::Verifier.new(original).verify.valid? }
     end
 
     # @rbs (candidate candidate) -> IR::Automaton

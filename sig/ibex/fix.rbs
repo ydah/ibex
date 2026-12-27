@@ -98,6 +98,10 @@ module Ibex
     # @rbs (IR::Automaton candidate) -> Hash[Symbol, String]?
     def verification_safety_failure: (IR::Automaton candidate) -> Hash[Symbol, String]?
 
+    # Empty when the original is not valid, so that the comparison reports why.
+    # @rbs () -> Array[IR::Automaton]
+    def verified_original: () -> Array[IR::Automaton]
+
     # @rbs (candidate candidate) -> IR::Automaton
     def build_candidate: (candidate candidate) -> IR::Automaton
 

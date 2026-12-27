@@ -168,6 +168,22 @@ class FixTest < Minitest::Test
                     "verification_budget_exhausted"
   end
 
+  def test_the_original_and_each_candidate_are_verified_once
+    grammar, automaton = build(SOURCE)
+    verified = []
+    verifier = Ibex::Verify::Verifier.method(:new)
+    recorder = lambda do |input, **options|
+      verified << input
+      verifier.call(input, **options)
+    end
+
+    report = Ibex::Verify::Verifier.stub(:new, recorder) { new_fixer(grammar, automaton).run }
+
+    refute_empty report.fetch(:proposals)
+    assert_includes verified.map(&:object_id), automaton.object_id
+    assert_equal verified.length, verified.uniq(&:object_id).length
+  end
+
   def test_semantic_actions_are_not_executed
     source = SOURCE.sub("| NUM", '| NUM { raise "must not run" }')
     grammar, automaton = build(source)
