@@ -21,6 +21,7 @@ module Ibex
       invalid_user_code: "warning.invalid_user_code",
       missing_value: "warning.missing_value",
       empty_language: "warning.empty_language",
+      unreduced_production: "warning.unreduced_production",
       lexer_redos: "warning.lexer_redos"
     }.freeze #: Hash[Symbol, String]
 
@@ -110,6 +111,19 @@ module Ibex
       raise Ibex::Error, messages.fetch(0) if fatal_expect_mismatch?(automaton)
 
       messages.each { |message| @stderr.puts(message) }
+      report_unreduced_productions(automaton, input_path)
+    end
+
+    # Never an error, because `expect` can declare the conflict that causes it.
+    # @rbs (IR::Automaton automaton, String input_path) -> void
+    def report_unreduced_productions(automaton, input_path)
+      categories = @options[:warnings]
+      return if categories.nil? || categories.include?(:none)
+
+      require_relative "../lalr/unreduced_productions"
+      LALR::UnreducedProductions.warnings(automaton).each do |warning|
+        @stderr.puts(format_grammar_warning(warning, input_path))
+      end
     end
 
     # racc ignores the directive when the grammar has no shift/reduce conflict.

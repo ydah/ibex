@@ -4,6 +4,10 @@ module Ibex
   module Codegen
     # Renders a human-readable state and conflict report from Automaton IR.
     module Report
+      private def append_unused: (Array[String] lines, IR::Automaton automaton) -> void
+
+      private def self.append_unused: (Array[String] lines, IR::Automaton automaton) -> void
+
       private def append_state: (Array[String] lines, IR::AutomatonState state, IR::Grammar grammar, Array[LALR::search_counterexample] examples, Hash[Integer, String] labels) -> void
 
       private def self.append_state: (Array[String] lines, IR::AutomatonState state, IR::Grammar grammar, Array[LALR::search_counterexample] examples, Hash[Integer, String] labels) -> void

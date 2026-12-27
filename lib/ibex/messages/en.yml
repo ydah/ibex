@@ -21,6 +21,7 @@
     "warning.invalid_user_code": "the code of the %{symbol} block is not valid Ruby",
     "warning.missing_value": "%{symbol} is always nil; no symbol before the action has that position",
     "warning.empty_language": "start symbol %{symbol} derives no terminal sentence",
+    "warning.unreduced_production": "the parser never reduces this rule of %{symbol}; the resolution of conflicts always selects another action",
     "warning.lexer_redos": "lexer pattern may exhibit excessive backtracking",
     "warning.lexer_redos_symbol": "lexer pattern for %{symbol} may exhibit excessive backtracking",
     "conflict.endless_reduction": "the parser never stops on the input %{sentence}; it repeats this rule of %{symbol} without reading a token",

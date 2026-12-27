@@ -529,6 +529,9 @@ unused precedence declarations, explicitly declared terminals used only by unrea
 They remain silent by default for compatibility. `--warnings=all` prints them, and also reports each action, and each
 `header`, `inner`, or `footer` block, that is not valid Ruby. `--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
 suppresses them.
+When a parser is generated, `--warnings=all` also names each rule that the parser never reduces, because the resolution of
+conflicts always selects another action. This warning never becomes an error, because `expect` can declare such a conflict.
+The `--verbose` report lists the numbers of these rules.
 An unexpected LALR conflict also gets an advisory `--algorithm=ielr` note when IELR removes at least one unresolved
 conflict; this note does not change generation or exit status.
 

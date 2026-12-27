@@ -34,6 +34,10 @@ module Ibex
     # @rbs (IR::Automaton automaton, String input_path) -> void
     def report_conflicts: (IR::Automaton automaton, String input_path) -> void
 
+    # Never an error, because `expect` can declare the conflict that causes it.
+    # @rbs (IR::Automaton automaton, String input_path) -> void
+    def report_unreduced_productions: (IR::Automaton automaton, String input_path) -> void
+
     # racc ignores the directive when the grammar has no shift/reduce conflict.
     # @rbs (IR::Automaton automaton) -> bool
     def fatal_expect_mismatch?: (IR::Automaton automaton) -> bool

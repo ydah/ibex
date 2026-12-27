@@ -1,0 +1,17 @@
+# Generated from lib/ibex/lalr/unreduced_productions.rb with RBS::Inline
+
+module Ibex
+  module LALR
+    # Finds the productions that conflict resolution leaves without any reduction in a state that the parser reaches.
+    module UnreducedProductions
+      # @rbs (IR::Automaton automaton) -> Array[IR::Production]
+      def self?.find: (IR::Automaton automaton) -> Array[IR::Production]
+
+      # @rbs (IR::Automaton automaton) -> Array[IR::grammar_warning]
+      def self?.warnings: (IR::Automaton automaton) -> Array[IR::grammar_warning]
+
+      # @rbs (IR::Automaton automaton) -> Array[Integer]
+      def self?.reducible_ids: (IR::Automaton automaton) -> Array[Integer]
+    end
+  end
+end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../lalr"
+require_relative "../lalr/unreduced_productions"
 require_relative "symbol_labels"
 
 module Ibex
@@ -8,6 +9,8 @@ module Ibex
     # Renders a human-readable state and conflict report from Automaton IR.
     module Report
       # @rbs!
+      #   private def append_unused: (Array[String] lines, IR::Automaton automaton) -> void
+      #   private def self.append_unused: (Array[String] lines, IR::Automaton automaton) -> void
       #   private def append_state: (
       #     Array[String] lines,
       #     IR::AutomatonState state,
@@ -63,9 +66,8 @@ module Ibex
         automaton.states.each do |state|
           append_state(lines, state, grammar, examples.fetch(state.id, Array.new(0)), labels)
         end
+        append_unused(lines, automaton)
         summary = automaton.conflict_summary
-        unreachable = LALR::UnreachableStates.unreachable_ids(automaton)
-        lines << "Unreachable states: #{unreachable.join(', ')}" if unreachable.any?
         lines << "Conflicts: #{summary[:sr]} shift/reduce, #{summary[:rr]} reduce/reduce"
         "#{lines.join("\n")}\n"
       end
@@ -73,6 +75,15 @@ module Ibex
 
       # @rbs skip
       private
+
+      # @rbs skip
+      def append_unused(lines, automaton)
+        unreachable = LALR::UnreachableStates.unreachable_ids(automaton)
+        lines << "Unreachable states: #{unreachable.join(', ')}" if unreachable.any?
+        unreduced = LALR::UnreducedProductions.find(automaton).map(&:id)
+        lines << "Productions never reduced: #{unreduced.join(', ')}" if unreduced.any?
+      end
+      module_function :append_unused
 
       # @rbs skip
       def append_state(lines, state, grammar, examples, labels)

@@ -46,11 +46,13 @@ class LSPGrammarDiagnosticsTest < Minitest::Test
         [3, 3, 2, "ibex.conflict", "shift/reduce conflict on P, M; the parser shifts instead of reducing this rule"],
         [3, 11, 2, "ibex.conflict", "shift/reduce conflict on P, M; the parser shifts instead of reducing this rule"],
         [5, 3, 2, "ibex.conflict",
-         "reduce/reduce conflict on $eof; the parser reduces the earlier rule at line 5 instead of this rule"]
+         "reduce/reduce conflict on $eof; the parser reduces the earlier rule at line 5 instead of this rule"],
+        [5, 3, 2, "ibex.unreduced_production",
+         "the parser never reduces this rule of b; the resolution of conflicts always selects another action"]
       ]
 
       assert_equal expected, diagnostics(store.open(uri, 1, "class P\n#{rules}"), uri).sort
-      assert_equal expected.last(1), diagnostics(store.change(uri, 2, "class P expect 4\n#{rules}"), uri)
+      assert_equal expected.last(2), diagnostics(store.change(uri, 2, "class P expect 4\n#{rules}"), uri).sort
       assert_includes diagnostics(store.change(uri, 3, "class P expect 5\n#{rules}"), uri),
                       [0, 0, 2, "ibex.conflict", "4 shift/reduce conflicts; expected 5"]
     end

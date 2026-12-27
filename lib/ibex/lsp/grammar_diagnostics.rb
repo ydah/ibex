@@ -4,6 +4,7 @@ require_relative "../ir"
 require_relative "../normalize"
 require_relative "../analysis"
 require_relative "../lalr"
+require_relative "../lalr/unreduced_productions"
 require_relative "../codegen/action_syntax"
 require_relative "../messages"
 
@@ -26,10 +27,11 @@ module Ibex
       # @rbs (Frontend::Resolution resolution, mode: Symbol, editing: bool) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
       def call(resolution, mode:, editing:)
         grammar = Normalizer.new(resolution, mode: mode).normalize
-        found = warnings(grammar, resolution)
+        found = warnings(grammar.warnings + Codegen::ActionSyntax.warnings(grammar), resolution)
         return found if editing && grammar.productions.length > LIVE_PRODUCTIONS
 
-        found + conflicts(build(grammar), resolution)
+        automaton = build(grammar)
+        found + warnings(LALR::UnreducedProductions.warnings(automaton), resolution) + conflicts(automaton, resolution)
       rescue Ibex::Error => e
         e.messages.map { |message| grammar_error(message, resolution) }
       end
@@ -54,9 +56,10 @@ module Ibex
         ).build
       end
 
-      # @rbs (IR::Grammar grammar, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
-      def warnings(grammar, resolution)
-        (grammar.warnings + Codegen::ActionSyntax.warnings(grammar)).map do |warning|
+      # @rbs (Array[IR::grammar_warning] found, Frontend::Resolution resolution) ->
+      #   Array[WorkspaceAnalyzer::lsp_diagnostic]
+      def warnings(found, resolution)
+        found.map do |warning|
           type = warning[:type]
           id = type == :lexer_redos && warning[:symbol] ? "warning.lexer_redos_symbol" : "warning.#{type}"
           message = Messages.translate(id, **warning.to_h.transform_values(&:to_s))

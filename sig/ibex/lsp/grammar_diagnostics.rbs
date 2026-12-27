@@ -29,8 +29,9 @@ module Ibex
       # @rbs (IR::Grammar grammar) -> IR::Automaton
       def build: (IR::Grammar grammar) -> IR::Automaton
 
-      # @rbs (IR::Grammar grammar, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
-      def warnings: (IR::Grammar grammar, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
+      # @rbs (Array[IR::grammar_warning] found, Frontend::Resolution resolution) ->
+      #   Array[WorkspaceAnalyzer::lsp_diagnostic]
+      def warnings: (Array[IR::grammar_warning] found, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
 
       # @rbs (IR::Automaton automaton, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
       def conflicts: (IR::Automaton automaton, Frontend::Resolution resolution) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
