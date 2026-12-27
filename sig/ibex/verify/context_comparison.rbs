@@ -83,6 +83,13 @@ module Ibex
       # @rbs () -> Array[Array[Integer]]
       def walks: () -> Array[Array[Integer]]
 
+      # Automata that act the same on a terminal in all positions also do so in each context, so it needs no walk.
+      # @rbs (Array[Integer] terminal_ids) -> Array[Integer]
+      def differing_terminals: (Array[Integer] terminal_ids) -> Array[Integer]
+
+      # @rbs (Array[IR::AutomatonState] states, Array[Integer] terminal_ids) -> Array[Integer]
+      def differing_cells: (Array[IR::AutomatonState] states, Array[Integer] terminal_ids) -> Array[Integer]
+
       # @rbs (Array[Integer] terminal_ids) -> Array[Difference]
       def compare: (Array[Integer] terminal_ids) -> Array[Difference]
 

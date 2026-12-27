@@ -100,7 +100,35 @@ module Ibex
       # @rbs () -> Array[Array[Integer]]
       def walks
         ids = @grammar.terminals.map(&:id)
+        ids &= differing_terminals(ids) unless @automata.one?
+        return [] if ids.empty?
+
         @automata.any? { |automaton| automaton.algorithm == "lr1" } ? [ids] : ids.map { |id| [id] }
+      end
+
+      # Automata that act the same on a terminal in all positions also do so in each context, so it needs no walk.
+      # @rbs (Array[Integer] terminal_ids) -> Array[Integer]
+      def differing_terminals(terminal_ids)
+        found = Set.new #: Set[Integer]
+        seen = Set.new.compare_by_identity #: Set[Position]
+        queue = entry_contexts(0).map(&:first)
+        queue.each do |position|
+          next unless seen.add?(position)
+
+          targets = edges(position).map(&:last)
+          return terminal_ids unless targets.all?
+
+          found.merge(differing_cells(position.states, terminal_ids))
+          queue.concat(targets.compact)
+        end
+        found.to_a
+      end
+
+      # @rbs (Array[IR::AutomatonState] states, Array[Integer] terminal_ids) -> Array[Integer]
+      def differing_cells(states, terminal_ids)
+        same_default = states.map { |state| normalize(state.default_action) }.uniq.one?
+        ids = same_default ? states.flat_map { |state| state.actions.keys }.uniq : terminal_ids
+        ids.reject { |id| states.map { |state| action(state, id) }.uniq.one? }
       end
 
       # @rbs (Array[Integer] terminal_ids) -> Array[Difference]
