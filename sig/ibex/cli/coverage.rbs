@@ -3,6 +3,8 @@
 module Ibex
   # CLI collection, merge, and threshold checks for runtime coverage.
   module CLICoverage
+    include CLIAnalysis
+
     private def same_file_target?: (String left, String right) -> bool
 
     type coverage_output_options = { paths: Array[String], ?output: String }
@@ -22,6 +24,9 @@ module Ibex
 
     # @rbs (Array[String] arguments) -> Integer
     def run_coverage_check: (Array[String] arguments) -> Integer
+
+    # @rbs (Coverage::Report report, String report_path, String grammar_path) -> Array[String]
+    def missing_coverage_lines: (Coverage::Report report, String report_path, String grammar_path) -> Array[String]
 
     # @rbs (Array[String] arguments, String command, String operands) -> coverage_output_options
     def coverage_output_options: (Array[String] arguments, String command, String operands) -> coverage_output_options

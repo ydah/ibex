@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "optparse"
+require_relative "../coverage/missing_productions"
 require_relative "../grammar_tests"
 
 module Ibex
@@ -41,7 +42,7 @@ module Ibex
       coverage = settings[:coverage]
       return failures unless coverage
 
-      render_grammar_test_coverage(runner.production_coverage(results), coverage, failures)
+      render_grammar_test_coverage(automaton.grammar, runner.production_coverage(results), coverage, failures)
     end
 
     # @rbs () -> Hash[Symbol, untyped]
@@ -119,8 +120,9 @@ module Ibex
       failures.zero? ? 0 : 1
     end
 
-    # @rbs (GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures) -> Integer
-    def render_grammar_test_coverage(coverage, minimum, failures)
+    # @rbs (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures)
+    #   -> Integer
+    def render_grammar_test_coverage(grammar, coverage, minimum, failures)
       @stdout.puts(
         format(
           "production coverage: %<covered>d/%<total>d (%<percentage>.1f%%), required %<minimum>d%%",
@@ -128,7 +130,10 @@ module Ibex
           percentage: coverage.percentage, minimum: minimum
         )
       )
-      @stdout.puts("missing production ids: #{coverage.missing_ids.join(', ')}") unless coverage.complete?
+      unless coverage.complete?
+        @stdout.puts("missing production ids: #{coverage.missing_ids.join(', ')}")
+        @stdout.puts(Coverage::MissingProductions.lines(grammar, coverage.missing_ids))
+      end
       failures.zero? && coverage.meets?(minimum) ? 0 : 1
     end
 

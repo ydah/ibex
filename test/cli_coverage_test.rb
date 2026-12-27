@@ -55,6 +55,32 @@ class CLICoverageTest < Minitest::Test
     end
   end
 
+  def test_check_lists_the_missing_productions_of_a_grammar
+    Dir.mktmpdir do |temporary|
+      directory = File.realpath(temporary)
+      grammar = File.join(directory, "list.y")
+      other = File.join(directory, "other.y")
+      report = File.join(directory, "report.json")
+      File.write(grammar, "class P\npragma extended\nrule\n  s: A | B C*\nend\n")
+      File.write(other, "class P\nrule\n  s: A\nend\n")
+      write_report(grammar, report, production_hits: { 0 => 1 })
+      output = StringIO.new
+      errors = StringIO.new
+
+      assert_equal 0, run_cli(["coverage", "check", report, grammar], stdout: output)
+      assert_equal <<~TEXT, output.string.lines.drop(1).join.gsub("#{directory}/", "")
+        missing productions:
+          1: $star_1 -> %empty (C* at list.y:4:13)
+          2: $star_1 -> $star_1 C (C* at list.y:4:13)
+          3: s -> B $star_1 (list.y:4:10)
+      TEXT
+      assert_equal 1, run_cli(["coverage", "check", report, other], stderr: errors)
+      assert_includes errors.string, "coverage was not recorded with the grammar in #{other}"
+      assert_equal 1, run_cli(["coverage", "check", report, grammar, other], stderr: errors)
+      assert_includes errors.string, "at most one grammar"
+    end
+  end
+
   def test_collect_and_merge_write_to_stdout_without_output_option
     Dir.mktmpdir do |directory|
       events = File.join(directory, "events.jsonl")
@@ -115,6 +141,17 @@ class CLICoverageTest < Minitest::Test
   end
 
   private
+
+  def write_report(grammar_path, path, production_hits:)
+    resolution = Ibex::Frontend::Resolver.new(grammar_path).resolve
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(resolution).normalize).build
+    report = Ibex::Coverage::Report.new(
+      grammar_digest: automaton.grammar_digest, table_format_version: 6, state_count: automaton.states.length,
+      production_count: automaton.grammar.productions.length, sessions: 1, event_count: 4,
+      state_hits: { 0 => 1 }, production_hits: production_hits
+    )
+    File.write(path, report.to_json)
+  end
 
   def run_cli(arguments, stdout: StringIO.new, stderr: StringIO.new)
     Ibex::CLI.start(arguments, stdout: stdout, stderr: stderr)

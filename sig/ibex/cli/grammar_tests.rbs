@@ -39,8 +39,9 @@ module Ibex
     # @rbs (Array[GrammarTests::Result] results) -> Integer
     def render_grammar_test_results: (Array[GrammarTests::Result] results) -> Integer
 
-    # @rbs (GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures) -> Integer
-    def render_grammar_test_coverage: (GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures) -> Integer
+    # @rbs (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures)
+    #   -> Integer
+    def render_grammar_test_coverage: (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures) -> Integer
 
     # @rbs (GrammarTests::Result result) -> String
     def grammar_test_failure: (GrammarTests::Result result) -> String

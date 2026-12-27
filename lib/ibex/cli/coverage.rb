@@ -7,6 +7,8 @@ require_relative "../coverage"
 module Ibex
   # CLI collection, merge, and threshold checks for runtime coverage.
   module CLICoverage
+    include CLIAnalysis
+
     # @rbs!
     #   private def same_file_target?: (String left, String right) -> bool
     #
@@ -67,8 +69,12 @@ module Ibex
     # @rbs (Array[String] arguments) -> Integer
     def run_coverage_check(arguments)
       settings = coverage_check_options(arguments)
-      path = single_coverage_path(settings.fetch(:paths), "coverage check")
+      path, grammar_path, *extra = settings.fetch(:paths)
+      raise Ibex::Error, "(cli):1:1: coverage check requires one report and at most one grammar" if !path || extra.any?
+
       report = Coverage::Report.load_file(path)
+      missing = [] #: Array[String]
+      missing = missing_coverage_lines(report, path, grammar_path) if grammar_path
       state_percentage = coverage_percentage(report.state_hits.length, report.state_count)
       production_percentage = coverage_percentage(report.production_hits.length, report.production_count)
       passed = state_percentage >= settings.fetch(:min_states) &&
@@ -84,8 +90,20 @@ module Ibex
         production_hits: report.production_hits.length,
         production_total: report.production_count
       )
-      (passed ? @stdout : @stderr).puts(summary)
+      (passed ? @stdout : @stderr).puts(summary, *missing)
       passed ? 0 : 1
+    end
+
+    # @rbs (Coverage::Report report, String report_path, String grammar_path) -> Array[String]
+    def missing_coverage_lines(report, report_path, grammar_path)
+      algorithm = Configuration::Registry.fetch("parser.algorithm").default #: Symbol
+      automaton = load_analysis_automaton(grammar_path, algorithm, explicit: false)
+      unless automaton.grammar_digest == report.grammar_digest
+        raise Ibex::Error, "#{report_path}:1:1: coverage was not recorded with the grammar in #{grammar_path}"
+      end
+
+      ids = automaton.grammar.productions.map(&:id) - report.production_hits.keys
+      ids.empty? ? [] : ["missing productions:", *Coverage::MissingProductions.lines(automaton.grammar, ids)]
     end
 
     # @rbs (Array[String] arguments, String command, String operands) -> coverage_output_options
@@ -103,7 +121,7 @@ module Ibex
     def coverage_check_options(arguments)
       settings = { paths: [], min_states: 0.0, min_productions: 0.0 } #: coverage_check_options
       parser = OptionParser.new do |options|
-        options.banner = "Usage: ibex coverage check REPORT [thresholds]"
+        options.banner = "Usage: ibex coverage check REPORT [GRAMMAR] [thresholds]"
         options.on("--min-states=PERCENT", Float, "minimum visited states") do |value|
           settings[:min_states] = coverage_threshold(value, "min-states")
         end

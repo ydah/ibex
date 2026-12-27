@@ -1,0 +1,14 @@
+# Generated from lib/ibex/coverage/missing_productions.rb with RBS::Inline
+
+module Ibex
+  module Coverage
+    # Readable lines for the productions that no parse reduced.
+    module MissingProductions
+      # @rbs (IR::Grammar grammar, Array[Integer] ids) -> Array[String]
+      def self.lines: (IR::Grammar grammar, Array[Integer] ids) -> Array[String]
+
+      # @rbs (Hash[Symbol, Object?] origin) -> String
+      private def self.source: (Hash[Symbol, Object?] origin) -> String
+    end
+  end
+end

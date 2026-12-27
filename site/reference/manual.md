@@ -670,7 +670,7 @@ ibex test --coverage=100 lists.y
 production coverage: 4/4 (100.0%), required 100%
 ```
 
-`--coverage=100` fails if a rule was never used. This command runs your actions in a separate process. The process is not a sandbox.
+`--coverage=100` fails if a rule was never used, and lists those rules with their positions. This command runs your actions in a separate process. The process is not a sandbox.
 
 ### Tracing a parser
 
