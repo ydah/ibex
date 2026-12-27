@@ -1,0 +1,93 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require "ibex/lsp"
+require "stringio"
+require "tmpdir"
+
+class LSPQuickFixesTest < Minitest::Test
+  FIXES = {
+    "rule\ns: 'あ' exprs exprs\nexpr: X" => "rule\ns: 'あ' expr exprs\nexpr: X",
+    "start sss\nrule\nss: X" => "start ss\nrule\nss: X",
+    "tokens A\nrule\ns: A" => "token A\nrule\ns: A",
+    "pragma extnded\nrule\ns: A" => "pragma extended\nrule\ns: A",
+    "options no_result_vr\nrule\ns: A" => "options no_result_var\nrule\ns: A",
+    "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINS" => "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINUS"
+  }.freeze
+
+  def test_replaces_a_misspelled_name_with_the_suggested_one
+    FIXES.each do |body, fixed|
+      source = "class P\n#{body}\nend\n"
+      action = code_actions(source).fetch(0)
+      change = action.dig("edit", "documentChanges").fetch(0)
+
+      assert_equal "quickfix", action["kind"]
+      assert_equal 1, change.dig("textDocument", "version")
+      assert_equal "class P\n#{fixed}\nend\n", apply(source, change["edits"]), body
+    end
+  end
+
+  def test_offers_nothing_without_a_suggestion_or_for_another_kind_or_an_old_diagnostic
+    typo = "class P\nrule\ns: exprs\nexpr: X\nend\n"
+
+    assert_empty code_actions("class P\nrule\ns: other\nend\n")
+    assert_empty code_actions(typo, "only" => ["refactor"])
+    assert_equal 1, code_actions(typo, "only" => ["quickfix"]).length
+    assert_empty code_actions(typo) { "class P\n" }
+    assert_empty code_actions(typo) { typo.sub("exprs", "expr") }
+  end
+
+  private
+
+  # Ask for the actions of the diagnostics that the server reports, after an optional edit of the document.
+  def code_actions(source, context = {})
+    diagnostics = session(source).find { |message| message["method"] == "textDocument/publishDiagnostics" }
+                                 .dig("params", "diagnostics")
+    current = block_given? ? yield : source
+    params = { "context" => context.merge("diagnostics" => diagnostics),
+               "range" => { "start" => { "line" => 0, "character" => 0 }, "end" => { "line" => 0, "character" => 0 } } }
+    session(current, params).find { |message| message["id"] == 2 }.fetch("result")
+  end
+
+  def session(source, params = nil)
+    Dir.mktmpdir("ibex-lsp-quick-fixes") do |directory|
+      uri = "file://#{TestURI::PARSER.escape(File.join(directory, 'grammar.y'))}"
+      document = { "uri" => uri, "languageId" => "ibex", "version" => 1, "text" => source }
+      action = { "id" => 2, "method" => "textDocument/codeAction",
+                 "params" => (params || { "context" => {} }).merge("textDocument" => { "uri" => uri }) }
+      messages = [
+        { "id" => 1, "method" => "initialize",
+          "params" => { "rootUri" => "file://#{TestURI::PARSER.escape(directory)}" } },
+        { "method" => "initialized" },
+        { "method" => "textDocument/didOpen", "params" => { "textDocument" => document } },
+        action, { "id" => 3, "method" => "shutdown" }, { "method" => "exit" }
+      ]
+      stdout = StringIO.new
+      input = StringIO.new(messages.map { |message| frame(message) }.join)
+      Ibex::LSP::Server.new(stdin: input, stdout: stdout, stderr: StringIO.new).run
+      responses(stdout.string)
+    end
+  end
+
+  def apply(source, edits)
+    codec = Ibex::LSP::PositionCodec.new(source)
+    edits.reduce(source) do |text, edit|
+      start, finish = edit.fetch("range").values_at("start", "end").map { |position| codec.byte_offset(position) }
+      text.byteslice(0, start) + edit.fetch("newText") + text.byteslice(finish..)
+    end
+  end
+
+  def frame(message)
+    body = JSON.generate({ "jsonrpc" => "2.0" }.merge(message))
+    "Content-Length: #{body.bytesize}\r\n\r\n#{body}"
+  end
+
+  def responses(content)
+    transport = Ibex::LSP::Transport.new(StringIO.new(content), StringIO.new)
+    messages = []
+    while (message = transport.read_message)
+      messages << message
+    end
+    messages
+  end
+end

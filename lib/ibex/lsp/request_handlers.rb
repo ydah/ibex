@@ -27,6 +27,7 @@ module Ibex
         "textDocument/documentHighlight" => :document_highlight,
         "textDocument/documentSymbol" => :document_symbol,
         "textDocument/formatting" => :formatting,
+        "textDocument/codeAction" => :code_action,
         "$/cancelRequest" => :cancel_request
       }.freeze #: Hash[String, Symbol]
 

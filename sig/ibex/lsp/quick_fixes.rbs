@@ -1,0 +1,25 @@
+# Generated from lib/ibex/lsp/quick_fixes.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Offers to replace a misspelled name when the message of a diagnostic suggests a similar one.
+    class QuickFixes
+      SUGGESTION: Regexp
+
+      # @rbs (DocumentStore store, String path) -> void
+      def initialize: (DocumentStore store, String path) -> void
+
+      # @rbs (Array[Object?] diagnostics) -> Array[lsp_object]
+      def call: (Array[Object?] diagnostics) -> Array[lsp_object]
+
+      private
+
+      # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+      def fix: (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+
+      # Some errors start at the declaration or the alternative that has the name.
+      # @rbs (Frontend::SourceDocument document, Integer offset, String? name) -> Frontend::SourceSpan?
+      def misspelled: (Frontend::SourceDocument document, Integer offset, String? name) -> Frontend::SourceSpan?
+    end
+  end
+end

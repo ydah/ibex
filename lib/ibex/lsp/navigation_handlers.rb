@@ -68,6 +68,19 @@ module Ibex
         raise ProtocolError.new(e.message, code: -32_602)
       end
 
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def code_action(raw_params)
+        path = document_path(raw_params)
+        context = hash_member(params_hash(raw_params), "context")
+        only = context["only"]
+        return [] if only.is_a?(Array) && !only.include?("quickfix")
+
+        diagnostics = context["diagnostics"]
+        diagnostics.is_a?(Array) ? QuickFixes.new(store, path).call(diagnostics) : []
+      rescue ArgumentError => e
+        raise ProtocolError.new(e.message, code: -32_602)
+      end
+
       # @rbs (lsp_object? raw_params) { (SymbolIndex, String, lsp_object) -> Object? } -> Object?
       def with_index(raw_params)
         require_running!
