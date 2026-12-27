@@ -38,6 +38,22 @@ class CLIExplainSelectionTest < Minitest::Test
     end
   end
 
+  def test_a_conflict_in_an_unreachable_state_is_marked
+    source = "class P\nprechigh\nleft LOW\nright A\nleft '('\npreclow\nrule\n" \
+             "s: f '(' | '(' e = LOW | = LOW | B\ne: f f B | | A\nf: f '*' | = LOW | A\nend\n"
+
+    with_grammar(source) do |path|
+      document = JSON.parse(invoke(["explain", "--format=json", path]).fetch(:stdout))
+      marks = document.fetch("conflicts").to_h { |conflict| [conflict.fetch("state"), conflict["reachable"]] }
+      report = "#{path}.output"
+      invoke(["-v", "-O", report, "-o", "#{path}.rb", path])
+
+      assert_equal({ 0 => nil, 2 => false, 8 => false }, marks)
+      assert_match(/never reaches state 8/, invoke(["explain", "--state=8", path]).fetch(:stdout))
+      assert_match(/^Unreachable states: 2, .*\b8\b/, File.read(report))
+    end
+  end
+
   def test_empty_selection_does_not_construct_counterexample_search
     source = <<~GRAMMAR
       class P

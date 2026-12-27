@@ -191,7 +191,16 @@ module Ibex
           }
         } #: Hash[Symbol, Object?]
         document[:midrule_origins] = conflict[:midrule_origins] if conflict[:midrule_origins]
+        document[:reachable] = false unless reachable?(state)
         document
+      end
+
+      # Conflict resolution can remove every path to a state. Its conflicts are still counted, as racc does.
+      # @rbs (IR::AutomatonState state) -> bool
+      def reachable?(state)
+        automaton = @automaton #: IR::Automaton
+        @unreachable ||= LALR::UnreachableStates.unreachable_ids(automaton)
+        !@unreachable.include?(state.id)
       end
 
       # @rbs (LALR::search_counterexample example) -> String
@@ -312,7 +321,12 @@ module Ibex
       # @rbs (Array[String] lines, IR::AutomatonState state, IR::conflict conflict,
       #   LALR::search_counterexample example) -> void
       def append_witness_steps(lines, state, conflict, example)
-        lines << "  1. Reach state #{state.id} with the witness prefix."
+        lines << if reachable?(state)
+                   "  1. Reach state #{state.id} with the witness prefix."
+                 else
+                   "  1. The parser never reaches state #{state.id}, because the resolution of other conflicts " \
+                     "removes each path to it. This conflict has no effect."
+                 end
         sentence = example.fetch(:sentence).map { |name| display_name(name) }
         sentence.insert(example.fetch(:lookahead_index), "•")
         kind = case witness_kind(example)

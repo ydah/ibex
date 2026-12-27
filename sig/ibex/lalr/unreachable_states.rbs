@@ -12,6 +12,9 @@ module Ibex
       # @rbs (Array[IR::AutomatonState], Array[Integer]) -> Array[Integer]
       def self?.reachable_states: (Array[IR::AutomatonState], Array[Integer]) -> Array[Integer]
 
+      # @rbs (IR::Automaton automaton) -> Array[Integer]
+      def self?.unreachable_ids: (IR::Automaton automaton) -> Array[Integer]
+
       # @rbs (Hash[Integer, Integer], Hash[Integer, Integer]) -> Hash[Integer, Integer]
       def self?.remap_edges: (Hash[Integer, Integer], Hash[Integer, Integer]) -> Hash[Integer, Integer]
 

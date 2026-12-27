@@ -52,6 +52,10 @@ module Ibex
       # @rbs (explain_entry entry) -> Hash[Symbol, Object?]
       def conflict_document: (explain_entry entry) -> Hash[Symbol, Object?]
 
+      # Conflict resolution can remove every path to a state. Its conflicts are still counted, as racc does.
+      # @rbs (IR::AutomatonState state) -> bool
+      def reachable?: (IR::AutomatonState state) -> bool
+
       # @rbs (LALR::search_counterexample example) -> String
       def witness_kind: (LALR::search_counterexample example) -> String
 

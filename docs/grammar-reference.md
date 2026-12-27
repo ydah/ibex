@@ -765,6 +765,8 @@ intersection; `--unresolved` leaves out conflicts that a precedence declaration 
 counterexample budget options bound its witness search. Search runs only after state and token selection and only for matching
 conflicts. Token selectors prefer a canonical grammar name, then an exact unique display name. Unknown or ambiguous selectors
 are errors; valid selectors with no matching conflict succeed with an empty result.
+The resolution of one conflict can remove each path to another state. Conflicts in such a state are still counted, as racc does,
+but have no effect. The view says so, with `"reachable": false` in JSON, and the `--verbose` report lists the unreachable states.
 
 ## Ruby DSL
 

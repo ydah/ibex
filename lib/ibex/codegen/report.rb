@@ -64,6 +64,8 @@ module Ibex
           append_state(lines, state, grammar, examples.fetch(state.id, Array.new(0)), labels)
         end
         summary = automaton.conflict_summary
+        unreachable = LALR::UnreachableStates.unreachable_ids(automaton)
+        lines << "Unreachable states: #{unreachable.join(', ')}" if unreachable.any?
         lines << "Conflicts: #{summary[:sr]} shift/reduce, #{summary[:rr]} reduce/reduce"
         "#{lines.join("\n")}\n"
       end

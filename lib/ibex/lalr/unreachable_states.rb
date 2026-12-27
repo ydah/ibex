@@ -50,6 +50,11 @@ module Ibex
         visited.keys.sort
       end
 
+      # @rbs (IR::Automaton automaton) -> Array[Integer]
+      def unreachable_ids(automaton)
+        automaton.states.map(&:id) - reachable_states(automaton.states, automaton.entry_states.values)
+      end
+
       # @rbs (Hash[Integer, Integer], Hash[Integer, Integer]) -> Hash[Integer, Integer]
       def remap_edges(edges, mapping)
         edges.each_with_object({}) do |(symbol_id, target), result|
