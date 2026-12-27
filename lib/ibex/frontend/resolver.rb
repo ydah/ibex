@@ -205,7 +205,7 @@ module Ibex
 
       # @rbs (String file) -> IR::source_provenance
       def source_provenance(file)
-        { file: file, root: @root_directory, byte_span: nil }
+        { file: Resolution.relative_path(file, @root_directory), root: ".", byte_span: nil }
       end
 
       # @rbs (AST::Include include_node, String message) -> bot

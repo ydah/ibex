@@ -5,6 +5,19 @@ module Ibex
   module NormalizeGrammarBuilder
     private
 
+    # Paths in the IR are relative to the root grammar, so output does not depend on where the grammar is.
+    # @rbs (Frontend::Location location) -> IR::location
+    def source_location: (Frontend::Location location) -> IR::location
+
+    # @rbs (String path) -> String
+    def source_file: (String path) -> String
+
+    # @rbs () -> String?
+    def source_root: () -> String?
+
+    # @rbs (IR::location? location, String message) -> bot
+    def fail_hash: (IR::location? location, String message) -> bot
+
     # A rule can take the priority of a terminal that first appears in a later rule.
     # @rbs () -> void
     def resolve_late_precedences: () -> void

@@ -218,7 +218,7 @@ module Ibex
     # @rbs (Frontend::AST::Rule rule) -> void
     def intern_user_nonterminal(rule)
       definition = intern(
-        rule.lhs, :nonterminal, location: rule.loc.to_h, documentation: @rule_documentation[rule.lhs]
+        rule.lhs, :nonterminal, location: source_location(rule.loc), documentation: @rule_documentation[rule.lhs]
       )
       return unless rule.inline
 
@@ -281,7 +281,7 @@ module Ibex
       return undefined_nonterminal(reference) if nonterminal_name?(reference.name)
 
       warn_undeclared_terminal(reference)
-      intern(reference.name, :terminal, location: reference.loc.to_h)
+      intern(reference.name, :terminal, location: source_location(reference.loc))
     end
 
     # @rbs (String name) -> bool
@@ -298,7 +298,7 @@ module Ibex
     def warn_undeclared_terminal(reference)
       return if @declared_tokens.empty? || reference.name.start_with?("'", '"')
 
-      @warnings << { type: :undeclared_terminal, symbol: reference.name, loc: reference.loc.to_h }
+      @warnings << { type: :undeclared_terminal, symbol: reference.name, loc: source_location(reference.loc) }
     end
 
     # @rbs () -> Hash[String, String]
@@ -312,7 +312,7 @@ module Ibex
     def normalized_user_code_chunks
       chunks_by_name = %w[header inner footer].to_h do |name|
         chunks = @ast.user_code.fetch(name, Array.new(0)).map do |block|
-          location = block.loc.to_h.merge(line: block.loc.line + 1, column: 1)
+          location = { file: source_file(block.loc.file), line: block.loc.line + 1, column: 1 } #: IR::location
           IR::UserCodeChunk.new(code: block.code, location: location)
         end
         [name, chunks]
@@ -323,12 +323,6 @@ module Ibex
     # @rbs (Frontend::Location location, String message) -> bot
     def fail_at(location, message)
       raise Ibex::Error, "#{location}: #{message}"
-    end
-
-    # @rbs (IR::location? location, String message) -> bot
-    def fail_hash(location, message)
-      rendered = location ? "#{location[:file]}:#{location[:line]}:#{location[:column]}" : "(grammar):1:1"
-      raise Ibex::Error, "#{rendered}: #{message}"
     end
 
     # @rbs () -> IR::production_expansion?

@@ -6,6 +6,42 @@ require "stringio"
 require "tmpdir"
 
 class CLIIncludesTest < Minitest::Test
+  def test_output_does_not_depend_on_where_the_grammar_is
+    outputs = Array.new(2) do
+      with_include_grammar do |root, _fragment, directory|
+        parser = File.join(directory, "parser.rb")
+
+        assert_equal 0, invoke(["--mode=extended", "--manifest", "-o", parser, root]).fetch(:status)
+        refute_includes File.read(parser), directory
+        File.read(parser)
+      end
+    end
+
+    assert_equal outputs.first, outputs.last
+  end
+
+  def test_generation_errors_name_the_file_that_the_user_can_open
+    Dir.mktmpdir("ibex-cli-error") do |directory|
+      Dir.mkdir(File.join(directory, "sub"))
+      File.write(File.join(directory, "sub/root.y"), "class P\nrule\ns: A { result = @9 }\nend\n")
+      result = Dir.chdir(directory) { invoke(["-o", "parser.rb", "sub/root.y"]) }
+
+      assert_equal 1, result.fetch(:status)
+      assert_includes result.fetch(:stderr), "sub/root.y:3:6: semantic location @9"
+    end
+  end
+
+  def test_warnings_name_the_file_that_the_user_can_open
+    Dir.mktmpdir("ibex-cli-warning") do |directory|
+      Dir.mkdir(File.join(directory, "sub"))
+      File.write(File.join(directory, "sub/root.y"), "class P\npragma extended\ninclude \"part.y\"\nrule\ns: x\nend\n")
+      File.write(File.join(directory, "sub/part.y"), "fragment\nrule\nx:\n  | A\nend\n")
+      warnings = Dir.chdir(directory) { invoke(["-C", "--warnings=all", "sub/root.y"]) }.fetch(:stderr)
+
+      assert_match(%r{^sub/part\.y:4:\d+: }, warnings)
+    end
+  end
+
   def test_pipeline_diagnostics_and_mode_gate_resolve_fragments
     with_include_grammar do |root, fragment, directory|
       output = StringIO.new
@@ -13,11 +49,11 @@ class CLIIncludesTest < Minitest::Test
       document = JSON.parse(output.string)
 
       assert_equal 0, result.fetch(:status)
-      assert_equal File.realpath(directory), document.fetch("source_provenance").fetch("root")
+      assert_equal ".", document.fetch("source_provenance").fetch("root")
       helper = production_for(document, "helper")
       chain = helper.fetch("expansion").fetch("include_chain")
       chain_files = chain.map { |entry| entry.fetch("file") }
-      assert_equal [File.realpath(fragment)], chain_files
+      assert_equal [fragment.delete_prefix("#{directory}/")], chain_files
 
       diagnostics = StringIO.new
       result = invoke(["diagnose", "--mode=extended", "--format=json", root], stdout: diagnostics)

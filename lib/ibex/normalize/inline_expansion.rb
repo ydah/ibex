@@ -396,7 +396,8 @@ module Ibex
 
     # @rbs (IR::location location) -> IR::source_provenance
     def inline_source_provenance(location)
-      { file: location[:file], root: @resolution&.root_directory, byte_span: nil }
+      # @type self: Normalizer
+      { file: location[:file], root: source_root, byte_span: nil }
     end
 
     # @rbs (IR::Production production, inline_variant variant) -> IR::production_expansion

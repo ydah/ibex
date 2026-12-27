@@ -89,11 +89,23 @@ module Ibex
         logical = @logical_files.find { |_record, path| path.b == file_bytes }
         return logical.fetch(1) if logical
 
+        resolved = resolved_file(file)
+        exact = @logical_files.find { |record, _path| record.path.b == resolved }
+        return exact.fetch(1) if exact
+
         candidates = @logical_files.select { |record, _path| record_matches?(record, file) }
         return candidates.fetch(0).fetch(1) if candidates.one?
 
         detail = candidates.empty? ? "is not present in source_records" : "matches multiple source_records"
         raise ArgumentError, "IR source location #{file.inspect} #{detail}"
+      end
+
+      # The first source record is the root grammar.
+      # @rbs (String file) -> String?
+      def resolved_file(file)
+        return unless @automaton.grammar.source_provenance&.fetch(:root) == "."
+
+        File.expand_path(file, File.dirname(@logical_files.fetch(0).fetch(0).path)).b
       end
 
       # @rbs (GenerationInput record, String file) -> bool

@@ -4,11 +4,11 @@ module Ibex
   module Coverage
     # Readable lines for the productions that no parse reduced.
     module MissingProductions
-      # @rbs (IR::Grammar grammar, Array[Integer] ids) -> Array[String]
-      def self.lines: (IR::Grammar grammar, Array[Integer] ids) -> Array[String]
+      # @rbs (IR::Grammar grammar, Array[Integer] ids) { (IR::location) -> String } -> Array[String]
+      def self.lines: (IR::Grammar grammar, Array[Integer] ids) { (IR::location) -> String } -> Array[String]
 
-      # @rbs (Hash[Symbol, Object?] origin) -> String
-      private def self.source: (Hash[Symbol, Object?] origin) -> String
+      # @rbs (Hash[Symbol, Object?] origin) { (IR::location) -> String } -> String
+      private def self.source: (Hash[Symbol, Object?] origin) { (IR::location) -> String } -> String
     end
   end
 end

@@ -18,6 +18,12 @@ module Ibex
       #   include_chains: Hash[AST::Rule, Array[IR::source_provenance]]) -> void
       def initialize: (root: AST::Root, root_path: String, root_directory: String, files: Array[String], include_chains: Hash[AST::Rule, Array[IR::source_provenance]]) -> void
 
+      # @rbs (String path, String root_directory) -> String
+      def self.relative_path: (String path, String root_directory) -> String
+
+      # @rbs (String path) -> String
+      def relative_path: (String path) -> String
+
       # @rbs (AST::Rule rule) -> Array[IR::source_provenance]
       def include_chain_for: (AST::Rule rule) -> Array[IR::source_provenance]
 

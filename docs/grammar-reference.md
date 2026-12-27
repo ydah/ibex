@@ -338,7 +338,8 @@ action, `loc(1)` and `loc(:name)` are callable equivalents of numbered and named
 current synthesized span. Calls outside an action, unknown names, and out-of-range positions fail explicitly. Parsers that use
 only two-element tokens and no location-sensitive action or observer do not allocate a parallel location stack.
 
-Action and `inner` backtraces use the original grammar filename and line by default. `--line-convert-all` applies the same mapping
+Action and `inner` backtraces use the original grammar filename and line by default. The filename is relative to the folder of
+the root grammar, so the generated parser does not depend on where the grammar is. `--line-convert-all` applies the same mapping
 to `header` and `footer`; `-l` keeps all backtraces on generated-file lines.
 
 ### Constructor parameters (extended mode)

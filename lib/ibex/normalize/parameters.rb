@@ -124,7 +124,7 @@ module Ibex
       name = "$parameter_#{@helper_sequence}"
       definition = intern(
         name, :nonterminal,
-        location: reference.loc.to_h,
+        location: source_location(reference.loc),
         documentation: @rule_documentation[reference.name],
         metadata_name: reference.name
       )

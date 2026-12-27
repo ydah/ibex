@@ -28,6 +28,10 @@ module Ibex
       # @rbs (String file) -> String
       def logical_file: (String file) -> String
 
+      # The first source record is the root grammar.
+      # @rbs (String file) -> String?
+      def resolved_file: (String file) -> String?
+
       # @rbs (GenerationInput record, String file) -> bool
       def record_matches?: (GenerationInput record, String file) -> bool
 

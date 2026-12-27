@@ -223,14 +223,14 @@ class CLIExplainTest < Minitest::Test
       end
     GRAMMAR
     with_grammar(source) do |path|
-      canonical_path = File.realpath(path)
+      file = File.basename(path)
       text = invoke(["explain", path])
       assert_equal 0, text.fetch(:status), text.fetch(:stderr)
-      assert_includes text.fetch(:stdout), "Midrule action origin: #{canonical_path}:4:10"
+      assert_includes text.fetch(:stdout), "Midrule action origin: #{file}:4:10"
 
       result = invoke(["explain", "--format=json", path])
       document = JSON.parse(result.fetch(:stdout))
-      assert_equal [{ "file" => canonical_path, "line" => 4, "column" => 10 }],
+      assert_equal [{ "file" => file, "line" => 4, "column" => 10 }],
                    document.dig("conflicts", 0, "midrule_origins")
       schema = JSON.parse(File.read(SCHEMA))
       assert_empty JSONSchemer.schema(schema).validate(document).to_a

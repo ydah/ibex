@@ -307,7 +307,7 @@ class CLITest < Minitest::Test
 
         _stdout, stderr, status = Open3.capture3(RbConfig.ruby, "-I#{File.expand_path('../lib', __dir__)}", output.path)
         refute status.success?
-        assert_includes stderr, "#{grammar.path}:6"
+        assert_includes stderr, "#{File.basename(grammar.path)}:6"
       end
     end
   end

@@ -214,8 +214,8 @@ class IRParameterizedRulesTest < Minitest::Test
     production = grammar.productions.find { |candidate| candidate.lhs == helper.id }
     chain = production.expansion.fetch(:include_chain).map { |entry| entry[:file] }
     assert_equal "Included list.", production.documentation
-    assert_equal [File.realpath(fragment)], chain
-    assert_equal File.realpath(fragment), production.origin.dig(:loc, :file)
+    assert_equal [File.basename(fragment)], chain
+    assert_equal File.basename(fragment), production.origin.dig(:loc, :file)
   end
 
   def assert_parameter_serialization(grammar)

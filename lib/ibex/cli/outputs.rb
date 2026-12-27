@@ -61,13 +61,33 @@ module Ibex
     def format_grammar_warning(warning, input_path, promoted: false)
       location = warning[:loc]
       rendered = if location
-                   "#{location[:file] || input_path}:#{location[:line] || 1}:#{location[:column] || 1}"
+                   "#{input_location_file(location, input_path)}:#{location[:line] || 1}:#{location[:column] || 1}"
                  else
                    "#{input_path}:1:1"
                  end
       label_id = promoted ? "label.warning_as_error" : "label.warning"
       label = Messages.translate(label_id, language: @language)
       "#{rendered}: #{label}: #{grammar_warning_message(warning)}"
+    end
+
+    # Files in the IR are relative to the root grammar.
+    # @rbs (IR::location location, String input_path) -> String
+    def input_location_file(location, input_path)
+      file = location[:file]
+      return input_path if file.nil? || file == File.basename(input_path)
+
+      File.expand_path(file) == file ? file : File.join(File.dirname(input_path), file).delete_prefix("./")
+    end
+
+    # @rbs [T] (Frontend::Resolution resolution, String input_path) { () -> T } -> T
+    def with_input_locations(resolution, input_path)
+      yield
+    rescue Ibex::Error => e
+      file = e.message[/\A([^:\n]+):\d+:\d+: /, 1]
+      raise unless file && resolution.files.include?(File.join(resolution.root_directory, file))
+
+      raise e.class, input_location_file({ file: file, line: 1, column: 1 }, input_path) +
+                     e.message.delete_prefix(file)
     end
 
     # @rbs (IR::grammar_warning warning) -> String
@@ -108,7 +128,7 @@ module Ibex
 
       location = found[:production].origin[:loc] #: IR::location?
       position = "#{input_path}:1:1"
-      position = "#{location[:file] || input_path}:#{location[:line]}:#{location[:column]}" if location
+      position = "#{input_location_file(location, input_path)}:#{location[:line]}:#{location[:column]}" if location
       symbol = automaton.grammar.symbol_by_id(found[:production].lhs)&.name
       detail = Messages.translate(
         "conflict.endless_reduction", language: @language, symbol: symbol, sentence: found[:tokens].join(" ")

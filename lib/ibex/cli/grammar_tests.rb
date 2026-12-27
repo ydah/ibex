@@ -11,6 +11,8 @@ module Ibex
     #   type grammar_test_settings = Hash[Symbol, untyped]
     #   private def print_help: (OptionParser) -> Integer
     #   private def resolve_grammar_path: (String) -> Frontend::Resolution
+    #   private def with_input_locations: [T] (Frontend::Resolution, String) { () -> T } -> T
+    #   private def input_location_file: (IR::location, String) -> String
     #   private def handle_grammar_warnings: (IR::Grammar, String) -> void
     #   private def build_automaton: (IR::Grammar, String) -> IR::Automaton
     #   private def configuration_value: (String) -> untyped
@@ -37,12 +39,12 @@ module Ibex
       handle_grammar_warnings(grammar, path)
       automaton = build_automaton(grammar, path)
       runner = GrammarTests::Runner.new(automaton, timeout: settings[:timeout])
-      results = runner.run
-      failures = render_grammar_test_results(results)
+      results = with_input_locations(resolution, path) { runner.run }
+      failures = render_grammar_test_results(results, path)
       coverage = settings[:coverage]
       return failures unless coverage
 
-      render_grammar_test_coverage(automaton.grammar, runner.production_coverage(results), coverage, failures)
+      render_grammar_test_coverage(automaton.grammar, runner.production_coverage(results), coverage, failures, path)
     end
 
     # @rbs () -> Hash[Symbol, untyped]
@@ -104,11 +106,11 @@ module Ibex
     #   private def activate_analysis_grammar: (IR::Grammar, ?options: Hash[Symbol, Object?],
     #     ?explicit_keys: Array[Symbol]) -> IR::Grammar
 
-    # @rbs (Array[GrammarTests::Result] results) -> Integer
-    def render_grammar_test_results(results)
+    # @rbs (Array[GrammarTests::Result] results, String path) -> Integer
+    def render_grammar_test_results(results, path)
       failures = 0
       results.each_with_index do |result, index|
-        label = "#{result.expectation} #{result.location[:file]}:#{result.location[:line]}"
+        label = "#{result.expectation} #{input_location_file(result.location, path)}:#{result.location[:line]}"
         if result.passed?
           @stdout.puts("ok #{index + 1} - #{label}")
         else
@@ -120,9 +122,9 @@ module Ibex
       failures.zero? ? 0 : 1
     end
 
-    # @rbs (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures)
-    #   -> Integer
-    def render_grammar_test_coverage(grammar, coverage, minimum, failures)
+    # @rbs (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures,
+    #   String path) -> Integer
+    def render_grammar_test_coverage(grammar, coverage, minimum, failures, path)
       @stdout.puts(
         format(
           "production coverage: %<covered>d/%<total>d (%<percentage>.1f%%), required %<minimum>d%%",
@@ -132,7 +134,9 @@ module Ibex
       )
       unless coverage.complete?
         @stdout.puts("missing production ids: #{coverage.missing_ids.join(', ')}")
-        @stdout.puts(Coverage::MissingProductions.lines(grammar, coverage.missing_ids))
+        @stdout.puts(
+          Coverage::MissingProductions.lines(grammar, coverage.missing_ids) { |loc| input_location_file(loc, path) }
+        )
       end
       failures.zero? && coverage.meets?(minimum) ? 0 : 1
     end

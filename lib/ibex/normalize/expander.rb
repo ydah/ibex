@@ -36,7 +36,7 @@ module Ibex
       action = normalize_action(alternative.action, named_refs)
       node = normalize_node_annotation(alternative, rhs)
       add_production(rule.lhs, rhs, action, alternative.precedence,
-                     { kind: :user, loc: alternative.loc.to_h }, rule.documentation, node)
+                     { kind: :user, loc: source_location(alternative.loc) }, rule.documentation, node)
     end
 
     # @rbs (Frontend::AST::Alternative alternative) -> Array[Frontend::AST::item]
@@ -49,7 +49,7 @@ module Ibex
       end
 
       if alternative.items.empty? && (@mode.to_sym == :extended || @ast.extended)
-        @warnings << { type: :implicit_empty, loc: alternative.loc.to_h }
+        @warnings << { type: :implicit_empty, loc: source_location(alternative.loc) }
       end
       alternative.items
     end
@@ -72,9 +72,9 @@ module Ibex
     def expand_inline_action(item, context_length, named_refs)
       # @type self: Normalizer
       helper = new_helper("inline", item.loc)
-      action = IR::Action.new(code: item.code, location: item.loc.to_h, named_refs: named_refs.map(&:dup),
+      action = IR::Action.new(code: item.code, location: source_location(item.loc), named_refs: named_refs.map(&:dup),
                               context_length: context_length)
-      add_production(helper, [], action, nil, { kind: :inline_action, loc: item.loc.to_h })
+      add_production(helper, [], action, nil, { kind: :inline_action, loc: source_location(item.loc) })
       helper
     end
 
@@ -183,7 +183,7 @@ module Ibex
       # @type self: Normalizer
       @helper_sequence += 1
       name = "$#{kind}_#{@helper_sequence}"
-      intern(name, :nonterminal, location: location.to_h)
+      intern(name, :nonterminal, location: source_location(location))
       name
     end
 
@@ -191,13 +191,13 @@ module Ibex
     def synthetic_action(expression, location)
       # @type self: Normalizer
       code = @options[:result_var] ? " result = #{expression} " : " #{expression} "
-      IR::Action.new(code: code, location: location.to_h)
+      IR::Action.new(code: code, location: source_location(location))
     end
 
     # @rbs (Symbol kind, Frontend::AST::item item) -> Hash[Symbol, Object?]
     def synthetic_origin(kind, item)
       # @type self: Normalizer
-      { kind: :"#{kind}_expansion", expression: NormalizeExpression.render(item), loc: item.loc.to_h }
+      { kind: :"#{kind}_expansion", expression: NormalizeExpression.render(item), loc: source_location(item.loc) }
     end
 
     # @rbs (Frontend::AST::InlineAction? action, Array[IR::named_ref] named_refs) -> IR::Action?
@@ -205,7 +205,7 @@ module Ibex
       # @type self: Normalizer
       return nil unless action
 
-      IR::Action.new(code: action.code, location: action.loc.to_h, named_refs: named_refs)
+      IR::Action.new(code: action.code, location: source_location(action.loc), named_refs: named_refs)
     end
 
     # @rbs (String lhs_name, Array[String] rhs_names, IR::Action? action, String? precedence_name,

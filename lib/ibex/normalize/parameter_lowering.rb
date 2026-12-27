@@ -136,7 +136,7 @@ module Ibex
       node = normalize_node_annotation(alternative, frame.fetch(:rhs))
       add_production(
         rule.lhs, frame.fetch(:rhs), action, alternative.precedence,
-        { kind: :user, loc: alternative.loc.to_h }, rule.documentation, node
+        { kind: :user, loc: source_location(alternative.loc) }, rule.documentation, node
       )
       clear_parameter_alternative(frame)
     end

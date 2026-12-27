@@ -206,9 +206,6 @@ module Ibex
     # @rbs (Frontend::Location location, String message) -> bot
     def fail_at: (Frontend::Location location, String message) -> bot
 
-    # @rbs (IR::location? location, String message) -> bot
-    def fail_hash: (IR::location? location, String message) -> bot
-
     # @rbs () -> IR::production_expansion?
     def resolved_expansion: () -> IR::production_expansion?
   end

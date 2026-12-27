@@ -106,12 +106,12 @@ class FrontendResolverTest < Minitest::Test
   def test_resolved_ir_has_deterministic_v2_provenance
     in_directory do |directory|
       root = write(directory, "root.y", "class P\ninclude \"part.y\"\nrule\nstart: helper\nend\n")
-      fragment = write(directory, "part.y", "fragment\nrule\nhelper: TOKEN\nend\n")
+      write(directory, "part.y", "fragment\nrule\nhelper: TOKEN\nend\n")
 
       grammars = 2.times.map { Ibex::Normalizer.new(resolve(root), mode: :extended).normalize }
       assert_equal grammars.first.to_h, grammars.last.to_h
 
-      assert_resolved_metadata(grammars.first, root, fragment, directory)
+      assert_resolved_metadata(grammars.first)
     end
   end
 
@@ -187,14 +187,14 @@ class FrontendResolverTest < Minitest::Test
     [root, fragment]
   end
 
-  def assert_resolved_metadata(grammar, root, fragment, directory)
-    expected = { file: File.realpath(root), root: File.realpath(directory), byte_span: nil }
+  def assert_resolved_metadata(grammar)
+    expected = { file: "root.y", root: ".", byte_span: nil }
     assert_equal expected, grammar.source_provenance
     helper = grammar.productions.find { |production| grammar.symbol_by_id(production.lhs)&.name == "helper" }
     refute_nil helper
-    assert_equal File.realpath(fragment), helper.origin.fetch(:loc).fetch(:file)
+    assert_equal "part.y", helper.origin.fetch(:loc).fetch(:file)
     chain = helper.expansion.fetch(:include_chain).map { |entry| entry.fetch(:file) }
-    assert_equal [File.realpath(fragment)], chain
+    assert_equal ["part.y"], chain
     assert_nil helper.documentation
     assert helper.to_h.key?(:expansion)
     assert helper.to_h.key?(:doc)
@@ -211,7 +211,7 @@ class FrontendResolverTest < Minitest::Test
   def assert_diamond_chains(resolution, first, shared)
     shared_chain = resolution.include_chain_for(resolution.root.rules.first)
     chain_files = shared_chain.map { |entry| entry.fetch(:file) }
-    assert_equal [File.realpath(first), File.realpath(shared)], chain_files
+    assert_equal [first, shared].map { |path| File.basename(path) }, chain_files
     assert_empty resolution.include_chain_for(resolution.root.rules.last)
   end
 

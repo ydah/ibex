@@ -29,6 +29,14 @@ module Ibex
         freeze
       end
 
+      # @rbs (String path, String root_directory) -> String
+      def self.relative_path(path, root_directory)
+        path.delete_prefix(File.join(root_directory, ""))
+      end
+
+      # @rbs (String path) -> String
+      def relative_path(path) = self.class.relative_path(path, @root_directory)
+
       # @rbs (AST::Rule rule) -> Array[IR::source_provenance]
       def include_chain_for(rule)
         @include_chains.fetch(rule, EMPTY_CHAIN)

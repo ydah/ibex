@@ -24,7 +24,7 @@ module Ibex
       fail_at(declaration.loc, "lexer declaration requires at least one rule") if rules.empty?
       IR::Lexer.new(
         states: states, rules: rules, warnings: warnings,
-        source_provenance: { file: declaration.loc.file, root: @resolution&.root_directory, byte_span: nil }
+        source_provenance: { file: source_file(declaration.loc.file), root: source_root, byte_span: nil }
       )
     end
 
@@ -51,15 +51,15 @@ module Ibex
       source, options = normalize_lexer_pattern(definition)
       validate_lexer_regexp(definition, source, options)
       if risky_lexer_pattern?(source)
-        warning = { type: :lexer_redos, loc: definition.loc.to_h } #: IR::grammar_warning
+        warning = { type: :lexer_redos, loc: source_location(definition.loc) } #: IR::grammar_warning
         warning[:symbol] = definition.token if definition.token
         @warnings << warning
-        warnings << { type: :redos, rule: id, loc: definition.loc.to_h }
+        warnings << { type: :redos, rule: id, loc: source_location(definition.loc) }
       end
       IR::LexerRule.new(
         id: id, state: state, kind: definition.kind, token: definition.token,
         pattern: source, pattern_kind: definition.pattern_kind, options: options,
-        action: definition.action, location: definition.loc.to_h
+        action: definition.action, location: source_location(definition.loc)
       )
     end
 

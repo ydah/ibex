@@ -9,6 +9,10 @@ module Ibex
 
     private def resolve_grammar_path: (String) -> Frontend::Resolution
 
+    private def with_input_locations: [T] (Frontend::Resolution, String) { () -> T } -> T
+
+    private def input_location_file: (IR::location, String) -> String
+
     private def handle_grammar_warnings: (IR::Grammar, String) -> void
 
     private def build_automaton: (IR::Grammar, String) -> IR::Automaton
@@ -36,12 +40,12 @@ module Ibex
 
     private def activate_analysis_grammar: (IR::Grammar, ?options: Hash[Symbol, Object?], ?explicit_keys: Array[Symbol]) -> IR::Grammar
 
-    # @rbs (Array[GrammarTests::Result] results) -> Integer
-    def render_grammar_test_results: (Array[GrammarTests::Result] results) -> Integer
+    # @rbs (Array[GrammarTests::Result] results, String path) -> Integer
+    def render_grammar_test_results: (Array[GrammarTests::Result] results, String path) -> Integer
 
-    # @rbs (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures)
-    #   -> Integer
-    def render_grammar_test_coverage: (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures) -> Integer
+    # @rbs (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures,
+    #   String path) -> Integer
+    def render_grammar_test_coverage: (IR::Grammar grammar, GrammarTests::ProductionCoverage coverage, Integer minimum, Integer failures, String path) -> Integer
 
     # @rbs (GrammarTests::Result result) -> String
     def grammar_test_failure: (GrammarTests::Result result) -> String

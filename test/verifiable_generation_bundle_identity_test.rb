@@ -83,10 +83,8 @@ class VerifiableGenerationBundleIdentityTest < Minitest::Test
   private
 
   def assert_checkout_independent(left, right)
-    refute_equal Ibex::IR::Serialize.dump(left.fetch(:automaton)),
+    assert_equal Ibex::IR::Serialize.dump(left.fetch(:automaton)),
                  Ibex::IR::Serialize.dump(right.fetch(:automaton))
-    assert_original_provenance(left)
-    assert_original_provenance(right)
     assert_equal artifact_content(left, :parser_table), artifact_content(right, :parser_table)
     assert_equal artifact_content(left, :verification_report), artifact_content(right, :verification_report)
     assert_equal evidence_digest(left), evidence_digest(right)
@@ -96,12 +94,6 @@ class VerifiableGenerationBundleIdentityTest < Minitest::Test
     refute_equal artifact_content(original, :parser_table), artifact_content(changed, :parser_table)
     refute_equal artifact_content(original, :verification_report), artifact_content(changed, :verification_report)
     refute_equal evidence_digest(original), evidence_digest(changed)
-  end
-
-  def assert_original_provenance(result)
-    automaton = result.fetch(:automaton)
-    expected = File.realpath(File.join(result.fetch(:directory), "grammar.y"))
-    assert_equal expected, automaton.grammar.symbol("ITEM").location.fetch(:file)
   end
 
   def checkout_bundle(directory, fragment_source)

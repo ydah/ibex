@@ -91,7 +91,7 @@ module Ibex
       end
 
       @value_printers[declaration.name] = {
-        symbol: declaration.name, code: declaration.code, loc: declaration.loc.to_h
+        symbol: declaration.name, code: declaration.code, loc: source_location(declaration.loc)
       }
     end
 
@@ -126,12 +126,12 @@ module Ibex
     # @rbs (Frontend::AST::Tokens declaration) -> void
     def read_tokens(declaration)
       # @type self: Normalizer
-      declaration.names.each { |name| @declared_tokens[name] = declaration.loc.to_h }
+      declaration.names.each { |name| @declared_tokens[name] = source_location(declaration.loc) }
       (declaration.aliases || {}).each do |name, value|
         fail_at(declaration.loc, "duplicate display declaration for #{name}") if @display_names.key?(name)
 
         @display_names[name] = value
-        @display_name_locations[name] = declaration.loc.to_h
+        @display_name_locations[name] = source_location(declaration.loc)
       end
     end
 
@@ -165,7 +165,7 @@ module Ibex
       end
 
       values[declaration.name] = declaration.value
-      locations[declaration.name] = declaration.loc.to_h
+      locations[declaration.name] = source_location(declaration.loc)
     end
 
     # @rbs (Frontend::AST::Precedence declaration) -> void
@@ -178,11 +178,11 @@ module Ibex
         numeric_level = declaration.direction == :high_to_low ? count - index : index + 1
         level.symbols.each do |name|
           known = @precedence[name]
-          @warnings << { type: :duplicate_precedence, symbol: name, loc: level.loc.to_h } if known
+          @warnings << { type: :duplicate_precedence, symbol: name, loc: source_location(level.loc) } if known
           next if known && known[:level] >= numeric_level
 
           @precedence[name] = { associativity: level.associativity, level: numeric_level }
-          @precedence_locations[name] = level.loc.to_h
+          @precedence_locations[name] = source_location(level.loc)
         end
       end
     end

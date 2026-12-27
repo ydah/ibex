@@ -11,6 +11,7 @@ module Ibex
 
     # @rbs!
     #   private def same_file_target?: (String left, String right) -> bool
+    #   private def input_location_file: (IR::location, String) -> String
     #
     #   type coverage_output_options = {
     #     paths: Array[String],
@@ -103,7 +104,10 @@ module Ibex
       end
 
       ids = automaton.grammar.productions.map(&:id) - report.production_hits.keys
-      ids.empty? ? [] : ["missing productions:", *Coverage::MissingProductions.lines(automaton.grammar, ids)]
+      return [] if ids.empty?
+
+      lines = Coverage::MissingProductions.lines(automaton.grammar, ids) { |loc| input_location_file(loc, grammar_path) }
+      ["missing productions:", *lines]
     end
 
     # @rbs (Array[String] arguments, String command, String operands) -> coverage_output_options

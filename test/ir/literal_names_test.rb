@@ -32,7 +32,7 @@ class LiteralNamesTest < Minitest::Test
 
       assert_equal ['"+"'], quoted(grammar)
       operator = grammar.productions.find { |production| production.lhs == grammar.symbol("operator").id }
-      assert_equal([File.realpath(fragment)], operator.expansion[:include_chain].map { |entry| entry[:file] })
+      assert_equal(["fragment.y"], operator.expansion[:include_chain].map { |entry| entry[:file] })
     end
   end
 

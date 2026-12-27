@@ -7,6 +7,8 @@ module Ibex
 
     private def same_file_target?: (String left, String right) -> bool
 
+    private def input_location_file: (IR::location, String) -> String
+
     type coverage_output_options = { paths: Array[String], ?output: String }
 
     type coverage_check_options = { paths: Array[String], min_states: Float, min_productions: Float }

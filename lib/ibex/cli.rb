@@ -843,7 +843,7 @@ module Ibex
       return emit_ast(resolution.root) if @options[:emit] == "ast"
 
       grammar = Normalizer.new(resolution, mode: configuration_value("grammar.mode")).normalize
-      dispatch_grammar(grammar, path)
+      with_input_locations(resolution, path) { dispatch_grammar(grammar, path) }
     end
 
     # @rbs (String path) -> Frontend::Resolution

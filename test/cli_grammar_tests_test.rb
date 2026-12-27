@@ -108,7 +108,7 @@ class CLIGrammarTestsTest < Minitest::Test
         ["test", "--coverage=100", path], stdout: output, stderr: StringIO.new
       )
       assert_includes output.string, "production coverage: 1/2 (50.0%), required 100%"
-      assert_includes output.string, "missing production ids: 1\n  1: start -> 'b' (#{File.realpath(path)}:"
+      assert_includes output.string, "missing production ids: 1\n  1: start -> 'b' (#{path}:"
     end
   end
 

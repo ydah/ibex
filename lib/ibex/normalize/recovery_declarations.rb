@@ -44,7 +44,7 @@ module Ibex
       @grammar_tests << {
         expectation: declaration.expectation,
         source: declaration.source,
-        loc: declaration.loc.to_h
+        loc: source_location(declaration.loc)
       }
     end
 

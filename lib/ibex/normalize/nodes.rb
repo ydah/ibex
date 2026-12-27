@@ -23,7 +23,7 @@ module Ibex
         fail_at(annotation.loc, "@node #{annotation.name} was already declared with fields (#{previous.join(', ')})")
       end
       @node_shapes[annotation.name] = annotation.fields.dup.freeze
-      { name: annotation.name, fields: annotation.fields, loc: annotation.loc.to_h }
+      { name: annotation.name, fields: annotation.fields, loc: source_location(annotation.loc) }
     end
 
     # @rbs (Frontend::AST::NodeAnnotation annotation, Array[String] rhs) -> void
