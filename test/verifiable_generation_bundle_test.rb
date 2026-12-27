@@ -52,7 +52,7 @@ class VerifiableGenerationBundleTest < Minitest::Test
     Dir.mktmpdir("ibex-verifiable-bundle") do |directory|
       sources = artifact_sources(bundle(directory, SOURCE).render)
       document = JSON.parse(sources.fetch(:verification_report))
-      document.fetch("checker")["version"] = "9.9.9"
+      document.fetch("checker")["version"].tr!("0-9", "9")
       resign_report!(document)
 
       error = assert_raises(Ibex::VerificationReport::ValidationError) do

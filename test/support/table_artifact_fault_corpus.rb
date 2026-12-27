@@ -203,7 +203,7 @@ module Ibex
       def fault_report_manifest_hash
         sources = bundle_sources
         report = JSON.parse(sources.fetch(:verification_report))
-        report.fetch("checker")["version"] = "fault"
+        report.fetch("checker")["version"].tr!("0-9", "9")
         report_source = resign_report!(report)
         error = capture_error { validate_bundle(sources.merge(verification_report: report_source)) }
         FaultResult.new(error: error, standalone_accepted: false)
