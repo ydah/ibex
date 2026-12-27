@@ -60,7 +60,10 @@ module Ibex
         document = hash_member(params, "textDocument")
         path = workspace.path(string_member(document, "uri"))
         position = hash_member(params, "position")
-        ParserConfigurationAssistance.new(store, path).completion(position)
+        settings = ParserConfigurationAssistance.new(store, path).completion(position)
+        return settings unless settings["items"] == []
+
+        settings.merge("items" => SymbolCompletion.new(store, path).items(position))
       rescue ArgumentError => e
         raise ProtocolError.new(e.message, code: -32_602)
       end

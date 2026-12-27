@@ -1,0 +1,44 @@
+# Generated from lib/ibex/lsp/symbol_completion.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Completes rule and terminal names. It reads tokens, not the AST, so it also works in an unfinished grammar.
+    class SymbolCompletion
+      DECLARATIONS: Array[String]
+
+      FUNCTION: Integer
+
+      CONSTANT: Integer
+
+      # @rbs (DocumentStore store, String path) -> void
+      def initialize: (DocumentStore store, String path) -> void
+
+      # @rbs (lsp_object position) -> Array[lsp_object]
+      def items: (lsp_object position) -> Array[lsp_object]
+
+      private
+
+      # @rbs (Frontend::SourceDocument document, Integer? cursor, Array[String] rules, Array[String] terminals) -> void
+      def collect_names: (Frontend::SourceDocument document, Integer? cursor, Array[String] rules, Array[String] terminals) -> void
+
+      # @rbs (Array[Frontend::Token] tokens, Integer index) -> bool
+      def rule_name?: (Array[Frontend::Token] tokens, Integer index) -> bool
+
+      # @rbs (Frontend::Token token, Integer? cursor) -> bool
+      def under_cursor?: (Frontend::Token token, Integer? cursor) -> bool
+
+      # @rbs (Frontend::SourceDocument document, Integer offset) -> bool
+      def symbol_position?: (Frontend::SourceDocument document, Integer offset) -> bool
+
+      # @rbs (Array[Frontend::Token] tokens) -> bool
+      def declaration_line?: (Array[Frontend::Token] tokens) -> bool
+
+      # Whether the offset is not inside an action, a literal, user code, or a comment, finished or not.
+      # @rbs (String source, Frontend::Token last, Integer offset) -> bool
+      def outside_text?: (String source, Frontend::Token last, Integer offset) -> bool
+
+      # @rbs (Array[String] names, Integer kind, String detail) -> Array[lsp_object]
+      def completion_items: (Array[String] names, Integer kind, String detail) -> Array[lsp_object]
+    end
+  end
+end

@@ -22,6 +22,7 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - definition and references for rules, formal parameters, terminals, and include targets;
 - guarded cross-file prepare-rename and rename;
 - hover for rule signatures/documentation, terminal metadata/precedence, and include targets;
+- completion of rule and terminal names, also in an unfinished grammar;
 - highlights for the symbol under the cursor and an outline of terminals and rules; and
 - whole-document formatting with the same result as `ibex fmt`.
 
