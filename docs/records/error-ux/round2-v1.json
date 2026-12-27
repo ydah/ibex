@@ -91,7 +91,7 @@
       },
       {
         "path": "lib/ibex/codegen/report.rb",
-        "sha256": "2cbecb215c92b62ed36e27df2ea1c91541b20ee93dd9812a0d7545e73e547e8c"
+        "sha256": "56dbf249ecf6e16022e915c913c7414dabb68d94e5e3d68351445a66dec55db5"
       },
       {
         "path": "lib/ibex/codegen/ruby.rb",
@@ -464,6 +464,10 @@
       {
         "path": "lib/ibex/lalr/unreachable_states.rb",
         "sha256": "0705a43e72c2c1413fe56617ec03ba69321dc2e2937a277471f9f632c3dc72f7"
+      },
+      {
+        "path": "lib/ibex/lalr/unreduced_productions.rb",
+        "sha256": "c634f7d0e56da6c2af7976fab82f4ef58e519512bcf7e71900d16e015c20d6fb"
       },
       {
         "path": "lib/ibex/location.rb",
