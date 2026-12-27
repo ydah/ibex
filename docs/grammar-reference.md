@@ -688,14 +688,17 @@ compares two tables for one grammar.
 `--samples`, `--seed`, `--max-actions`, and `--max-stack` expose the remaining
 bounds. `--map=old_rule=new_rule` requests reduction-tree comparison for a
 declared one-to-one rule correspondence. Without a map, only language
-acceptance is compared. A successful bounded search is explicitly not a proof
+acceptance is compared. Start symbols with the same name are compared with each
+other, and the report names each start symbol that only one grammar has. A successful bounded search is explicitly not a proof
 of equivalence.
 
 `ibex diff OLD NEW` accepts the same three input forms and classifies symbols,
 rules, conflicts, and normalization warnings into `added`, `removed`, and
 `changed`. It also reports before/after/delta counts for states, productions,
 warnings, and unresolved conflicts. Conflict identities use token and
-production shapes rather than unstable state numbers. `--format=text` lists each
+production shapes rather than unstable state numbers. A symbol entry gives the
+position of a start symbol, and a reduce/reduce conflict gives the production
+that wins. `--format=text` lists each
 change below its section count: `+` and `-` mark added and removed content, and
 `~` marks an entry that differs only in order or in details that the text omits.
 

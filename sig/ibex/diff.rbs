@@ -26,6 +26,10 @@ module Ibex
     # @rbs (IR::Automaton automaton) -> Hash[String, Object?]
     def conflict_records: (IR::Automaton automaton) -> Hash[String, Object?]
 
+    # The number of a production changes when another rule is added, so the chosen one is given by its shape.
+    # @rbs (IR::Grammar grammar, IR::conflict conflict) -> Hash[Symbol, untyped]
+    def conflict_resolution: (IR::Grammar grammar, IR::conflict conflict) -> Hash[Symbol, untyped]
+
     # @rbs (IR::Grammar grammar, IR::conflict conflict) -> String
     def conflict_identity: (IR::Grammar grammar, IR::conflict conflict) -> String
 

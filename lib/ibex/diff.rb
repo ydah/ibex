@@ -46,6 +46,7 @@ module Ibex
           {
             kind: symbol.kind, reserved: symbol.reserved, display_name: symbol.display_name,
             semantic_type: symbol.semantic_type, precedence: symbol.precedence,
+            start: grammar.starts.index(symbol.name)&.succ,
             documentation: symbol.documentation
           }
         ]
@@ -79,10 +80,18 @@ module Ibex
       automaton.states.each do |state|
         state.conflicts.each do |conflict|
           identity = conflict_identity(automaton.grammar, conflict)
-          grouped[identity] << conflict.fetch(:resolution)
+          grouped[identity] << conflict_resolution(automaton.grammar, conflict)
         end
       end
       grouped.transform_values { |resolutions| resolutions.sort_by(&:inspect) }
+    end
+
+    # The number of a production changes when another rule is added, so the chosen one is given by its shape.
+    # @rbs (IR::Grammar grammar, IR::conflict conflict) -> Hash[Symbol, untyped]
+    def conflict_resolution(grammar, conflict)
+      resolution = conflict.fetch(:resolution)
+      chosen = resolution[:chose]
+      chosen.is_a?(Integer) ? resolution.merge(chose: production_shape(grammar, chosen)) : resolution
     end
 
     # @rbs (IR::Grammar grammar, IR::conflict conflict) -> String

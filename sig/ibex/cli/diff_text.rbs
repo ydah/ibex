@@ -18,6 +18,9 @@ module Ibex
     # @rbs (Symbol section, String id, diff_text_value value) -> Array[String]
     def diff_descriptions: (Symbol section, String id, diff_text_value value) -> Array[String]
 
+    # @rbs (String id, diff_text_value resolution) -> String
+    def diff_conflict_description: (String id, diff_text_value resolution) -> String
+
     # @rbs (String id, diff_text_value value) -> String
     def diff_symbol_description: (String id, diff_text_value value) -> String
 

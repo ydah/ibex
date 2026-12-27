@@ -43,16 +43,23 @@ module Ibex
       case section
       when :symbols then [diff_symbol_description(id, value)]
       when :rules then value.map { |alternative| diff_alternative_description(id, alternative) }
-      when :conflicts then value.map { |resolution| "#{id} (#{resolution[:by]})" }.uniq
+      when :conflicts then value.map { |resolution| diff_conflict_description(id, resolution) }.uniq
       else value.map { |warning| grammar_warning_message(warning) }.uniq
       end
+    end
+
+    # @rbs (String id, diff_text_value resolution) -> String
+    def diff_conflict_description(id, resolution)
+      chosen = resolution[:chose]
+      "#{id} (#{resolution[:by]}#{", #{chosen}" if chosen.is_a?(String)})"
     end
 
     # @rbs (String id, diff_text_value value) -> String
     def diff_symbol_description(id, value)
       precedence = value[:precedence]
       details = [value[:kind], value[:display_name]&.inspect, value[:semantic_type] && "<#{value[:semantic_type]}>",
-                 precedence && "#{precedence[:associativity]} #{precedence[:level]}"]
+                 precedence && "#{precedence[:associativity]} #{precedence[:level]}",
+                 value[:start] && "start #{value[:start]}"]
       "#{id} (#{details.compact.join(', ')})"
     end
 

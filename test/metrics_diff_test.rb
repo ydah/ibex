@@ -54,6 +54,24 @@ class MetricsDiffTest < Minitest::Test
     assert_equal 1, report.dig(:metrics, :productions, :delta)
   end
 
+  def test_diff_reports_another_start_symbol
+    rules = "rule\nfirst: A second | B\nsecond: C first | D\nend\n"
+    changed = changes("class P\nstart first\n#{rules}", "class P\nstart second\n#{rules}", :symbols)
+
+    assert_equal(%w[first second], changed.map { |item| item.fetch(:id) })
+    assert_equal([[1, nil], [nil, 1]], changed.map { |item| [item.dig(:before, :start), item.dig(:after, :start)] })
+  end
+
+  def test_diff_reports_another_winner_of_a_reduce_reduce_conflict
+    before = "class P\nrule\nstart: a | b\na: X\nb: X\nend\n"
+    winners = changes(before, "class P\nrule\nstart: a | b\nb: X\na: X\nend\n", :conflicts).map do |item|
+      [item.fetch(:before), item.fetch(:after)].map { |resolutions| resolutions.first.fetch(:chose) }
+    end
+
+    assert_equal [["a->X", "b->X"]], winners
+    assert_empty changes(before, "class P\nrule\nstart: a | b | Y\na: X\nb: X\nend\n", :conflicts)
+  end
+
   def test_diff_is_deterministic
     before = build("class P\nrule\nstart: A\nend\n")
     after = build("class P\nrule\nstart: A | B\nend\n")
@@ -62,6 +80,10 @@ class MetricsDiffTest < Minitest::Test
   end
 
   private
+
+  def changes(before, after, section)
+    Ibex::Diff.new(build(before), build(after)).to_h.fetch(section).fetch(:changed)
+  end
 
   def build(source)
     ast = Ibex::Frontend::Parser.new(source, file: "analysis.y", mode: :extended).parse
