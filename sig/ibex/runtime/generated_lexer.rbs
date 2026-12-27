@@ -80,6 +80,10 @@ module Ibex
       # @rbs (CST::SourceText source_text, CST::NodeCache cache) -> CST::SyntaxResult
       def parse_syntax_with_cache: (CST::SourceText source_text, CST::NodeCache cache) -> CST::SyntaxResult
 
+      # Source text holds bytes, but patterns and columns need characters.
+      # @rbs (CST::SourceText source_text) -> String
+      def lexer_text: (CST::SourceText source_text) -> String
+
       # Run the generated lexer once and materialize its exact Green token stream.
       # @rbs (CST::SourceText source_text, CST::NodeCache cache) -> CST::LexedSyntax
       def scan_syntax_with_cache: (CST::SourceText source_text, CST::NodeCache cache) -> CST::LexedSyntax
@@ -127,6 +131,13 @@ module Ibex
       # Return the text consumed by the active lexer action.
       # @rbs () -> String?
       def lexeme: () -> String?
+
+      # Ruby rejects a pattern match on the whole buffer, so find the text that caused this.
+      # @rbs (LexerInput input) -> bot
+      def raise_lexer_encoding_error: (LexerInput input) -> bot
+
+      # @rbs (String text) -> Hash[Symbol, Object?]
+      def lexer_location_after: (String text) -> Hash[Symbol, Object?]
 
       # @rbs (String text) -> void
       def retain_cst_trivia: (String text) -> void

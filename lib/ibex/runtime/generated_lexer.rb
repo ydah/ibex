@@ -139,7 +139,7 @@ module Ibex
       def parse_syntax_with_cache(source_text, cache)
         parser = self #: Parser
         parser.__send__(:with_syntax_only, cache) do
-          lex(source_text.text, file: source_text.file || "(input)")
+          lex(lexer_text(source_text), file: source_text.file || "(input)")
           value = begin
             parser.do_parse
           rescue ParseError => e
@@ -156,10 +156,17 @@ module Ibex
         end
       end
 
+      # Source text holds bytes, but patterns and columns need characters.
+      # @rbs (CST::SourceText source_text) -> String
+      def lexer_text(source_text)
+        text = source_text.text.dup.force_encoding(Encoding::UTF_8)
+        text.valid_encoding? ? text : source_text.text
+      end
+
       # Run the generated lexer once and materialize its exact Green token stream.
       # @rbs (CST::SourceText source_text, CST::NodeCache cache) -> CST::LexedSyntax
       def scan_syntax_with_cache(source_text, cache)
-        lex(source_text.text, file: source_text.file || "(input)")
+        lex(lexer_text(source_text), file: source_text.file || "(input)")
         raw_tokens = [] #: Array[Array[Object?]]
         green_tokens = [] #: Array[CST::GreenToken]
         states = [] #: Array[Symbol]
@@ -239,6 +246,8 @@ module Ibex
 
             selected = rule
             longest = length
+          rescue ArgumentError, Encoding::CompatibilityError
+            raise_lexer_encoding_error(input)
           end
           if input.eof? || (selected && longest < input.buffer_bytesize)
             return [selected, selected && input.peek(longest)]
@@ -346,6 +355,41 @@ module Ibex
       # @rbs () -> String?
       def lexeme
         @lexer_lexeme
+      end
+
+      # Ruby rejects a pattern match on the whole buffer, so find the text that caused this.
+      # @rbs (LexerInput input) -> bot
+      def raise_lexer_encoding_error(input)
+        text = input.buffer
+        encoding = text.encoding == Encoding::BINARY ? Encoding::UTF_8 : text.encoding
+        text = text.dup.force_encoding(encoding)
+        valid = text.each_char.take_while(&:valid_encoding?).join
+        invalid = text.byteslice(valid.bytesize, text.bytesize)&.slice(0, 1).to_s
+        detail = "input is not valid #{encoding}: #{invalid.inspect}"
+        if invalid.empty? || !encoding.ascii_compatible?
+          valid = ""
+          detail = "a lexer rule cannot match #{input.buffer.encoding} input"
+        end
+        location = lexer_location_after(valid)
+        location[:ibex_cst_unmatched_text] = input.buffer.dup.freeze
+        raise ParseError.new(
+          token_name: "lexer input", token_value: invalid, location: location.freeze, detail: detail
+        )
+      end
+
+      # @rbs (String text) -> Hash[Symbol, Object?]
+      def lexer_location_after(text)
+        line = @lexer_line
+        column = @lexer_column
+        byte_column = @lexer_byte_column
+        byte = @lexer_byte_offset
+        advance_lexer_position(text)
+        lexer_zero_width_location
+      ensure
+        @lexer_line = line
+        @lexer_column = column
+        @lexer_byte_column = byte_column
+        @lexer_byte_offset = byte
       end
 
       # @rbs (String text) -> void
