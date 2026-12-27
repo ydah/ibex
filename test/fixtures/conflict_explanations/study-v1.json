@@ -430,8 +430,8 @@
                   "equivalence_result": "no_difference_within_bounds",
                   "tree_result": "no_difference_within_bounds",
                   "checked": {
-                    "samples": 20,
-                    "product_configurations": 13
+                    "samples": 0,
+                    "product_configurations": 0
                   },
                   "bounds": {
                     "sample_count": 10,
@@ -1026,8 +1026,8 @@
                   "equivalence_result": "no_difference_within_bounds",
                   "tree_result": "no_difference_within_bounds",
                   "checked": {
-                    "samples": 20,
-                    "product_configurations": 46
+                    "samples": 0,
+                    "product_configurations": 0
                   },
                   "bounds": {
                     "sample_count": 10,

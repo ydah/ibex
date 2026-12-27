@@ -144,6 +144,29 @@ class EquivTest < Minitest::Test
     assert_equal 3, error.details.fetch(:witness).length
   end
 
+  def test_tables_that_differ_only_in_precedence_are_compared_in_every_context
+    rules = "start: start '+' start | '-' start | A"
+    left = automaton("Precedence", rules)
+    shifts = automaton("Precedence", rules, declarations: "prechigh\nright '-' '+'\npreclow\n")
+    rejects = automaton("Precedence", rules, declarations: "prechigh\nnonassoc '+'\npreclow\n")
+
+    report = Ibex::Equiv.new(left, shifts, max_configurations: 1).run
+    error = assert_raises(Ibex::Equiv::Difference) { Ibex::Equiv.new(left, rejects, max_configurations: 1).run }
+
+    assert_equal %w[structural_comparison context_comparison], report.fetch(:methods)
+    assert_equal({ left: :accepted, right: :error }, error.details.fetch(:outcomes))
+  end
+
+  def test_a_renamed_start_symbol_does_not_hide_a_difference
+    rules = "%s: A x D | B y D | A y E | B x E\nx: C\ny: C"
+    left = automaton("RenamedStart", format(rules, "old"))
+    right = grammar_tables(format(rules, "new")).last
+
+    error = assert_raises(Ibex::Equiv::Difference) { Ibex::Equiv.new(left, right, rule_map: { "old" => "new" }).run }
+
+    assert_equal 3, error.details.fetch(:witness).length
+  end
+
   def test_semantic_actions_are_opaque
     left = automaton("SafeLeft", 'start: TOKEN { raise "must not run" }')
     right = automaton("SafeRight", "start: TOKEN { exit! }")
@@ -162,9 +185,9 @@ class EquivTest < Minitest::Test
     rules.include?("%empty")
   end
 
-  def automaton(class_name, rules, extended: false)
+  def automaton(class_name, rules, extended: false, declarations: "")
     pragma = "pragma extended\n" if extended
-    source = "class #{class_name}\n#{pragma}rule\n#{rules}\nend\n"
+    source = "class #{class_name}\n#{pragma}#{declarations}rule\n#{rules}\nend\n"
     ast = Ibex::Frontend::Parser.new(source, file: "#{class_name}.y", mode: :extended).parse
     grammar = Ibex::Normalizer.new(ast, mode: :extended).normalize
     Ibex::LALR::Builder.new(grammar).build

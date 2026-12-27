@@ -172,8 +172,8 @@ module Ibex
       # @rbs (Integer scope) -> Array[context]
       def entry_contexts(scope)
         kernel = [(1 << (@grammar.symbol("$eof")&.id || 0)) & scope]
-        @grammar.starts.each_with_index.filter_map do |name, core_id|
-          states = @automata.filter_map { |automaton| automaton.entry_states[name] }
+        @grammar.starts.each_index.filter_map do |core_id|
+          states = @automata.filter_map { |automaton| automaton.entry_states[automaton.grammar.starts[core_id].to_s] }
           [position(core_id, states), kernel] if states.length == @automata.length
         end
       end

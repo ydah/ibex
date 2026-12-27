@@ -421,14 +421,14 @@ non-goals are documented in the [verifier trust boundary](../policy/verifier-tru
 `ibex verify` uses exit statuses 0 for valid, 1 for a violation, and 2 for
 reference-budget exhaustion.
 
-`Ibex::Equiv` first compares normalized grammar structure. Two tables for one
-grammar are then compared in every LR(1) context: if all actions agree, they
+`Ibex::Equiv` first compares normalized grammar structure. Two tables for the
+same rules, also with different precedence, are then compared in every LR(1) context: if all actions agree, they
 accept the same input of any length, and the report names
 `context_comparison`. If actions differ, it builds token sequences from the
 differing contexts and runs them. In all other cases it generates sentences in both directions and explores the product of two immutable LR
 state-stack machines in breadth-first order. The product key includes both
-stacks, statuses, and consumed-action counts; a supplied rule map also adds
-both postorder reduction traces. A witness from the product search is therefore
+stacks and statuses; a supplied rule map also adds
+both postorder reduction traces. Pairs that both machines reject are not explored and do not use the budget. A witness from the product search is therefore
 shortest within the declared token/configuration bounds; other methods can
 report longer ones. Simulation uses only
 Automaton IR actions and gotos. It validates both inputs with the independent

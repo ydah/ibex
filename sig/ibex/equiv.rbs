@@ -69,17 +69,28 @@ module Ibex
     # @rbs () -> bool
     def same_grammar?: () -> bool
 
-    # Two tables for one grammar accept the same input, of any length, if they agree in every LR(1) context.
+    # Precedence only selects the actions, so tables with other precedence can be compared too.
+    # @rbs () -> bool
+    def same_rules?: () -> bool
+
+    # Two tables for the same rules accept the same input, of any length, if they agree in every LR(1) context.
     # If they do not agree, the contexts give token sequences that may show a language difference.
     # @rbs () -> bool
     def same_actions?: () -> bool
 
-    # The result is nil if the tables have different grammars or too many contexts.
-    # @rbs () -> Array[Verify::ContextComparison::Difference]?
-    def context_differences: () -> Array[Verify::ContextComparison::Difference]?
+    # The right automaton with the symbol numbers of the left one, or nil if they have different symbols.
+    # @rbs () -> IR::Automaton?
+    def aligned_right: () -> IR::Automaton?
 
-    # @rbs (Array[Verify::ContextComparison::Difference] differences) -> void
-    def compare_contexts: (Array[Verify::ContextComparison::Difference] differences) -> void
+    # @rbs (IR::AutomatonState state, Hash[Integer, Integer] ids) -> IR::AutomatonState
+    def renumbered: (IR::AutomatonState state, Hash[Integer, Integer] ids) -> IR::AutomatonState
+
+    # The result is nil if there are too many contexts.
+    # @rbs (IR::Automaton right) -> Array[Verify::ContextComparison::Difference]?
+    def context_differences: (IR::Automaton right) -> Array[Verify::ContextComparison::Difference]?
+
+    # @rbs (Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
+    def compare_contexts: (Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
 
     # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
     def symbol_ids: (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
@@ -98,6 +109,9 @@ module Ibex
 
     # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Symbol, Object?]
     def grammar_signature: (IR::Grammar grammar, map_left: bool) -> Hash[Symbol, Object?]
+
+    # @rbs (IR::Grammar grammar, map_left: bool) -> Array[Object?]
+    def rule_signature: (IR::Grammar grammar, map_left: bool) -> Array[Object?]
 
     # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Symbol, Object?]
     def recovery_signature: (IR::Grammar grammar, map_left: bool) -> Hash[Symbol, Object?]

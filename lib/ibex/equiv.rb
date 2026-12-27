@@ -203,34 +203,64 @@ module Ibex
       grammar_signature(@left.grammar, map_left: true) == grammar_signature(@right.grammar, map_left: false)
     end
 
-    # Two tables for one grammar accept the same input, of any length, if they agree in every LR(1) context.
+    # Precedence only selects the actions, so tables with other precedence can be compared too.
+    # @rbs () -> bool
+    def same_rules?
+      rule_signature(@left.grammar, map_left: true) == rule_signature(@right.grammar, map_left: false)
+    end
+
+    # Two tables for the same rules accept the same input, of any length, if they agree in every LR(1) context.
     # If they do not agree, the contexts give token sequences that may show a language difference.
     # @rbs () -> bool
     def same_actions?
-      differences = context_differences
-      return false unless differences
+      right = aligned_right if same_rules?
+      differences = context_differences(right) if right
+      return false unless right && differences
 
-      compare_contexts(differences)
+      compare_contexts(differences, right)
       differences.empty?
     end
 
-    # The result is nil if the tables have different grammars or too many contexts.
-    # @rbs () -> Array[Verify::ContextComparison::Difference]?
-    def context_differences
-      return unless same_grammar?
-      return unless symbol_ids(@left.grammar, map_left: true) == symbol_ids(@right.grammar, map_left: false)
+    # The right automaton with the symbol numbers of the left one, or nil if they have different symbols.
+    # @rbs () -> IR::Automaton?
+    def aligned_right
+      left_ids = symbol_ids(@left.grammar, map_left: true).invert
+      right_names = symbol_ids(@right.grammar, map_left: false)
+      return unless left_ids.keys.sort == right_names.values.sort
 
-      Verify::ContextComparison.new(@left.grammar, [@left, @right]).differences.to_a
+      ids = right_names.transform_values { |name| left_ids.fetch(name) }
+      return @right if ids.all? { |right_id, left_id| right_id == left_id }
+
+      IR::Automaton.new(
+        grammar: @right.grammar, states: @right.states.map { |state| renumbered(state, ids) },
+        conflict_summary: @right.conflict_summary, algorithm: @right.algorithm,
+        entry_states: @right.entry_states, entry_construction: @right.entry_construction
+      )
+    end
+
+    # @rbs (IR::AutomatonState state, Hash[Integer, Integer] ids) -> IR::AutomatonState
+    def renumbered(state, ids)
+      IR::AutomatonState.new(
+        id: state.id, items: state.items, transitions: state.transitions.transform_keys(ids),
+        actions: state.actions.transform_keys(ids), gotos: state.gotos.transform_keys(ids),
+        default_action: state.default_action, conflicts: state.conflicts
+      )
+    end
+
+    # The result is nil if there are too many contexts.
+    # @rbs (IR::Automaton right) -> Array[Verify::ContextComparison::Difference]?
+    def context_differences(right)
+      Verify::ContextComparison.new(@left.grammar, [@left, right]).differences.to_a
     rescue Verify::BudgetExceeded
       nil
     end
 
-    # @rbs (Array[Verify::ContextComparison::Difference] differences) -> void
-    def compare_contexts(differences)
+    # @rbs (Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
+    def compare_contexts(differences, right)
       differences = differences.select { |difference| difference.entry == @left.grammar.start }
       return if differences.empty?
 
-      witness = ContextWitness.new(@left.grammar, [[@left, @left_machine], [@right, @right_machine]])
+      witness = ContextWitness.new(@left.grammar, [[@left, @left_machine], [right, @right_machine]])
       candidates = differences.flat_map { |difference| witness.candidates(difference) }.uniq
       candidates.sort_by { |tokens| [tokens.length, tokens] }.each do |tokens|
         compare_tokens!(tokens, method: "context_comparison")
@@ -283,6 +313,13 @@ module Ibex
         terminals: terminal_signatures(grammar),
         productions: production_signatures(grammar, map_left: map_left)
       }
+    end
+
+    # @rbs (IR::Grammar grammar, map_left: bool) -> Array[Object?]
+    def rule_signature(grammar, map_left:)
+      signature = grammar_signature(grammar, map_left: map_left)
+      productions = production_signatures(grammar, map_left: map_left).map { |lhs, rhs, _precedence| [lhs, rhs] }
+      [signature[:starts], signature[:recovery], productions]
     end
 
     # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Symbol, Object?]
