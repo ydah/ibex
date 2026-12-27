@@ -332,6 +332,10 @@ follows that empty-production rule, while its numbered locations address the vis
 references outside the action's value range are generation errors. Location expressions in strings, regular expressions,
 symbols, comments, and heredoc bodies remain literal text, and ordinary Ruby instance variables are unchanged.
 
+In a compatible-mode grammar whose actions use no locations, `do_parse` and `yyparse` can reduce an empty production before
+they read the next token. `on_reduce_location` then receives `nil` for that production. Use `@$` in an action when the hook
+needs the position.
+
 `Ibex::Location` is an immutable one-based source range with optional half-open byte offsets. Instance `join` and class
 `Ibex::Location.join` return a covering range and reject mixed files. Lexer-owned hashes and objects remain valid. Inside an
 action, `loc(1)` and `loc(:name)` are callable equivalents of numbered and named RHS locations, while `result_loc` returns the
