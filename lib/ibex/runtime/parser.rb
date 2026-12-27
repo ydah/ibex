@@ -1319,6 +1319,7 @@ module Ibex
         values = @value_stack
         stack_limit = @resource_limits.max_stack_depth
         remaining_tokens = COMPACT_TOKENS_PER_CALL
+        hooks_unchanged = @runtime_fast_path_tracker_installed && runtime_fast_path_hooks_eligible?
 
         until @yydebug || @runtime_observers || @repair_policy || @sync_recovery_context
           state = states[-1]
@@ -1328,7 +1329,7 @@ module Ibex
               return if remaining_tokens.zero?
 
               remaining_tokens -= 1
-              read_lookahead
+              read_compatible_lookahead(display: !hooks_unchanged)
               next
             end
             code = reduce_base - eager[1]
@@ -1345,7 +1346,7 @@ module Ibex
             value = @lookahead_value
             location = @lookahead_location
             next_state = code - shift_base
-            token_to_str(token_id)
+            token_to_str(token_id) if !hooks_unchanged || @runtime_fast_path_hooks_mutated
             ensure_stack_capacity! if states.length >= stack_limit
             states << next_state
             push_location(location)
@@ -1365,12 +1366,11 @@ module Ibex
           length = production[:length]
           return unless length <= values.length && length < states.length
 
-          reduction_values = values.last(length)
+          reduction_values = values.pop(length)
           locations = pop_reduction_locations(length)
           remaining = length
           while remaining.positive?
             states.pop
-            values.pop
             remaining -= 1
           end
           location = LocationSpan.for_reduction(locations, lookahead: @lookahead_location)
@@ -3025,8 +3025,8 @@ module Ibex
         assign_repair_input(input)
       end
 
-      # @rbs () -> void
-      def read_compatible_lookahead
+      # @rbs (?display: bool) -> void
+      def read_compatible_lookahead(display: true)
         token = read_external_token
         refresh_runtime_fast_path_after_user_code!
         if defined?(CST::ReusableSubtree) && token.is_a?(CST::ReusableSubtree)
@@ -3043,7 +3043,7 @@ module Ibex
           @lookahead_location = nil
         end
         @runtime_fast_path = false unless nil.equal?(@lookahead_location)
-        materialize_compatible_lookahead
+        materialize_compatible_lookahead if display || @yydebug || @runtime_fast_path_hooks_mutated
       end
 
       # @rbs () -> void
@@ -3420,9 +3420,7 @@ module Ibex
         stack = @location_stack
         return Array.new(length) unless stack
 
-        locations = stack.last(length)
         stack.pop(length)
-        locations
       end
 
       # @rbs (runtime_value table, Integer row, Integer column) -> runtime_value

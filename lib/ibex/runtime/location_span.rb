@@ -32,10 +32,10 @@ module Ibex
           return new(start: boundary, finish: boundary, empty: true)
         end
 
-        located = locations.compact
-        return if located.empty?
+        locations = locations.compact if locations[0].nil? || locations[-1].nil?
+        return if locations.empty?
 
-        new(start: boundary_start(located.first), finish: boundary_finish(located.last))
+        new(start: boundary_start(locations[0]), finish: boundary_finish(locations[-1]))
       end
 
       # Whether this is the zero-width span of an empty production.

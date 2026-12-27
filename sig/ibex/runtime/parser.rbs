@@ -874,8 +874,8 @@ module Ibex
       # @rbs () -> void
       def read_repair_lookahead: () -> void
 
-      # @rbs () -> void
-      def read_compatible_lookahead: () -> void
+      # @rbs (?display: bool) -> void
+      def read_compatible_lookahead: (?display: bool) -> void
 
       # @rbs () -> void
       def materialize_compatible_lookahead: () -> void
