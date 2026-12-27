@@ -20,12 +20,14 @@ module Ibex
 
       attr_reader max_stack: Integer
 
+      attr_reader entry_state: Integer
+
       attr_reader eof: IR::GrammarSymbol
 
       attr_reader eager_reductions: Hash[Integer, IR::reduce_action]
 
-      # @rbs (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer) -> void
-      def initialize: (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer) -> void
+      # @rbs (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer, ?entry: String) -> void
+      def initialize: (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer, ?entry: String) -> void
 
       # @rbs () -> Session
       def start: () -> Session

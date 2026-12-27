@@ -40,9 +40,9 @@ module Ibex
         max_actions: @options.fetch(:fuzz_max_actions, Fuzz::DEFAULT_MAX_ACTIONS),
         max_stack: @options.fetch(:fuzz_max_stack, Fuzz::DEFAULT_MAX_STACK),
         coverage_guided: @options.fetch(:fuzz_coverage_guided, false),
-        path_length: @options.fetch(:fuzz_path_length, 2),
-        algorithms: @options.fetch(:fuzz_algorithms, Fuzz::ALGORITHMS),
-        against: external&.[](0), against_description: external&.[](1)
+        path_length: @options.fetch(:fuzz_path_length, 2), algorithms: @options.fetch(:fuzz_algorithms, Fuzz::ALGORITHMS),
+        against: external&.[](0), against_description: external&.[](1),
+        start: @options.fetch(:fuzz_start, grammar.start)
       )
       write_fuzz_report(fuzzer.run)
       0
@@ -52,10 +52,10 @@ module Ibex
       begin
         write_minimized_fuzz_mismatch(fuzzer, e, path, external)
       rescue Fuzz::BudgetExceeded => budget
-        write_fuzz_budget_report(budget, external, phase: "reduction")
+        write_fuzz_budget_report(budget, external, fuzzer, phase: "reduction")
       end
     rescue Fuzz::BudgetExceeded => e
-      write_fuzz_budget_report(e, external, phase: "comparison")
+      write_fuzz_budget_report(e, external, fuzzer, phase: "comparison")
     end
 
     # @rbs () -> OptionParser
@@ -78,6 +78,9 @@ module Ibex
         @options[:fuzz_count] = positive_fuzz_option!("count", value)
       end
       options.on("--seed=N", Integer, "deterministic seed (default 0)") { |value| @options[:fuzz_seed] = value }
+      options.on("--start=NAME", "start symbol to test (default: the first one)") do |value|
+        @options[:fuzz_start] = value
+      end
       options.on("--max-tokens=N", Integer, "maximum generated tokens") do |value|
         @options[:fuzz_max_tokens] = positive_fuzz_option!("max-tokens", value)
       end

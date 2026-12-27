@@ -21,6 +21,7 @@
     "schema_version": { "const": 1 },
     "grammar": { "type": "string", "minLength": 1 },
     "seed": { "type": "integer" },
+    "start": { "type": "string", "minLength": 1 },
     "kind": { "enum": ["generated", "mutation"] },
     "sentence": { "type": "integer", "minimum": 0 },
     "algorithms": {

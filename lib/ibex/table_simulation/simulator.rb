@@ -17,15 +17,18 @@ module Ibex
       attr_reader :automaton #: IR::Automaton
       attr_reader :max_steps #: Integer
       attr_reader :max_stack #: Integer
+      attr_reader :entry_state #: Integer
       attr_reader :eof #: IR::GrammarSymbol
       attr_reader :eager_reductions #: Hash[Integer, IR::reduce_action]
 
-      # @rbs (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer) -> void
-      def initialize(automaton, max_steps: DEFAULT_MAX_STEPS, max_stack: DEFAULT_MAX_STACK)
+      # @rbs (IR::Automaton automaton, ?max_steps: Integer, ?max_stack: Integer, ?entry: String) -> void
+      def initialize(automaton, max_steps: DEFAULT_MAX_STEPS, max_stack: DEFAULT_MAX_STACK,
+                     entry: automaton.grammar.start)
         raise ArgumentError, "max_steps must be positive" unless max_steps.positive?
         raise ArgumentError, "max_stack must be positive" unless max_stack.positive?
 
         @automaton = automaton
+        @entry_state = automaton.entry_states.fetch(entry)
         @max_steps = max_steps
         @max_stack = max_stack
         @eager_reductions = LALR::EagerReductions.select(automaton).freeze
@@ -93,7 +96,7 @@ module Ibex
       # @rbs (Simulator simulator) -> void
       def initialize(simulator)
         @simulator = simulator
-        @state_stack = [0] #: Array[Integer]
+        @state_stack = [simulator.entry_state] #: Array[Integer]
         @status = nil
         @steps = []
         @tokens = []

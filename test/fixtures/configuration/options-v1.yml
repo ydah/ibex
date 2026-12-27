@@ -4,8 +4,8 @@ scope:
   source_globs:
   - exe/*
   - lib/**/*.rb
-  call_site_count: 208
-  runtime_registration_count: 217
+  call_site_count: 209
+  runtime_registration_count: 218
 registrations:
 - id: lib/ibex/cli.rb#add_compatibility_options#--check
   source: lib/ibex/cli.rb
@@ -4274,7 +4274,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_execution_options#--algorithms=NAMES
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_execution_options
-  line: 108
+  line: 111
   declaration_sha256: 537001c654d7a59106583799aff7ae73963c0eb6c89ea61a8f0542a5f45b023d
   context_sha256:
   surface: fuzz
@@ -4303,7 +4303,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_execution_options#--coverage-guided
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_execution_options
-  line: 100
+  line: 103
   declaration_sha256: c2b2f816369c2af7ccdf61317fc92b668c6ab64f4dce830371ff07ef6575a465
   context_sha256:
   surface: fuzz
@@ -4332,7 +4332,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_execution_options#--max-actions=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_execution_options
-  line: 94
+  line: 97
   declaration_sha256: b76f7363a0bc6d55e4847303024aa66556763efd8f315b55700331d939d71f47
   context_sha256:
   surface: fuzz
@@ -4362,7 +4362,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_execution_options#--max-stack=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_execution_options
-  line: 97
+  line: 100
   declaration_sha256: c87afaa0fe03f62cf8817add352fa38c7c894ae7028a1485136482191c7a6da2
   context_sha256:
   surface: fuzz
@@ -4392,7 +4392,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_execution_options#--path-length=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_execution_options
-  line: 103
+  line: 106
   declaration_sha256: 157f7ac316c37e0676914ae2ce66ad00755cbcd5d59d776bf2bc3ea882549f5c
   context_sha256:
   surface: fuzz
@@ -4421,7 +4421,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--[no-]save-regression
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 147
+  line: 150
   declaration_sha256: 5cde88ede55068cee14d1e0979122e9143ae3482f8a0eeec07faf2d159b13e6e
   context_sha256:
   surface: fuzz
@@ -4451,7 +4451,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--against-max-output=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 136
+  line: 139
   declaration_sha256: 72733fe7cf851b319fe3814f1a24b782feba08b7fd0cfc1f3e183821228c0c15
   context_sha256:
   surface: fuzz
@@ -4481,7 +4481,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--against-runtime=DESCRIPTION
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 128
+  line: 131
   declaration_sha256: fda0bb1890268909b59283a37bde956546a7904e373ae618ce1790c92900663a
   context_sha256:
   surface: fuzz
@@ -4510,7 +4510,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--against-timeout=SECONDS
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 133
+  line: 136
   declaration_sha256: 77338a43c001fe92a7d90564310fc0f2aba678956b2d19f96bed8ac4f4b79d70
   context_sha256:
   surface: fuzz
@@ -4540,7 +4540,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--against=COMMAND
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 125
+  line: 128
   declaration_sha256: eff982a9d29787a6314a1ee2cc229aa30a9efb49e43436d8cd163c8ec05480d3
   context_sha256:
   surface: fuzz
@@ -4569,7 +4569,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--format=FORMAT
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 150
+  line: 153
   declaration_sha256: df970aa668feb3539f521d2c7129b10008371be9d9295dbacf8be21dbb8cfa25
   context_sha256:
   surface: fuzz
@@ -4599,7 +4599,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--max-reduction-trials=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 139
+  line: 142
   declaration_sha256: c9238632b2744f1bd495cd9a1b7269c79f6f4629b1d994d877a2ead7db428339
   context_sha256:
   surface: fuzz
@@ -4629,7 +4629,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_external_options#--regression-dir=DIR
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_external_options
-  line: 142
+  line: 145
   declaration_sha256: b77cfb4ee2cdf6b0b13e3fabccb36552796c8e2264ac67264eaf07ee8d3475b5
   context_sha256:
   surface: fuzz
@@ -4687,7 +4687,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_generation_options#--max-depth=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_generation_options
-  line: 84
+  line: 87
   declaration_sha256: 4e88b480fec93c234d368ed79dc928114f0ad3a3594932c9d12a08603f80bf7c
   context_sha256:
   surface: fuzz
@@ -4717,7 +4717,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_generation_options#--max-expansions=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_generation_options
-  line: 87
+  line: 90
   declaration_sha256: 61b0367ce06b161f488702f5e537c1195e4b57a1cb6e389128cf74a476b9fe16
   context_sha256:
   surface: fuzz
@@ -4747,7 +4747,7 @@ registrations:
 - id: lib/ibex/cli/fuzz.rb#add_fuzz_generation_options#--max-tokens=N
   source: lib/ibex/cli/fuzz.rb
   method: add_fuzz_generation_options
-  line: 81
+  line: 84
   declaration_sha256: 6f4239569292f57f3e65c66d7c5c80323f2174fea1855b2dff5149dcfa9132dc
   context_sha256:
   surface: fuzz
@@ -4804,6 +4804,35 @@ registrations:
   registration_api: 'on'
   source_value_type: integer
   value_domain: integer constrained by command validation
+- id: lib/ibex/cli/fuzz.rb#add_fuzz_generation_options#--start=NAME
+  source: lib/ibex/cli/fuzz.rb
+  method: add_fuzz_generation_options
+  line: 81
+  declaration_sha256: 9c3fa692d1bae5ec73d1cda71c8cefc7a66df03ceeed958ebd99153349d25d11
+  context_sha256:
+  surface: fuzz
+  declared_spellings:
+  - "--start=NAME"
+  effective_spellings:
+  - "--start=NAME"
+  canonical_key: invocation.fuzz.start
+  value_type: string
+  default: unset
+  affected_stages:
+  - invocation
+  public_contract_effect: Changes only the selected operation, bounded evidence, destination,
+    or presentation for this invocation.
+  owner_class: invocation_request
+  grammar_admission: excluded_x1_operation
+  override_algebra: invocation_only
+  ir_presence: not_persisted
+  manifest_presence: not_applicable
+  trust_implications: CLI input only; it must not become trusted grammar or execute
+    while inventorying.
+  compatibility_status: current
+  registration_api: 'on'
+  source_value_type: string
+  value_domain: string constrained by command validation
 - id: lib/ibex/cli/fuzz.rb#fuzz_option_parser#--help
   source: lib/ibex/cli/fuzz.rb
   method: fuzz_option_parser

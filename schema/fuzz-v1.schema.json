@@ -8,6 +8,7 @@
     "ibex_report": { "const": "fuzz" },
     "schema_version": { "const": 1 },
     "seed": { "type": "integer" },
+    "start": { "type": "string", "minLength": 1 },
     "bounds": { "type": "object" },
     "strategy": { "enum": ["random", "coverage"] },
     "path_length": { "enum": [1, 2] },

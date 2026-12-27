@@ -53,20 +53,22 @@ module Ibex
     #   ?max_depth: Integer, ?max_expansions: Integer, ?max_actions: Integer, ?max_stack: Integer,
     #   ?coverage_guided: bool, ?path_length: Integer, ?algorithms: Array[Symbol],
     #   ?ielr_strategy: Symbol, ?automata: Hash[Symbol, IR::Automaton]?, ?against: (^(Array[String]) -> Symbol)?,
-    #   ?against_description: Hash[Symbol, Object?]?) -> void
+    #   ?against_description: Hash[Symbol, Object?]?, ?start: String) -> void
     # rubocop:disable Metrics/ParameterLists
     def initialize(grammar, seed: 0, count: 100, max_tokens: 32, max_depth: 16,
                    max_expansions: Samples::DEFAULT_MAX_EXPANSIONS, max_actions: DEFAULT_MAX_ACTIONS,
                    max_stack: DEFAULT_MAX_STACK, coverage_guided: false, path_length: 2,
                    algorithms: ALGORITHMS, ielr_strategy: :partition, automata: nil,
-                   against: nil, against_description: nil)
+                   against: nil, against_description: nil, start: grammar.start)
       raise ArgumentError, "count must be positive" unless count.positive?
       raise ArgumentError, "algorithms must not be empty" if algorithms.empty?
+      raise Ibex::Error, "(fuzz):1:1: unknown start symbol #{start}" unless grammar.starts.include?(start)
       unless LALR::Builder::IELR_STRATEGIES.include?(ielr_strategy.to_sym)
         raise ArgumentError, "unknown IELR construction strategy #{ielr_strategy.inspect}"
       end
 
       @grammar = grammar
+      @start = start
       @seed = seed
       @count = count
       @random = Random.new(seed ^ 0x1BE)
@@ -106,6 +108,10 @@ module Ibex
       )
     end
 
+    # The start symbol of this run, if the grammar has more than one.
+    # @rbs () -> Hash[Symbol, String]
+    def start_record = @grammar.starts.one? ? {} : { start: @start }
+
     # Minimize one observed mismatch without changing its kind or outcomes.
     # @rbs (Mismatch mismatch, ?max_trials: Integer) -> DeltaReducer::Result
     def minimize(mismatch, max_trials: 1_000)
@@ -127,7 +133,7 @@ module Ibex
         @grammar, seed: @seed, max_tokens: @max_tokens, max_depth: @max_depth,
                   max_expansions: @max_expansions, strategy: @coverage_guided ? :coverage : :random,
                   path_length: @path_length
-      ).generate(count: @count)
+      ).generate(count: @count, rule: @start)
     end
 
     # @rbs (Integer sentence_count, Integer mutation_count) -> untyped
@@ -145,7 +151,7 @@ module Ibex
         generated_sentences: sentence_count,
         mutated_sentences: mutation_count,
         result: "no_difference_within_bounds"
-      }
+      }.merge(start_record)
       report[:external] = @against_description if @against_description
       IR.deep_freeze(report)
     end
@@ -167,7 +173,7 @@ module Ibex
       outcomes = @algorithms.to_h do |algorithm|
         automaton = @automata.fetch(algorithm)
         simulator = TableSimulation::Simulator.new(
-          automaton, max_steps: @max_actions, max_stack: @max_stack
+          automaton, max_steps: @max_actions, max_stack: @max_stack, entry: @start
         )
         [algorithm, simulator.simulate(tokens).status]
       rescue Ibex::Error => e
@@ -212,7 +218,7 @@ module Ibex
     end
 
     # @rbs () -> Analysis::Recognizer
-    def recognizer = @recognizer ||= Analysis::Recognizer.new(@grammar) #: Analysis::Recognizer
+    def recognizer = @recognizer ||= Analysis::Recognizer.new(@grammar, start: @start) #: Analysis::Recognizer
 
     # @rbs (Ibex::Error error) -> bool
     def budget_error?(error)

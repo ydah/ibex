@@ -33,7 +33,7 @@ module Ibex
     def write_minimized_fuzz_mismatch(fuzzer, mismatch, grammar_path, external)
       details = minimized_fuzz_mismatch(fuzzer, mismatch, grammar_path, external)
       report = {
-        ibex_report: "fuzz", schema_version: 1, result: "difference", mismatch: details
+        ibex_report: "fuzz", schema_version: 1, result: "difference", mismatch: details, **fuzzer.start_record
       } #: Hash[Symbol, untyped]
       report[:external] = external[1] if external
       write_fuzz_report(report)
@@ -48,6 +48,7 @@ module Ibex
       end
 
       @stdout.puts("result=#{report.fetch(:result)}")
+      @stdout.puts("start=#{report[:start]}") if report[:start]
       case report.fetch(:result)
       when "no_difference_within_bounds"
         @stdout.puts("seed=#{report.fetch(:seed)} bounds=#{report.fetch(:bounds).inspect}")
@@ -69,11 +70,11 @@ module Ibex
     end
 
     # @rbs (Fuzz::BudgetExceeded error,
-    #   fuzz_external_target? external, phase: String) -> Integer
-    def write_fuzz_budget_report(error, external, phase:)
+    #   fuzz_external_target? external, Fuzz? fuzzer, phase: String) -> Integer
+    def write_fuzz_budget_report(error, external, fuzzer, phase:)
       report = {
         ibex_report: "fuzz", schema_version: 1, result: "budget_exhausted",
-        budget: error.details.merge(phase: phase)
+        budget: error.details.merge(phase: phase), **fuzzer&.start_record.to_h
       } #: Hash[Symbol, untyped]
       report[:external] = external[1] if external
       write_fuzz_report(report)
@@ -93,20 +94,20 @@ module Ibex
         trials: result.trials, complete: result.complete
       }
       regression = persist_fuzz_regression(
-        mismatch.details, result, grammar_path, external&.[](1)
+        mismatch.details, result, grammar_path, external&.[](1), fuzzer.start_record
       )
       details[:regression] = regression if regression
       details
     end
 
     # @rbs (fuzz_mismatch mismatch, DeltaReducer::Result result, String grammar_path,
-    #   fuzz_external_description? external) -> Hash[Symbol, String]?
-    def persist_fuzz_regression(mismatch, result, grammar_path, external)
+    #   fuzz_external_description? external, Hash[Symbol, String] start) -> Hash[Symbol, String]?
+    def persist_fuzz_regression(mismatch, result, grammar_path, external, start)
       return if @options.fetch(:fuzz_save_regression, true) == false
 
       directory = @options.fetch(:fuzz_regression_dir, "test/fuzz/regressions")
       FileUtils.mkdir_p(directory)
-      document = fuzz_regression_document(mismatch, result, grammar_path, external)
+      document = fuzz_regression_document(mismatch, result, grammar_path, external).merge(start)
       source = "#{JSON.pretty_generate(document)}\n"
       digest = Digest::SHA256.hexdigest(source)
       seed = @options.fetch(:fuzz_seed, 0)

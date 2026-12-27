@@ -612,7 +612,9 @@ single-token insert/delete/replace mutations to SLR, LALR, IELR, and LR(1)
 table simulators. `--algorithms=lalr,ielr` compares only the listed algorithms,
 which avoids slow constructions on large grammars. A single algorithm is useful
 with `--against`. It does not execute production actions. `--coverage-guided`
-selects uncovered production paths. The JSON report records every effective
+selects uncovered production paths. One run tests one start symbol, the first
+one unless `--start=NAME` selects another, and the report names it when the
+grammar has several. The JSON report records every effective
 bound and returns 0 when no difference is found within those bounds, 1 with a
 concrete differential witness, and 2 when a budget prevents completion.
 `--format=text` renders the same result and bounds for a terminal; JSON remains

@@ -45,6 +45,20 @@ class FuzzTest < Minitest::Test
     assert_equal %w[slr lalr ielr lr1], report.fetch(:algorithms)
   end
 
+  def test_a_fault_behind_another_start_symbol_is_detected
+    grammar = normalize("class Entries\npragma extended\nstart first second\nrule\nfirst: A\nsecond: B\nend\n")
+    lalr = Ibex::LALR::Builder.new(grammar).build
+    other = normalize("class Entries\npragma extended\nstart first second\nrule\nfirst: A\nsecond: B B\nend\n")
+    automata = { lalr: lalr, ielr: Ibex::LALR::Builder.new(other).build }
+    fuzz = lambda do |**options|
+      Ibex::Fuzz.new(grammar, count: 1, algorithms: %i[lalr ielr], automata: automata, **options).run
+    end
+
+    assert_equal "first", fuzz.call.fetch(:start)
+    assert_equal %w[B], assert_raises(Ibex::Fuzz::Mismatch) { fuzz.call(start: "second") }.details.fetch(:tokens)
+    assert_raises(Ibex::Error) { fuzz.call(start: "third") }
+  end
+
   def test_ten_distinct_reachable_table_faults_are_all_detected
     grammar = normalize("class Pair\nrule\nstart: A B\nend\n")
     automata = Ibex::Fuzz::ALGORITHMS.to_h do |algorithm|
