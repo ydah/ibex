@@ -691,7 +691,7 @@
       },
       {
         "path": "lib/ibex/runtime/location_span.rb",
-        "sha256": "b3d899acd6b224b33611c545e782ff25f399ca6c65df2ff6102281bd27ee0357"
+        "sha256": "a1569a93144ada2319c5fe1c41138abbf5b98baf077866f0d4430d027d6f391f"
       },
       {
         "path": "lib/ibex/runtime/observation.rb",
@@ -703,7 +703,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "f74f63dcd590f3c91ccf76ab5cfebe54f1fc2755a1366c634b8bbcd8d3e4bf67"
+        "sha256": "f97e866fa701967b5b28a7e2fc6de0a643f9faa0c008d9d7a2ea9e88c50a2fa5"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
