@@ -431,6 +431,19 @@ class NormalizerTest < Minitest::Test
                   "normalize.y:4:30: undefined nonterminal gone"], error.messages
   end
 
+  def test_reports_every_wrong_call_and_every_undefined_precedence
+    { "start: gone(A) wrap(A, B)\n | wrap(wrop(A))\nwrap(X): X" =>
+        ["4:8: undefined parameterized rule gone", "4:16: parameterized rule wrap expects 1 arguments, got 2",
+         "5:9: undefined parameterized rule wrop; did you mean wrap?"],
+      "start: A = ONE\n | B = TWO" =>
+        ["4:8: undefined precedence symbol ONE", "5:4: undefined precedence symbol TWO"] }.each do |rules, expected|
+      error = assert_raises(Ibex::Error) do
+        normalize("class P\npragma extended\nrule\n#{rules}\nend\n", mode: :extended)
+      end
+      assert_equal(expected.map { |message| "normalize.y:#{message}" }, error.messages)
+    end
+  end
+
   def test_limits_the_errors_of_one_run
     rules = Array.new(30) { |index| "missing#{index}" }.join(" | ")
     error = assert_raises(Ibex::Error) { normalize("class P\nrule\nstart: #{rules}\nend\n") }

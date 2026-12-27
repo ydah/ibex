@@ -38,11 +38,14 @@ module Ibex
       # @type self: Normalizer
       late = @late_precedences #: Hash[Integer, [String, IR::location]]
       late.each do |id, (name, location)|
-        precedence = symbol(name)
-        hint = suggestion(name, @precedence.keys)
-        fail_hash(location, "undefined precedence symbol #{name}#{hint}") unless precedence
-        @productions[id] = copy_production(@productions.fetch(id), id, precedence_override: precedence.id)
+        collect_errors do
+          precedence = symbol(name)
+          hint = suggestion(name, @precedence.keys)
+          fail_hash(location, "undefined precedence symbol #{name}#{hint}") unless precedence
+          @productions[id] = copy_production(@productions.fetch(id), id, precedence_override: precedence.id)
+        end
       end
+      raise_collected_errors
     end
 
     # @rbs (IR::ParserContract? parser_contract) -> IR::Grammar

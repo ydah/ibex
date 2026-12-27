@@ -23,6 +23,7 @@ module Ibex
       end
       validate_parameter_terminal_collisions
       @ast.rules.each { |rule| validate_parameter_references(rule) }
+      raise_collected_errors
     end
 
     # @rbs (Frontend::AST::Rule rule, Hash[String, Frontend::AST::Rule] plain_rules) -> void
@@ -71,7 +72,7 @@ module Ibex
       # @type self: Normalizer
       rule.alternatives.each do |alternative|
         alternative.items.each do |item|
-          validate_parameter_item(item, rule.parameters, inside_argument: false)
+          collect_errors { validate_parameter_item(item, rule.parameters, inside_argument: false) }
         end
       end
     end
