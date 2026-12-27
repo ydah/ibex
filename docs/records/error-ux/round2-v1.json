@@ -235,7 +235,7 @@
       },
       {
         "path": "lib/ibex/frontend/parser_configuration_support.rb",
-        "sha256": "4534f6071609b95c670739ea18718532c7ed0c31d676596489d898b35a9b650c"
+        "sha256": "1d03dfb9d8e91e0169d64f77a711f181db8417dfb3e674e7345158652052ac9d"
       },
       {
         "path": "lib/ibex/frontend/resolution.rb",
@@ -271,7 +271,7 @@
       },
       {
         "path": "lib/ibex/frontend/syntax_hints.rb",
-        "sha256": "25e8124217ab6f2bb809ca6847379662c962e5e27db11902a5d6345f8475bbe1"
+        "sha256": "3410f87e29f446ef476c4b4a0aea7f87cfbfa11eb15e832f08b1616a3bd83659"
       },
       {
         "path": "lib/ibex/frontend/token_adapter.rb",
@@ -287,7 +287,7 @@
       },
       {
         "path": "lib/ibex/frontend/token_adapter/declaration_state.rb",
-        "sha256": "3a7511db54645b265623909bfcf73264fc859201e59ece9271eb8c6e03c6ebde"
+        "sha256": "23d5d4a7a090b772085da7a8f0304ef2979d837a9c9bfeb9b12954bdddc04a7e"
       },
       {
         "path": "lib/ibex/frontend/token_adapter/delimiter_tracker.rb",
@@ -487,7 +487,7 @@
       },
       {
         "path": "lib/ibex/normalize/declarations.rb",
-        "sha256": "b3e6232edf8b893ed881a602614d70fe97bbb4bb36b5a1e9ff36399497bc8567"
+        "sha256": "6c70b5103da8f3dd3ba7686e5f406c66c22833af467c48cb8b35b3e4fa3f0bb7"
       },
       {
         "path": "lib/ibex/normalize/diagnostics.rb",
@@ -547,7 +547,7 @@
       },
       {
         "path": "lib/ibex/normalize/parameter_validation.rb",
-        "sha256": "48602ada5ec2ebbe17befda2f8a646dff4d2af094a2cecab25624c56f9b737f8"
+        "sha256": "312aa0fdd8ac7156ec8e9a1bfa53b83908d452e6e87bcb9c20ca7a3863a2fcda"
       },
       {
         "path": "lib/ibex/normalize/parameters.rb",
@@ -563,7 +563,7 @@
       },
       {
         "path": "lib/ibex/normalize/recovery_declarations.rb",
-        "sha256": "3db3738ca54b6899e90b051f17584446e92c0b763d43161983bccaeff972bdc8"
+        "sha256": "7ad426a154d6391608c448b239c9bc888b1225a9b49ae48cd90b91351a0318b7"
       },
       {
         "path": "lib/ibex/runtime.rb",
