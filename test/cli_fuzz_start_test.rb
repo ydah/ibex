@@ -8,7 +8,7 @@ require "tmpdir"
 
 class CLIFuzzStartTest < Minitest::Test
   GRAMMAR = "class P\npragma extended\nstart first second\nrule\nfirst: A\nsecond: B\nend\n"
-  TARGET = "#{RbConfig.ruby} -rjson -e exit(JSON.parse(STDIN.read)==[%q(A)])".freeze
+  TARGET = "#{RbConfig.ruby} -e exit(STDIN.read.scan(/[A-Z]+/)==%w[A])".freeze
 
   def test_fuzz_tests_the_selected_start_symbol
     Dir.mktmpdir("ibex-fuzz-start") do |directory|
