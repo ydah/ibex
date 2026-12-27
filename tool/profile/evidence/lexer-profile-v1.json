@@ -20,7 +20,7 @@
     "logical_processors": 12
   },
   "provenance": {
-    "base_revision": "5360b51133eeca41264dc499ff3a98294b612016",
+    "base_revision": "987e2e71b9a7c49879e39798f033cd02b82c2e2e",
     "base_revision_role": "Exact clean capture revision and parent of the committed evidence revision",
     "capture_worktree_clean": true,
     "capture_worktree_status": [],
@@ -40,9 +40,9 @@
       },
       {
         "path": "docs/registry/workloads.yml",
-        "sha256": "c7affdd9791bbeb6f8c5a6b3f56808e3bde6ce240ce8942b0036078a0c1f87b5",
+        "sha256": "3f25ac759e4b019c3d4b52f67c06f6a834e59ca09f91c924fd509a744aab024c",
         "git_state": "base",
-        "base_sha256": "c7affdd9791bbeb6f8c5a6b3f56808e3bde6ce240ce8942b0036078a0c1f87b5"
+        "base_sha256": "3f25ac759e4b019c3d4b52f67c06f6a834e59ca09f91c924fd509a744aab024c"
       },
       {
         "path": "lib/ibex/analysis.rb",
@@ -1263,7 +1263,7 @@
         "base_sha256": "9ecbc77e2544d25c230e5f05b1f9eaf9c9bb04924575cce8b5c8607e27695ef4"
       }
     ],
-    "bound_paths_sha256": "b340797c7b0bd8e57c9108ca33158137bfa9c7f9dec77cbff14ba2e452620414",
+    "bound_paths_sha256": "9c5180d3b81e6a9bcd6d0726d01cc06cd449bfd36ca3b388cf265f9c41991486",
     "implementation_sha256": "afee32f78a494cf3c6a134f28f2e305ccf09f8aded7857a4953c6494df4b4887",
     "deterministic_report_input_sha256": "27319d5e6810862093270384d5c05de8424f6967578337fc628765b8661e689b",
     "environment_observation_sha256": "3ced37961cad0c14f1057f26907ddebe738d5d70c3de0e8f9f5843ecfcfa4460",
@@ -1271,7 +1271,7 @@
     "heuristic_analysis_sha256": "1870a00b14aea7a46278e4b80e9bd60db4b499c343c7a7a90faf9c3923e27e76",
     "evidence_path": "tool/profile/evidence/lexer-profile-v1.json",
     "evidence_exclusion_reason": "the evidence file is excluded from its own digest to avoid circularity",
-    "capture_identity_sha256": "fdfd6b6ce118394c2f38099d27e76223dbe104aafaed574d9203216a04d9894b"
+    "capture_identity_sha256": "164390e78f6ee6a2c572aa5c9b43d1dc6e9271d1bca088804ea29063e41c3c59"
   },
   "measurement_policy": {
     "runtime_role": "diagnostic_observation_only",
@@ -1394,7 +1394,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000194,
+                "value": 0.000227,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -1496,7 +1496,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000148,
+                "value": 0.000177,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -1586,7 +1586,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000149,
+                "value": 0.00034,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -1682,7 +1682,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000306,
+                "value": 0.000753,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -1772,7 +1772,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.001014,
+                "value": 0.002521,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -1862,7 +1862,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000262,
+                "value": 0.00027,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -1958,7 +1958,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000229,
+                "value": 0.000188,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -2058,7 +2058,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000162,
+                "value": 0.000185,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -2188,7 +2188,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000203,
+                "value": 0.000227,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -2358,7 +2358,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000259,
+                "value": 0.000279,
                 "release_gate": false
               },
               "allocated_objects": {
@@ -2468,7 +2468,7 @@
             "runtime_observations": {
               "elapsed_seconds": {
                 "status": "observation",
-                "value": 0.000169,
+                "value": 0.000165,
                 "release_gate": false
               },
               "allocated_objects": {
