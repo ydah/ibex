@@ -21,7 +21,7 @@ files:
   sig/ibex/runtime/cst/editor.rbs: 9516cbd44a0b455980828cdd8138576b3e856a2a6fd1754c28aa68a850c1d50a
   sig/ibex/runtime/cst/green/builder.rbs: 1975e55365524d60d54131a291c39556469ca1e3abbdf6fe3b28b291e7575aad
   sig/ibex/runtime/cst/green/cache.rbs: 2273a4b7d7f691e11c3e3631ff0a25fbc2691864ad05684295f6fb71c7ceafea
-  sig/ibex/runtime/cst/green/node.rbs: 0967601f86bd98f4706d598b37b7059e0dc89549533f7cbed69b4d96b5d9ffa5
+  sig/ibex/runtime/cst/green/node.rbs: 3b7815de5df4b7d7e04942dbfa48db092732ebceb4272ea2c6501b9d2f4fc0e5
   sig/ibex/runtime/cst/green/token.rbs: d41a714a794bfce6cddf368e2fcc281382b4d45151fe5f295c6932eeff5e690e
   sig/ibex/runtime/cst/green/trivia.rbs: 4953fb6104ee78624cf3469de08e945dfc11e80181d132da0f8c9828af9191e5
   sig/ibex/runtime/cst/kind.rbs: 76d9575890a766b03757adfbc57e32788ff69c2c4cc90e4534407556dbf39751

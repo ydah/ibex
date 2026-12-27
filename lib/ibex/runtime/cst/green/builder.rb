@@ -50,8 +50,7 @@ module Ibex
           raise ArgumentError, "arity must be non-negative" if arity.negative?
           raise ArgumentError, "green stack underflow" if arity > stack.length
 
-          empty = [] #: Array[child]
-          children = arity.zero? ? empty : stack.pop(arity)
+          children = stack.pop(arity).freeze
           value = @cache.intern_node(GreenNode.new(kind: kind, children: children, flags: flags))
           stack << value
           value
@@ -209,7 +208,7 @@ module Ibex
         # @rbs (child element, Array[GreenTrivia] trivia) -> child?
         def with_rightmost_trailing(element, trivia)
           if element.is_a?(GreenToken)
-            return if element.kind == @kinds.fetch(:missing_token)
+            return if element.kind == @kinds.fetch("missing_token")
 
             combined_trailing = element.trailing.empty? ? trivia : element.trailing + trivia
             return @cache.intern_token_fields(

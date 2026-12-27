@@ -10,6 +10,9 @@ module Ibex
       class GreenNode
         # @rbs! type child = GreenNode | GreenToken
 
+        empty_annotations = [] # @type var empty_annotations: Array[SyntaxAnnotation]
+        EMPTY_ANNOTATIONS = empty_annotations.freeze #: Array[SyntaxAnnotation]
+
         attr_reader :kind #: Integer
         attr_reader :children #: Array[child]
         attr_reader :flags #: Integer
@@ -22,17 +25,13 @@ module Ibex
         attr_reader :hash #: Integer
 
         # @rbs (kind: Integer, children: Array[child], ?flags: Integer, ?annotations: Array[SyntaxAnnotation]) -> void
-        def initialize(kind:, children:, flags: 0, annotations: [])
+        def initialize(kind:, children:, flags: 0, annotations: EMPTY_ANNOTATIONS)
           @kind = kind
-          @children = children.dup.freeze
-          @annotations = annotations.dup.freeze
+          @children = children.frozen? ? children : children.dup.freeze
+          @annotations = annotations.frozen? ? annotations : annotations.dup.freeze
           @intrinsic_flags = flags
           @intrinsic_flags |= Flags::HAS_ANNOTATION unless @annotations.empty?
-          @flags = @children.reduce(@intrinsic_flags) { |value, child| value | child.flags }
-          @full_width = @children.sum(&:full_width)
-          @leading_width = edge_width(@children, :leading_width)
-          @trailing_width = edge_width(@children.reverse_each, :trailing_width)
-          @descendant_count = 1 + @children.sum(&:descendant_count)
+          summarize_children
           @hash = [@kind, @children, @intrinsic_flags, @annotations].hash
           freeze
         end
@@ -57,8 +56,23 @@ module Ibex
 
         # @rbs (Object? other) -> bool
         def ==(other)
-          return false unless other.is_a?(GreenNode)
+          return false unless other.is_a?(GreenNode) && same_fields?(other)
 
+          same_children?(other.children) || same_tree?(other)
+        end
+        alias eql? ==
+
+        # @rbs (GreenNode other) -> bool
+        def same_fields?(other)
+          @hash == other.hash && @kind == other.kind && @intrinsic_flags == other.intrinsic_flags &&
+            @annotations == other.annotations && @children.length == other.children.length
+        end
+        protected :same_fields?
+
+        private
+
+        # @rbs (GreenNode other) -> bool
+        def same_tree?(other)
           pending = [[self, other]] #: Array[[child, child]]
           while (left, right = pending.pop)
             next if left.equal?(right)
@@ -73,23 +87,39 @@ module Ibex
           end
           true
         end
-        alias eql? ==
 
-        # @rbs (GreenNode other) -> bool
-        def same_fields?(other)
-          @hash == other.hash && @kind == other.kind && @intrinsic_flags == other.intrinsic_flags &&
-            @annotations == other.annotations && @children.length == other.children.length
+        # Interned children are the same objects.
+        # @rbs (Array[child] others) -> bool
+        def same_children?(others)
+          index = @children.length
+          while index.positive?
+            index -= 1
+            return false unless @children.fetch(index).equal?(others.fetch(index))
+          end
+          true
         end
-        protected :same_fields?
 
-        private
+        # The first and the last child with text give the edge widths.
+        # @rbs () -> void
+        def summarize_children
+          flags = @intrinsic_flags
+          full_width = leading_width = trailing_width = 0
+          descendant_count = 1
+          @children.each do |child|
+            flags |= child.flags
+            descendant_count += child.descendant_count
+            width = child.full_width
+            next if width.zero?
 
-        # @rbs (Enumerable[child] children, Symbol reader) -> Integer
-        def edge_width(children, reader)
-          child = children.find { |candidate| candidate.full_width.positive? }
-          return 0 unless child
-
-          reader == :leading_width ? child.leading_width : child.trailing_width
+            leading_width = child.leading_width if full_width.zero?
+            trailing_width = child.trailing_width
+            full_width += width
+          end
+          @flags = flags
+          @full_width = full_width
+          @leading_width = leading_width
+          @trailing_width = trailing_width
+          @descendant_count = descendant_count
         end
       end
     end

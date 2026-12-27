@@ -7,6 +7,9 @@ module Ibex
       class GreenNode
         type child = GreenNode | GreenToken
 
+        # @type var empty_annotations: Array[SyntaxAnnotation]
+        EMPTY_ANNOTATIONS: Array[SyntaxAnnotation]
+
         attr_reader kind: Integer
 
         attr_reader children: Array[child]
@@ -43,8 +46,16 @@ module Ibex
 
         private
 
-        # @rbs (Enumerable[child] children, Symbol reader) -> Integer
-        def edge_width: (Enumerable[child] children, Symbol reader) -> Integer
+        # @rbs (GreenNode other) -> bool
+        def same_tree?: (GreenNode other) -> bool
+
+        # Interned children are the same objects.
+        # @rbs (Array[child] others) -> bool
+        def same_children?: (Array[child] others) -> bool
+
+        # The first and the last child with text give the edge widths.
+        # @rbs () -> void
+        def summarize_children: () -> void
       end
     end
   end
