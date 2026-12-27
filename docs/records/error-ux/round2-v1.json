@@ -591,7 +591,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/green/builder.rb",
-        "sha256": "1458447a1b6c7df60240c3c532f67ddcb9b763205d271bcbcf2cf2604a4e97c2"
+        "sha256": "fd7f269db08433357b734cd2d1e74c1154db9a8a7dcaa0d254127b867b93926a"
       },
       {
         "path": "lib/ibex/runtime/cst/green/cache.rb",
@@ -599,7 +599,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/green/node.rb",
-        "sha256": "addff24bbb27d33266a8c244e223a1bc99304871572d1a51955a7d604514e0be"
+        "sha256": "2e640d8fc23079de5bbcf4dee4749365c831b5478ec6e7ac71212549aa400f24"
       },
       {
         "path": "lib/ibex/runtime/cst/green/token.rb",
