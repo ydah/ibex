@@ -2268,7 +2268,7 @@ registrations:
 - id: lib/ibex/cli/coverage.rb#coverage_check_options#--min-productions=PERCENT
   source: lib/ibex/cli/coverage.rb
   method: coverage_check_options
-  line: 110
+  line: 132
   declaration_sha256: 238be84eb7cae3d3029f8c03d18e001e5aeb27508075b33c76e3a8aae32efcbc
   context_sha256:
   surface: coverage-check
@@ -2297,7 +2297,7 @@ registrations:
 - id: lib/ibex/cli/coverage.rb#coverage_check_options#--min-states=PERCENT
   source: lib/ibex/cli/coverage.rb
   method: coverage_check_options
-  line: 107
+  line: 129
   declaration_sha256: 5e737eaccb2cc8fbd4adcd710d741d78c97e072c3f156ec9459768e94b8a1708
   context_sha256:
   surface: coverage-check
@@ -2327,7 +2327,7 @@ registrations:
 - id: lib/ibex/cli/coverage.rb#coverage_output_options#-o FILE
   source: lib/ibex/cli/coverage.rb
   method: coverage_output_options
-  line: 96
+  line: 118
   declaration_sha256: 342bff26cec377728543f6c11ce944806391c2058dfd36146342dd48eb7575b7
   context_sha256:
   surface: coverage-collect-or-merge
@@ -4925,7 +4925,7 @@ registrations:
 - id: lib/ibex/cli/grammar_tests.rb#grammar_test_option_parser#--algorithm=NAME
   source: lib/ibex/cli/grammar_tests.rb
   method: grammar_test_option_parser
-  line: 65
+  line: 68
   declaration_sha256: f5e8e1bd74db2da3dc78da4f64cf7c849e41b0eb5bc0eaec986eff43d288848b
   context_sha256:
   surface: test
@@ -4956,7 +4956,7 @@ registrations:
 - id: lib/ibex/cli/grammar_tests.rb#grammar_test_option_parser#--coverage=PERCENT
   source: lib/ibex/cli/grammar_tests.rb
   method: grammar_test_option_parser
-  line: 80
+  line: 83
   declaration_sha256: 285b07f112bdc40d4cf60ca67d3c40f69cb725b9ce01b83aeb8b5057f304e864
   context_sha256:
   surface: test
@@ -4985,7 +4985,7 @@ registrations:
 - id: lib/ibex/cli/grammar_tests.rb#grammar_test_option_parser#--entry-isolation
   source: lib/ibex/cli/grammar_tests.rb
   method: grammar_test_option_parser
-  line: 71
+  line: 74
   declaration_sha256: 78ea8fb9bf0bdb81240576914525161a0dbf090bdda92c66860dfec281b93567
   context_sha256:
   surface: test
@@ -5016,7 +5016,7 @@ registrations:
 - id: lib/ibex/cli/grammar_tests.rb#grammar_test_option_parser#--mode=MODE
   source: lib/ibex/cli/grammar_tests.rb
   method: grammar_test_option_parser
-  line: 61
+  line: 64
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: test
@@ -5047,7 +5047,7 @@ registrations:
 - id: lib/ibex/cli/grammar_tests.rb#grammar_test_option_parser#--timeout=SECONDS
   source: lib/ibex/cli/grammar_tests.rb
   method: grammar_test_option_parser
-  line: 75
+  line: 78
   declaration_sha256: 7a444081267e52d0d74303374434a5d177ee2eb03dd62fff65856b1f83de2c29
   context_sha256:
   surface: test
@@ -5077,7 +5077,7 @@ registrations:
 - id: lib/ibex/cli/grammar_tests.rb#grammar_test_option_parser#-h
   source: lib/ibex/cli/grammar_tests.rb
   method: grammar_test_option_parser
-  line: 83
+  line: 86
   declaration_sha256: 5a7a551ca61be0f1293f821654f9ba457e230d10b8604bda7fe14ebc4808449b
   context_sha256:
   surface: test
