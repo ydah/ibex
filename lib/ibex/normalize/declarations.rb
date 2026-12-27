@@ -3,6 +3,9 @@
 module Ibex
   # Declaration extraction used by Normalizer.
   module NormalizeDeclarations
+    OPTION_NAMES = %w[no_result_var result_var omit_action_call no_omit_action_call
+                      error_on_expect_mismatch].freeze #: Array[String]
+
     private
 
     # @rbs () -> void
@@ -196,7 +199,7 @@ module Ibex
       when "omit_action_call" then @options[:omit_action_call] = true
       when "no_omit_action_call" then @options[:omit_action_call] = false
       when "error_on_expect_mismatch" then @options[:error_on_expect_mismatch] = true
-      else fail_at(location, "unknown option #{name}")
+      else fail_at(location, "unknown option #{name}#{suggestion(name, OPTION_NAMES)}")
       end
     end
   end

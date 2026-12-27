@@ -10,6 +10,8 @@ module Ibex
 
       ASSOCIATIONS: Array[String]
 
+      PRAGMAS: Array[String]
+
       # @rbs (String rest, ?first: bool) -> String
       def self.for_notation: (String rest, ?first: bool) -> String
 

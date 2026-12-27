@@ -222,7 +222,10 @@ module Ibex
         # @rbs (Token token) -> external_token
         def finish_pragma(token)
           value = string_value(token)
-          raise Ibex::Error, "#{token.location}: unknown pragma #{value}" unless %w[extended cst].include?(value)
+          unless SyntaxHints::PRAGMAS.include?(value)
+            hint = SyntaxHints.similar_name(value, SyntaxHints::PRAGMAS)
+            raise Ibex::Error, "#{token.location}: unknown pragma #{value}#{hint}"
+          end
 
           location = @pragma_location || token.location
           raise Ibex::Error, "#{location}: duplicate pragma #{value}" if @pragmas[value]

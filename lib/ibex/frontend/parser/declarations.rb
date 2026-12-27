@@ -30,7 +30,9 @@ module Ibex
           advance
           value = expect(:identifier)
           name = token_string(value)
-          fail_at(value.location, "unknown pragma #{name}") unless %w[extended cst].include?(name)
+          unless SyntaxHints::PRAGMAS.include?(name)
+            fail_at(value.location, "unknown pragma #{name}#{SyntaxHints.similar_name(name, SyntaxHints::PRAGMAS)}")
+          end
           fail_at(keyword.location, "duplicate pragma #{name}") if @pragmas[name]
 
           @pragmas[name] = keyword.location

@@ -3,6 +3,8 @@
 module Ibex
   # Declaration extraction used by Normalizer.
   module NormalizeDeclarations
+    OPTION_NAMES: Array[String]
+
     private
 
     # @rbs () -> void

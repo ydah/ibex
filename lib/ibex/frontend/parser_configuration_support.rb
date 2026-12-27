@@ -21,7 +21,10 @@ module Ibex
       def build_parser_setting(key, value)
         name = token_string(key)
         admitted = PARSER_SETTING_VALUES[name]
-        fail_at(key.location, "unknown parser setting #{name}") unless admitted
+        unless admitted
+          hint = SyntaxHints.similar_name(name, PARSER_SETTING_VALUES.keys)
+          fail_at(key.location, "unknown parser setting #{name}#{hint}")
+        end
 
         selected = token_string(value)
         unless admitted.include?(selected)

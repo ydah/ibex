@@ -85,10 +85,11 @@ module Ibex
       end
       @on_error_reduce_groups.flatten.each do |name|
         definition = @symbols_by_name[name]
-        unless definition&.nonterminal?
-          location = @on_error_reduce_locations.fetch(name)
-          fail_at(location, "%on_error_reduce references terminal or missing nonterminal #{name}")
-        end
+        next if definition&.nonterminal?
+
+        location = @on_error_reduce_locations.fetch(name)
+        hint = suggestion(name) unless definition
+        fail_at(location, "%on_error_reduce references terminal or missing nonterminal #{name}#{hint}")
       end
     end
   end

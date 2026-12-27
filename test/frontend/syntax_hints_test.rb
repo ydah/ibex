@@ -28,7 +28,10 @@ class SyntaxHintsTest < Minitest::Test
       "left A\nrule\ns: A" =>
         "2:1: expected a declaration or rule, got left; write `left NAME` between `prechigh` and `preclow`",
       "prechigh\nleftt A\npreclow\nrule\ns: A" =>
-        "3:1: expected left or right or nonassoc or precedence, got leftt; did you mean `left`?"
+        "3:1: expected left or right or nonassoc or precedence, got leftt; did you mean `left`?",
+      "pragma extnded\nrule\ns: A" => "2:8: unknown pragma extnded; did you mean `extended`?",
+      "pragma extended\nparser\nalgoritm lalr\nend\nrule\ns: A" =>
+        "4:1: unknown parser setting algoritm; did you mean `algorithm`?"
     }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
   end
 

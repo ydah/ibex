@@ -121,7 +121,7 @@ module Ibex
       # @type self: Normalizer
       formals = @parameter_formals[reference.name]
       unless formals
-        hint = suggestion(reference.name, @parameter_formals.keys)
+        hint = suggestion(reference.name, @parameter_formals.keys + %w[separated_list separated_nonempty_list])
         fail_at(reference.loc, "undefined parameterized rule #{reference.name}#{hint}")
       end
       return if reference.arguments.length == formals.length

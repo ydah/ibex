@@ -405,7 +405,12 @@ class NormalizerTest < Minitest::Test
       "rule\nstart: exprs\nexpr: X" => "3:8: undefined nonterminal exprs; did you mean expr?",
       "start expresion\nrule\nexpression: X" => "2:1: undefined start symbol expresion; did you mean expression?",
       "prechigh\nleft UMINUS\npreclow\nrule\nstart: X = UMINS" =>
-        "6:8: undefined precedence symbol UMINS; did you mean UMINUS?"
+        "6:8: undefined precedence symbol UMINS; did you mean UMINUS?",
+      "options no_reslt_var\nrule\nstart: X" => "2:1: unknown option no_reslt_var; did you mean no_result_var?",
+      "pragma extended\nrule\nstart: separated_lst(',', X)" =>
+        "4:8: undefined parameterized rule separated_lst; did you mean separated_list?",
+      "pragma extended\n%on_error_reduce exp\nrule\nstart: expr\nexpr: X" =>
+        "3:1: %on_error_reduce references terminal or missing nonterminal exp; did you mean expr?"
     }.each do |body, message|
       error = assert_raises(Ibex::Error, body) { normalize("class P\n#{body}\nend\n") }
       assert_equal "normalize.y:#{message}", error.message

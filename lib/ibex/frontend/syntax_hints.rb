@@ -17,6 +17,7 @@ module Ibex
         token prechigh preclow options expect start convert rule pragma include import lexer display type parser
       ].freeze #: Array[String]
       ASSOCIATIONS = %w[left right nonassoc precedence].freeze #: Array[String]
+      PRAGMAS = %w[extended cst].freeze #: Array[String]
 
       # @rbs (String rest, ?first: bool) -> String
       def self.for_notation(rest, first: false)
@@ -61,7 +62,6 @@ module Ibex
         similar = Object.const_get(:DidYouMean)::SpellChecker.new(dictionary: candidates).correct(name).first
         similar ? "; did you mean `#{similar}`?" : ""
       end
-      private_class_method :similar_name
     end
   end
 end
