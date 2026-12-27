@@ -18,6 +18,20 @@ module Ibex
 
     DEFAULT_MAX_STACK: Integer
 
+    # A start symbol of each grammar and the machines that begin there.
+    class Entry < Struct[untyped]
+      attr_accessor left(): untyped
+
+      attr_accessor right(): untyped
+
+      attr_accessor left_machine(): untyped
+
+      attr_accessor right_machine(): untyped
+
+      def self.new: (?untyped left, ?untyped right, ?untyped left_machine, ?untyped right_machine) -> instance
+                  | (?left: untyped, ?right: untyped, ?left_machine: untyped, ?right_machine: untyped) -> instance
+    end
+
     class Difference < Ibex::Error
       attr_reader details: Hash[Symbol, Object?]
 
@@ -42,20 +56,40 @@ module Ibex
 
     private
 
-    # @rbs () -> Integer
-    def compare_samples: () -> Integer
+    # @rbs (IR::Automaton automaton, String entry) -> Machine
+    def machine: (IR::Automaton automaton, String entry) -> Machine
 
-    # @rbs (IR::Grammar grammar, Integer seed) -> Array[Array[String]]
-    def generated_samples: (IR::Grammar grammar, Integer seed) -> Array[Array[String]]
+    # The start symbols with the same name, and then the others in their order.
+    # @rbs () -> Array[[String, String]]
+    def paired_starts: () -> Array[[ String, String ]]
 
-    # @rbs () -> Integer
-    def search_product: () -> Integer
+    # A difference at one start symbol is reported although the search from another one is incomplete.
+    # @rbs () -> Array[[Integer, Integer]]
+    def compare_entries: () -> Array[[ Integer, Integer ]]
 
-    # @rbs (Array[String] tokens, method: String) -> void
-    def compare_tokens!: (Array[String] tokens, method: String) -> void
+    # @rbs [T] (Entry entry) { () -> T } -> T
+    def at_entry: [T] (Entry entry) { () -> T } -> T
 
-    # @rbs (Machine::Configuration left, Machine::Configuration right, Array[String] tokens) -> void
-    def compare_configurations!: (Machine::Configuration left, Machine::Configuration right, Array[String] tokens) -> void
+    # @rbs [T] () { () -> T } -> T
+    def with_budget_reports: [T] () { () -> T } -> T
+
+    # @rbs (String phase, Ibex::Error error) -> BudgetExceeded
+    def budget_report: (String phase, Ibex::Error error) -> BudgetExceeded
+
+    # @rbs (Entry entry) -> Integer
+    def compare_samples: (Entry entry) -> Integer
+
+    # @rbs (IR::Grammar grammar, String start, Integer seed) -> Array[Array[String]]
+    def generated_samples: (IR::Grammar grammar, String start, Integer seed) -> Array[Array[String]]
+
+    # @rbs (Entry entry) -> Integer
+    def search_product: (Entry entry) -> Integer
+
+    # @rbs (Entry entry, Array[String] tokens, method: String) -> void
+    def compare_tokens!: (Entry entry, Array[String] tokens, method: String) -> void
+
+    # @rbs (Entry entry, Machine::Configuration left, Machine::Configuration right, Array[String] tokens) -> void
+    def compare_configurations!: (Entry entry, Machine::Configuration left, Machine::Configuration right, Array[String] tokens) -> void
 
     # @rbs (Machine::Configuration left, Machine::Configuration right, Array[String] tokens, String method) -> void
     def compare_results!: (Machine::Configuration left, Machine::Configuration right, Array[String] tokens, String method) -> void
@@ -89,8 +123,8 @@ module Ibex
     # @rbs (IR::Automaton right) -> Array[Verify::ContextComparison::Difference]?
     def context_differences: (IR::Automaton right) -> Array[Verify::ContextComparison::Difference]?
 
-    # @rbs (Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
-    def compare_contexts: (Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
+    # @rbs (Entry entry, Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
+    def compare_contexts: (Entry entry, Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
 
     # @rbs (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
     def symbol_ids: (IR::Grammar grammar, map_left: bool) -> Hash[Integer, String]
@@ -148,6 +182,9 @@ module Ibex
 
     # @rbs (structural: bool, samples: Integer, configurations: Integer, ?contexts: bool) -> untyped
     def successful_report: (structural: bool, samples: Integer, configurations: Integer, ?contexts: bool) -> untyped
+
+    # @rbs () -> Hash[Symbol, String]
+    def unpaired_starts: () -> Hash[Symbol, String]
 
     # @rbs () -> bool
     def tree_requested?: () -> bool

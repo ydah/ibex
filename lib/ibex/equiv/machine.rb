@@ -24,9 +24,10 @@ module Ibex
         end
       end
 
-      # @rbs (IR::Automaton automaton, max_actions: Integer, max_stack: Integer) -> void
-      def initialize(automaton, max_actions:, max_stack:)
+      # @rbs (IR::Automaton automaton, entry: String, max_actions: Integer, max_stack: Integer) -> void
+      def initialize(automaton, entry:, max_actions:, max_stack:)
         @automaton = automaton
+        @entry = entry
         @max_actions = max_actions
         @max_stack = max_stack
         @terminals = automaton.grammar.terminals.to_h { |symbol| [symbol.name, symbol.id] }
@@ -35,8 +36,7 @@ module Ibex
 
       # @rbs () -> Configuration
       def start
-        entry = @automaton.entry_states.fetch(@automaton.grammar.start)
-        Configuration.new(stack: [entry], status: nil, actions: 0, reductions: [])
+        Configuration.new(stack: [@automaton.entry_states.fetch(@entry)], status: nil, actions: 0, reductions: [])
       end
 
       # @rbs (Array[String] tokens) -> Configuration

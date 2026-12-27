@@ -21,8 +21,8 @@ module Ibex
         def initialize: (stack: Array[Integer], status: Symbol?, actions: Integer, ?reductions: Array[Integer]) -> void
       end
 
-      # @rbs (IR::Automaton automaton, max_actions: Integer, max_stack: Integer) -> void
-      def initialize: (IR::Automaton automaton, max_actions: Integer, max_stack: Integer) -> void
+      # @rbs (IR::Automaton automaton, entry: String, max_actions: Integer, max_stack: Integer) -> void
+      def initialize: (IR::Automaton automaton, entry: String, max_actions: Integer, max_stack: Integer) -> void
 
       # @rbs () -> Configuration
       def start: () -> Configuration

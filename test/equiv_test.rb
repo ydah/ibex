@@ -167,6 +167,27 @@ class EquivTest < Minitest::Test
     assert_equal 3, error.details.fetch(:witness).length
   end
 
+  def test_every_start_symbol_is_compared
+    declarations = "start first second\n"
+    left = automaton("Entries", "first: A\nsecond: B", extended: true, declarations: declarations)
+    right = automaton("Entries", "first: A\nsecond: B B", extended: true, declarations: declarations)
+
+    error = assert_raises(Ibex::Equiv::Difference) { Ibex::Equiv.new(left, right).run }
+
+    assert_equal ["B"], error.details.fetch(:witness)
+    assert_equal "start symbol second", error.details.fetch(:message)
+  end
+
+  def test_start_symbols_are_paired_by_name
+    rules = "first: A\nsecond: B"
+    left = automaton("Order", rules, extended: true, declarations: "start first second\n")
+    right = automaton("Order", rules, extended: true, declarations: "start second first\n")
+    single = automaton("Order", rules, extended: true, declarations: "start second\n")
+
+    refute Ibex::Equiv.new(left, right).run.key?(:message)
+    assert_match(/only one grammar has the start symbol: first/, Ibex::Equiv.new(left, single).run.fetch(:message))
+  end
+
   def test_semantic_actions_are_opaque
     left = automaton("SafeLeft", 'start: TOKEN { raise "must not run" }')
     right = automaton("SafeRight", "start: TOKEN { exit! }")

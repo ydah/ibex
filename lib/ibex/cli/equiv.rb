@@ -168,6 +168,7 @@ module Ibex
       else
         @stdout.puts("result=#{report.fetch(:result)}")
         @stdout.puts("witness=#{report[:witness].inspect}") if report[:witness]
+        @stdout.puts(report[:message]) if report[:message]
         @stdout.puts(report.fetch(:statement))
       end
     end

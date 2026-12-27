@@ -20,6 +20,9 @@ module Ibex
     DEFAULT_MAX_ACTIONS = 100_000 #: Integer
     DEFAULT_MAX_STACK = 10_000 #: Integer
 
+    # A start symbol of each grammar and the machines that begin there.
+    Entry = Struct.new(:left, :right, :left_machine, :right_machine)
+
     class Difference < Ibex::Error
       attr_reader :details #: Hash[Symbol, Object?]
 
@@ -63,62 +66,110 @@ module Ibex
       @max_stack = max_stack
       @rule_map = rule_map.dup.freeze
       validate_rule_map!
-      @left_machine = Machine.new(left, max_actions: max_actions, max_stack: max_stack)
-      @right_machine = Machine.new(right, max_actions: max_actions, max_stack: max_stack)
+      @entries = paired_starts.map do |left_name, right_name|
+        Entry.new(left_name, right_name, machine(left, left_name), machine(right, right_name))
+      end.freeze
     end
 
     # @rbs () -> Hash[Symbol, Object?]
     def run
-      verify_inputs!
-      structural = structural_identity?
-      tree_structural = tree_structural_identity?
-      return successful_report(structural: true, samples: 0, configurations: 0) if structural && tree_structural
-      if tree_structural && same_actions?
-        return successful_report(structural: false, samples: 0, configurations: 0, contexts: true)
+      with_budget_reports do
+        verify_inputs!
+        structural = structural_identity?
+        tree_structural = tree_structural_identity?
+        next successful_report(structural: true, samples: 0, configurations: 0) if structural && tree_structural
+        if tree_structural && same_actions?
+          next successful_report(structural: false, samples: 0, configurations: 0, contexts: true)
+        end
+
+        counts = compare_entries
+        successful_report(structural: false, samples: counts.sum(&:first), configurations: counts.sum(&:last))
       end
-
-      samples = compare_samples
-      configurations = search_product
-      successful_report(structural: false, samples: samples, configurations: configurations)
-    rescue Machine::BudgetExceeded => e
-      raise BudgetExceeded.new(
-        result: "budget_exhausted", phase: "simulation", message: e.message,
-        bounds: bounds, statement: CAVEAT
-      )
-    rescue Ibex::Error => e
-      raise if e.is_a?(Difference) || e.is_a?(BudgetExceeded)
-      raise unless sample_budget_error?(e)
-
-      raise BudgetExceeded.new(
-        result: "budget_exhausted", phase: "sampling", message: e.message,
-        bounds: bounds, statement: CAVEAT
-      )
     end
 
     private
 
-    # @rbs () -> Integer
-    def compare_samples
-      left_samples = generated_samples(@left.grammar, @seed)
-      right_samples = generated_samples(@right.grammar, @seed ^ 0x1BE)
-      left_samples.each { |tokens| compare_tokens!(tokens, method: "left_to_right_sampling") }
-      right_samples.each { |tokens| compare_tokens!(tokens, method: "right_to_left_sampling") }
+    # @rbs (IR::Automaton automaton, String entry) -> Machine
+    def machine(automaton, entry)
+      Machine.new(automaton, entry: entry, max_actions: @max_actions, max_stack: @max_stack)
+    end
+
+    # The start symbols with the same name, and then the others in their order.
+    # @rbs () -> Array[[String, String]]
+    def paired_starts
+      left = @left.grammar.starts
+      right = @right.grammar.starts
+      same = left.to_h { |name| [name, mapped_name(@left.grammar, name, map_left: true)] }
+                 .select { |_left_name, right_name| right.include?(right_name) }
+      others = (left - same.keys).zip(right - same.values).select(&:last).to_h
+      left.filter_map { |name| (partner = same[name] || others[name]) && [name, partner] }
+    end
+
+    # A difference at one start symbol is reported although the search from another one is incomplete.
+    # @rbs () -> Array[[Integer, Integer]]
+    def compare_entries
+      exhausted = nil #: BudgetExceeded?
+      counts = @entries.filter_map do |entry|
+        at_entry(entry) { [compare_samples(entry), search_product(entry)] }
+      rescue BudgetExceeded => e
+        exhausted ||= e
+        nil
+      end
+      raise exhausted if exhausted
+
+      counts
+    end
+
+    # @rbs [T] (Entry entry) { () -> T } -> T
+    def at_entry(entry, &block)
+      with_budget_reports(&block)
+    rescue Difference => e
+      raise if @entries.one?
+
+      details = e.details.merge(message: "start symbol #{entry.left}")
+      raise Difference, details
+    end
+
+    # @rbs [T] () { () -> T } -> T
+    def with_budget_reports
+      yield
+    rescue Machine::BudgetExceeded => e
+      raise budget_report("simulation", e)
+    rescue Ibex::Error => e
+      raise if e.is_a?(Difference) || e.is_a?(BudgetExceeded) || !sample_budget_error?(e)
+
+      raise budget_report("sampling", e)
+    end
+
+    # @rbs (String phase, Ibex::Error error) -> BudgetExceeded
+    def budget_report(phase, error)
+      BudgetExceeded.new(
+        result: "budget_exhausted", phase: phase, message: error.message, bounds: bounds, statement: CAVEAT
+      )
+    end
+
+    # @rbs (Entry entry) -> Integer
+    def compare_samples(entry)
+      left_samples = generated_samples(@left.grammar, entry.left, @seed)
+      right_samples = generated_samples(@right.grammar, entry.right, @seed ^ 0x1BE)
+      left_samples.each { |tokens| compare_tokens!(entry, tokens, method: "left_to_right_sampling") }
+      right_samples.each { |tokens| compare_tokens!(entry, tokens, method: "right_to_left_sampling") }
       left_samples.length + right_samples.length
     end
 
-    # @rbs (IR::Grammar grammar, Integer seed) -> Array[Array[String]]
-    def generated_samples(grammar, seed)
+    # @rbs (IR::Grammar grammar, String start, Integer seed) -> Array[Array[String]]
+    def generated_samples(grammar, start, seed)
       Samples.new(
         grammar, seed: seed, max_tokens: @max_tokens, max_depth: [@max_tokens * 2, 16].max,
                  max_expansions: [Samples::DEFAULT_MAX_EXPANSIONS, @sample_count * @max_tokens * 8].max,
                  strategy: :coverage, path_length: 2
-      ).generate(count: @sample_count)
+      ).generate(count: @sample_count, rule: start)
     end
 
-    # @rbs () -> Integer
-    def search_product # rubocop:disable Metrics/MethodLength -- BFS lifecycle remains visible as one bounded worklist.
-      left_start = @left_machine.start
-      right_start = @right_machine.start
+    # @rbs (Entry entry) -> Integer
+    def search_product(entry) # rubocop:disable Metrics/MethodLength -- BFS lifecycle remains visible as one bounded worklist.
+      left_start = entry.left_machine.start
+      right_start = entry.right_machine.start
       queue = [[left_start, right_start, []]] #: Array[[Machine::Configuration, Machine::Configuration, Array[String]]]
       seen = { product_key(left_start, right_start) => true }
       cursor = 0
@@ -128,12 +179,12 @@ module Ibex
       while cursor < queue.length
         left, right, tokens = queue.fetch(cursor)
         cursor += 1
-        compare_configurations!(left, right, tokens)
+        compare_configurations!(entry, left, right, tokens)
         next if truncated || tokens.length >= @max_tokens
 
         alphabet.each do |token|
-          next_left = @left_machine.push(left, token)
-          next_right = @right_machine.push(right, token)
+          next_left = entry.left_machine.push(left, token)
+          next_right = entry.right_machine.push(right, token)
           next if both_rejected?(next_left, next_right)
 
           key = product_key(next_left, next_right)
@@ -157,17 +208,17 @@ module Ibex
       cursor
     end
 
-    # @rbs (Array[String] tokens, method: String) -> void
-    def compare_tokens!(tokens, method:)
-      left = @left_machine.finish(@left_machine.run(tokens))
-      right = @right_machine.finish(@right_machine.run(tokens))
+    # @rbs (Entry entry, Array[String] tokens, method: String) -> void
+    def compare_tokens!(entry, tokens, method:)
+      left = entry.left_machine.finish(entry.left_machine.run(tokens))
+      right = entry.right_machine.finish(entry.right_machine.run(tokens))
       compare_results!(left, right, tokens, method)
     end
 
-    # @rbs (Machine::Configuration left, Machine::Configuration right, Array[String] tokens) -> void
-    def compare_configurations!(left, right, tokens)
-      left_result = @left_machine.finish(left)
-      right_result = @right_machine.finish(right)
+    # @rbs (Entry entry, Machine::Configuration left, Machine::Configuration right, Array[String] tokens) -> void
+    def compare_configurations!(entry, left, right, tokens)
+      left_result = entry.left_machine.finish(left)
+      right_result = entry.right_machine.finish(right)
       compare_results!(left_result, right_result, tokens, "bounded_product_bfs")
     end
 
@@ -217,7 +268,10 @@ module Ibex
       differences = context_differences(right) if right
       return false unless right && differences
 
-      compare_contexts(differences, right)
+      @entries.each do |entry|
+        own = differences.select { |difference| difference.entry == entry.left }
+        at_entry(entry) { compare_contexts(entry, own, right) }
+      end
       differences.empty?
     end
 
@@ -255,15 +309,14 @@ module Ibex
       nil
     end
 
-    # @rbs (Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
-    def compare_contexts(differences, right)
-      differences = differences.select { |difference| difference.entry == @left.grammar.start }
+    # @rbs (Entry entry, Array[Verify::ContextComparison::Difference] differences, IR::Automaton right) -> void
+    def compare_contexts(entry, differences, right)
       return if differences.empty?
 
-      witness = ContextWitness.new(@left.grammar, [[@left, @left_machine], [right, @right_machine]])
+      witness = ContextWitness.new(@left.grammar, [[@left, entry.left_machine], [right, entry.right_machine]])
       candidates = differences.flat_map { |difference| witness.candidates(difference) }.uniq
       candidates.sort_by { |tokens| [tokens.length, tokens] }.each do |tokens|
-        compare_tokens!(tokens, method: "context_comparison")
+        compare_tokens!(entry, tokens, method: "context_comparison")
       end
     end
 
@@ -435,8 +488,16 @@ module Ibex
           result: tree_requested? ? "no_difference_within_bounds" : "not_checked"
         },
         checked: { samples: samples, product_configurations: configurations },
-        bounds: bounds, statement: CAVEAT
+        **unpaired_starts, bounds: bounds, statement: CAVEAT
       )
+    end
+
+    # @rbs () -> Hash[Symbol, String]
+    def unpaired_starts
+      names = (@left.grammar.starts - @entries.map(&:left)) + (@right.grammar.starts - @entries.map(&:right))
+      return {} if names.empty?
+
+      { message: "not compared, because only one grammar has the start symbol: #{names.join(', ')}" }
     end
 
     # @rbs () -> bool

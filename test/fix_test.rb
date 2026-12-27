@@ -140,6 +140,12 @@ class FixTest < Minitest::Test
     assert_equal ["declare right precedence for AND"], proposal_descriptions(source)
   end
 
+  def test_a_change_that_only_another_start_symbol_shows_is_not_proposed
+    source = "class P\npragma extended\nstart word list\nrule\nword: A\nlist: list AND list | B\nend\n"
+
+    assert_equal ["declare right precedence for AND"], proposal_descriptions(source)
+  end
+
   def test_candidate_enumeration_budget_is_distinct
     grammar, automaton = build(SOURCE)
 
