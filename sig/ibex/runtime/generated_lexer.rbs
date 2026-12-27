@@ -105,6 +105,10 @@ module Ibex
       # @rbs (LexerInput input) -> bot
       def raise_lexer_no_match: (LexerInput input) -> bot
 
+      # No one can observe the location of text that a rule without an action skips.
+      # @rbs (LexerInput input, String lexeme) -> void
+      def skip_lexer_match: (LexerInput input, String lexeme) -> void
+
       # @rbs (LexerInput input, String lexeme) -> Hash[Symbol, untyped]
       def consume_lexer_match: (LexerInput input, String lexeme) -> Hash[Symbol, untyped]
 
@@ -124,8 +128,8 @@ module Ibex
       # @rbs () -> String?
       def lexeme: () -> String?
 
-      # @rbs (String text, Hash[Symbol, Object?] location) -> void
-      def retain_cst_trivia: (String text, Hash[Symbol, Object?] location) -> void
+      # @rbs (String text) -> void
+      def retain_cst_trivia: (String text) -> void
 
       # @rbs (Hash[Symbol, Object?] location) -> Hash[Symbol, Object?]
       def attach_cst_trivia: (Hash[Symbol, Object?] location) -> Hash[Symbol, Object?]

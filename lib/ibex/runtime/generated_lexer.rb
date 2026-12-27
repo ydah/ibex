@@ -121,6 +121,10 @@ module Ibex
 
           rule, lexeme = select_lexer_match(input)
           raise_lexer_no_match(input) unless rule && lexeme
+          if rule.fetch(:kind) == :skip && !rule[:action]
+            skip_lexer_match(input, lexeme)
+            next
+          end
 
           location = consume_lexer_match(input, lexeme)
           location[:ibex_lexer_start_state] = lexer_state
@@ -265,19 +269,27 @@ module Ibex
         )
       end
 
-      # @rbs (LexerInput input, String lexeme) -> Hash[Symbol, untyped]
-      def consume_lexer_match(input, lexeme)
-        start = lexer_position
+      # No one can observe the location of text that a rule without an action skips.
+      # @rbs (LexerInput input, String lexeme) -> void
+      def skip_lexer_match(input, lexeme)
         input.consume(lexeme)
         advance_lexer_position(lexeme)
-        finish = lexer_position
+        retain_cst_trivia(lexeme)
+      end
+
+      # @rbs (LexerInput input, String lexeme) -> Hash[Symbol, untyped]
+      def consume_lexer_match(input, lexeme)
+        line = @lexer_line
+        column = @lexer_column
+        byte_column = @lexer_byte_column
+        byte = @lexer_byte_offset
+        input.consume(lexeme)
+        advance_lexer_position(lexeme)
         {
-          file: @lexer_file, line: start.fetch(:line), column: start.fetch(:column),
-          grapheme_column: start.fetch(:column), byte_column: start.fetch(:byte_column),
-          end_line: finish.fetch(:line), end_column: finish.fetch(:column),
-          end_grapheme_column: finish.fetch(:column), end_byte_column: finish.fetch(:byte_column),
-          start_byte: start.fetch(:byte), end_byte: finish.fetch(:byte),
-          source_line: input.source_line(start.fetch(:line))
+          file: @lexer_file, line: line, column: column, grapheme_column: column, byte_column: byte_column,
+          end_line: @lexer_line, end_column: @lexer_column,
+          end_grapheme_column: @lexer_column, end_byte_column: @lexer_byte_column,
+          start_byte: byte, end_byte: @lexer_byte_offset, source_line: input.source_line(line)
         }
       end
 
@@ -298,7 +310,7 @@ module Ibex
         end
 
         if @lexer_skip_requested
-          retain_cst_trivia(lexeme, location.freeze)
+          retain_cst_trivia(lexeme)
           return nil
         end
         if rule.fetch(:kind) == :token
@@ -336,8 +348,8 @@ module Ibex
         @lexer_lexeme
       end
 
-      # @rbs (String text, Hash[Symbol, Object?] location) -> void
-      def retain_cst_trivia(text, _location)
+      # @rbs (String text) -> void
+      def retain_cst_trivia(text)
         return if cst_trivia_policy == :drop
 
         kind = cst_trivia_kind(text)
