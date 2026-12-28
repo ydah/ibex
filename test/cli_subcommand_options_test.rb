@@ -39,6 +39,9 @@ class CLISubcommandOptionsTest < Minitest::Test
     ["coverage", "check", "--min-productions=-1"] => "--min-productions must be between 0 and 100"
   }.freeze
   OPERANDS = {
+    %w[diff g.y] => "(diff):1:1: diff requires exactly two grammar or IR files",
+    %w[metrics g.y g.y] => "(metrics):1:1: metrics requires exactly one grammar or IR file",
+    %w[explain] => "(cli):1:1: grammar file is required",
     %w[equiv g.y] => "(equiv):1:1: equiv requires exactly two grammar or IR files",
     %w[fix] => "(fix):1:1: fix requires exactly one grammar source file",
     %w[impact] => "(impact):1:1: impact requires one grammar or two grammar files",
