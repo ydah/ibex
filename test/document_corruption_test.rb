@@ -14,6 +14,7 @@ class DocumentCorruptionTest < Minitest::Test
   FIXTURE = File.expand_path("fixtures/document_corruptions/accepted.yml", __dir__)
   GRAMMAR = File.read(File.expand_path("fixtures/document_corruptions/grammar.y", __dir__))
   TABLES = File.read(File.expand_path("fixtures/document_corruptions/tables.y", __dir__))
+  NODES = File.read(File.expand_path("fixtures/document_corruptions/nodes.y", __dir__))
 
   def test_grammar
     plain = GRAMMAR.sub("pragma cst\n", "").sub(" @node Num(value)", "")
@@ -31,8 +32,10 @@ class DocumentCorruptionTest < Minitest::Test
 
   def test_table_artifact
     %i[compact plain].each do |representation|
-      document = Ibex::TableArtifact.build(automaton, representation: representation).dump
-      check("#{representation} table artifact", [document], except: /\Aidentity\b|canonical_payload_bytes/) do |json|
+      documents = [automaton, automaton(source: NODES)].map do |value|
+        Ibex::TableArtifact.build(value, representation: representation).dump
+      end
+      check("#{representation} table artifact", documents, except: /\Aidentity\b|canonical_payload_bytes/) do |json|
         Ibex::TableArtifact.load(seal(json))
       end
     end
@@ -86,7 +89,10 @@ class DocumentCorruptionTest < Minitest::Test
     Ibex::Normalizer.new(ast, mode: :extended).normalize
   end
 
-  def automaton(algorithm = :lalr) = Ibex::LALR::Builder.new(grammar(TABLES), algorithm: algorithm).build
+  def automaton(algorithm = :lalr, source: TABLES)
+    Ibex::LALR::Builder.new(grammar(source), algorithm: algorithm).build
+  end
+
   def dump(value) = Ibex::IR::Serialize.dump(value)
   def validate_ir(json) = Ibex::IR::Validator.validate(json)
 

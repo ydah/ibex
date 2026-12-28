@@ -122,6 +122,19 @@ automaton:
   - "(next)"
   - '0'
 compact table artifact:
+  payload.cst.kinds.named:
+  - "[]"
+  payload.cst.kinds.named.*:
+  - "(deleted)"
+  payload.cst.kinds.named_nonterminals:
+  - "[]"
+  payload.cst.kinds.named_nonterminals.*:
+  - "(deleted)"
+  payload.cst.kinds.named_nonterminals.*.kind_id:
+  - "(next)"
+  - '0'
+  payload.cst.kinds.named_nonterminals.*.symbol_id:
+  - "(next)"
   payload.cst.kinds.names:
   - "(repeated entry)"
   payload.cst.kinds.names.*:
@@ -142,6 +155,31 @@ compact table artifact:
   - "[]"
   payload.cst.kinds.trivia.*:
   - "(deleted)"
+  payload.cst.slots:
+  - "[]"
+  payload.cst.slots.*:
+  - "(deleted)"
+  payload.cst.slots.*.fields:
+  - "(reversed)"
+  - "[]"
+  payload.cst.slots.*.fields.*:
+  - "(deleted)"
+  payload.cst.slots.*.fields.*.extraction:
+  - 'null'
+  payload.cst.slots.*.fields.*.index:
+  - "(next)"
+  - '0'
+  payload.cst.slots.*.fields.*.name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  payload.cst.slots.*.node_kind_id:
+  - "(next)"
+  - '0'
+  payload.cst.slots.*.node_name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
   payload.entry_states:
   - "(reversed)"
   payload.entry_states.*:
@@ -173,6 +211,7 @@ compact table artifact:
   payload.tables.actions.codes.*:
   - "(next)"
   - "-1"
+  - '0'
   payload.tables.default_actions:
   - "(reversed)"
   payload.tables.default_actions.*:
@@ -650,6 +689,19 @@ lexer:
   - '"a\nb"'
   - '"x"'
 plain table artifact:
+  payload.cst.kinds.named:
+  - "[]"
+  payload.cst.kinds.named.*:
+  - "(deleted)"
+  payload.cst.kinds.named_nonterminals:
+  - "[]"
+  payload.cst.kinds.named_nonterminals.*:
+  - "(deleted)"
+  payload.cst.kinds.named_nonterminals.*.kind_id:
+  - "(next)"
+  - '0'
+  payload.cst.kinds.named_nonterminals.*.symbol_id:
+  - "(next)"
   payload.cst.kinds.names:
   - "(repeated entry)"
   payload.cst.kinds.names.*:
@@ -670,6 +722,31 @@ plain table artifact:
   - "[]"
   payload.cst.kinds.trivia.*:
   - "(deleted)"
+  payload.cst.slots:
+  - "[]"
+  payload.cst.slots.*:
+  - "(deleted)"
+  payload.cst.slots.*.fields:
+  - "(reversed)"
+  - "[]"
+  payload.cst.slots.*.fields.*:
+  - "(deleted)"
+  payload.cst.slots.*.fields.*.extraction:
+  - 'null'
+  payload.cst.slots.*.fields.*.index:
+  - "(next)"
+  - '0'
+  payload.cst.slots.*.fields.*.name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  payload.cst.slots.*.node_kind_id:
+  - "(next)"
+  - '0'
+  payload.cst.slots.*.node_name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
   payload.entry_states:
   - "(reversed)"
   payload.entry_states.*:
