@@ -9,11 +9,53 @@ class MutatedTokensTest < Minitest::Test
   PATHS = %w[comprehensive.y extended.y edge.y parameterized.y lexer.y].map do |name|
     File.expand_path("../fixtures/grammar/#{name}", __dir__)
   end.freeze
+  # The declarations that the files above do not use.
+  DECLARATIONS = <<~GRAMMAR
+    class Declared < Base
+    pragma extended
+    pragma cst
+    token A B "b" C
+    include "part.y"
+    options no_result_var
+    expect 1
+    %expect-rr 2
+    %param context "Context"
+    %param plain
+    %printer A { value.inspect }
+    %recover sync: A B
+    %on_error_reduce list item
+    %test accept "a b"
+    %test reject "b"
+    prechigh
+      left A
+      %precedence B
+    preclow
+    display A "first"
+    type item "Integer"
+    parser
+      algorithm lalr
+      entries isolated
+    end
+    lexer
+      skip /\\s+/
+      A /a/
+      B "b"
+      on /c/ { emit :C }
+      state QUOTED do
+        C "c"
+      end
+    end
+    start list item
+    rule
+    list: %empty | list item @node List(items, last)
+    item: A:first (B | C)? @node Item(name) | separated_list(A, B) =A | "b"+ =B
+    end
+  GRAMMAR
 
   def test_both_parsers_accept_the_same_token_sequences
     random = Random.new(1)
     counts = Hash.new(0)
-    400.times do
+    1200.times do
       tokens = changed_tokens(random)
       mode = %i[default extended].sample(random: random)
       expected = parse(Frontend::BootstrapParser, tokens, mode)
@@ -23,6 +65,15 @@ class MutatedTokensTest < Minitest::Test
     end
     assert_operator counts[Hash], :>, 100
     assert_operator counts[NilClass], :>, 100
+  end
+
+  def test_both_parsers_give_the_same_tree_for_the_sources
+    sources.each do |tokens|
+      expected = parse(Frontend::BootstrapParser, tokens, :extended)
+
+      refute_nil expected
+      assert_equal expected, parse(Frontend::GeneratedParser, tokens, :extended)
+    end
   end
 
   private
@@ -39,7 +90,9 @@ class MutatedTokensTest < Minitest::Test
   end
 
   def sources
-    @sources ||= PATHS.map { |path| Frontend::Lexer.new(File.read(path), file: "mutated.y").tokenize }
+    @sources ||= [*PATHS.map { |path| File.read(path) }, DECLARATIONS].map do |source|
+      Frontend::Lexer.new(source, file: "mutated.y").tokenize
+    end
   end
 
   def parse(parser, tokens, mode)
