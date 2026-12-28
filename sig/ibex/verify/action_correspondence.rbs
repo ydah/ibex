@@ -40,6 +40,10 @@ module Ibex
       #   Array[Difference], Array[Array[Integer]]) -> void
       def compare_gotos: (Integer, Integer, IR::AutomatonState, IR::AutomatonState, Array[Difference], Array[Array[Integer]]) -> void
 
+      # A reduction where the canonical state has no action only finds the same syntax error later.
+      # @rbs (IR::AutomatonState, Integer, IR::parser_action) -> bool
+      def delayed_error?: (IR::AutomatonState, Integer, IR::parser_action) -> bool
+
       # @rbs (IR::AutomatonState, Integer) -> IR::parser_action
       def effective_action: (IR::AutomatonState, Integer) -> IR::parser_action
 

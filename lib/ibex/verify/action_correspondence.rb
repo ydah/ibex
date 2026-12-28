@@ -91,7 +91,7 @@ module Ibex
         @canonical.grammar.terminals.each do |terminal|
           left = effective_action(canonical_state, terminal.id)
           right = effective_action(target_state, terminal.id)
-          if action_signature(left) != action_signature(right)
+          if action_signature(left) != action_signature(right) && !delayed_error?(canonical_state, terminal.id, right)
             differences << Difference.new(
               kind: :action, canonical_state: canonical_id, target_state: target_id,
               symbol: terminal.id, canonical: left, target: right
@@ -116,6 +116,13 @@ module Ibex
             queue << [left, right]
           end
         end
+      end
+
+      # A reduction where the canonical state has no action only finds the same syntax error later.
+      # @rbs (IR::AutomatonState, Integer, IR::parser_action) -> bool
+      def delayed_error?(canonical_state, token_id, target_action)
+        target_action[:type] == :reduce && canonical_state.default_action.nil? &&
+          !canonical_state.actions.key?(token_id)
       end
 
       # @rbs (IR::AutomatonState, Integer) -> IR::parser_action

@@ -41,7 +41,8 @@ ibex --algorithm=ielr --ielr-strategy=direct --remove-unreachable grammar.y
 
 `--ielr-report` is diagnostic-only. It constructs a canonical reference and
 reports action differences; it must not be confused with the direct build
-path. The report is useful for review and regression tests, but it is not a
+path. A reduction where the canonical state has no action is not a difference:
+it only finds the same syntax error later. The report is useful for review and regression tests, but it is not a
 proof that every viable prefix has a unique state correspondence.
 
 ## Construction phases
