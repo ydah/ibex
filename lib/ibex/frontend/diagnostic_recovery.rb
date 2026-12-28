@@ -44,12 +44,22 @@ module Ibex
             diagnostic = diagnostic_from(e, parser.diagnostic_token, phase: :syntax)
             append_diagnostic(diagnostic)
             range = suppression_range(parser.diagnostic_token, e)
-            return unless range && suppress(range)
+            return unless range && suppress(range) && !rules_suppressed?
 
             attempts += 1
             return if attempts >= @tokens.length
           end
         end
+      end
+
+      # Without a rule to read, the parser would report the missing rules instead of the errors in them.
+      # @rbs () -> bool
+      def rules_suppressed?
+        rule_marker = rule_marker_index
+        return false unless rule_marker
+
+        rules = (rule_marker + 1)...grammar_end_index(rule_marker)
+        rules.any? && rules.all? { |index| @suppressed[index] }
       end
 
       # @rbs () -> Array[Token]
@@ -166,7 +176,8 @@ module Ibex
           depth -= 1 if token.type == :")" && depth.positive?
           return index if depth.zero? && token.type == :identifier && token.value == "end"
         end
-        @tokens.length - 1
+        # A group that is not closed hides the end of the grammar.
+        @tokens.rindex { |token| token.type == :identifier && token.value == "end" } || (@tokens.length - 1)
       end
 
       # @rbs (Integer rule_marker, Integer grammar_end) -> Array[Integer]

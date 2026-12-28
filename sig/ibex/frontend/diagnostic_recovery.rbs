@@ -25,6 +25,10 @@ module Ibex
       # @rbs () -> (AST::Root | AST::Fragment | nil)
       def parse_until_stable: () -> (AST::Root | AST::Fragment | nil)
 
+      # Without a rule to read, the parser would report the missing rules instead of the errors in them.
+      # @rbs () -> bool
+      def rules_suppressed?: () -> bool
+
       # @rbs () -> Array[Token]
       def working_tokens: () -> Array[Token]
 
