@@ -61,14 +61,8 @@ automaton:
   states.*.conflicts.*.midrule_origins.*.line:
   - "(next)"
   - '9999'
-  states.*.conflicts.*.reduce:
-  - "(next)"
-  - '0'
   states.*.conflicts.*.reductions:
   - "(reversed)"
-  states.*.conflicts.*.reductions.*:
-  - "(next)"
-  - '0'
   states.*.conflicts.*.resolution.associativity:
   - "(deleted)"
   states.*.conflicts.*.resolution.chose:

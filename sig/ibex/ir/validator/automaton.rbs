@@ -77,8 +77,11 @@ module Ibex
         # @rbs (json_value value, String path) -> void
         def validate_production_reference: (json_value value, String path) -> void
 
-        # @rbs (json_value value, String path) -> void
-        def validate_conflicts: (json_value value, String path) -> void
+        # @rbs (json_value value, json_value items, String path) -> void
+        def validate_conflicts: (json_value value, json_value items, String path) -> void
+
+        # @rbs (json_value productions, json_value items, String path) -> void
+        def validate_completed_items: (json_value productions, json_value items, String path) -> void
 
         # @rbs (json_object conflict, String path) -> void
         def validate_shift_reduce: (json_object conflict, String path) -> void

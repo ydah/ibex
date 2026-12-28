@@ -115,7 +115,7 @@ module Ibex
             validate_actions(state["actions"], "#{path}.actions")
             validate_gotos(state["gotos"], "#{path}.gotos")
             validate_parser_action(state["default_action"], "#{path}.default_action", nullable: true)
-            validate_conflicts(state["conflicts"], "#{path}.conflicts")
+            validate_conflicts(state["conflicts"], state["items"], "#{path}.conflicts")
           end
         end
 
@@ -213,8 +213,8 @@ module Ibex
           invalid(path, "references missing production id #{id}") unless @grammar.productions_by_id.key?(id)
         end
 
-        # @rbs (json_value value, String path) -> void
-        def validate_conflicts(value, path)
+        # @rbs (json_value value, json_value items, String path) -> void
+        def validate_conflicts(value, items, path)
           array(value, path).each_with_index do |conflict, index|
             conflict_path = "#{path}[#{index}]"
             conflict = object(conflict, conflict_path)
@@ -222,9 +222,23 @@ module Ibex
                         %w[shift_reduce reduce_reduce])
             if type == "shift_reduce"
               validate_shift_reduce(conflict, conflict_path)
+              validate_completed_items([conflict["reduce"]], items, "#{conflict_path}.reduce")
             else
               validate_reduce_reduce(conflict, conflict_path)
+              validate_completed_items(conflict["reductions"], items, "#{conflict_path}.reductions")
             end
+          end
+        end
+
+        # @rbs (json_value productions, json_value items, String path) -> void
+        def validate_completed_items(productions, items, path)
+          state_items = items #: Array[json_object]
+          ids = productions #: Array[Integer]
+          ids.each do |id|
+            rhs = @grammar.productions_by_id.fetch(id)["rhs"] #: Array[Integer]
+            next if state_items.any? { |item| item["production"] == id && item["dot"] == rhs.length }
+
+            invalid(path, "production #{id} has no completed item in the state")
           end
         end
 
