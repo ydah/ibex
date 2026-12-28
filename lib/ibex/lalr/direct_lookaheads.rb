@@ -33,6 +33,9 @@ module Ibex
           @starts.empty? || (@starts - @grammar_starts).any?
 
         @productions_by_lhs = grammar.productions.group_by(&:lhs)
+        @first_siblings = @productions_by_lhs.values.flat_map do |first, *others|
+          others.map { |production| [production.id, first.id] }
+        end.to_h
         @augmented_production_ids = @starts.map { |name| AUGMENTED_PRODUCTION - start_index(name) }
         @augmented_rhs = @starts.each_with_index.to_h do |name, index|
           symbol = grammar.symbol(name) || raise(Ibex::Error, "missing start symbol #{name}")
@@ -181,6 +184,10 @@ module Ibex
           items.each do |production_id, dot|
             add_transition_edge(edges, transitions, state_id, production_id, dot)
             add_closure_relations(edges, lookahead_bits, state_id, production_id, dot)
+            next unless dot.zero? && (first = @first_siblings[production_id])
+
+            # The productions of a symbol get the same lookaheads, so the first one passes them on to the others.
+            edges[node_id(state_id, first, 0)] << node_id(state_id, production_id, 0)
           end
         end
         edges.each_value(&:uniq!)
@@ -207,12 +214,9 @@ module Ibex
         spontaneous, nullable = lookahead_after(production_id, dot)
         return if spontaneous.zero? && !nullable
 
-        source = node_id(state_id, production_id, dot)
-        productions.each do |production|
-          target = node_id(state_id, production.id, 0)
-          lookahead_bits[target] |= spontaneous
-          edges[source] << target if nullable
-        end
+        target = node_id(state_id, productions.fetch(0).id, 0)
+        lookahead_bits[target] |= spontaneous
+        edges[node_id(state_id, production_id, dot)] << target if nullable
       end
 
       # @rbs (Hash[Integer, Integer] lookahead_bits, Hash[Integer, Array[Integer]] edges) -> void
