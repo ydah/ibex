@@ -29,6 +29,9 @@ module Ibex
         return analyzed if analyzed && analyzed.fetch(:source) == source
 
         @analyzed[path] = fragment_source?(source, path) ? analyze_fragment(path, source) : analyze_root(path, source)
+      rescue Errno::ENOENT
+        # The file that includes a missing file reports it.
+        { source: "", document: nil, diagnostics: [] }
       rescue Ibex::Error, SystemCallError => e
         source ||= readable_source(path)
         { source: source, document: nil, diagnostics: [diagnostic(e.message, source, path)] }
@@ -188,7 +191,7 @@ module Ibex
 
       # @rbs (String message, String fallback_path) -> [String, Integer, Integer, String]
       def diagnostic_parts(message, fallback_path)
-        match = message.match(/\A(.*):(\d+):(\d+):\s*(.*)\z/m)
+        match = message.match(/\A(.*?):(\d+):(\d+):\s*(.*)\z/m)
         return [fallback_path, 1, 1, message] unless match
 
         [match[1] || fallback_path, Integer(match[2]), Integer(match[3]), match[4] || message]
@@ -212,7 +215,7 @@ module Ibex
 
       # @rbs (String message, String fallback) -> String
       def file_for_error(message, fallback)
-        match = message.match(/\A(.*):\d+:\d+:/)
+        match = message.match(/\A(.*?):\d+:\d+:/)
         return fallback unless match
 
         match[1] || fallback

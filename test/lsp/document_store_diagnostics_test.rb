@@ -35,6 +35,20 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_a_missing_include_is_reported_once_and_at_the_include
+    with_store do |store, directory|
+      ["missing.y", "x:7:8: missing.y"].each do |name|
+        source = "class A\npragma extended\ninclude \"#{name}\"\nrule\nstart: T\nend\n"
+        root = write(directory, "root.y", source)
+        found = store.open(file_uri(root), 1, source).flat_map { |publication| publication.fetch(:diagnostics) }
+
+        assert_equal(["include file does not exist: #{name.inspect}"], found.map { |entry| entry.fetch("message") })
+        assert_equal({ "line" => 2, "character" => 0 }, found.first.dig("range", "start"))
+        store.close(file_uri(root))
+      end
+    end
+  end
+
   private
 
   def with_store
