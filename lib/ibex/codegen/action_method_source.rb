@@ -98,14 +98,17 @@ module Ibex
         source << "\nend"
       end
 
+      # Whether a literal or a block comment changes when its lines are indented or lose trailing spaces.
       # @rbs (String source) -> bool
       def column_sensitive?(source)
-        return false unless source.include?("<<")
+        return false unless source.strip.include?("\n") && source.match?(%r{<<|^=begin|["'`%/]})
 
         require "ripper"
         tokens = Object.const_get(:Ripper).__send__(:lex, source)
         # @type var tokens: Array[GeneratedActionABI::ripper_token]
-        tokens.any? { |_position, event, _token, _state| event == :on_heredoc_beg }
+        tokens.any? do |_position, event, token, _state|
+          %i[on_heredoc_beg on_embdoc_beg].include?(event) || (event == :on_tstring_content && token.include?("\n"))
+        end
       end
 
       private

@@ -427,6 +427,13 @@ module Ibex
         @grammar.options[:cst] == true
       end
 
+      # @rbs (String code, String prefix) -> Array[String]
+      def plain_user_code_lines(code, prefix)
+        return code.lines(chomp: true) if prefix.empty? || action_method_source.column_sensitive?(code)
+
+        code.lines.map { |line| "#{prefix}#{line.rstrip}" }
+      end
+
       # @rbs (Array[String] lines, String name, ?indent: Integer) -> void
       def append_user_code(lines, name, indent: 0)
         code = @grammar.user_code[name]
@@ -442,7 +449,7 @@ module Ibex
         elsif @line_convert_all
           raise Ibex::Error, "(codegen):1:1: source locations are required to convert #{name} user code"
         else
-          code.lines.each { |line| lines << "#{prefix}#{line.rstrip}" }
+          lines.concat(plain_user_code_lines(code, prefix))
         end
         lines << ""
       end

@@ -56,6 +56,8 @@ module Ibex
           if @line_convert
             location = rule.location
             lines << "  class_eval(#{source.dump}, #{location[:file].inspect}, #{location[:line]})"
+          elsif action_method_source.column_sensitive?(source)
+            lines << source
           else
             source.lines.each { |line| lines << "  #{line.rstrip}" }
           end

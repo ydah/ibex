@@ -153,6 +153,9 @@ module Ibex
       # @rbs () -> bool
       def cst?: () -> bool
 
+      # @rbs (String code, String prefix) -> Array[String]
+      def plain_user_code_lines: (String code, String prefix) -> Array[String]
+
       # @rbs (Array[String] lines, String name, ?indent: Integer) -> void
       def append_user_code: (Array[String] lines, String name, ?indent: Integer) -> void
 

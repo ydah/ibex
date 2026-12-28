@@ -28,6 +28,7 @@ module Ibex
       # @rbs (Integer symbol_id, IR::value_printer printer) -> String
       def value_printer_method_source: (Integer symbol_id, IR::value_printer printer) -> String
 
+      # Whether a literal or a block comment changes when its lines are indented or lose trailing spaces.
       # @rbs (String source) -> bool
       def column_sensitive?: (String source) -> bool
 
