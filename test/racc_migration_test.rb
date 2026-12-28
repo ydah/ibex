@@ -73,6 +73,13 @@ class RaccMigrationTest < Minitest::Test
     refute_predicate normalization, :compatible?
   end
 
+  def test_a_normalization_error_keeps_its_position_when_a_name_looks_like_one
+    source = "class Named\ntoken T\nrule\nstart: T = 'q:3:4: z'\nend\n"
+    finding = Ibex::RaccMigration::Checker.new.check(source, file: "named.y").findings.fetch(0)
+
+    assert_equal ["named.y:4:8", "undefined precedence symbol 'q:3:4: z'"], [finding.location.to_s, finding.message]
+  end
+
   def test_generated_harness_is_valid_and_runs_both_parsers_in_children
     Dir.mktmpdir("ibex-migration-test-") do |directory|
       grammar = File.join(directory, "grammar.y")

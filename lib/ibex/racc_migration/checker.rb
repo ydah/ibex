@@ -136,7 +136,7 @@ module Ibex
 
       # @rbs (String message, Frontend::Location fallback) -> [Frontend::Location, String]
       def error_location(message, fallback)
-        match = message.match(/\A(.+):(\d+):(\d+): (.*)\z/m)
+        match = message.match(/\A(.+?):(\d+):(\d+): (.*)\z/m)
         return [fallback, message] unless match
 
         [
