@@ -24,6 +24,9 @@ module PublicTestMethods
 end
 Minitest::Test.extend(PublicTestMethods)
 
+# The programs that tests start are short, and JRuby starts them sooner without its optimizing compiler.
+ENV["JRUBY_OPTS"] ||= "--dev" if RUBY_ENGINE == "jruby"
+
 # A test process that a test starts must not inherit the shard.
 if (shard = ENV.delete("TEST_SHARD"))
   require_relative "support/test_shard"
