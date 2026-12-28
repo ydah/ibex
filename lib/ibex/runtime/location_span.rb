@@ -21,8 +21,9 @@ module Ibex
       end
 
       # Build a span for an LR reduction. Nonempty reductions cover the first
-      # through last located RHS entry. Empty reductions are zero-width at the
-      # current lookahead location.
+      # through last located RHS entry. Empty entries at the end do not count,
+      # because their location belongs to the lookahead. Empty reductions are
+      # zero-width at the current lookahead location.
       # @rbs (Array[Object?] locations, lookahead: Object?) -> LocationSpan?
       def self.for_reduction(locations, lookahead:)
         if locations.empty?
@@ -34,6 +35,9 @@ module Ibex
 
         locations = locations.compact if locations[0].nil? || locations[-1].nil?
         return if locations.empty?
+
+        locations = without_trailing_empty_spans(locations) if empty_span?(locations[-1])
+        return locations[0] if empty_span?(locations[-1])
 
         new(start: boundary_start(locations[0]), finish: boundary_finish(locations[-1]))
       end
@@ -92,6 +96,15 @@ module Ibex
         # @rbs (Object? location) -> Object?
         def boundary_start(location)
           location.is_a?(LocationSpan) ? location.start : location
+        end
+
+        # @rbs (Object? location) -> bool
+        def empty_span?(location) = location.is_a?(LocationSpan) && location.empty?
+
+        # Keeps the first entry, so that a reduction of empty entries only is empty as well.
+        # @rbs (Array[Object?] locations) -> Array[Object?]
+        def without_trailing_empty_spans(locations)
+          locations.first((locations.rindex { |location| !location.nil? && !empty_span?(location) } || 0) + 1)
         end
 
         # @rbs (Object? location) -> Object?

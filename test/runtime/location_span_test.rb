@@ -52,6 +52,23 @@ class RuntimeLocationSpanTest < Minitest::Test
     assert_equal 3, span.end_column
   end
 
+  def test_empty_entries_at_the_end_do_not_extend_a_reduction
+    first = { line: 1, column: 1, end_line: 1, end_column: 2 }
+    lookahead = { line: 1, column: 5, end_line: 1, end_column: 9 }
+    empty = Ibex::Runtime::LocationSpan.for_reduction([], lookahead: lookahead)
+
+    [[first, empty], [first, nil, empty, empty], [nil, first, empty, nil]].each do |locations|
+      span = Ibex::Runtime::LocationSpan.for_reduction(locations, lookahead: lookahead)
+      assert_equal [1, 2, false], [span.column, span.end_column, span.empty?]
+    end
+    [[empty], [empty, empty], [nil, empty, nil]].each do |locations|
+      span = Ibex::Runtime::LocationSpan.for_reduction(locations, lookahead: lookahead)
+      assert_equal [5, 5, true], [span.column, span.end_column, span.empty?]
+    end
+    span = Ibex::Runtime::LocationSpan.for_reduction([empty, lookahead], lookahead: nil)
+    assert_equal [5, 9, false], [span.column, span.end_column, span.empty?]
+  end
+
   def test_reduction_without_any_location_remains_unlocated
     assert_nil Ibex::Runtime::LocationSpan.for_reduction([nil], lookahead: Object.new)
     assert_nil Ibex::Runtime::LocationSpan.for_reduction([], lookahead: nil)

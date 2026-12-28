@@ -16,8 +16,9 @@ module Ibex
       def initialize: (start: Object?, finish: Object?, ?empty: bool) -> void
 
       # Build a span for an LR reduction. Nonempty reductions cover the first
-      # through last located RHS entry. Empty reductions are zero-width at the
-      # current lookahead location.
+      # through last located RHS entry. Empty entries at the end do not count,
+      # because their location belongs to the lookahead. Empty reductions are
+      # zero-width at the current lookahead location.
       # @rbs (Array[Object?] locations, lookahead: Object?) -> LocationSpan?
       def self.for_reduction: (Array[Object?] locations, lookahead: Object?) -> LocationSpan?
 
@@ -51,6 +52,13 @@ module Ibex
 
       # @rbs (Object? location) -> Object?
       private def self.boundary_start: (Object? location) -> Object?
+
+      # @rbs (Object? location) -> bool
+      private def self.empty_span?: (Object? location) -> bool
+
+      # Keeps the first entry, so that a reduction of empty entries only is empty as well.
+      # @rbs (Array[Object?] locations) -> Array[Object?]
+      private def self.without_trailing_empty_spans: (Array[Object?] locations) -> Array[Object?]
 
       # @rbs (Object? location) -> Object?
       private def self.boundary_finish: (Object? location) -> Object?
