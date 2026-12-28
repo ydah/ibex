@@ -41,12 +41,7 @@ module Ibex
       # @rbs (Token token, String feature) -> String
       def decode_metadata_value(token, feature)
         # @type self: GeneratedParserBase
-        literal = token_string(token)
-        decoded = if literal.start_with?('"')
-                    literal.undump
-                  else
-                    (literal[1...-1] || "").gsub("\\'", "'").gsub("\\\\", "\\")
-                  end
+        decoded = StringLiteral.decode(token_string(token))
         fail_at(token.location, "#{feature} value must not be empty") if decoded.strip.empty?
         fail_at(token.location, "#{feature} value must be a single line") if decoded.match?(/[\r\n]/)
         fail_at(token.location, "#{feature} value must not contain control characters") if

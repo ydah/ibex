@@ -1,0 +1,18 @@
+# Generated from lib/ibex/frontend/string_literal.rb with RBS::Inline
+
+module Ibex
+  module Frontend
+    # Reads a quoted literal the way Ruby does, except that `#{` in a double-quoted literal is plain text.
+    module StringLiteral
+      ESCAPE: Regexp
+
+      CHARACTERS: Hash[String, String]
+
+      # @rbs (String literal) -> String
+      def self.decode: (String literal) -> String
+
+      # @rbs (String escape, MatchData? match) -> String
+      def self.character: (String escape, MatchData? match) -> String
+    end
+  end
+end

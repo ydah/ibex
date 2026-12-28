@@ -34,14 +34,12 @@ module Ibex
       # @rbs (IR::LexerRule rule) -> String
       def lexer_rule_literal(rule)
         # @type self: Ruby
-        flags = 0
-        flags |= Regexp::IGNORECASE if rule.options.include?("i")
-        flags |= Regexp::MULTILINE if rule.options.include?("m")
-        flags |= Regexp::EXTENDED if rule.options.include?("x")
+        pattern = IR::LexerPattern.regexp(rule.pattern, rule.options)
+        flags = pattern.options & (Regexp::IGNORECASE | Regexp::MULTILINE | Regexp::EXTENDED)
         action = rule.action ? ":_ibex_lexer_action_#{rule.id}" : "nil"
         terminal = rule.token && @grammar.symbol(rule.token)
         token = terminal ? external_token_expression(terminal) : "nil"
-        regexp = "Regexp.new(#{"\\A(?:#{rule.pattern})".dump}, #{flags}).freeze"
+        regexp = "Regexp.new(#{pattern.source.dump}, #{flags}).freeze"
         "{ id: #{rule.id}, kind: #{rule.kind.inspect}, token: #{token}, " \
           "regexp: #{regexp}, action: #{action} }.freeze"
       end

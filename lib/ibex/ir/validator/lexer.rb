@@ -73,11 +73,8 @@ module Ibex
 
         # @rbs (json_object rule, String path, String options) -> void
         def validate_pattern(rule, path, options)
-          flags = 0
-          flags |= Regexp::IGNORECASE if options.include?("i")
-          flags |= Regexp::MULTILINE if options.include?("m")
-          flags |= Regexp::EXTENDED if options.include?("x")
-          regexp = Regexp.new("\\A(?:#{rule.fetch('pattern')})", flags)
+          pattern = rule.fetch("pattern") #: String
+          regexp = LexerPattern.regexp(pattern, options)
           invalid("#{path}.pattern", "must not match an empty string") if regexp.match?("")
         rescue RegexpError => e
           invalid("#{path}.pattern", "is not a valid regular expression: #{e.message}")

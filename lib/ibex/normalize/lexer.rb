@@ -103,9 +103,7 @@ module Ibex
     # @rbs (String raw, Frontend::Location location) -> String
     def decode_lexer_literal(raw, location)
       # @type self: Normalizer
-      return raw.undump if raw.start_with?('"')
-
-      (raw[1...-1] || "").gsub("\\'", "'").gsub("\\\\", "\\")
+      Frontend::StringLiteral.decode(raw)
     rescue RuntimeError => e
       fail_at(location, "invalid lexer literal: #{e.message}")
     end
@@ -113,11 +111,7 @@ module Ibex
     # @rbs (Frontend::AST::LexerRule definition, String source, String options) -> void
     def validate_lexer_regexp(definition, source, options)
       # @type self: Normalizer
-      flags = 0
-      flags |= Regexp::IGNORECASE if options.include?("i")
-      flags |= Regexp::MULTILINE if options.include?("m")
-      flags |= Regexp::EXTENDED if options.include?("x")
-      regexp = Regexp.new("\\A(?:#{source})", flags)
+      regexp = IR::LexerPattern.regexp(source, options)
       fail_at(definition.loc, "lexer pattern must not match an empty string") if regexp.match?("")
     rescue RegexpError => e
       fail_at(definition.loc, "invalid lexer regular expression: #{e.message}")

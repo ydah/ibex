@@ -39,11 +39,9 @@ module Ibex
     # The string that Ruby reads, or the spelling itself if it needs evaluation.
     # @rbs (String name) -> String
     def self.value(name)
-      body = name[1...-1].to_s
-      return body.gsub(/\\([\\'])/) { Regexp.last_match(1).to_s } if name.start_with?("'")
-      return name if body.match?(/#[{$@]/)
+      return name if name.match?(/\A".*#[{$@]/m)
 
-      body.include?("\\") ? name.undump : body
+      Frontend::StringLiteral.decode(name)
     rescue RuntimeError
       name
     end

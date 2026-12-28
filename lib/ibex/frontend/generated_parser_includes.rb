@@ -27,7 +27,7 @@ module Ibex
           fail_at(path.location, "#{label} path must use a double-quoted string")
         end
 
-        AST::Include.new(path: value.undump, loc: keyword.location)
+        AST::Include.new(path: StringLiteral.decode(value), loc: keyword.location)
       rescue RuntimeError => e
         fail_at(path.location, "invalid #{label} path: #{e.message}")
       end

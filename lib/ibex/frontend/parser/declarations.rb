@@ -93,7 +93,7 @@ module Ibex
         end
 
         decoded = begin
-          value.undump
+          StringLiteral.decode(value)
         rescue RuntimeError => e
           fail_at(path.location, "invalid #{keyword.value} path: #{e.message}")
         end
@@ -247,7 +247,7 @@ module Ibex
         literal = token_string(source)
         fail_at(source.location, "%test source must use a double-quoted string") unless literal.start_with?('"')
         decoded = begin
-          literal.undump
+          StringLiteral.decode(literal)
         rescue RuntimeError => e
           fail_at(source.location, "invalid %test source: #{e.message}")
         end
@@ -368,10 +368,7 @@ module Ibex
           fail_at(location, "expected a quoted Ruby conversion expression")
         end
 
-        literal = token_string(tokens.first)
-        return literal.undump if literal.start_with?('"')
-
-        (literal[1...-1] || "").gsub("\\'", "'").gsub("\\\\", "\\")
+        StringLiteral.decode(token_string(tokens.first))
       rescue RuntimeError => e
         fail_at(location, "invalid conversion expression: #{e.message}")
       end
@@ -387,12 +384,7 @@ module Ibex
       # @rbs (Token token, String feature) -> String
       def decode_quoted_literal(token, feature)
         # @type self: BootstrapParser
-        literal = token_string(token)
-        decoded = if literal.start_with?('"')
-                    literal.undump
-                  else
-                    (literal[1...-1] || "").gsub("\\'", "'").gsub("\\\\", "\\")
-                  end
+        decoded = StringLiteral.decode(token_string(token))
         fail_at(token.location, "#{feature} value must not be empty") if decoded.strip.empty?
         fail_at(token.location, "#{feature} value must be a single line") if decoded.match?(/[\r\n]/)
         fail_at(token.location, "#{feature} value must not contain control characters") if

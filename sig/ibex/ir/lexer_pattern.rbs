@@ -1,0 +1,11 @@
+# Generated from lib/ibex/ir/lexer_pattern.rb with RBS::Inline
+
+module Ibex
+  module IR
+    # Builds the expression that a generated lexer matches at the current position.
+    module LexerPattern
+      # @rbs (String pattern, String options) -> Regexp
+      def self.regexp: (String pattern, String options) -> Regexp
+    end
+  end
+end

@@ -212,7 +212,7 @@ module Ibex
         literal = token_string(source)
         fail_at(source.location, "%test source must use a double-quoted string") unless literal.start_with?('"')
 
-        AST::GrammarTest.new(expectation: expected.to_sym, source: literal.undump, loc: keyword.location)
+        AST::GrammarTest.new(expectation: expected.to_sym, source: StringLiteral.decode(literal), loc: keyword.location)
       rescue RuntimeError => e
         fail_at(source.location, "invalid %test source: #{e.message}")
       end
@@ -248,12 +248,7 @@ module Ibex
           fail_at(name_token.location, "expected a quoted Ruby conversion expression")
         end
 
-        literal = token_string(literal_token)
-        expression = if literal.start_with?('"')
-                       literal.undump
-                     else
-                       (literal[1...-1] || "").gsub("\\'", "'").gsub("\\\\", "\\")
-                     end
+        expression = StringLiteral.decode(token_string(literal_token))
         AST::Conversion.new(name: token_string(name_token), expression: expression, loc: name_token.location)
       rescue RuntimeError => e
         fail_at(name_token.location, "invalid conversion expression: #{e.message}")
