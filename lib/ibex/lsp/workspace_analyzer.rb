@@ -29,10 +29,10 @@ module Ibex
         return analyzed if analyzed && analyzed.fetch(:source) == source
 
         @analyzed[path] = fragment_source?(source, path) ? analyze_fragment(path, source) : analyze_root(path, source)
-      rescue Errno::ENOENT
-        # The file that includes a missing file reports it.
+      rescue SystemCallError
+        # The file that includes an unreadable file reports it.
         { source: "", document: nil, diagnostics: [] }
-      rescue Ibex::Error, SystemCallError => e
+      rescue Ibex::Error => e
         source ||= readable_source(path)
         { source: source, document: nil, diagnostics: [diagnostic(e.message, source, path)] }
       end

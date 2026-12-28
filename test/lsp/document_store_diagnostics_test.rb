@@ -49,6 +49,21 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_an_include_that_cannot_be_read_is_reported_once
+    { nil => 'include path is not a file: "shared.y"',
+      "fragment\nrule\nx: T # \xE9\nend\n" => "input must be valid UTF-8" }.each do |content, message|
+      with_store do |store, directory|
+        content ? write(directory, "shared.y", content) : FileUtils.mkdir(File.join(directory, "shared.y"))
+        source = "class A\npragma extended\ninclude \"shared.y\"\nrule\nstart: T\nend\n"
+        root = write(directory, "root.y", source)
+        found = store.open(file_uri(root), 1, source).flat_map { |publication| publication.fetch(:diagnostics) }
+
+        assert_equal([[2, message]],
+                     found.map { |entry| [entry.dig("range", "start", "line"), entry.fetch("message")] })
+      end
+    end
+  end
+
   private
 
   def with_store
