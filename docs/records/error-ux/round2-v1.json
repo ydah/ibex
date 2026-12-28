@@ -55,7 +55,7 @@
       },
       {
         "path": "lib/ibex/codegen/documentation.rb",
-        "sha256": "6551a3dc29862c1de172ee75681f20b234f7c271891419d9a997d61e1b69e5c9"
+        "sha256": "00c3a05ccab7cb318256d542c3e92c41cab9fbecf720a81a11e8a9c86cb881ea"
       },
       {
         "path": "lib/ibex/codegen/dot.rb",
@@ -71,7 +71,7 @@
       },
       {
         "path": "lib/ibex/codegen/html.rb",
-        "sha256": "79bc81557be7874877a86a40ccb367b35f1815bf057827b228fcda905d2d19e8"
+        "sha256": "1e667a6458fbdae16197137e9974171a33a61e1ab61aa9bd5c98e798296733b3"
       },
       {
         "path": "lib/ibex/codegen/mermaid.rb",
@@ -159,11 +159,11 @@
       },
       {
         "path": "lib/ibex/error_messages/reachable_errors.rb",
-        "sha256": "3d1f7d21dd46e46aa8580799d265816f192818d58a6f7880862ceb031c734669"
+        "sha256": "6c56579e0b033f2581fee426de5031ca73e36034929e401c7a6e92771b3c0f9d"
       },
       {
         "path": "lib/ibex/error_messages/renderer.rb",
-        "sha256": "ace98678c537f6e42b88bfafd978400bb71f40703f441bf987d0d4300101edaf"
+        "sha256": "57aa86d63bab12417a885a62617d314d8757de649a8e67ea3aba75b585746142"
       },
       {
         "path": "lib/ibex/error_messages/sentence_search.rb",
@@ -379,11 +379,11 @@
       },
       {
         "path": "lib/ibex/lalr/builder.rb",
-        "sha256": "88766d09c4b4e5c53396ed4a83fb302020b09f6e273f16114640615f37fb812f"
+        "sha256": "551e60bd5f51f1e310d611972412f6dc1b7fee2e47fb17dc9e021ad4562131e8"
       },
       {
         "path": "lib/ibex/lalr/canonical_collection.rb",
-        "sha256": "a92913ed53b7bac2f368746f323e555ffeee187a89edb7382829f58974b6638e"
+        "sha256": "28ab38e012beaec3aab6da23cffe06d817928038b954e4e5fc218a2574f1bcd0"
       },
       {
         "path": "lib/ibex/lalr/conflict.rb",
