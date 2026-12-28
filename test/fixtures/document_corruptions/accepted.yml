@@ -25,6 +25,14 @@ automaton:
   states.*.actions.B.state:
   - "(next)"
   - '0'
+  states.*.actions.C:
+  - "(deleted)"
+  states.*.actions.C.production:
+  - "(next)"
+  - '0'
+  states.*.actions.C.state:
+  - "(next)"
+  - '0'
   states.*.actions.SEMI:
   - "(deleted)"
   states.*.actions.SEMI.state:
@@ -32,14 +40,34 @@ automaton:
   - '0'
   states.*.actions.error:
   - "(deleted)"
+  states.*.conflicts:
+  - "(reversed)"
   states.*.conflicts.*.entries:
   - "(deleted)"
+  states.*.conflicts.*.midrule_origins:
+  - "(deleted)"
+  - "(repeated entry)"
+  - "(reversed)"
+  states.*.conflicts.*.midrule_origins.*:
+  - "(deleted)"
+  states.*.conflicts.*.midrule_origins.*.column:
+  - "(next)"
+  - '9999'
+  states.*.conflicts.*.midrule_origins.*.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  states.*.conflicts.*.midrule_origins.*.line:
+  - "(next)"
+  - '9999'
   states.*.conflicts.*.reduce:
   - "(next)"
   - '0'
   states.*.conflicts.*.reductions:
   - "(reversed)"
   states.*.conflicts.*.reductions.*:
+  - "(next)"
   - '0'
   states.*.conflicts.*.resolution.associativity:
   - "(deleted)"
@@ -57,6 +85,14 @@ automaton:
   - '0'
   states.*.gotos:
   - "{}"
+  states.*.gotos.$inline_1:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.gotos.$inline_2:
+  - "(deleted)"
+  - "(next)"
+  - '0'
   states.*.gotos.s:
   - "(deleted)"
   - "(next)"
@@ -93,11 +129,23 @@ automaton:
   - '0'
   states.*.transitions:
   - "{}"
+  states.*.transitions.$inline_1:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.$inline_2:
+  - "(deleted)"
+  - "(next)"
+  - '0'
   states.*.transitions.A:
   - "(deleted)"
   - "(next)"
   - '0'
   states.*.transitions.B:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.C:
   - "(deleted)"
   - "(next)"
   - '0'

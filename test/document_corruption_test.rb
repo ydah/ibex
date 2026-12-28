@@ -14,6 +14,7 @@ class DocumentCorruptionTest < Minitest::Test
   FIXTURE = File.expand_path("fixtures/document_corruptions/accepted.yml", __dir__)
   GRAMMAR = File.read(File.expand_path("fixtures/document_corruptions/grammar.y", __dir__))
   TABLES = File.read(File.expand_path("fixtures/document_corruptions/tables.y", __dir__))
+  EXPECTATIONS = File.read(File.expand_path("fixtures/document_corruptions/expectations.y", __dir__))
   NODES = File.read(File.expand_path("fixtures/document_corruptions/nodes.y", __dir__))
 
   def test_grammar
@@ -26,8 +27,9 @@ class DocumentCorruptionTest < Minitest::Test
   end
 
   def test_automaton
-    documents = %i[lalr ielr].map { |algorithm| dump(automaton(algorithm)) }
-    check("automaton", documents, except: /\Agrammar\b/) { |json| validate_ir(json) }
+    documents = %i[lalr ielr].map { |algorithm| automaton(algorithm) }
+    documents << automaton(:ielr, source: EXPECTATIONS, entry_isolation: true)
+    check("automaton", documents.map { |value| dump(value) }, except: /\Agrammar\b/) { |json| validate_ir(json) }
   end
 
   def test_table_artifact
@@ -89,8 +91,8 @@ class DocumentCorruptionTest < Minitest::Test
     Ibex::Normalizer.new(ast, mode: :extended).normalize
   end
 
-  def automaton(algorithm = :lalr, source: TABLES)
-    Ibex::LALR::Builder.new(grammar(source), algorithm: algorithm).build
+  def automaton(algorithm = :lalr, source: TABLES, **options)
+    Ibex::LALR::Builder.new(grammar(source), algorithm: algorithm, **options).build
   end
 
   def dump(value) = Ibex::IR::Serialize.dump(value)

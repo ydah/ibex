@@ -279,7 +279,7 @@ module Ibex
         def validate_midrule_origins(value, path)
           origins = array(value, path)
           invalid(path, "must not be empty") if origins.empty?
-          origins.each_with_index { |origin, index| location(origin, "#{path}[#{index}]") }
+          origins.each_with_index { |origin, index| location(origin, "#{path}[#{index}]", nullable: false) }
         end
 
         # @rbs (json_value value, String path) -> void
