@@ -50,7 +50,7 @@ module Ibex
           declaration.names
         when Frontend::AST::Recovery
           declaration.sync_tokens
-        when Frontend::AST::DisplayName, Frontend::AST::SemanticType
+        when Frontend::AST::DisplayName, Frontend::AST::SemanticType, Frontend::AST::Printer
           [declaration.name]
         when Frontend::AST::Convert
           declaration.pairs.map(&:name)
