@@ -249,7 +249,7 @@ module Ibex
           rescue ArgumentError, Encoding::CompatibilityError
             raise_lexer_encoding_error(input)
           end
-          if input.eof? || (selected && longest < input.buffer_bytesize)
+          if input.eof? || (selected && longest < input.buffer_bytesize && !input.open_ended?(lexer_rules))
             return [selected, selected && input.peek(longest)]
           end
 

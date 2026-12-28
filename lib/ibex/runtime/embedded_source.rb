@@ -50,6 +50,7 @@ module Ibex
         parser_sync_recovery.rb
         parse_session_state.rb
         parser.rb
+        open_ended_pattern.rb
         lexer_input.rb
         generated_lexer.rb
         event_jsonl_tracer.rb

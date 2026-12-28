@@ -2,6 +2,7 @@
 # rbs_inline: enabled
 
 require "strscan"
+require_relative "open_ended_pattern"
 
 module Ibex
   module Runtime
@@ -24,6 +25,8 @@ module Ibex
         @current_line = [0, ""]
         @eof = false
         @partial_character = "".b
+        open_ended = {} #: Hash[Array[Hash[Symbol, untyped]], Regexp?]
+        @open_ended = open_ended.compare_by_identity
         @utf8_io = utf8_io?(source)
         return unless source.is_a?(String)
 
@@ -48,6 +51,18 @@ module Ibex
       # Return the byte length that the pattern matches at the start of the buffer.
       # @rbs (Regexp pattern) -> Integer?
       def match_bytesize(pattern) = @scanner.scan_full(pattern, false, false)
+
+      # Whether text that was not read yet could change how one of the rules matches at the start of the buffer.
+      # @rbs (Array[Hash[Symbol, untyped]] rules) -> bool
+      def open_ended?(rules)
+        return false if @eof
+
+        pattern = @open_ended.fetch(rules) do
+          @open_ended[rules] = OpenEndedPattern.compile(rules.map { |rule| rule.fetch(:regexp) })
+        end
+        # One character can match two letters when the case is ignored.
+        pattern.nil? || (pattern.casefold? && !@scanner.string.ascii_only?) || !match_bytesize(pattern).nil?
+      end
 
       # @rbs (Integer bytesize) -> String
       def peek(bytesize) = @scanner.peek(bytesize)

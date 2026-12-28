@@ -27,6 +27,10 @@ module Ibex
       # @rbs (Regexp pattern) -> Integer?
       def match_bytesize: (Regexp pattern) -> Integer?
 
+      # Whether text that was not read yet could change how one of the rules matches at the start of the buffer.
+      # @rbs (Array[Hash[Symbol, untyped]] rules) -> bool
+      def open_ended?: (Array[Hash[Symbol, untyped]] rules) -> bool
+
       # @rbs (Integer bytesize) -> String
       def peek: (Integer bytesize) -> String
 

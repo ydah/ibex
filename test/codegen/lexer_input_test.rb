@@ -19,6 +19,24 @@ class GeneratedLexerInputTest < Minitest::Test
     item: WORD | NUM | QUOTED
     end
   IBEX
+  PREFIX_GRAMMAR = <<~'IBEX'
+    class InputLexer
+    pragma extended
+    token KEYWORD NAME NUM SYMBOL QUOTED
+    lexer
+      skip /\s+/
+      skip /\/\*.*?\*\//m
+      KEYWORD /(?:if|do)(?!\w)/
+      NAME /[a-z]\w*/
+      NUM /\d+(?:\.\d+)?/
+      SYMBOL /[^\s\w]/
+      QUOTED /(['"])(?:(?!\1).)*\1/
+    end
+    rule
+    start: item*
+    item: KEYWORD | NAME | NUM | SYMBOL | QUOTED
+    end
+  IBEX
   BYTES_GRAMMAR = GRAMMAR.sub('\p{L}', "[a-z]")
 
   def test_work_per_token_does_not_grow_with_the_input
@@ -44,6 +62,27 @@ class GeneratedLexerInputTest < Minitest::Test
     (1..(source.bytesize + 1)).each do |size|
       assert_equal expected, tokens(parser_class, chunked_io(source, size)), "chunk size #{size}"
     end
+  end
+
+  def test_a_shorter_match_at_the_end_of_a_chunk_is_not_final
+    [PREFIX_GRAMMAR, PREFIX_GRAMMAR.lines.grep_v(%r{QUOTED /}).join].each do |grammar|
+      parser_class = build(grammar)
+      source = "1.5 /* a b */ if iffy 2. do/* 'c */'d' /* \"e"
+      expected = tokens(parser_class, source)
+      (1..(source.bytesize + 1)).each do |size|
+        assert_equal expected, tokens(parser_class, chunked_io(source, size)), "chunk size #{size}"
+      end
+    end
+  end
+
+  def test_tokens_are_ready_before_the_input_ends
+    lexer = build(PREFIX_GRAMMAR.lines.grep_v(%r{QUOTED /}).join).new
+    lexer.lex(Fiber.new do
+      Fiber.yield("do 1.5 /* a */ x\n")
+      flunk("the lexer read too far")
+    end)
+
+    assert_equal(["do", "1.5"], Array.new(2) { lexer.next_token.fetch(1) })
   end
 
   def test_io_that_is_not_valid_utf8_stays_bytes

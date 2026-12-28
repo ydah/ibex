@@ -1,0 +1,64 @@
+# Generated from lib/ibex/runtime/open_ended_pattern.rb with RBS::Inline
+
+module Ibex
+  module Runtime
+    # Rewrites lexer patterns to tell whether text after the end of the buffer could change a match.
+    # Each part of a pattern also matches the end of the buffer, so a match that needs more text extends to the end.
+    class OpenEndedPattern
+      COMMENT: Regexp
+
+      EXTENDED_COMMENT: Regexp
+
+      QUANTIFIER: Regexp
+
+      GROUP: Regexp
+
+      LOOKAHEAD: Regexp
+
+      LOOKBEHIND: Regexp
+
+      ABSENT_TEXT: Regexp
+
+      ESCAPE: Regexp
+
+      CHARACTER: Regexp
+
+      # Return a pattern that matches if more text could change the match of one of these patterns.
+      # Return nil if one of them cannot be rewritten, such as a pattern with a back-reference.
+      # @rbs (Array[Regexp] patterns) -> Regexp?
+      def self.compile: (Array[Regexp] patterns) -> Regexp?
+
+      # @rbs (Regexp pattern) -> void
+      def initialize: (Regexp pattern) -> void
+
+      # @rbs () -> String
+      def source: () -> String
+
+      private
+
+      # @rbs (bool extended) -> String
+      def alternatives: (bool extended) -> String
+
+      # @rbs (bool extended) -> String
+      def part: (bool extended) -> String
+
+      # @rbs (bool extended) -> String
+      def atom: (bool extended) -> String
+
+      # @rbs (bool extended) -> bool
+      def extended_group?: (bool extended) -> bool
+
+      # @rbs (bool extended) -> String
+      def group: (bool extended) -> String
+
+      # @rbs () -> String
+      def character_class: () -> String
+
+      # @rbs (Integer start) -> String
+      def text_from: (Integer start) -> String
+
+      # @rbs () -> bot
+      def unsupported: () -> bot
+    end
+  end
+end
