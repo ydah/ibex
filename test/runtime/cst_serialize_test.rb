@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../support/json_corruptions"
 require "json_schemer"
 require "ibex/runtime/cst"
 
@@ -53,6 +54,19 @@ class CSTSerializeTest < Minitest::Test
     documents.each_value do |source|
       assert_empty schemer.validate(JSON.parse(source)).to_a
     end
+  end
+
+  def test_the_loader_rejects_what_the_schema_rejects
+    schema = JSONSchemer.schema(JSON.parse(File.read(SCHEMA_PATH)))
+    codes = corrupted_documents.filter_map do |document|
+      valid = schema.valid?(document)
+      code = rejection(document)
+      assert code, JSON.generate(document) unless valid
+      code if valid
+    end
+    # Only these rules are not in the schema.
+    assert_equal %i[invalid_base64 invalid_kind invalid_kind_range invalid_memo_length invalid_memo_state
+                    invalid_trivia_kind], codes.uniq.sort
   end
 
   def test_validator_reports_digest_and_kind_failures_structurally
@@ -147,6 +161,29 @@ class CSTSerializeTest < Minitest::Test
   end
 
   private
+
+  def corrupted_documents
+    valid, binary = documents.values.map { |source| JSON.parse(source) }
+    count = Ibex::Runtime::CST::Serialize.load(documents.fetch("valid-v1.json")).green_root.descendant_count
+    memo = valid.merge("memo" => { "version" => 1, "left_states" => [0, *[nil] * (count - 1)] })
+    corrupted = %w[-1 1_0 +2 0x1 a].push("1 ").map do |key|
+      valid.merge("kinds" => valid.fetch("kinds").merge("named_nonterminals" => { key => 1 }))
+    end
+    corrupted.concat(["/x==", "/w=", "/w", "/w==\n", "____"].map do |text|
+      JSON.parse(JSON.generate(binary).sub(JSON.generate("/w=="), JSON.generate(text)))
+    end)
+    [valid, binary, memo].each do |document|
+      Ibex::TestSupport::JSONCorruptions.each(document) { |_place, _name, variant| corrupted << variant }
+    end
+    corrupted
+  end
+
+  def rejection(document)
+    Ibex::Runtime::CST::Serialize.load(JSON.generate(document))
+    nil
+  rescue Ibex::Runtime::CST::ValidationError => e
+    e.code
+  end
 
   def documents
     @documents ||= {

@@ -390,11 +390,11 @@ module Ibex
         # @rbs (json_value value, String path) -> Hash[Integer, Integer]
         def integer_integer_map!(value, path)
           object!(value, path).to_h do |key, item|
-            integer_key = Integer(string!(key, "#{path}.<key>"), 10)
-            [integer_key, nonnegative_integer!(item, "#{path}.#{key}")]
+            unless string!(key, "#{path}.<key>").match?(/\A[0-9]+\z/)
+              fail_validation(:invalid_type, path, "expected integer object keys")
+            end
+            [key.to_i, nonnegative_integer!(item, "#{path}.#{key}")]
           end
-        rescue ArgumentError
-          fail_validation(:invalid_type, path, "expected integer object keys")
         end
         module_function :integer_integer_map!
         private_class_method :integer_integer_map!
