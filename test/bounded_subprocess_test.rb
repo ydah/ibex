@@ -20,6 +20,30 @@ class BoundedSubprocessTest < Minitest::Test
     refute result.output_limited
   end
 
+  def test_a_command_without_arguments_does_not_use_a_shell
+    skip "the test program is a shell script" if Gem.win_platform?
+
+    Dir.mktmpdir do |directory|
+      program = File.join(directory, "my tool; exit 3")
+      File.write(program, "#!/bin/sh\necho ok\n")
+      File.chmod(0o755, program)
+      result = Ibex::BoundedSubprocess.new.run([program], input: "")
+
+      assert_equal ["ok\n", "", 0], [result.stdout, result.stderr, result.status.exitstatus]
+    end
+    assert_raises(Errno::ENOENT) { Ibex::BoundedSubprocess.new.run(["echo ok"], input: "") }
+  end
+
+  def test_a_child_that_ends_after_too_much_output_is_reported
+    [16, 17].each do |bytes|
+      result = Ibex::BoundedSubprocess.new(
+        timeout_seconds: CHILD_STARTUP_TIMEOUT_SECONDS, max_output_bytes: 16
+      ).run([RbConfig.ruby, "-e", "STDERR.write('x' * #{bytes})"], input: "")
+
+      assert_equal [16, bytes > 16], [result.stderr.bytesize, result.output_limited]
+    end
+  end
+
   def test_terminates_a_timed_out_child
     result = Ibex::BoundedSubprocess.new(
       timeout_seconds: 1, max_output_bytes: 100

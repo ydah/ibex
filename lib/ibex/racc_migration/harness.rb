@@ -162,7 +162,8 @@ module Ibex
                 stdout.rewind
                 stderr.rewind
                 [
-                  stdout.read(MAX_OUTPUT_BYTES) || "", stderr.read(MAX_OUTPUT_BYTES) || "", status, false, false
+                  stdout.read(MAX_OUTPUT_BYTES) || "", stderr.read(MAX_OUTPUT_BYTES) || "", status, false,
+                  stdout.size > MAX_OUTPUT_BYTES || stderr.size > MAX_OUTPUT_BYTES
                 ]
               end
             end

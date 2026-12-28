@@ -77,7 +77,9 @@ module Ibex
     def spawn_child(command, stdin, stdout, stderr)
       options = { in: stdin, out: stdout, err: stderr } #: Hash[Symbol, Object?]
       options[:pgroup] = true if process_groups?
-      spawn(*command, **options)
+      # A command without arguments would go through a shell as a plain string.
+      program = [command.fetch(0), command.fetch(0)] #: untyped
+      spawn(program, *command.drop(1), **options)
     end
 
     # @rbs (Integer pid, String stdout_path, String stderr_path) ->
@@ -86,7 +88,7 @@ module Ibex
       deadline = monotonic_time + @timeout_seconds
       loop do
         waited = Process.waitpid2(pid, Process::WNOHANG)
-        return [waited.last, false, false] if waited
+        return [waited.last, false, output_exceeded?(stdout_path, stderr_path)] if waited
 
         return [terminate(pid), false, true] if output_exceeded?(stdout_path, stderr_path)
         return [terminate(pid), true, false] if monotonic_time >= deadline
@@ -95,21 +97,29 @@ module Ibex
       end
     end
 
+    # macOS raises EPERM for a process group that has ended and waits for its parent.
     # @rbs (Integer pid) -> Process::Status
     def terminate(pid)
       signal_process_tree("TERM", pid)
+      status = status_within_grace(pid)
+      return status if status
+
+      signal_process_tree("KILL", pid)
+      Process.waitpid2(pid).last
+    rescue Errno::ESRCH, Errno::ECHILD, Errno::EPERM
+      process_status(pid)
+    end
+
+    # @rbs (Integer pid) -> Process::Status?
+    def status_within_grace(pid)
       deadline = monotonic_time + TERMINATION_GRACE_SECONDS
       loop do
         waited = Process.waitpid2(pid, Process::WNOHANG)
         return waited.last if waited
-        break if monotonic_time >= deadline
+        return if monotonic_time >= deadline
 
         sleep(POLL_SECONDS)
       end
-      signal_process_tree("KILL", pid)
-      Process.waitpid2(pid).last
-    rescue Errno::ESRCH, Errno::ECHILD
-      process_status(pid)
     end
 
     # @rbs (Integer pid) -> void
@@ -121,7 +131,7 @@ module Ibex
       Process.kill("TERM", -pid)
       sleep(POLL_SECONDS) while process_group_alive?(pid) && monotonic_time < deadline
       Process.kill("KILL", -pid) if process_group_alive?(pid)
-    rescue Errno::ESRCH
+    rescue Errno::ESRCH, Errno::EPERM
       nil
     end
 
@@ -147,8 +157,8 @@ module Ibex
 
     # @rbs (Integer pid) -> Process::Status
     def process_status(pid)
-      waited = Process.waitpid2(pid, Process::WNOHANG)
-      return waited.last if waited
+      status = status_within_grace(pid)
+      return status if status
 
       raise Ibex::Error, "(subprocess):1:1: child #{pid} exited without a wait status"
     end
@@ -160,7 +170,8 @@ module Ibex
 
     # @rbs (String path) -> String
     def read_bounded(path)
-      File.binread(path, @max_output_bytes)
+      # The result is nil for an empty file.
+      File.binread(path, @max_output_bytes).to_s
     end
 
     # @rbs () -> Float

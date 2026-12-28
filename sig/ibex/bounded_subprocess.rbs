@@ -46,8 +46,12 @@ module Ibex
     #   [Process::Status, bool, bool]
     def wait: (Integer pid, String stdout_path, String stderr_path) -> [ Process::Status, bool, bool ]
 
+    # macOS raises EPERM for a process group that has ended and waits for its parent.
     # @rbs (Integer pid) -> Process::Status
     def terminate: (Integer pid) -> Process::Status
+
+    # @rbs (Integer pid) -> Process::Status?
+    def status_within_grace: (Integer pid) -> Process::Status?
 
     # @rbs (Integer pid) -> void
     def terminate_descendants: (Integer pid) -> void

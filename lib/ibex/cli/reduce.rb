@@ -145,7 +145,7 @@ module Ibex
     # @rbs (String path) -> String
     def bounded_reduction_source(path)
       maximum = @reduction_bounds.fetch(:max_input_bytes)
-      source = File.binread(path, maximum + 1)
+      source = File.binread(path, maximum + 1).to_s
       return source if source.bytesize <= maximum
 
       raise ReductionBudgetExceeded.new(

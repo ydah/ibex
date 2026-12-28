@@ -87,6 +87,22 @@ class CLIReduceBudgetsTest < Minitest::Test
     end
   end
 
+  def test_reduce_an_empty_input
+    Dir.mktmpdir("ibex-reduce-empty") do |directory|
+      input = File.join(directory, "empty")
+      File.write(input, "")
+      %w[lines bytes].each do |mode|
+        output = StringIO.new
+        arguments = ["reduce", "--mode=#{mode}", "--command=#{RbConfig.ruby} -e 'exit 1'", input]
+
+        assert_equal 0, Ibex::CLI.start(arguments, stdout: output, stderr: StringIO.new)
+        report = JSON.parse(output.string)
+        assert_equal [], report.fetch("minimized")
+        assert_reduce_schema(report)
+      end
+    end
+  end
+
   def test_reduce_distinguishes_incomplete_minimization_from_a_complete_result
     Dir.mktmpdir("ibex-reduce-trial-budget") do |directory|
       input = File.join(directory, "tokens.json")
