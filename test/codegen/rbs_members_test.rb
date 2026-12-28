@@ -44,6 +44,8 @@ class RBSMembersTest < Minitest::Test
 
   def members(type, path)
     nested, constants = type.constants(false).partition { |name| nested?(type, path, name) }
+    # TruffleRuby gives node classes constants of its own.
+    constants = [] if type.respond_to?(:members)
     nested.map { |name| members(type.const_get(name), "#{path}::#{name}") }
           .reduce({ path => [*constants.map(&:to_s), *methods_of(type)].sort }, :merge)
   end
