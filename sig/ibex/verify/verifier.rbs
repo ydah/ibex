@@ -95,6 +95,10 @@ module Ibex
       #   Hash[ReferenceCollection::item, Integer] actual) -> void
       def verify_shifted_items: (IR::AutomatonState state, IR::GrammarSymbol symbol, Hash[ReferenceCollection::item, Integer] shifted, Hash[ReferenceCollection::item, Integer] actual) -> void
 
+      # Without a default action, a cell that nothing names is an error on both sides.
+      # @rbs (IR::AutomatonState state, Hash[Integer, Array[IR::parser_action]] candidates) -> Array[IR::GrammarSymbol]
+      def checked_terminals: (IR::AutomatonState state, Hash[Integer, Array[IR::parser_action]] candidates) -> Array[IR::GrammarSymbol]
+
       # @rbs (IR::AutomatonState state) -> void
       def verify_state_actions: (IR::AutomatonState state) -> void
 
@@ -131,6 +135,9 @@ module Ibex
 
       # @rbs () -> void
       def verify_epsilon_termination: () -> void
+
+      # @rbs (IR::AutomatonState state) -> bool
+      def epsilon_reduction?: (IR::AutomatonState state) -> bool
 
       # @rbs () -> void
       def verify_conflict_determinism: () -> void

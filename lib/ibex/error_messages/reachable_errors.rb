@@ -61,10 +61,7 @@ module Ibex
       def step(state, lookaheads, every_terminal, errors)
         reductions = Hash.new(0) #: Hash[Integer, Integer]
         row = @automaton.states.fetch(state)
-        @terminals.each do |id|
-          next if lookaheads[id].zero?
-
-          action = @eager_reductions[state] || row.actions[id] || row.default_action
+        actions_for(state, row, lookaheads) do |action, bits|
           case action && action[:type]
           when nil, :error then errors[state] = true
           when :shift
@@ -72,10 +69,27 @@ module Ibex
             reach(shift[:state], every_terminal)
           when :reduce
             reduce = action #: IR::reduce_action
-            reductions[reduce[:production]] |= 1 << id
+            reductions[reduce[:production]] |= bits
           end
         end
         reductions
+      end
+
+      # Yields each action with the lookaheads that select it. The default action takes all others at once.
+      # @rbs (Integer state, IR::AutomatonState row, Integer lookaheads) {
+      #   (IR::parser_action?, Integer) -> void } -> void
+      def actions_for(state, row, lookaheads)
+        eager = @eager_reductions[state]
+        return yield(eager, lookaheads) if eager
+
+        rest = lookaheads
+        row.actions.each do |id, action|
+          next if lookaheads[id].zero?
+
+          rest ^= 1 << id
+          yield action, 1 << id
+        end
+        yield row.default_action, rest unless rest.zero?
       end
 
       # @rbs (Integer state, Integer production_id, Integer lookaheads) -> void

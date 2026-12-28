@@ -287,6 +287,14 @@ module Ibex
         violation("V1", state_path(state), "transition on #{symbol.name} adds #{added} items")
       end
 
+      # Without a default action, a cell that nothing names is an error on both sides.
+      # @rbs (IR::AutomatonState state, Hash[Integer, Array[IR::parser_action]] candidates) -> Array[IR::GrammarSymbol]
+      def checked_terminals(state, candidates)
+        return @grammar.terminals if state.default_action
+
+        (state.actions.keys | candidates.keys).sort.filter_map { |id| @grammar.symbol_by_id(id) }.select(&:terminal?)
+      end
+
       # @rbs (IR::AutomatonState state) -> void
       def verify_state_actions(state)
         candidates = action_candidates(state)
@@ -297,7 +305,7 @@ module Ibex
           violation("V4", state_path(state), "default action must be a reduction")
         end
 
-        @grammar.terminals.each do |terminal|
+        checked_terminals(state, candidates).each do |terminal|
           expected = candidates.fetch(terminal.id, []).uniq
           actual = effective_action(state, terminal.id)
           verify_terminal_action(state, terminal, expected, actual, conflict_tokens)
@@ -416,9 +424,10 @@ module Ibex
 
       # @rbs () -> void
       def verify_epsilon_termination
+        states = @automaton.states.select { |state| epsilon_reduction?(state) }
         @grammar.terminals.each do |terminal|
           edges = {} #: Hash[Integer, Integer]
-          @automaton.states.each do |state|
+          states.each do |state|
             action = effective_action(state, terminal.id)
             next unless action[:type] == :reduce
 
@@ -431,6 +440,13 @@ module Ibex
           next unless directed_cycle?(edges)
 
           violation("V7", "$.states", "epsilon reductions can cycle without consuming #{terminal.name}")
+        end
+      end
+
+      # @rbs (IR::AutomatonState state) -> bool
+      def epsilon_reduction?(state)
+        [state.default_action, *state.actions.values].any? do |action|
+          action && action[:type] == :reduce && @grammar.productions[action.fetch(:production)]&.rhs&.empty?
         end
       end
 

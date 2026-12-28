@@ -53,6 +53,21 @@ class ErrorMessagesTest < Minitest::Test
     assert_includes rendered, "# expected:"
   end
 
+  def test_expected_tokens_include_those_of_a_default_reduction
+    source = "class P\nprechigh\nnonassoc '='\npreclow\nrule\ns: e END\ne: e '=' e | N\nend\n"
+    ast = Ibex::Frontend::Parser.new(source, file: "expected.y").parse
+    document = JSON.parse(
+      Ibex::IR::Serialize.dump(Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build)
+    )
+    named = expected_token_lines(document)
+    row = document.fetch("states").find { |state| state["actions"].values.any? { |cell| cell["type"] == "error" } }
+    row["default_action"] = row["actions"].values.find { |cell| cell["type"] == "reduce" }
+    row["actions"].delete_if { |_, cell| cell == row["default_action"] }
+
+    assert_includes named, "# expected: END"
+    assert_equal ["# expected: $eof, END, N"], expected_token_lines(document) - named
+  end
+
   def test_rejects_malformed_duplicate_escape_and_invalid_utf8_with_positions
     duplicate = <<~MESSAGES
       # ibex-messages v1
@@ -229,6 +244,11 @@ class ErrorMessagesTest < Minitest::Test
   end
 
   private
+
+  def expected_token_lines(document)
+    table = Ibex::IR::Validator.validate(JSON.generate(document))
+    Ibex::ErrorMessages.render(table).lines(chomp: true).grep(/\A# expected:/)
+  end
 
   def build_automaton
     automaton_for("class MessageParser\nrule\nstart: TOKEN\nend\n")

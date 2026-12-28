@@ -254,7 +254,11 @@ module Ibex
 
       # @rbs (Integer bits) -> Array[Integer]
       def terminal_ids(bits)
-        @grammar.terminals.filter_map { |terminal| terminal.id if bits.anybits?(1 << terminal.id) }
+        digits = bits.to_s(2).reverse
+        ids = [] #: Array[Integer]
+        id = -1
+        ids << id while (id = digits.index("1", id + 1))
+        ids
       end
 
       # @rbs (Array[packed_items] states) -> void

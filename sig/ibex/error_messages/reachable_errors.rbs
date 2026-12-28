@@ -38,6 +38,11 @@ module Ibex
       #   Hash[Integer, Integer]
       def step: (Integer state, Integer lookaheads, Integer every_terminal, Hash[Integer, bool] errors) -> Hash[Integer, Integer]
 
+      # Yields each action with the lookaheads that select it. The default action takes all others at once.
+      # @rbs (Integer state, IR::AutomatonState row, Integer lookaheads) {
+      #   (IR::parser_action?, Integer) -> void } -> void
+      def actions_for: (Integer state, IR::AutomatonState row, Integer lookaheads) { (IR::parser_action?, Integer) -> void } -> void
+
       # @rbs (Integer state, Integer production_id, Integer lookaheads) -> void
       def reduce: (Integer state, Integer production_id, Integer lookaheads) -> void
 

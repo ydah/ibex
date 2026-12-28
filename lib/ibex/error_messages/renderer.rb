@@ -49,7 +49,12 @@ module Ibex
 
     # @rbs (IR::Automaton automaton, IR::AutomatonState state) -> Array[String]
     def expected_tokens(automaton, state)
-      ordinary_terminals(automaton).filter_map do |terminal|
+      grammar = automaton.grammar
+      terminals = grammar.terminals if state.default_action
+      terminals ||= state.actions.keys.sort.filter_map { |id| grammar.symbol_by_id(id) }
+      terminals.filter_map do |terminal|
+        next if terminal.name == "error"
+
         action = state.actions[terminal.id] || state.default_action
         terminal.display_name || terminal.name unless error_action?(action)
       end
