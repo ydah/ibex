@@ -79,6 +79,9 @@ class RBSCodegenTest < Minitest::Test
       rule
       start: A B*:items @node Items(name, items)
            | separated_list(A, COMMA):first separated_list(B, COMMA):second @node Lists(first, second)
+           | COMMA COMMA A+ @node Same(comma, repeated, items)
+           | COMMA B+ A @node Same(comma, repeated, items)
+           | B @node Mixed(items) | COMMA A* @node Pair(comma, items)
       end
     GRAMMAR
     ast = Ibex::Frontend::Parser.new(source, file: "syntax.y").parse
@@ -88,13 +91,28 @@ class RBSCodegenTest < Minitest::Test
     namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "syntax.rb", 1)
 
     { "Items" => %w[name items each_items_element each_element],
-      "Lists" => %w[first second each_first_element each_first_separator each_second_element each_second_separator] }
+      "Lists" => %w[first second each_first_element each_first_separator each_second_element each_second_separator],
+      "Same" => %w[comma repeated items], "Mixed" => %w[items],
+      "Pair" => %w[comma items each_items_element each_element] }
       .each do |name, methods|
         contract = signature[/    class #{name} < Ibex::Runtime::CST::TypedNode\n.*?^    end\n/m]
         assert_equal ["self.cast", *methods], contract.scan(/def ([\w.]+):/).flatten
         node = namespace.const_get(:SyntaxContract).const_get(:Syntax).const_get(name)
         assert_equal methods.sort, node.public_instance_methods(false).map(&:to_s).sort
       end
+  end
+
+  def test_the_type_of_a_symbol_follows_from_the_nodes_of_all_its_rules
+    rules = { "x: A @node One(a)" => "AST::One", "x: A @node One(a) | B @node One(a)" => "AST::One",
+              "x: A @node One(a) | B @node Two(b)" => "(AST::One | AST::Two)", "x: A @node One(a) | B" => "untyped",
+              "x: A @node One(a) | B { 1 }" => "untyped", "x: A" => "untyped" }
+    rules.each do |rule, type|
+      source = "class P\npragma extended\nrule\ns: x { val }\n#{rule}\nend\n"
+      grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "types.y").parse).normalize
+      signature = Ibex::Codegen::RBS.new(Ibex::LALR::Builder.new(grammar).build).generate
+
+      assert_equal "([#{type}]", signature[/def _ibex_action_0: (\(\[.*?\])/, 1], rule
+    end
   end
 
   def test_generates_contracts_for_requested_implicit_action_methods
