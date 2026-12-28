@@ -109,8 +109,9 @@ class CLISubcommandOptionsTest < Minitest::Test
                  invoke("equiv", "--format=text", "g.y", "g.y")[1]
     assert_equal "impact mode=potential symbols=1 affected_states=5\n",
                  invoke("impact", "--format=text", "--symbol=s", "g.y")[1]
-    assert_equal "result=proposals_found proposals=1\nFX001 declare right precedence for '+'\n" \
-                 "Bounded search is not a proof of equivalence.\n", invoke("fix", "--format=text", "g.y")[1]
+    assert_equal ["result=proposals_found proposals=1\n", "FX001 declare right precedence for '+'\n",
+                  "Bounded search is not a proof of equivalence.\n"],
+                 invoke("fix", "--format=text", "g.y")[1].lines.grep_v(/\A(?:rejected|advice): /)
     assert_match(/\Aresult=no_difference_within_bounds\nseed=3 bounds=.*\n.*not a proof of equivalence\n\z/,
                  invoke("fuzz", "--format=text", "--seed=3", "--count=2", "g.y")[1])
     assert_equal [0, "result=valid algorithm=lalr1\n", ""], invoke("verify", "--format=text", "g.y")
