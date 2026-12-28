@@ -35,12 +35,23 @@ class LexerSessionTest < Minitest::Test
     end
   GRAMMAR
 
+  SYNTAX_GRAMMAR = <<~'GRAMMAR'
+    class SyntaxLexer
+    pragma cst
+    token NUM
+    lexer
+      skip /[ ]+/
+      skip /#[a-z]*/ { |text| text }
+      on ',' { skip }
+      NUM /\d+/
+    end
+    rule
+    start: NUM NUM
+    end
+  GRAMMAR
+
   def setup
-    ast = Ibex::Frontend::Parser.new(GRAMMAR, file: "session.y").parse
-    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
-    namespace = Module.new
-    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "session.rb", 1)
-    @parser = namespace.const_get(:SessionLexer).new
+    @parser = build(GRAMMAR, :SessionLexer)
   end
 
   def test_actions_choose_the_value_the_state_and_what_to_skip
@@ -71,13 +82,14 @@ class LexerSessionTest < Minitest::Test
   end
 
   def test_locations_continue_after_a_token_with_several_lines
-    { "ab\ncd ef" => [6, 8], "éb\ncé ef" => [8, 10] }.each do |source, bytes|
+    { "ab\ncd ef" => [6, 8, 4], "éb\ncé ef" => [8, 10, 5] }.each do |source, (*bytes, byte_column)|
       @parser.lex(source)
       tokens = Array.new(3) { @parser.next_token.last }
 
       assert_equal [1, 1, 2, 3], tokens[0].values_at(:line, :column, :end_line, :end_column), source
       assert_equal [2, 4, 2, 6], tokens[1].values_at(:line, :column, :end_line, :end_column), source
       assert_equal bytes, tokens[1].values_at(:start_byte, :end_byte), source
+      assert_equal [byte_column, byte_column + 2], tokens[1].values_at(:byte_column, :end_byte_column), source
       assert_equal [2, 6, bytes.last], tokens[2].values_at(:line, :column, :start_byte), source
     end
   end
@@ -99,6 +111,15 @@ class LexerSessionTest < Minitest::Test
     assert_raises(ArgumentError) { Ibex::Runtime::LexerInput.new("a", chunk_size: 0) }
   end
 
+  def test_a_syntax_tree_keeps_text_that_actions_skip
+    parser = build(SYNTAX_GRAMMAR, :SyntaxLexer)
+    source = "1 #a,#b 2 ,"
+    syntax = parser.parse_syntax(source)
+
+    assert_empty syntax.diagnostics
+    assert_equal source, syntax.syntax_root.to_source
+  end
+
   def test_an_io_is_read_in_chunks_of_the_given_size
     sizes = []
     io = StringIO.new("abcdefgh")
@@ -114,5 +135,15 @@ class LexerSessionTest < Minitest::Test
     assert input.read_more?
     refute input.read_more?
     assert_predicate input, :eof?
+  end
+
+  private
+
+  def build(source, name)
+    ast = Ibex::Frontend::Parser.new(source, file: "session.y").parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    namespace = Module.new
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "session.rb", 1)
+    namespace.const_get(name).new
   end
 end
