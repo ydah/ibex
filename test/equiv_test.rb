@@ -74,6 +74,19 @@ class EquivTest < Minitest::Test
     assert_equal Ibex::Equiv::CAVEAT, report.fetch(:statement)
   end
 
+  def test_the_product_search_finds_a_sentence_that_no_sample_has
+    more = automaton("More", "start: A | A B | A C D")
+    less = automaton("Less", "start: A | A B")
+
+    { [more, less] => "left_only", [less, more] => "right_only" }.each do |pair, direction|
+      reports = (0..9).map do |seed|
+        assert_raises(Ibex::Equiv::Difference) { Ibex::Equiv.new(*pair, sample_count: 1, seed: seed).run }.details
+      end
+      assert_equal [[direction, %w[A C D]]], reports.map { |report| report.values_at(:direction, :witness) }.uniq
+      assert_includes reports.map { |report| report.fetch(:method) }, "bounded_product_bfs"
+    end
+  end
+
   def test_product_budget_exhaustion_is_distinct
     left = automaton("DirectBudget", "start: TOKEN")
     right = automaton("IndirectBudget", "start: wrapper\nwrapper: TOKEN")
@@ -186,6 +199,24 @@ class EquivTest < Minitest::Test
 
     refute Ibex::Equiv.new(left, right).run.key?(:message)
     assert_match(/only one grammar has the start symbol: first/, Ibex::Equiv.new(left, single).run.fetch(:message))
+  end
+
+  def test_an_automaton_that_fails_verification_is_not_compared
+    sound = automaton("Sound", "start: A B")
+    states = sound.states.map do |state|
+      Ibex::IR::AutomatonState.new(
+        id: state.id, items: state.items, transitions: state.transitions, actions: {}, gotos: state.gotos,
+        default_action: state.default_action, conflicts: state.conflicts
+      )
+    end
+    broken = Ibex::IR::Automaton.new(
+      grammar: sound.grammar, states: states, conflict_summary: sound.conflict_summary, algorithm: sound.algorithm
+    )
+    { left: [broken, sound], right: [sound, broken] }.each do |side, pair|
+      error = assert_raises(Ibex::Error) { Ibex::Equiv.new(*pair).run }
+      assert_match(/\A\(equiv\):1:1: #{side} automaton failed independent verification: A selects /, error.message)
+      assert_equal "no_difference_within_bounds", Ibex::Equiv.new(*pair, verified: pair).run.fetch(:result)
+    end
   end
 
   def test_semantic_actions_are_opaque

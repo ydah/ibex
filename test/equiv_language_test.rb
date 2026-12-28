@@ -21,10 +21,12 @@ class EquivLanguageTest < Minitest::Test
         assert_includes difference, witness
         accepted = [left_language, right_language].map { |language| language.include?(witness) ? :accepted : :error }
         assert_equal accepted, report.fetch(:outcomes).values_at(:left, :right)
+        assert_equal accepted.first == :accepted ? "left_only" : "right_only", report.fetch(:direction)
       end
-      difference.empty?
+      report[:method]
     end
-    assert_equal [false, true], verdicts.uniq.sort_by(&:to_s), "both results occur"
+    # A sample of one grammar can only be a sentence that the other one rejects.
+    assert_equal [nil, "left_to_right_sampling", "right_to_left_sampling"], verdicts.uniq.sort_by(&:to_s)
   end
 
   def test_a_rule_map_compares_the_derivations
