@@ -30,7 +30,7 @@ class MutatedTokensTest < Minitest::Test
   def changed_tokens(random)
     tokens = sources.sample(random: random)
     # The generated parser also checks the class name, which comes first.
-    index = random.rand(tokens.index { |token| token.value == "token" }..(tokens.length - 3))
+    index = random.rand((tokens.index { |token| token.value == "token" })..(tokens.length - 3))
     before, (token, following), after = tokens.take(index), tokens[index, 2], tokens.drop(index + 2)
     other = sources.flatten.reject { |candidate| candidate.type == :eof }.sample(random: random)
     replacement = Frontend::Token.new(type: other.type, value: other.value, location: token.location, span: token.span)

@@ -109,7 +109,8 @@ class DriverAgreementTest < Minitest::Test
   def action(items, random)
     reads = items.each_index.map { |index| "val[#{index}]" }.join(", ")
     ["", "{ result = [#{reads}] }", "{ note(:values, val); result = val.length }",
-     "{ yyerrok; result = [:ok, val[0]] }", "{ val << 1; result = val }", "{ result = [_values.dup, val[-1]] }", "{ note(:expected, expected_tokens.sort) }",
+     "{ yyerrok; result = [:ok, val[0]] }", "{ val << 1; result = val }", "{ result = [_values.dup, val[-1]] }",
+     "{ note(:expected, expected_tokens.sort) }",
      random.rand < 0.3 ? "{ yyaccept; result = :accepted }" : "{ a, b = val; result = [a, b] }",
      random.rand < 0.3 ? "{ yyerror; result = :raised }" : "{ result }"].sample(random: random)
   end
