@@ -21,7 +21,7 @@ module Ibex
       MAX_LINE_BYTES = 1_048_576 #: Integer
       MAX_NESTING = 32 #: Integer
       ROOT_KEYS = %w[data event ibex_runtime_event schema_version sequence].freeze #: Array[String]
-      EVENT_TYPES = %w[start shift reduce error recover discard accept reject].freeze #: Array[String]
+      EVENT_TYPES = Runtime::Event::TYPES.map(&:to_s).freeze #: Array[String]
 
       class << self
         # @rbs (String path) { (Hash[String, json_value], Integer) -> void } -> void

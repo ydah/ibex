@@ -95,7 +95,10 @@ module Ibex
 
       # @rbs (String event, Hash[String, json_value] data, json_value sequence, String source, Integer line) -> void
       def consume_session_event(event, data, sequence, source, line)
-        invalid(source, line, "event appears outside a parse session") unless @in_session
+        # Events about the syntax tree can follow the accept or reject event of their session.
+        unless @in_session || (event.start_with?("cst_") && @sessions.positive?)
+          invalid(source, line, "event appears outside a parse session")
+        end
         unless sequence == @expected_sequence
           invalid(source, line, "expected event sequence #{@expected_sequence}, got #{sequence.inspect}")
         end
@@ -106,12 +109,8 @@ module Ibex
           hit_production(data["production_id"], source, line)
           hit_state(data["goto_state"], source, line)
         end
-        if %w[accept reject].include?(event)
-          @in_session = false
-          @expected_sequence = 1
-        else
-          @expected_sequence += 1
-        end
+        @in_session = false if %w[accept reject].include?(event)
+        @expected_sequence += 1
       end
 
       # @rbs (Hash[String, json_value] data, String source, Integer line)

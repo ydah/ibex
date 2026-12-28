@@ -43,6 +43,18 @@ module Ibex
       private def self.valid_accept?: (Hash[String, json_value] data) -> bool
 
       # @rbs (Hash[String, json_value] data) -> bool
+      private def self.valid_cst_built?: (Hash[String, json_value] data) -> bool
+
+      # @rbs (Hash[String, json_value] data) -> bool
+      private def self.valid_cst_fallback?: (Hash[String, json_value] data) -> bool
+
+      # @rbs (Hash[String, json_value] data) -> bool
+      private def self.valid_cst_reuse?: (Hash[String, json_value] data) -> bool
+
+      # @rbs (json_value value, ?minimum: Integer) -> bool
+      private def self.count?: (json_value value, ?minimum: Integer) -> bool
+
+      # @rbs (Hash[String, json_value] data) -> bool
       private def self.valid_token_fields?: (Hash[String, json_value] data) -> bool
 
       # @rbs (json_value value) -> bool

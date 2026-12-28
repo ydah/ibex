@@ -18,7 +18,10 @@ module Ibex
         "recover" => :valid_recover?,
         "discard" => :valid_discard?,
         "accept" => :valid_accept?,
-        "reject" => :valid_reject?
+        "reject" => :valid_reject?,
+        "cst_built" => :valid_cst_built?,
+        "cst_fallback" => :valid_cst_fallback?,
+        "cst_reuse" => :valid_cst_reuse?
       }.freeze #: Hash[String, Symbol]
 
       class << self
@@ -63,10 +66,9 @@ module Ibex
         # @rbs (Hash[String, json_value] data) -> bool
         def valid_reduce?(data)
           keys = %w[goto_state lhs location post_state pre_state production_id result rhs_length]
-          rhs_length = data["rhs_length"]
           exact_keys?(data, keys) &&
             %w[goto_state lhs post_state pre_state production_id].all? { |key| integer?(data[key]) } &&
-            rhs_length.is_a?(Integer) && rhs_length >= 0 &&
+            count?(data["rhs_length"]) &&
             summary?(data["result"]) && location?(data["location"])
         end
 
@@ -106,6 +108,37 @@ module Ibex
             integer?(data["state"]) &&
             summary?(data["result"]) &&
             %w[table semantic].include?(data["reason"])
+        end
+
+        # @rbs (Hash[String, json_value] data) -> bool
+        def valid_cst_built?(data)
+          exact_keys?(data, %w[contains_error descendant_count full_width]) &&
+            count?(data["descendant_count"], minimum: 1) &&
+            count?(data["full_width"]) &&
+            [true, false].include?(data["contains_error"])
+        end
+
+        # @rbs (Hash[String, json_value] data) -> bool
+        def valid_cst_fallback?(data)
+          exact_keys?(data, %w[limit observed reason]) &&
+            count?(data["limit"]) &&
+            count?(data["observed"]) &&
+            %w[memo_budget decomposition_budget memo_mismatch lexical_error].include?(data["reason"])
+        end
+
+        # @rbs (Hash[String, json_value] data) -> bool
+        def valid_cst_reuse?(data)
+          ratio = data["reused_ratio"]
+          exact_keys?(data, %w[reused_ratio reused_tokens stage token_count]) &&
+            count?(data["reused_tokens"]) &&
+            count?(data["token_count"]) &&
+            %w[lexical subtree].include?(data["stage"]) &&
+            (ratio.is_a?(Integer) || ratio.is_a?(Float)) && ratio.between?(0, 1)
+        end
+
+        # @rbs (json_value value, ?minimum: Integer) -> bool
+        def count?(value, minimum: 0)
+          value.is_a?(Integer) && value >= minimum
         end
 
         # @rbs (Hash[String, json_value] data) -> bool
