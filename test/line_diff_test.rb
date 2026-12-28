@@ -42,6 +42,15 @@ class LineDiffTest < Minitest::Test
     DIFF
   end
 
+  def test_changes_share_a_hunk_when_their_context_touches
+    hunks = [5, 6, 7, 8].map do |distance|
+      same = (1..distance).map { |number| "#{number}\n" }.join
+      Ibex::LineDiff.unified("f", "a\n#{same}b\n", "x\n#{same}y\n").scan(/^@@/).length
+    end
+
+    assert_equal [1, 1, 2, 2], hunks
+  end
+
   def test_a_diff_turns_one_text_into_the_other
     random = Random.new(7)
     400.times do
