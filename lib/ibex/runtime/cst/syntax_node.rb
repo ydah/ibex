@@ -99,10 +99,20 @@ module Ibex
         end
 
         # @rbs () -> SyntaxToken?
-        def first_token = tokens.first
+        def first_token
+          descendants.each { |element| return element if element.is_a?(SyntaxToken) }
+          nil
+        end
 
         # @rbs () -> SyntaxToken?
-        def last_token = tokens.last
+        def last_token
+          pending = children.dup
+          while (element = pending.pop)
+            return element if element.is_a?(SyntaxToken)
+
+            pending.concat(element.children)
+          end
+        end
 
         # @rbs () -> element?
         def next_sibling

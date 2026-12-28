@@ -69,10 +69,17 @@ class CSTRandomEditsTest < Minitest::Test
   end
 
   def assert_places(root)
+    assert_edge_tokens(root)
     root.descendants.each do |element|
+      assert_edge_tokens(element) if element.is_a?(CST::SyntaxNode)
       assert_equal element.full_text, root.to_source.byteslice(element.full_span)
       assert_equal element.span, element.location.start_byte...element.location.end_byte
     end
+  end
+
+  def assert_edge_tokens(node)
+    assert_equal [node.tokens.first, node.tokens.last].map(&:object_id),
+                 [node.first_token, node.last_token].map(&:object_id)
   end
 
   def parse(source) = parser_class.new.parse_with_syntax(source).syntax_root
