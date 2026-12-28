@@ -78,6 +78,36 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_every_syntax_error_has_all_its_fields
+    { "class P\nrule\ns: (\nend\n" => %w[one.y frontend.syntax_error],
+      "fragment\nrule\ns: (\nend\n" => %w[part.y ibex.frontend],
+      "class P\ninclude \"none.y\"\nrule\ns: A\nend\n" => %w[root.y ibex.frontend] }.each do |source, (name, code)|
+      with_store do |store, directory|
+        path = File.realpath(write(directory, name, source))
+        found = store.open(file_uri(path), 1, source).flat_map { |publication| publication.fetch(:diagnostics) }
+
+        assert_equal 1, found.length, source
+        assert_equal %w[range severity code source message data], found.first.keys, source
+        assert_equal [1, code, "ibex", { "file" => path }], found.first.values_at("severity", "code", "source", "data")
+      end
+    end
+  end
+
+  def test_at_most_twenty_syntax_errors_are_reported
+    with_store do |store, directory|
+      ["class P\n", "class P\npragma extended\n"].each do |header|
+        { 19 => 19, 20 => 20, 21 => 20, 40 => 20 }.each do |errors, reported|
+          source = "#{header}rule\n#{Array.new(errors) { |index| "s#{index}: A ) B\n;\n" }.join}end\n"
+          path = write(directory, "many.y", source)
+          found = store.open(file_uri(path), 1, source).flat_map { |publication| publication.fetch(:diagnostics) }
+
+          assert_equal reported, found.length, [header, errors].inspect
+          store.close(file_uri(path))
+        end
+      end
+    end
+  end
+
   def test_an_include_that_cannot_be_read_is_reported_once
     { nil => 'include path is not a file: "shared.y"',
       "fragment\nrule\nx: T # \xE9\nend\n" => "input must be valid UTF-8" }.each do |content, message|
