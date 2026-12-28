@@ -49,6 +49,24 @@ class RuntimeRepairCharacterizationTest < Minitest::Test
     assert_nil no_plan
   end
 
+  # The start, the deletion, the insertion, the replacement, and the goal are visited. Eight tokens are tried.
+  def test_visits_and_tried_tokens_count_as_configurations
+    tokens = [repair_input(3, "+"), repair_input(0, "$end")]
+    { 13 => :selected, 12 => :exhausted }.each do |limit, status|
+      policy = Ibex::Runtime::RepairPolicy.new(replace_cost: 1, max_cost: 1, max_configurations: limit)
+      result = repair_search(tokens, complete: true, policy: policy).search_result([0])
+      assert_equal [status, 13], [result.status, result.configurations]
+    end
+  end
+
+  def test_a_repair_may_fill_the_stack_but_not_exceed_it
+    tokens = [repair_input(3, "+"), repair_input(0, "$end")]
+    { 2 => :selected, 1 => :not_found }.each do |limit, status|
+      policy = Ibex::Runtime::RepairPolicy.new(max_stack: limit)
+      assert_equal status, repair_search(tokens, complete: true, policy: policy).search_result([0]).status
+    end
+  end
+
   def test_typed_search_result_preserves_every_bounded_outcome
     invalid = repair_input(3, "+")
     incomplete = repair_search([invalid], complete: false).search_result([0])
