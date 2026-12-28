@@ -8,7 +8,7 @@
     "basis": "repository_evidence",
     "review_state": "validated",
     "date": "2026-12-29",
-    "revision": "d5758da89dcb4ad1af2d04868e9d9fa4ee95e77e",
+    "revision": "69a5ced6e7d7d22ca6e217526be14a8cfc305ba7",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -136,21 +136,21 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "20b0ac46489cc6c9ae172c91bd5cd8a25d41a772",
-    "profile_bound_paths_sha256": "7b0e148ef6edcf29730b5a16f36980af15e7fd4d7c82a18a48b7845a7a2cd43d",
-    "profile_implementation_sha256": "9b1a3486cf5e9a7c6b3d2c02534aa94e548f83fe31288601cdbb656a8622b063",
+    "profile_capture_base_revision": "fc4bc643c456e1a93c34982d8312532b63cae704",
+    "profile_bound_paths_sha256": "b9a86b3bcca9737316bb6021134c2caf4831574284108b5572dde81e8ff8de1a",
+    "profile_implementation_sha256": "b9cca324909f8be0d82f506ed871b4dad01e8d7aecc4d2f8c13b4bf94fd16d63",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
       {
         "id": "h005-human-report",
         "path": "docs/records/profiles/construction-profiling.md",
-        "sha256": "ca0bea0da194db0617e6dd4647828a5ced60020f89742f0284ca04479a7ad3b4",
+        "sha256": "434905c59c0ac085d23db7edca3905a0060aeb2ee7eb1009db837010b299d251",
         "role": "H005 thresholds, observations, NO-GO rationale, and reconsideration evidence"
       },
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "c8f3de3d4de3fd2dc3b42498d7033cdf92a8a643ae953b45f1235b931b4e95e2",
+        "sha256": "4b417625418e1a75fe7e4c06355380a2389ac2193edb0d15e38eee74d8962bc9",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -178,6 +178,6 @@
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "5f4757d6bd5818c005d1d8f534c7ddb5ad4b04a90bb47db19985e05ab31c154e"
+    "sources_sha256": "02c5132a2d798d0d3b40b16c14a5a7a531e7d4947715a46fa08d4fe0a183b15d"
   }
 }
