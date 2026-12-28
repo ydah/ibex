@@ -23,8 +23,14 @@ module Ibex
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def user_code_findings: (Frontend::AST::Root ast) -> Array[Finding]
 
+      # @rbs (String code, Frontend::Location location) -> Array[Finding]
+      def runtime_findings: (String code, Frontend::Location location) -> Array[Finding]
+
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def normalization_findings: (Frontend::AST::Root ast) -> Array[Finding]
+
+      # @rbs (IR::Grammar grammar) -> Array[Finding]
+      def action_findings: (IR::Grammar grammar) -> Array[Finding]
 
       # @rbs (IR::Grammar grammar) -> Array[Finding]
       def yyerror_findings: (IR::Grammar grammar) -> Array[Finding]

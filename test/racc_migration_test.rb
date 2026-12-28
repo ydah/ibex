@@ -46,6 +46,17 @@ class RaccMigrationTest < Minitest::Test
     assert_empty check.call("N N ';' { yyerror }").findings
   end
 
+  def test_actions_that_depend_on_the_racc_runtime_are_reported_at_their_position
+    source = "class Act\nrule\nstart: item { raise Racc::ParseError }\n" \
+             "item: A { yyaccept } B { require 'racc/parser.rb' }\nend\n"
+    report = Ibex::RaccMigration::Checker.new.check(source, file: "act.y")
+
+    assert_predicate report, :compatible?
+    found = report.findings.map { |finding| [finding.code, finding.location.to_s] }
+    assert_equal [["racc.runtime_constant", "act.y:3:13"], ["racc.yyaccept_result", "act.y:4:9"],
+                  ["racc.runtime_require", "act.y:4:24"]], found
+  end
+
   def test_default_mode_syntax_and_normalization_errors_are_structured
     syntax = Ibex::RaccMigration::Checker.new.check(
       "class Extended\nrule\nstart: TOKEN?\nend\n",

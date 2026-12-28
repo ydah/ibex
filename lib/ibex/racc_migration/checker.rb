@@ -6,7 +6,7 @@ module Ibex
     # Checks syntax, normalization, superclass, and runtime-coupling hazards.
     # Semantic action code is treated as opaque data and never executed.
     class Checker
-      RACC_REQUIRE = %r{(?:require|require_relative)\s*\(?\s*["']racc(?:/parser)?["']} #: Regexp
+      RACC_REQUIRE = %r{(?:require|require_relative)\s*\(?\s*["']racc(?:/parser)?(?:\.rb)?["']} #: Regexp
       RACC_CONSTANT = /\bRacc::[A-Za-z_]\w*/ #: Regexp
 
       # @rbs (String source, file: String) -> Report
@@ -53,33 +53,37 @@ module Ibex
 
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def user_code_findings(ast)
-        ast.user_code.values.flatten.flat_map do |chunk|
-          findings = [] #: Array[Finding]
-          if chunk.code.match?(RACC_REQUIRE)
-            findings << Finding.new(
-              code: "racc.runtime_require",
-              severity: :warning,
-              message: "user code requires the racc runtime",
-              location: chunk.loc,
-              suggestion: "remove this require after switching generated parsers to the Ibex runtime"
-            )
-          end
-          if chunk.code.match?(RACC_CONSTANT)
-            findings << Finding.new(
-              code: "racc.runtime_constant",
-              severity: :warning,
-              message: "user code references a Racc runtime constant",
-              location: chunk.loc,
-              suggestion: "replace the runtime-specific constant or keep an explicit compatibility adapter"
-            )
-          end
-          findings
+        ast.user_code.values.flatten.flat_map { |chunk| runtime_findings(chunk.code, chunk.loc) }
+      end
+
+      # @rbs (String code, Frontend::Location location) -> Array[Finding]
+      def runtime_findings(code, location)
+        findings = [] #: Array[Finding]
+        if code.match?(RACC_REQUIRE)
+          findings << Finding.new(
+            code: "racc.runtime_require",
+            severity: :warning,
+            message: "user code requires the racc runtime",
+            location: location,
+            suggestion: "remove this require after switching generated parsers to the Ibex runtime"
+          )
         end
+        if code.match?(RACC_CONSTANT)
+          findings << Finding.new(
+            code: "racc.runtime_constant",
+            severity: :warning,
+            message: "user code references a Racc runtime constant",
+            location: location,
+            suggestion: "replace the runtime-specific constant or keep an explicit compatibility adapter"
+          )
+        end
+        findings
       end
 
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def normalization_findings(ast)
-        yyerror_findings(Normalizer.new(ast, mode: :default).normalize)
+        grammar = Normalizer.new(ast, mode: :default).normalize
+        yyerror_findings(grammar) + action_findings(grammar)
       rescue Ibex::Error => e
         e.messages.map do |rendered|
           location, message = error_location(rendered, ast.loc)
@@ -89,6 +93,24 @@ module Ibex
             message: message,
             location: location,
             suggestion: "apply the diagnostic before generating either parser"
+          )
+        end
+      end
+
+      # @rbs (IR::Grammar grammar) -> Array[Finding]
+      def action_findings(grammar)
+        grammar.productions.filter_map(&:action).flat_map do |action|
+          location = Frontend::Location.new(**action.location)
+          findings = runtime_findings(action.code, location)
+          next findings unless action.code.match?(/\byyaccept\b/)
+
+          findings << Finding.new(
+            code: "racc.yyaccept_result",
+            severity: :warning,
+            message: "after `yyaccept`, the parser returns `result` of this action; racc returns the oldest value " \
+                     "on its stack",
+            location: location,
+            suggestion: "set `result` to the value that the parse returns, or keep the value in an instance variable"
           )
         end
       end
