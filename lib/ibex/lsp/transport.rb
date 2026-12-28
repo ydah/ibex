@@ -30,6 +30,8 @@ module Ibex
 
         length = content_length(header)
         body = read_bytes(length)
+        raise ProtocolError.new("JSON-RPC message must be valid UTF-8", code: -32_700) unless body.valid_encoding?
+
         parsed = JSON.parse(body)
         raise ProtocolError.new("JSON-RPC message must be an object", code: -32_600) unless parsed.is_a?(Hash)
 

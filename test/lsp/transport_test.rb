@@ -29,16 +29,33 @@ class LSPTransportTest < Minitest::Test
     assert_nil transport.read_message
   end
 
-  def test_malformed_json_is_recoverable_after_its_framed_body
-    malformed = "Content-Length: 1\r\n\r\n{"
+  def test_a_malformed_body_is_recoverable_after_its_frame
     valid = frame("jsonrpc" => "2.0", "method" => "exit")
-    transport = Ibex::LSP::Transport.new(StringIO.new(malformed + valid), StringIO.new)
+    { "{" => -32_700, "" => -32_700, "{\"id\":\"\xFF\"}" => -32_700, "[1]" => -32_600 }.each do |body, code|
+      input = "Content-Length: #{body.bytesize}\r\n\r\n#{body}"
+      transport = Ibex::LSP::Transport.new(StringIO.new(input.b + valid.b), StringIO.new)
+      error = assert_raises(Ibex::LSP::ProtocolError, body.inspect) { transport.read_message }
 
-    error = assert_raises(Ibex::LSP::ProtocolError) { transport.read_message }
+      refute error.fatal
+      assert_equal code, error.code, body.inspect
+      assert_equal "exit", transport.read_message.fetch("method")
+    end
+  end
 
-    refute error.fatal
-    assert_equal(-32_700, error.code)
-    assert_equal "exit", transport.read_message.fetch("method")
+  def test_a_broken_frame_ends_the_connection
+    limit = Ibex::LSP::Limits::MAX_HEADER_BYTES
+    [
+      "Content-Length: 2\r\n", "Content-Length: 3\r\n\r\n{}", "Content-Length: x\r\n\r\n{}",
+      "Content-Length 2\r\n\r\n{}", "X: 1\r\n\r\n{}", "X: #{'a' * limit}\r\n\r\n{}", "a" * (limit + 1)
+    ].each do |input|
+      error = assert_raises(Ibex::LSP::ProtocolError, input[0, 30]) do
+        Ibex::LSP::Transport.new(StringIO.new(input), StringIO.new).read_message
+      end
+      assert error.fatal, input[0, 30]
+      assert_equal(-32_700, error.code)
+    end
+    header = "content-length:2\r\nX: ".ljust(limit, "a")
+    assert_empty Ibex::LSP::Transport.new(StringIO.new("#{header}\r\n\r\n{}"), StringIO.new).read_message
   end
 
   def test_live_pipe_does_not_wait_for_eof_or_a_full_read_buffer
