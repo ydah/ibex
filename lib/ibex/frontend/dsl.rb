@@ -48,6 +48,18 @@ module Ibex
           @declarations << AST::Expect.new(conflicts: conflicts, loc: next_location)
         end
 
+        # @rbs (Integer conflicts) -> void
+        def expect_rr(conflicts)
+          @declarations << AST::ExpectRR.new(conflicts: conflicts, loc: next_location)
+        end
+
+        # @rbs (**Symbol settings) -> void
+        def parser(**settings)
+          location = next_location
+          entries = settings.map { |key, value| AST::ParserSetting.new(key: key, value: value, loc: next_location) }
+          @declarations << AST::ParserConfiguration.new(settings: entries, loc: location)
+        end
+
         # @rbs () -> void
         def error_on_expect_mismatch
           options(:error_on_expect_mismatch)
@@ -116,13 +128,14 @@ module Ibex
           @declarations << AST::Precedence.new(direction: direction, levels: builder.levels, loc: location)
         end
 
-        # @rbs (Object lhs) { (RuleBuilder) -> void } -> void
-        def rule(lhs)
+        # @rbs (Object lhs, ?parameters: Array[Object], ?inline: bool) { (RuleBuilder) -> void } -> void
+        def rule(lhs, parameters: [], inline: false)
           location = next_location
           builder = RuleBuilder.new(self, location)
           yield builder
           @rules << AST::Rule.new(
-            lhs: lhs.to_s, parameters: [], alternatives: builder.alternatives, loc: location, inline: false
+            lhs: lhs.to_s, parameters: parameters.map(&:to_s), alternatives: builder.alternatives, loc: location,
+            inline: inline
           )
         end
 
@@ -135,6 +148,12 @@ module Ibex
         # @rbs (Object name, ?as: Object?) -> AST::SymbolReference
         def ref(name, as: nil)
           AST::SymbolReference.new(name: name.to_s, named_reference: as&.to_s, loc: next_location)
+        end
+
+        # @rbs (Object name, *Object arguments, ?as: Object?) -> AST::ParameterizedReference
+        def call(name, *arguments, as: nil)
+          AST::ParameterizedReference.new(name: name.to_s, arguments: arguments.map { |item| normalize_item(item) },
+                                          named_reference: as&.to_s, loc: next_location)
         end
 
         # @rbs (Object item) -> AST::Optional
@@ -219,6 +238,9 @@ module Ibex
 
         # @rbs (*Object symbols) -> void
         def nonassoc(*symbols) = add_level(:nonassoc, symbols)
+
+        # @rbs (*Object symbols) -> void
+        def precedence(*symbols) = add_level(:precedence, symbols)
 
         private
 

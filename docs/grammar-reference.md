@@ -792,5 +792,14 @@ end
 grammar_ir = Ibex::Normalizer.new(ast).normalize
 ```
 
-The builder also provides `options`, `expect`, `start`, `convert`, `display`, `type`, `user_code`, `ref(as:)`, `optional`,
-`star`, `plus`, `group(as:)`, `separated_list(as:)`, and `inline`.
+The builder also provides `options`, `expect`, `expect_rr`, `parser`, `start`, `convert`, `display`, `type`, `user_code`,
+`ref(as:)`, `optional`, `star`, `plus`, `group(as:)`, `separated_list(as:)`, and `inline`. The levels of `precedence` are `left`,
+`right`, `nonassoc`, and `precedence`. `rule(name, parameters: [:X], inline: true)` defines a parameterized or an inline rule, and
+`call(name, *arguments, as:)` uses a parameterized rule. As in a grammar file, these need the extended mode, which is
+`Ibex::Normalizer.new(ast, mode: :extended)`:
+
+```ruby
+grammar.parser(algorithm: :ielr)
+grammar.rule(:pair, parameters: [:X]) { |rule| rule.alt(:X, "','", :X) }
+grammar.rule(:range) { |rule| rule.alt(grammar.call(:pair, :NUM)) }
+```
