@@ -2,8 +2,9 @@
 
 module Ibex
   # Iterative, hygienic specialization of validated parameterized user rules.
-  # rubocop:disable Metrics/ModuleLength -- parameter-frame transitions are kept together for auditability.
   module NormalizeParameters
+    include NormalizeParameterGrowth
+
     type parameter_operation = [ :item | :finish_item, Frontend::AST::item ] | [ :value, String ] | [ :finish_suffix, Frontend::AST::Optional | Frontend::AST::Star | Frontend::AST::Plus ] | [ :finish_separated, Frontend::AST::SeparatedList ] | [ :group_alternative, String, Frontend::AST::Group, Array[Frontend::AST::item] ] | [ :finish_group_alternative, String, Frontend::AST::Group, Integer ]
 
     type parameter_frame = { reference: Frontend::AST::ParameterizedReference, arguments: Array[Frontend::AST::item], helper: String, bindings: Hash[String, Frontend::AST::item], rendered_arguments: Array[String], templates: Array[Frontend::AST::Rule], template_index: Integer, alternative_index: Integer, current: [ Frontend::AST::Rule, Frontend::AST::Rule, Frontend::AST::Alternative ]?, item_index: Integer, rhs: Array[String], named_refs: Array[IR::named_ref], operations: Array[parameter_operation], values: Array[String] }
@@ -18,15 +19,6 @@ module Ibex
 
     # @rbs (Frontend::AST::ParameterizedReference reference) -> void
     def enforce_parameter_limits!: (Frontend::AST::ParameterizedReference reference) -> void
-
-    # A constructor-growing recursive call can create infinitely many distinct
-    # specializations. Calls whose arguments shrink or merely change are
-    # allowed; they may reach a memoized fixed point after finite expansion.
-    # @rbs (Array[Frontend::AST::item] candidates, Array[Frontend::AST::item] ancestors) -> bool
-    def growing_parameter_arguments?: (Array[Frontend::AST::item] candidates, Array[Frontend::AST::item] ancestors) -> bool
-
-    # @rbs (Frontend::AST::item candidate, String target) -> bool
-    def parameter_argument_contains?: (Frontend::AST::item candidate, String target) -> bool
 
     # @rbs (Frontend::AST::ParameterizedReference reference) -> String
     def new_parameter_helper: (Frontend::AST::ParameterizedReference reference) -> String

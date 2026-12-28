@@ -1,0 +1,37 @@
+# Generated from lib/ibex/normalize/parameter_growth.rb with RBS::Inline
+
+module Ibex
+  # Finds the calls that make the arguments of a recursive parameterized rule grow without end.
+  module NormalizeParameterGrowth
+    type formal = [ String, String ]
+
+    type flow = { from: formal, to: formal, grows: bool, call: Frontend::AST::ParameterizedReference }
+
+    private
+
+    # The rule names around the cycle for each call that passes a formal inside a larger argument, and through which
+    # the formal comes back to itself. Without such a call, a recursion only passes a finite set of arguments.
+    # @rbs () -> Hash[[Frontend::Location, String], Array[String]]
+    def growing_parameter_calls: () -> Hash[[ Frontend::Location, String ], Array[String]]
+
+    # @rbs () -> Array[flow]
+    def parameter_flows: () -> Array[flow]
+
+    # The calls that every expansion of the items reaches.
+    # @rbs (Array[Frontend::AST::item] items, Hash[String, Set[Integer]] liveness) ->
+    #   Array[Frontend::AST::ParameterizedReference]
+    def parameter_calls: (Array[Frontend::AST::item] items, Hash[String, Set[Integer]] liveness) -> Array[Frontend::AST::ParameterizedReference]
+
+    # @rbs (String name, Array[String] formals, Frontend::AST::ParameterizedReference call) -> Array[flow]
+    def call_flows: (String name, Array[String] formals, Frontend::AST::ParameterizedReference call) -> Array[flow]
+
+    # @rbs (Frontend::AST::item item) -> Array[String]
+    def item_symbols: (Frontend::AST::item item) -> Array[String]
+
+    # @rbs (Frontend::AST::item item) -> Array[Frontend::AST::item]
+    def item_children: (Frontend::AST::item item) -> Array[Frontend::AST::item]
+
+    # @rbs (Hash[formal, Array[formal]] targets, formal from, formal to) -> Array[formal]?
+    def formal_path: (Hash[formal, Array[formal]] targets, formal from, formal to) -> Array[formal]?
+  end
+end

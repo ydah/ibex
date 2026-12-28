@@ -87,6 +87,25 @@ class IRParameterizedRuleValidationTest < Minitest::Test
     assert_equal "parameter.y:5:10: cyclic parameter specialization grow -> grow", error.message
   end
 
+  def test_arguments_that_grow_while_they_move_between_formals_are_rejected
+    {
+      "p(X, Y): X Y | p((B X), X?)\nstart: p(A?, B*)" => "p -> p",
+      "p(X, Y): X | p(Y?, X)\nstart: p(A, B)" => "p -> p -> p",
+      "p(X): X | q(X)\nq(Y): B | p(Y?)\nstart: p(A)" => "q -> p -> q"
+    }.each do |rules, path|
+      error = normalize_error(rules, declarations: "token A B\n")
+      assert_includes error.message, "cyclic parameter specialization #{path}", rules
+    end
+  end
+
+  def test_recursion_with_a_finite_set_of_arguments_is_accepted
+    ["p(X, Y): X | p(Y, X)\nstart: p(A, B?)", "p(X, Y): X | p(Y, Y)\nstart: p(A, A?)",
+     "p(X): X | q(p(X))\nq(X): B X\nstart: p(A)",
+     "p(X): q((X B))\nq(X): r(p(X))\nr(X): A\nstart: p(A)"].each do |rules|
+      assert normalize(rules, declarations: "token A B\n"), rules
+    end
+  end
+
   private
 
   def normalize_error(rules, declarations: "")

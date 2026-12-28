@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
+require_relative "parameter_growth"
+
 module Ibex
   # Iterative, hygienic specialization of validated parameterized user rules.
-  # rubocop:disable Metrics/ModuleLength -- parameter-frame transitions are kept together for auditability.
   module NormalizeParameters
+    include NormalizeParameterGrowth
+
     # @rbs!
     #   type parameter_operation =
     #     [:item | :finish_item, Frontend::AST::item] |
@@ -62,59 +65,14 @@ module Ibex
     # @rbs (Frontend::AST::ParameterizedReference reference) -> void
     def enforce_parameter_limits!(reference)
       # @type self: Normalizer
-      cyclic = @parameter_worklist.reverse.find do |frame|
-        frame.fetch(:reference).name == reference.name &&
-          growing_parameter_arguments?(reference.arguments, frame.fetch(:arguments))
-      end
-      if cyclic
-        path = (@parameter_worklist.drop_while { |frame| frame != cyclic } + [{ reference: reference }])
-               .map { |frame| frame.fetch(:reference).name }
-        fail_at(reference.loc, "cyclic parameter specialization #{path.join(' -> ')}")
-      end
+      cycle = (@growing_parameter_calls ||= growing_parameter_calls)[[reference.loc, reference.name]]
+      fail_at(reference.loc, "cyclic parameter specialization #{cycle.join(' -> ')}") if cycle
       return unless @parameter_specializations.length >= @max_parameter_specializations
 
       fail_at(
         reference.loc,
         "parameter specialization limit of #{@max_parameter_specializations} exceeded"
       )
-    end
-
-    # A constructor-growing recursive call can create infinitely many distinct
-    # specializations. Calls whose arguments shrink or merely change are
-    # allowed; they may reach a memoized fixed point after finite expansion.
-    # @rbs (Array[Frontend::AST::item] candidates, Array[Frontend::AST::item] ancestors) -> bool
-    def growing_parameter_arguments?(candidates, ancestors)
-      return false unless candidates.length == ancestors.length
-
-      contained = candidates.each_index.all? do |index|
-        candidate = candidates.fetch(index)
-        ancestor = ancestors.fetch(index)
-        parameter_argument_contains?(candidate, NormalizeExpression.render(ancestor))
-      end
-      contained && candidates.each_index.any? do |index|
-        candidate = candidates.fetch(index)
-        ancestor = ancestors.fetch(index)
-        NormalizeExpression.render(candidate) != NormalizeExpression.render(ancestor)
-      end
-    end
-
-    # @rbs (Frontend::AST::item candidate, String target) -> bool
-    def parameter_argument_contains?(candidate, target)
-      pending = [candidate] #: Array[Frontend::AST::item]
-      until pending.empty?
-        item = pending.pop
-        raise Ibex::Error, "missing parameter argument" unless item
-
-        return true if NormalizeExpression.render(item) == target
-
-        case item
-        when Frontend::AST::ParameterizedReference then pending.concat(item.arguments)
-        when Frontend::AST::Group then item.alternatives.each { |alternative| pending.concat(alternative) }
-        when Frontend::AST::Optional, Frontend::AST::Star, Frontend::AST::Plus then pending << item.item
-        when Frontend::AST::SeparatedList then pending.push(item.item, item.separator)
-        end
-      end
-      false
     end
 
     # @rbs (Frontend::AST::ParameterizedReference reference) -> String
@@ -222,5 +180,4 @@ module Ibex
       frame[:values] = []
     end
   end
-  # rubocop:enable Metrics/ModuleLength
 end

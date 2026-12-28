@@ -49,6 +49,8 @@ module Ibex
 
     @node_shapes: Hash[String, Array[String]]
 
+    @explicit_starts: Array[String]?
+
     @parser_configuration: Frontend::AST::ParserConfiguration?
 
     @lexer_declaration: Frontend::AST::Lexer?
@@ -81,8 +83,6 @@ module Ibex
 
     @precedence_locations: Hash[String, IR::location]
 
-    @precedence: Hash[String, IR::precedence]
-
     @inline_expansion_count: Integer
 
     @max_inline_expansions: Integer
@@ -105,6 +105,8 @@ module Ibex
 
     @parameter_specializations: Hash[[ String, Array[String] ], String]
 
+    @growing_parameter_calls: Hash[[ Frontend::Location, String ], Array[String]]?
+
     @parameter_formals: Hash[String, Array[String]]
 
     @parameter_templates: Hash[String, Array[Frontend::AST::Rule]]
@@ -115,7 +117,7 @@ module Ibex
 
     @start_names: Array[String]
 
-    @explicit_starts: Array[String]?
+    @precedence: Hash[String, IR::precedence]
 
     @declared_tokens: Hash[String, IR::location]
 

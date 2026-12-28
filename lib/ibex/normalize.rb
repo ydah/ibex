@@ -86,6 +86,7 @@ module Ibex
     # @rbs @start_location: Frontend::Location?
     # @rbs @parameter_templates: Hash[String, Array[Frontend::AST::Rule]]
     # @rbs @parameter_formals: Hash[String, Array[String]]
+    # @rbs @growing_parameter_calls: Hash[[Frontend::Location, String], Array[String]]?
     # @rbs @parameter_specializations: Hash[[String, Array[String]], String]
     # @rbs @parameter_worklist: Array[NormalizeParameters::parameter_frame]
     # @rbs @parameter_worklist_active: bool
