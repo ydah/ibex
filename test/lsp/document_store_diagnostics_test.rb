@@ -62,6 +62,22 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_a_position_counts_the_utf16_units_of_a_line
+    { "'a'" => 11, "'\u00E9'" => 11, "'\uFFFF'" => 11, "'\u{10000}'" => 12, "'\u{1F600}\u{1F600}'" => 14 }
+      .each do |literal, character|
+      ["fragment", "class A\npragma extended"].each do |header|
+        with_store do |store, directory|
+          source = "#{header}\nrule\nxyz: #{literal} ( ;\nend\n"
+          path = write(directory, "one.y", source)
+          found = store.open(file_uri(path), 1, source).flat_map { |publication| publication.fetch(:diagnostics) }
+
+          assert_equal({ "line" => source.lines.index { |line| line.start_with?("xyz") }, "character" => character },
+                       found.first.dig("range", "start"), source)
+        end
+      end
+    end
+  end
+
   def test_an_include_that_cannot_be_read_is_reported_once
     { nil => 'include path is not a file: "shared.y"',
       "fragment\nrule\nx: T # \xE9\nend\n" => "input must be valid UTF-8" }.each do |content, message|
