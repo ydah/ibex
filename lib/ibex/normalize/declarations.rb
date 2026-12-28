@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
+require_relative "parser_parameters"
+
 module Ibex
   # Declaration extraction used by Normalizer.
   module NormalizeDeclarations
+    include NormalizeParserParameters
+
     OPTION_NAMES = %w[no_result_var result_var omit_action_call no_omit_action_call
                       error_on_expect_mismatch].freeze #: Array[String]
 
@@ -108,22 +112,6 @@ module Ibex
               "#{location[:file]}:#{location[:line]}:#{location[:column]}: " \
               "%printer references missing symbol #{printer[:symbol]}"
       end
-    end
-
-    # @rbs (Frontend::AST::Parameter declaration) -> void
-    def read_parser_parameter(declaration)
-      # @type self: Normalizer
-      if @parser_parameters.any? { |parameter| parameter[:name] == declaration.name }
-        fail_at(declaration.loc, "duplicate %param declaration for #{declaration.name}")
-      end
-      unless declaration.name.match?(/\A[a-z_][a-zA-Z0-9_]*\z/)
-        fail_at(declaration.loc, "%param name #{declaration.name.inspect} must be a Ruby local identifier")
-      end
-      if Normalizer::RUBY_KEYWORDS.include?(declaration.name)
-        fail_at(declaration.loc, "%param name #{declaration.name.inspect} is a Ruby keyword")
-      end
-
-      @parser_parameters << { name: declaration.name, semantic_type: declaration.semantic_type }
     end
 
     # @rbs (Frontend::AST::Tokens declaration) -> void

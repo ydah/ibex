@@ -3,6 +3,8 @@
 module Ibex
   # Declaration extraction used by Normalizer.
   module NormalizeDeclarations
+    include NormalizeParserParameters
+
     OPTION_NAMES: Array[String]
 
     private
@@ -24,9 +26,6 @@ module Ibex
 
     # @rbs () -> void
     def validate_value_printers: () -> void
-
-    # @rbs (Frontend::AST::Parameter declaration) -> void
-    def read_parser_parameter: (Frontend::AST::Parameter declaration) -> void
 
     # @rbs (Frontend::AST::Tokens declaration) -> void
     def read_tokens: (Frontend::AST::Tokens declaration) -> void

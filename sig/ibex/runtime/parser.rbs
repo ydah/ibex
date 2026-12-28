@@ -212,7 +212,7 @@ module Ibex
 
       @state_stack: Array[Integer]
 
-      @source: runtime_value
+      @runtime_source: runtime_value
 
       @yydebug_output: IO
 

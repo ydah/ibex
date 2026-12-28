@@ -1,0 +1,19 @@
+# Generated from lib/ibex/normalize/parser_parameters.rb with RBS::Inline
+
+module Ibex
+  # Checks the names of `%param` declarations.
+  module NormalizeParserParameters
+    # Instance variables of the generated parser. A `%param` with such a name would lose its value.
+    PARSER_STATE_NAMES: Array[String]
+
+    LEXER_STATE_NAMES: Array[String]
+
+    private
+
+    # @rbs (Frontend::AST::Parameter declaration) -> void
+    def read_parser_parameter: (Frontend::AST::Parameter declaration) -> void
+
+    # @rbs (String name) -> bool
+    def reserved_parameter_name?: (String name) -> bool
+  end
+end

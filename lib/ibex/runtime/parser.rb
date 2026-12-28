@@ -303,7 +303,7 @@ module Ibex
 
       # @rbs @yydebug: bool
       # @rbs @yydebug_output: IO
-      # @rbs @source: runtime_value
+      # @rbs @runtime_source: runtime_value
       # @rbs @state_stack: Array[Integer]
       # @rbs @value_stack: Array[runtime_value]
       # @rbs @vstack: Array[runtime_value]
@@ -575,7 +575,7 @@ module Ibex
         @runtime_observation_mutex.synchronize do
           ensure_driver_available_without_lock!
           @push_status = :idle
-          @source = nil
+          @runtime_source = nil
           # steep:ignore:start
           reset_parse_session_state!
           # steep:ignore:end
@@ -795,7 +795,7 @@ module Ibex
         @resource_limits = resource_limits unless preserve_existing && defined?(@resource_limits)
         @yydebug = false unless preserve_existing && defined?(@yydebug)
         @yydebug_output = $stderr unless preserve_existing && defined?(@yydebug_output)
-        @source = nil unless preserve_existing && defined?(@source)
+        @runtime_source = nil unless preserve_existing && defined?(@runtime_source)
         @lookahead = NO_LOOKAHEAD unless preserve_existing && defined?(@lookahead)
         @lookahead_value = nil unless preserve_existing && defined?(@lookahead_value)
         @lookahead_location = nil unless preserve_existing && defined?(@lookahead_location)
@@ -1016,7 +1016,7 @@ module Ibex
           end
           run_parser_steps(tables)
         ensure
-          @source = nil
+          @runtime_source = nil
           @runtime_parser_tables = nil
           @runtime_fast_path = false
           release_driver
@@ -1089,7 +1089,7 @@ module Ibex
             return COMPACT_YIELD if remaining_tokens == 0
 
             remaining_tokens -= 1
-            source = @source
+            source = @runtime_source
 
             token = begin
               source ? source.call : next_token
@@ -1508,7 +1508,7 @@ module Ibex
       # @rbs () -> void
       def finish_push_session
         @push_status = :finished
-        @source = nil
+        @runtime_source = nil
         @lookahead = NO_LOOKAHEAD
         @lookahead_location = nil
         @repair_input_buffer = nil
@@ -1524,7 +1524,7 @@ module Ibex
         tables = validate_parser_table_format!
         initial_state = resolve_initial_state(tables, initial_state)
 
-        @source = source
+        @runtime_source = source
         @state_stack.clear << initial_state
         @value_stack.clear
         initialize_runtime_fast_path(tables)
@@ -3124,7 +3124,7 @@ module Ibex
 
       # @rbs () -> runtime_value
       def read_external_token
-        source = @source
+        source = @runtime_source
         return next_token unless source
         return source.next_for_state(@state_stack.last) if source.respond_to?(:next_for_state)
 

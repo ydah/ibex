@@ -362,8 +362,9 @@ to `header` and `footer`; `-l` keeps all backtraces on generated-file lines.
 `Parser.new(context: ..., lexer: ...)` stores the objects as `@context` and `@lexer`. Semantic actions receive locals with the
 same names, so the context is available without global state; lexer methods in the `inner` section use the instance variables.
 The generated RBS declares typed instance variables and constructor keywords, using `untyped` when no type is supplied.
-Parameters are root-only, unique Ruby local identifiers, and cannot be Ruby keywords. The generated initializer is prepended,
-so a custom superclass initializer may receive any remaining keyword arguments.
+Parameters are root-only, unique Ruby local identifiers, and cannot be Ruby keywords or names that the generated parser uses,
+such as `val`, `result`, and `state_stack`. The generated initializer is prepended, so a custom superclass initializer may
+receive any remaining keyword arguments.
 
 ### Parameterized rules (extended mode)
 
