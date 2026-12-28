@@ -32,6 +32,15 @@ class CoverageReportLimitsTest < Minitest::Test
     end
   end
 
+  def test_the_smallest_totals
+    least = { state_count: 1, production_count: 0, state_hits: { 0 => 1 }, production_hits: {} }
+    assert_equal [1, 0], report(**least).to_h.fetch("totals").values_at("states", "productions")
+    { state_count: "state total", production_count: "production total" }.each do |name, title|
+      error = assert_raises(ArgumentError) { report(**least, name => least.fetch(name) - 1) }
+      assert_equal "#{title} must be between #{least.fetch(name)} and #{Report::MAX_TOTAL}", error.message
+    end
+  end
+
   def test_a_saved_report_is_the_same
     Dir.mktmpdir do |directory|
       path = File.join(directory, "coverage.json")
@@ -48,6 +57,51 @@ class CoverageReportLimitsTest < Minitest::Test
       error = assert_raises(Ibex::Error) { Report.load_file(path) }
       assert_equal "#{path}:1:1: coverage document exceeds #{Report::MAX_DOCUMENT_BYTES} bytes", error.message
     end
+  end
+
+  def test_a_document_that_fills_the_limit_is_read
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, "coverage.json")
+      File.write(path, report.to_json.ljust(Report::MAX_DOCUMENT_BYTES))
+      assert_equal report.to_h, Report.load_file(path).to_h
+
+      File.write(path, report.to_json.sub('"sessions": 2', '"sessions": NaN'))
+      assert_match(/:1:1: invalid coverage JSON: /, assert_raises(Ibex::Error) { Report.load_file(path) }.message)
+    end
+  end
+
+  def test_the_reason_of_a_refused_document
+    { ["totals"] => { [] => "coverage totals must be an object",
+                      { "states" => 3 } => "coverage totals have unknown or missing fields" },
+      %w[totals states] => { "3" => "state hit id is outside the declared total",
+                             2 => "state hit id is outside the declared total" },
+      ["state_hits"] => { {} => "state_hits must be an array" },
+      ["state_hits", 0] => { 1 => "state hit must be an object" },
+      ["state_hits", 1, "id"] => { 0 => "state hits must have unique, ascending integer ids",
+                                   3 => "state hit id is outside the declared total" },
+      ["state_hits", 0, "id"] => { -1 => "state hits must have unique, ascending integer ids" },
+      ["production_hits", 0, "count"] => { 0 => "production hit count must be positive",
+                                           "1" => "production hit count must be positive",
+                                           (MAX_COUNT + 1) => "production hit count must be positive" } }
+      .each do |path, values|
+      values.each do |value, message|
+        document = JSON.parse(report.to_json)
+        (path.length == 1 ? document : document.dig(*path[0...-1]))[path.last] = value
+        error = assert_raises(Ibex::Error, path.inspect) { Report.from_h(document, source: "c.json") }
+        assert_equal "c.json:1:1: #{message}", error.message
+      end
+    end
+  end
+
+  def test_a_merged_count_may_reach_the_limit
+    all = MAX_COUNT - 10
+    most = report(event_count: all, state_hits: { 0 => all }, production_hits: {})
+    small = report(state_hits: { 0 => 10 }, production_hits: { 1 => 10 })
+    merged = Report.merge([most, small])
+    assert_equal [MAX_COUNT, { 0 => MAX_COUNT }], [merged.event_count, merged.state_hits]
+
+    error = assert_raises(ArgumentError) { Report.merge([merged, small]) }
+    assert_equal "merged events exceed the supported count", error.message
   end
 
   def test_merged_reports_add_every_count
