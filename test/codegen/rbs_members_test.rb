@@ -20,12 +20,14 @@ class RBSMembersTest < Minitest::Test
   }.freeze
 
   def test_the_signature_lists_exactly_the_members_of_the_class
+    namespace_id = 0
     GRAMMARS.each do |name, (declarations, rules)|
       [false, true].each do |omit_action_call|
         automaton = automaton_for(declarations, rules)
         signature = Ibex::Codegen::RBS.new(automaton, omit_action_call: omit_action_call).generate
         source = Ibex::Codegen::Ruby.new(automaton, omit_action_call: omit_action_call).generate
-        namespace = Module.new
+        # TruffleRuby gives a class inside an unnamed module no name.
+        namespace = self.class.const_set(:"Generated#{namespace_id += 1}", Module.new)
         namespace.module_eval(source, "members.rb", 1)
 
         assert_equal members(namespace.const_get(:A), "A"), declared(signature), name

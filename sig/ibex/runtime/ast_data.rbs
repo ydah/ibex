@@ -5,6 +5,35 @@ module Ibex
     # Builds Data classes on Ruby 3.2+ and an immutable Struct-compatible
     # fallback on older supported Rubies.
     module ASTData
+      # A node without fields. Struct needs at least one member on the Rubies that have no Data.
+      class EmptyNode
+        # @rbs () -> Array[Symbol]
+        def self.members: () -> Array[Symbol]
+
+        # @rbs () -> void
+        def initialize: () -> void
+
+        # @rbs () -> Array[Symbol]
+        def members: () -> Array[Symbol]
+
+        # @rbs () -> Hash[Symbol, Object?]
+        def to_h: () -> Hash[Symbol, Object?]
+
+        # @rbs (Array[Symbol]? _keys) -> Hash[Symbol, Object?]
+        def deconstruct_keys: (Array[Symbol]? _keys) -> Hash[Symbol, Object?]
+
+        # @rbs (Object? other) -> bool
+        def ==: (Object? other) -> bool
+
+        alias eql? ==
+
+        # @rbs () -> Integer
+        def hash: () -> Integer
+
+        # @rbs () -> String
+        def inspect: () -> String
+      end
+
       # @rbs (*Symbol members) -> singleton(Object)
       def self?.define: (*Symbol members) -> singleton(Object)
     end
