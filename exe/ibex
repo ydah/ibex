@@ -3,4 +3,12 @@
 
 require "ibex/cli"
 
-exit Ibex::CLI.start(ARGV)
+arguments = ARGV
+# A locale such as C leaves paths outside ASCII without an encoding, so they do not fit to UTF-8 sources.
+if Encoding.default_external == Encoding::US_ASCII
+  Encoding.default_external = Encoding::UTF_8
+  arguments = arguments.map { |argument| argument.dup.force_encoding(Encoding::UTF_8) }
+end
+abort "(cli):1:1: arguments must be valid #{Encoding.default_external}" unless arguments.all?(&:valid_encoding?)
+
+exit Ibex::CLI.start(arguments)
