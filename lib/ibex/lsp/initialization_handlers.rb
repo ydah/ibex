@@ -32,7 +32,6 @@ module Ibex
 
       # @rbs (lsp_value? params) -> nil
       def shutdown_request(_params)
-        require_state!(:running)
         @state = :shutdown
         nil
       end
