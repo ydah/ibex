@@ -106,6 +106,7 @@ keep their existing explicit rejection path. Structured failures remain availabl
   earlier value stack than under racc. If `on_error` returns, Ibex runs the default reductions and then recovers as racc does.
   Reductions that need no lookahead run first in both.
 - Recovery can still differ when a reduction, such as a middle action, comes directly before `error` in a rule.
+- In a middle action, `val` holds the values of the symbols before it in Ibex. Racc was observed to pass an empty array.
 - `yyaccept` in an action returns the current `result` in Ibex. Racc was observed to return the bottom of the value stack without
   the current rule, which is `nil` when the start rule calls it. `migrate-check` warns about these actions.
 - Racc raises an error when a token is not an array of two elements, or when the `yyparse` method returns before it yields an
