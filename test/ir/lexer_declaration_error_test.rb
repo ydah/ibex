@@ -24,9 +24,8 @@ class LexerDeclarationErrorTest < Minitest::Test
 
   def test_a_slow_pattern_warning_names_the_token_if_there_is_one
     grammar = normalize("A /(a+)+b/\nskip /(c+)+d/")
-    assert_equal(["A", nil], grammar.warnings.select do |warning|
-      warning[:type] == :lexer_redos
-    end.map { |w| w[:symbol] })
+    slow = grammar.warnings.select { |warning| warning[:type] == :lexer_redos }
+    assert_equal(["A", nil], slow.map { |warning| warning[:symbol] })
     assert_equal([0, 1], grammar.lexer.warnings.map { |warning| warning[:rule] })
   end
 
