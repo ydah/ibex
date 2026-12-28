@@ -195,7 +195,7 @@
       },
       {
         "path": "lib/ibex/frontend/dsl.rb",
-        "sha256": "435125eb55fb034c9ec33bbbe8bb3aba012c8a99d40440985c286c4adb9329ed"
+        "sha256": "254e8c3718bdc2d9298470ebb4469968e240e017faa6ee6c30373cac76a6f518"
       },
       {
         "path": "lib/ibex/frontend/formatter.rb",
@@ -231,7 +231,7 @@
       },
       {
         "path": "lib/ibex/frontend/parser.rb",
-        "sha256": "4000cf72f0b88380da949a1a485874927cb5587026b07c2b115825cf6fe1eb84"
+        "sha256": "72eb663ef8b0c4358a581fc1832e4ff1d711386b015421be8af349dc4d3b73a2"
       },
       {
         "path": "lib/ibex/frontend/parser_configuration_support.rb",
@@ -275,7 +275,7 @@
       },
       {
         "path": "lib/ibex/frontend/syntax_hints.rb",
-        "sha256": "3410f87e29f446ef476c4b4a0aea7f87cfbfa11eb15e832f08b1616a3bd83659"
+        "sha256": "d17efa8f7f8a6dc3abb6db7b06ce42887f5b7148d6a98aded3511bd99e45ba49"
       },
       {
         "path": "lib/ibex/frontend/token_adapter.rb",
