@@ -47,6 +47,12 @@ class IRInlineRulesTest < Minitest::Test
 
     error = assert_raises(Ibex::Error) { normalize(source, max_inline_expansions: 7) }
     assert_equal "inline.y:6:8: inline expansion limit of 7 exceeded", error.message
+    assert_equal first.productions.length, normalize(source, max_inline_expansions: 8).productions.length
+
+    split = source.sub("start: choice choice choice", "start: choice choice | choice B choice")
+    assert_equal 8, normalize(split, max_inline_expansions: 8).productions.length
+    error = assert_raises(Ibex::Error) { normalize(split, max_inline_expansions: 7) }
+    assert_includes error.message, "inline expansion limit of 7 exceeded"
   end
 
   def test_default_start_skips_inline_definitions

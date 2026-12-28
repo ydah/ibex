@@ -23,6 +23,18 @@ class InlineValuesTest < Minitest::Test
     assert_equal 1, compare(EMPTY_END)
   end
 
+  # Within one expanded rule, `_values` also has the values of the inline parts before the action.
+  def test_inlining_a_whole_rule_keeps_the_values_around_each_action
+    random = Random.new(4)
+    compared = Array.new(150) do
+      rules = random_rules(random, %w[s z w])
+      compare(rules.gsub("result = [", "result = [_values, "))
+    end.compact
+
+    assert_operator compared.length, :>, 80
+    assert_operator compared.sum, :>, 100
+  end
+
   private
 
   # Returns the number of accepted sentences, or nil for a grammar with conflicts.
@@ -37,11 +49,11 @@ class InlineValuesTest < Minitest::Test
     end
   end
 
-  def random_rules(random)
-    inlined = NAMES.last(3).select { random.rand < 0.6 }
+  def random_rules(random, names = NAMES)
+    inlined = names == NAMES ? names.last(3).select { random.rand < 0.6 } : names.drop(1)
     number = 0
-    NAMES.each_with_index.map do |name, index|
-      callees = NAMES.drop(index + 1) + (index < 2 ? [name] : [])
+    names.each_with_index.map do |name, index|
+      callees = names.drop(index + 1) + (names == NAMES && index < 2 ? [name] : [])
       alternatives = Array.new(random.rand(1..3)) do
         Array.new(random.rand(0..3)) do
           (random.rand < 0.5 || callees.empty? ? TOKENS : callees).sample(random: random)
