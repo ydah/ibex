@@ -67,7 +67,7 @@ module Ibex
         return boundary unless @line_starts[line + 1]
 
         before_newline = boundary - 1
-        @source.getbyte(before_newline - 1) == 13 ? before_newline - 1 : before_newline
+        before_newline.positive? && @source.getbyte(before_newline - 1) == 13 ? before_newline - 1 : before_newline
       end
 
       # @rbs (String text) -> Integer
