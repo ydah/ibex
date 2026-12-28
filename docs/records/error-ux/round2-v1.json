@@ -67,7 +67,7 @@
       },
       {
         "path": "lib/ibex/codegen/generated_action_abi.rb",
-        "sha256": "368b3142766b3d4f6d3d73fc5888baa5a65aadc9fade92f82e9dddc990d8bc18"
+        "sha256": "11719c8896f490d0940cc2a486fada4996d07f69481ff00fb90691bc51bd58ad"
       },
       {
         "path": "lib/ibex/codegen/html.rb",
