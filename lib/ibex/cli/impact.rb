@@ -54,7 +54,7 @@ module Ibex
           settings[:symbols].concat(value.split(",").map(&:strip))
         end
         options.on("--depth=N", Integer, "maximum propagation depth") do |value|
-          raise OptionParser::InvalidArgument, "--depth must be non-negative" if value.negative?
+          raise InvalidOptionValue, "--depth must be non-negative" if value.negative?
 
           settings[:depth] = value
         end
@@ -89,7 +89,7 @@ module Ibex
     def parse_kinds(value)
       kinds = value.split(",").map(&:strip).map(&:to_sym)
       unknown = kinds - %i[reference first follow]
-      raise OptionParser::InvalidArgument, "unknown impact kind #{unknown.first.inspect}" unless unknown.empty?
+      raise InvalidOptionValue, "unknown impact kind #{unknown.first.inspect}" unless unknown.empty?
 
       kinds.uniq
     end

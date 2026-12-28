@@ -71,7 +71,7 @@ module Ibex
     def positive_debug_budget(value, name)
       return value if value.positive?
 
-      raise OptionParser::InvalidArgument, "--#{name} must be positive"
+      raise InvalidOptionValue, "--#{name} must be positive"
     end
 
     # @rbs (TableSimulation::Simulator simulator, String format) -> TableSimulation::Result

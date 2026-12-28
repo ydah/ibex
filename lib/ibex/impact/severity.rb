@@ -2,7 +2,7 @@
 # rbs_inline: enabled
 
 require "json"
-require "optparse"
+require_relative "../cli/invalid_option_value"
 
 module Ibex
   module Impact
@@ -130,7 +130,7 @@ module Ibex
       # @rbs (Array[String] gates) -> Array[String]
       def validate_gates(gates)
         unknown = gates - FAIL_ON
-        raise OptionParser::InvalidArgument, "unknown --fail-on value #{unknown.first.inspect}" unless unknown.empty?
+        raise InvalidOptionValue, "unknown --fail-on value #{unknown.first.inspect}" unless unknown.empty?
 
         gates.uniq
       end

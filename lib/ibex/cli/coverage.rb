@@ -141,7 +141,7 @@ module Ibex
     def coverage_threshold(value, name)
       return value if value.finite? && value >= 0.0 && value <= 100.0
 
-      raise OptionParser::InvalidArgument, "--#{name} must be between 0 and 100"
+      raise InvalidOptionValue, "--#{name} must be between 0 and 100"
     end
 
     # @rbs (Integer covered, Integer total) -> Float

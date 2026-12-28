@@ -76,7 +76,7 @@ module Ibex
           mark_configuration_option(:entry_isolation)
         end
         options.on("--timeout=SECONDS", Integer, "whole-suite timeout (default: 10)") do |value|
-          raise OptionParser::InvalidArgument, "timeout must be positive" unless value.positive?
+          raise InvalidOptionValue, "--timeout must be positive" unless value.positive?
 
           settings[:timeout] = value
         end
