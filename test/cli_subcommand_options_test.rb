@@ -1,0 +1,120 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+require "json"
+require "stringio"
+require "tmpdir"
+
+# Each option must reach the command, and a value that it cannot use must be rejected with the reason.
+class CLISubcommandOptionsTest < Minitest::Test
+  GRAMMAR = "class A\ntoken UNUSED\nrule\ns: s '+' s | N\nend\n"
+  LIMITS = {
+    "fuzz" => %w[count max-tokens max-depth max-expansions max-actions max-stack against-timeout against-max-output
+                 max-reduction-trials],
+    "samples" => %w[count max-tokens max-depth max-expansions],
+    "equiv" => %w[samples max-tokens max-configurations max-actions max-stack],
+    "fix" => %w[max-candidates max-builds equiv-samples equiv-max-tokens equiv-max-configurations verify-max-states
+                verify-max-items],
+    "verify" => %w[max-states max-items], "debug" => %w[max-steps max-stack], "test" => %w[timeout],
+    "reduce" => %w[max-trials timeout max-output-bytes max-input-bytes]
+  }.freeze
+  REJECTED = {
+    ["fuzz", "--path-length=3"] => "--path-length must be 1 or 2",
+    ["samples", "--path-length=3"] => "--path-length must be 1 or 2",
+    ["fuzz", "--against-runtime="] => "--against-runtime must not be empty",
+    ["fuzz", "--regression-dir="] => "--regression-dir must not be empty",
+    ["fix", "--state=-1"] => "--state must be nonnegative",
+    ["fix", "--conflict-index=-1"] => "--conflict-index must be nonnegative",
+    ["impact", "--depth=-1"] => "--depth must be non-negative",
+    ["impact", "--kind=first,later"] => "unknown impact kind :later",
+    ["impact", "--fail-on=later"] => 'unknown --fail-on value "later"',
+    ["coverage", "check", "--min-states=100.5"] => "--min-states must be between 0 and 100",
+    ["coverage", "check", "--min-productions=-1"] => "--min-productions must be between 0 and 100"
+  }.freeze
+  OPERANDS = {
+    %w[equiv g.y] => "(equiv):1:1: equiv requires exactly two grammar or IR files",
+    %w[fix] => "(fix):1:1: fix requires exactly one grammar source file",
+    %w[impact] => "(impact):1:1: impact requires one grammar or two grammar files",
+    %w[impact g.y] => "(impact):1:1: one-version impact requires --symbol",
+    %w[verify] => "(verify):1:1: verify requires exactly one Automaton IR or grammar file",
+    %w[coverage merge] => "(cli):1:1: coverage merge requires at least one input",
+    %w[fmt] => "(cli):1:1: fmt requires at least one grammar file",
+    %w[fmt --diff - -] => "(cli):1:1: fmt standard input may be specified only once",
+    %w[verify missing.json] => "No such file or directory - missing.json",
+    %w[fmt missing.y] => "No such file or directory - missing.y"
+  }.freeze
+
+  def test_a_limit_must_be_positive
+    LIMITS.each do |command, names|
+      names.each do |name|
+        [0, -1].each do |value|
+          assert_rejected "invalid argument: --#{name}=#{value} (--#{name} must be positive)",
+                          command, "--#{name}=#{value}", "g.y"
+        end
+      end
+    end
+  end
+
+  def test_other_values_are_rejected_with_the_reason
+    REJECTED.each do |arguments, reason|
+      assert_rejected "invalid argument: #{arguments.last} (#{reason})", *arguments, "g.y"
+    end
+  end
+
+  def test_operands_that_do_not_fit_are_rejected
+    OPERANDS.each { |arguments, message| assert_rejected message, *arguments }
+  end
+
+  def test_limits_reach_the_search
+    bounds = { max_tokens: 9, max_depth: 5, max_expansions: 600, max_actions: 900, max_stack: 80 }
+    options = bounds.map { |name, value| "--#{name.to_s.tr('_', '-')}=#{value}" }
+    report = report_of("fuzz", "--count=4", "--seed=3", "--path-length=1", *options, "g.y")
+    assert_equal [{ sentences: 4, **bounds }, 3, 1], report.values_at(:bounds, :seed, :path_length)
+
+    bounds = { seed: 7, max_tokens: 5, max_configurations: 77, max_actions: 66, max_stack: 55 }
+    options = bounds.map { |name, value| "--#{name.to_s.tr('_', '-')}=#{value}" }
+    assert_equal({ sample_count: 9, **bounds }, report_of("equiv", "--samples=9", *options, "g.y", "g.y")[:bounds])
+  end
+
+  def test_text_reports
+    assert_equal "result=no_difference_within_bounds\nBounded search is not a proof of equivalence.\n",
+                 invoke("equiv", "--format=text", "g.y", "g.y")[1]
+    assert_equal "impact mode=potential symbols=1 affected_states=5\n",
+                 invoke("impact", "--format=text", "--symbol=s", "g.y")[1]
+    assert_equal "result=proposals_found proposals=1\nFX001 declare right precedence for '+'\n" \
+                 "Bounded search is not a proof of equivalence.\n", invoke("fix", "--format=text", "g.y")[1]
+    assert_match(/\Aresult=no_difference_within_bounds\nseed=3 bounds=.*\n.*not a proof of equivalence\n\z/,
+                 invoke("fuzz", "--format=text", "--seed=3", "--count=2", "g.y")[1])
+    assert_equal [0, "result=valid algorithm=lalr1\n", ""], invoke("verify", "--format=text", "g.y")
+  end
+
+  def test_a_verification_without_enough_budget_uses_the_chosen_format
+    assert_equal [2, "result=budget_exhausted\n" \
+                     "verification incomplete: (verify):1:1: reference collection exceeds 2 items\n", ""],
+                 invoke("verify", "--format=text", "--max-items=2", "g.y")
+    status, output = invoke("verify", "--max-items=2", "g.y")
+    assert_equal [2, "budget_exhausted"], [status, JSON.parse(output).fetch("result")]
+  end
+
+  private
+
+  def assert_rejected(message, *arguments)
+    assert_equal [1, "", "#{message}\n"], invoke(*arguments), arguments.join(" ")
+  end
+
+  def report_of(*arguments)
+    JSON.parse(invoke(*arguments)[1], symbolize_names: true)
+  end
+
+  def invoke(*arguments)
+    output = StringIO.new
+    errors = StringIO.new
+    status = Dir.mktmpdir("ibex-options") do |directory|
+      Dir.chdir(directory) do
+        File.write("g.y", GRAMMAR)
+        Ibex::CLI.start(arguments, stdout: output, stderr: errors)
+      end
+    end
+    [status, output.string, errors.string]
+  end
+end
