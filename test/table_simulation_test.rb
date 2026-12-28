@@ -71,6 +71,40 @@ class TableSimulationTest < Minitest::Test
     assert_includes error.message, "stack depth 1"
   end
 
+  def test_the_smallest_budgets_that_are_enough
+    whole = Ibex::TableSimulation::Simulator.new(fixture_automaton).simulate(%w[NUMBER PLUS NUMBER])
+    { max_steps: whole.steps.length, max_stack: whole.steps.map(&:stack_depth_after).max }.each do |name, value|
+      simulate = lambda do |limit|
+        Ibex::TableSimulation::Simulator.new(fixture_automaton, name => limit).simulate(%w[NUMBER PLUS NUMBER])
+      end
+
+      assert_equal whole.to_json, simulate.call(value).to_json
+      assert_raises(Ibex::Error) { simulate.call(value - 1) }
+      assert_raises(ArgumentError) { simulate.call(0) }
+    end
+  end
+
+  def test_a_unique_display_name_stands_for_its_terminal
+    simulator = Ibex::TableSimulation::Simulator.new(automaton_for(<<~GRAMMAR))
+      class Displayed
+      pragma extended
+      token PLUS "+" SHORT LONG
+      display SHORT "minus"
+      display LONG "minus"
+      rule
+      s: PLUS | SHORT | LONG
+      end
+    GRAMMAR
+
+    result = simulator.simulate(["+"])
+    assert_equal [%w[PLUS], :accepted], [result.tokens, result.status]
+    { "minus" => 'terminal display name "minus" is ambiguous: LONG, SHORT',
+      "plus" => 'unknown terminal "plus"' }.each do |name, message|
+      error = assert_raises(Ibex::Error) { simulator.simulate([name]) }
+      assert_equal "(debug):1:1: #{message}", error.message
+    end
+  end
+
   def test_result_is_deterministic_and_text_includes_stack_transitions
     simulator = Ibex::TableSimulation::Simulator.new(fixture_automaton)
     first = simulator.simulate(%w[NUMBER PLUS NUMBER])
