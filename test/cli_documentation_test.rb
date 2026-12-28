@@ -110,6 +110,22 @@ class CLIDocumentationTest < Minitest::Test
     assert_match(/grammar file is required/, missing.fetch(:stderr))
   end
 
+  def test_the_output_keeps_its_link_and_its_mode
+    Dir.mktmpdir("ibex-doc") do |directory|
+      grammar, page, link = %w[g.y page.md link.md].map { |name| File.join(directory, name) }
+      File.write(grammar, "class P\nrule\nstart: A\nend\n")
+      File.write(page, "old")
+      File.chmod(0o640, page)
+      File.symlink("page.md", link)
+
+      assert_equal 0, invoke(["doc", "-o", link, grammar]).fetch(:status)
+      assert File.symlink?(link)
+      assert_equal 0o640, File.stat(page).mode & 0o777
+      assert_equal invoke(["doc", grammar]).fetch(:stdout), File.read(page)
+      assert_equal %w[g.y link.md page.md], Dir.children(directory).sort
+    end
+  end
+
   private
 
   def with_documented_include

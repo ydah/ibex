@@ -123,6 +123,23 @@ class CLIDiagnosticOutputsTest < Minitest::Test
     end
   end
 
+  def test_the_suggestion_counts_the_conflicts_in_both_languages
+    rules = "f: 'c'\ng: 'c'\nend\n"
+    two = "class P\nrule\nstart: 'a' f 'd' | 'b' f 'e' | 'a' g 'e' | 'b' g 'd'\n#{rules}"
+    one = two.sub("'b' g 'd'", "'b' g 'x'")
+    { [one, "en"] => "avoids 1 reduce/reduce conflict;", [two, "en"] => "avoids 2 reduce/reduce conflicts;",
+      [one, "ja"] => "により reduce/reduce 競合 1 件", [two, "ja"] => "により reduce/reduce 競合 2 件" }
+      .each do |(source, language), expected|
+      with_grammar(source) do |grammar|
+        errors = StringIO.new
+        Ibex::CLI.start(["--lang=#{language}", "--suggest-ielr", "--emit=automaton-ir", grammar.path],
+                        stdout: StringIO.new, stderr: errors)
+        assert_includes errors.string, "#{grammar.path}:1:1: "
+        assert_includes errors.string, "--algorithm=ielr #{expected}"
+      end
+    end
+  end
+
   def test_does_not_suggest_ielr_for_an_expected_lalr_conflict
     with_grammar("class P\nexpect 1\nrule\nstart: start start | TOKEN\nend\n") do |grammar|
       errors = StringIO.new
