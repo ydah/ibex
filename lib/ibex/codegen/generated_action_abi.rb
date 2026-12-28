@@ -23,7 +23,9 @@ module Ibex
       SIMPLE_POSITIONAL_READ = /(?<![.:\w@$])val\[\s*(\d+)\s*\]/ #: Regexp
       SIMPLE_POSITIONAL_UNSAFE = %r{['"`#%/\\]|<<} #: Regexp
       LOCAL_SCOPE_ACCESS = /\b(?:binding|\w*eval)\b/ #: Regexp
-      private_constant :LEGACY_PARAMETERS, :LOCAL_SCOPE_ACCESS
+      # `{val:}`, `in {val:}`, and `(?<val>...)` read or assign the local variable without naming it as an identifier.
+      IMPLICIT_LOCAL = /\b(?:val|v\d):\s*(?:[,)}\]|;#]|(?:then|and|or|if|unless|do)\b|$)|\(\?<(?:val|v\d)>/ #: Regexp
+      private_constant :LEGACY_PARAMETERS, :LOCAL_SCOPE_ACCESS, :IMPLICIT_LOCAL
       private_constant :SIMPLE_POSITIONAL_READ, :SIMPLE_POSITIONAL_UNSAFE
 
       # Keeps semantic-action analysis local to one code-generation run.
@@ -91,7 +93,7 @@ module Ibex
 
         action = production.action
         return false unless action
-        return false if action.code.match?(LOCAL_SCOPE_ACCESS)
+        return false if action.code.match?(LOCAL_SCOPE_ACCESS) || action.code.match?(IMPLICIT_LOCAL)
 
         maximum = production.rhs.length
         source = ActionLocations.new(action.code, maximum: maximum, location: action.location).rewrite
@@ -185,7 +187,7 @@ module Ibex
         rewritten = source.gsub(SIMPLE_POSITIONAL_READ) do
           parameter = parameters.fetch(Integer(Regexp.last_match(1) || "", 10), nil)
           valid = false unless parameter
-          parameter || Regexp.last_match(0)
+          separate(parameter || "", Regexp.last_match&.post_match)
         end
         return nil unless valid
         return nil if rewritten.match?(/\bval\b/)
@@ -244,11 +246,18 @@ module Ibex
         return nil unless reference.map { |entry| entry[1] } == %i[on_lbracket on_int on_rbracket]
 
         parameter = parameters[Integer(reference.fetch(1).fetch(2), 10)]
-        [parameter, index + 4] if parameter
+        [separate(parameter, tokens.dig(index + 4, 2)), index + 4] if parameter
       rescue ArgumentError
         nil
       end
       private_class_method :positional_value_reference
+
+      # `val[0]?` and `val[0]and` are two tokens each, but `v0?` and `v0and` are one.
+      # @rbs (String name, String? following) -> String
+      def separate(name, following)
+        following&.match?(/\A(?:[\w?!]|:(?!:))/) ? "#{name} " : name
+      end
+      private_class_method :separate
 
       # @rbs (Array[ripper_token] tokens, Integer index) -> bool
       def receiver_before_value?(tokens, index)

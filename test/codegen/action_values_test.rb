@@ -26,14 +26,29 @@ class ActionValuesTest < Minitest::Test
     "v0 = 'x'; result = [v0, val[0]]" => ->(val) { ["x", val[0]] },
     "result = [self&.val[0], 'x']" => ->(_val) { [:method, "x"] },
     "result = [self. val[0], 'x']" => ->(_val) { [:method, "x"] },
-    "result = [_values, @1]" => ->(_val) { [[], nil] }
+    "result = [_values, @1]" => ->(_val) { [[], nil] },
+    "result = val[0]?val[0]:1" => ->(val) { val[0] },
+    "result = [true ?val[0]:1, 'x']" => ->(val) { [val[0], "x"] },
+    "result = 5 if val[0]and true" => ->(_val) { 5 },
+    "if val[0]then result = 5 end" => ->(_val) { 5 },
+    'result = "#{val[0]?1:2}"' => ->(_val) { "1" }, # rubocop:disable Lint/InterpolationCheck
+    "result = 5 if @$and nil" => ->(val) { val[0] },
+    "case { val: [9] }\nin {val:} then result = val[0]\nend" => ->(_val) { 9 },
+    "case { v0: 9 }\nin {v0:} then result = val[0]\nend" => ->(val) { val[0] },
+    "/(?<val>x)/ =~ 'xy'; result = val[0]" => ->(_val) { "x" },
+    "/(?<v0>x)/ =~ 'xy'; result = val[0]" => ->(val) { val[0] }
+  }.freeze
+  SHORTHANDS = {
+    "result = {val:}" => ->(val) { { val: val } },
+    "result = [{val:}, val[0]]" => ->(val) { [{ val: val }, val[0]] }
   }.freeze
   CHANGES = [
     "val[0] = :changed", "val[0]; val.clear", "result = 'x'; val.clear", "list = val; list.clear", "[val].first.clear"
   ].freeze
 
   def test_each_way_to_read_the_values_gives_the_values_of_the_rule
-    ACTIONS.each do |action, expected|
+    actions = RUBY_VERSION >= "3.1" ? ACTIONS.merge(SHORTHANDS) : ACTIONS
+    actions.each do |action, expected|
       [1, 2, 4, 5].each do |length|
         values = Array.new(length) { |index| [index, "value"] }
 

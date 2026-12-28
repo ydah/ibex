@@ -28,7 +28,11 @@ module Ibex
         replacements = semantic_references.map do |offset, spelling|
           [offset, spelling.bytesize, replacement_for(spelling)]
         end #: Array[[Integer, Integer, String]]
-        replacements.reverse_each { |offset, length, replacement| rewritten[offset, length] = replacement }
+        replacements.reverse_each do |offset, length, replacement|
+          # `@$and` is two tokens, but `_ibex_locationand` is one.
+          separator = rewritten.byteslice(offset + length, 1)&.match?(/[\w?!]/) ? " " : ""
+          rewritten[offset, length] = replacement + separator
+        end
         rewritten.force_encoding(@source.encoding)
       end
 

@@ -18,6 +18,9 @@ module Ibex
 
       LOCAL_SCOPE_ACCESS: Regexp
 
+      # `{val:}`, `in {val:}`, and `(?<val>...)` read or assign the local variable without naming it as an identifier.
+      IMPLICIT_LOCAL: Regexp
+
       # Keeps semantic-action analysis local to one code-generation run.
       class Cache
         @values_only: Hash[Integer, bool]
@@ -91,6 +94,10 @@ module Ibex
 
       # @rbs (Array[ripper_token] tokens, Integer index, Array[String] parameters) -> [String, Integer]?
       def self?.positional_value_reference: (Array[ripper_token] tokens, Integer index, Array[String] parameters) -> [ String, Integer ]?
+
+      # `val[0]?` and `val[0]and` are two tokens each, but `v0?` and `v0and` are one.
+      # @rbs (String name, String? following) -> String
+      def self?.separate: (String name, String? following) -> String
 
       # @rbs (Array[ripper_token] tokens, Integer index) -> bool
       def self?.receiver_before_value?: (Array[ripper_token] tokens, Integer index) -> bool
