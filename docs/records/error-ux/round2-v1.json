@@ -347,7 +347,7 @@
       },
       {
         "path": "lib/ibex/ir/serialize.rb",
-        "sha256": "95fa5a97e57640c7aec935b02e87b00da269871060ad7023e3b83a9ca4a52a1a"
+        "sha256": "62c63e35f6cc3188cb5075be2e2bb85662d18d3f70f9248c0d49ce16a8b01926"
       },
       {
         "path": "lib/ibex/ir/validator.rb",
@@ -355,7 +355,7 @@
       },
       {
         "path": "lib/ibex/ir/validator/automaton.rb",
-        "sha256": "63b1a5f8fbe3ee7077f457c6e9f63c02f0511df0e24a10f7ac5c6a76c476c581"
+        "sha256": "0bcd9c01f796e0eebbede23442e87a8c2d737801c3d4d932a0a55353aa5d7a12"
       },
       {
         "path": "lib/ibex/ir/validator/base.rb",
@@ -687,7 +687,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/syntax_node.rb",
-        "sha256": "8a5842c26b91f16923d43762d2b937dcfed9e50e583013b3eeea54fe27ad4fc4"
+        "sha256": "cb40e46ffa29b8fe5af89cfa05e81e89f62e345416b5995a878fafc668352354"
       },
       {
         "path": "lib/ibex/runtime/cst/syntax_token.rb",
