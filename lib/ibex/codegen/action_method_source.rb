@@ -93,7 +93,7 @@ module Ibex
       # @rbs (Integer symbol_id, IR::value_printer printer) -> String
       def value_printer_method_source(symbol_id, printer)
         source = "private def _ibex_value_printer_#{symbol_id}(value); "
-        append_parameter_values(source)
+        append_parameter_values(source, excluded: ["value"])
         source << printer[:code]
         source << "\nend"
       end
@@ -137,13 +137,11 @@ module Ibex
         "val[#{index}]"
       end
 
-      # @rbs (String source, ?production: IR::Production?) -> void
-      def append_parameter_values(source, production: nil)
-        excluded = if production && @generated_action_abi.positional_values?(production)
-                     Array.new(production.rhs.length) { |index| "v#{index}" }
-                   else
-                     [] #: Array[String]
-                   end
+      # @rbs (String source, ?production: IR::Production?, ?excluded: Array[String]) -> void
+      def append_parameter_values(source, production: nil, excluded: [])
+        if production && @generated_action_abi.positional_values?(production)
+          excluded = Array.new(production.rhs.length) { |index| "v#{index}" }
+        end
         @grammar.parser_parameters.each do |parameter|
           next if excluded.include?(parameter[:name])
 

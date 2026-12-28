@@ -32,6 +32,18 @@ class ParserParameterNamesTest < Minitest::Test
     end
   end
 
+  def test_a_printer_shows_the_value_when_a_parameter_is_named_value
+    parser = parser_class("value", "%printer A { \"<\#{value} \#{@value}>\" }\n").new(value: "given")
+    input = [[:A, 1], [:A, 2], nil]
+    parser.define_singleton_method(:next_token) { input.shift }
+    parser.yydebug = true
+    output = StringIO.new
+    parser.yydebug_output = output
+
+    assert_equal ["given", 1, 2, "given"], parser.do_parse
+    assert_includes output.string, "<1 given>"
+  end
+
   private
 
   def parser_state
@@ -51,9 +63,9 @@ class ParserParameterNamesTest < Minitest::Test
     e.message
   end
 
-  def parser_class(name)
+  def parser_class(name, declarations = "")
     namespace = Module.new
-    namespace.module_eval(Ibex::Codegen::Ruby.new(Ibex::LALR::Builder.new(grammar(name)).build).generate)
+    namespace.module_eval(Ibex::Codegen::Ruby.new(Ibex::LALR::Builder.new(grammar(name, declarations)).build).generate)
     namespace.const_get(:P)
   end
 

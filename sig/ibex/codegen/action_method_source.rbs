@@ -43,8 +43,8 @@ module Ibex
       # @rbs (IR::Production production, Integer index) -> String
       def value_expression: (IR::Production production, Integer index) -> String
 
-      # @rbs (String source, ?production: IR::Production?) -> void
-      def append_parameter_values: (String source, ?production: IR::Production?) -> void
+      # @rbs (String source, ?production: IR::Production?, ?excluded: Array[String]) -> void
+      def append_parameter_values: (String source, ?production: IR::Production?, ?excluded: Array[String]) -> void
 
       # @rbs (Array[String] lines, production: IR::Production) -> void
       def append_direct_parameter_values: (Array[String] lines, production: IR::Production) -> void
