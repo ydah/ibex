@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../support/racc_command"
 require "open3"
 require "rbconfig"
 require "tmpdir"
@@ -41,7 +42,7 @@ class RandomGrammarCompatibilityTest < Minitest::Test
   RUBY
 
   def setup
-    skip "racc command is not installed" unless system("racc", "--version", out: File::NULL, err: File::NULL)
+    skip "racc command is not installed" unless RaccCommand.installed?
   end
 
   def test_parsers_agree_with_racc

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../support/racc_command"
 require "fileutils"
 require "open3"
 require "rbconfig"
@@ -15,7 +16,7 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
   RUBY
 
   def setup
-    skip "racc command is not installed" unless system("racc", "--version", out: File::NULL, err: File::NULL)
+    skip "racc command is not installed" unless RaccCommand.installed?
   end
 
   def test_calculator_results_match

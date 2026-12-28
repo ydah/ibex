@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../support/racc_command"
 require "fileutils"
 require "open3"
 require "rbconfig"
@@ -31,7 +32,7 @@ class MigrationHarnessCompatibilityTest < Minitest::Test
   RUBY
 
   def setup
-    skip "racc command is not installed" unless system("racc", "--version", out: File::NULL, err: File::NULL)
+    skip "racc command is not installed" unless RaccCommand.installed?
   end
 
   def test_sampled_and_rejected_inputs_agree
