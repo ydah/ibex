@@ -19,27 +19,11 @@ module Ibex
         raise ArgumentError, "digraph edge count does not match values" unless initial.length == edges.length
 
         values = initial.dup
+        # The components come in reverse topological order, so the successors of each one are complete.
         components = strongly_connected_components(edges)
-        component_edges = Array.new(components.length) { [] }
-        component_for = Array.new(edges.length)
-        components.each_with_index do |members, component_id|
-          members.each { |vertex| component_for[vertex] = component_id }
-        end
-        edges.each_with_index do |successors, vertex|
-          source = component_for.fetch(vertex)
-          successors.each do |successor|
-            target = component_for.fetch(successor)
-            component_edges[source] << target if source != target
-          end
-        end
-        component_edges.each(&:uniq!)
-
-        order = topological_order(component_edges)
-        order.reverse_each do |component_id|
-          members = components.fetch(component_id)
-          merged = members.reduce(0) { |bits, vertex| bits | values.fetch(vertex) }
-          component_edges.fetch(component_id).each do |successor|
-            merged |= values.fetch(components.fetch(successor).first)
+        components.each do |members|
+          merged = members.reduce(0) do |bits, vertex|
+            edges.fetch(vertex).reduce(bits | values.fetch(vertex)) { |sum, successor| sum | values.fetch(successor) }
           end
           members.each { |vertex| values[vertex] = merged }
         end
@@ -100,26 +84,6 @@ module Ibex
         components
       end
       private_class_method :strongly_connected_components
-
-      # @rbs (Array[Array[Integer]]) -> Array[Integer]
-      def topological_order(edges)
-        indegree = Array.new(edges.length, 0)
-        edges.each { |successors| successors.each { |successor| indegree[successor] += 1 } }
-        queue = indegree.each_index.select { |vertex| indegree[vertex].zero? }
-        order = []
-        until queue.empty?
-          vertex = queue.shift
-          order << vertex
-          edges.fetch(vertex).each do |successor|
-            indegree[successor] -= 1
-            queue << successor if indegree[successor].zero?
-          end
-        end
-        raise Ibex::Error, "digraph contains a cyclic component graph" unless order.length == edges.length
-
-        order
-      end
-      private_class_method :topological_order
     end
   end
 end

@@ -11,9 +11,6 @@ module Ibex
 
       # @rbs (Array[Array[Integer]] edges) -> Array[Array[Integer]]
       def self?.strongly_connected_components: (Array[Array[Integer]] edges) -> Array[Array[Integer]]
-
-      # @rbs (Array[Array[Integer]]) -> Array[Integer]
-      def self?.topological_order: (Array[Array[Integer]]) -> Array[Integer]
     end
   end
 end
