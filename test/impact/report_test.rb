@@ -40,27 +40,28 @@ class ImpactReportTest < Minitest::Test
   end
 
   def test_a_report_does_not_depend_on_the_place_of_the_files
-    source = "class P\ntoken A B\nrule\ns: t A { x }\nt: B | A\nend\n"
-    reports = Array.new(2) do
-      Dir.mktmpdir("ibex-impact") do |directory|
-        paths = %w[old.y new.y].map { |name| File.join(directory, name) }
-        [source, source.sub("t A {", "t A B {")].zip(paths) { |text, path| File.write(path, text) }
-        coverage = %w[one.json two.json].map.with_index do |name, index|
-          File.join(directory, name).tap { |path| File.write(path, coverage(paths.last, matching: index.zero?)) }
-        end
-        impact(*paths, *coverage.map { |path| "--coverage=#{path}" })
-      end
-    end
+    first, second = Array.new(2) { report_with_coverage }
 
-    reports.first.each { |name, part| assert_equal part, reports.last.fetch(name), name }
-    assert_equal [{ "path" => "one.json", "productions" => [0] }], reports.first.dig("coverage", "reports")
+    first.each { |name, part| assert_equal part, second.fetch(name), name }
+    assert_equal [{ "path" => "one.json", "productions" => [0] }], first.dig("coverage", "reports")
     assert_equal ["two.json: coverage grammar digest does not match the analysis input; report ignored"],
-                 reports.first.fetch("warnings")
-    digests = reports.first.fetch("grammar_digest").values
-    assert_equal 2, digests.grep(/\Asha256:\h{64}\z/).uniq.length
+                 first.fetch("warnings")
+    assert_equal 2, first.fetch("grammar_digest").values.grep(/\Asha256:\h{64}\z/).uniq.length
   end
 
   private
+
+  def report_with_coverage
+    source = "class P\ntoken A B\nrule\ns: t A { x }\nt: B | A\nend\n"
+    Dir.mktmpdir("ibex-impact") do |directory|
+      paths = %w[old.y new.y].map { |name| File.join(directory, name) }
+      [source, source.sub("t A {", "t A B {")].zip(paths) { |text, path| File.write(path, text) }
+      coverage = { "one.json" => true, "two.json" => false }.map do |name, matching|
+        File.join(directory, name).tap { |path| File.write(path, coverage(paths.last, matching: matching)) }
+      end
+      impact(*paths, *coverage.map { |path| "--coverage=#{path}" })
+    end
+  end
 
   # An action is at its brace, and an edge is at the alternative.
   def assert_place(sources, entry, action: false)

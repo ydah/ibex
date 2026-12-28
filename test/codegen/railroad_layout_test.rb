@@ -59,7 +59,10 @@ class RailroadLayoutTest < Minitest::Test
 
   def test_everything_is_on_the_page_and_no_two_rows_overlap
     [GRAMMAR, "class Layout\nrule\nstart: A\nend\n", "class #{'Long' * 30}\nrule\nstart: A\nend\n",
-     "class Layout\nrule\n#{'long_' * 30}: A\nend\n"].each do |source|
+     "class Layout\nrule\n#{'long_' * 30}: A\nend\n", "class Layout\nrule\n#{'long_' * 30}:\nend\n",
+     "class Layout\nrule\nstart: #{'A ' * 30}\nend\n",
+     "class Layout\nrule\n#{%w[a b c d e f g h].each_cons(2).map { |name, rest| "#{name}: #{rest}\n" }.join}h:\nend\n",
+     "class Layout\nrule\nstart: #{Array.new(9) { |count| 'A ' * count }.join('| ')}\nend\n"].each do |source|
       image = svg(source)
       width, height = image[/viewBox="0 0 (\d+ \d+)"/, 1].split.map(&:to_i)
       assert_match(/ width="#{width}" +height="#{height}" /, image.tr("\n", " "))
