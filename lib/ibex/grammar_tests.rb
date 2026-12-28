@@ -57,9 +57,13 @@ module Ibex
       CHILD_RUNNER = <<~'RUBY'
         require "json"
 
-        load ARGV.fetch(0)
-        parser_class = ARGV.fetch(1).split("::").reject(&:empty?).reduce(Object) do |scope, name|
-          scope.const_get(name, false)
+        begin
+          load ARGV.fetch(0)
+          parser_class = ARGV.fetch(1).split("::").reject(&:empty?).reduce(Object) do |scope, name|
+            scope.const_get(name, false)
+          end
+        rescue ScriptError, StandardError => error
+          abort "#{error.class}: #{error.message.lines.first&.chomp}"
         end
         tests = JSON.parse(ARGV.fetch(2))
         results = tests.map do |test|
@@ -75,7 +79,7 @@ module Ibex
             result = { "actual" => "accept", "error_class" => nil, "error_message" => nil }
           rescue Ibex::Runtime::ParseError => error
             result = { "actual" => "reject", "error_class" => error.class.name, "error_message" => error.message }
-          rescue SystemExit, SignalException, StandardError => error
+          rescue SystemExit, SignalException, SystemStackError, ScriptError, StandardError => error
             result = { "actual" => "error", "error_class" => error.class.name, "error_message" => error.message }
           end
           result.merge("production_ids" => production_ids)
@@ -161,9 +165,11 @@ module Ibex
 
       # @rbs (Process::Status status, String errors) -> bot
       def raise_child_failure(status, errors)
-        detail = errors.lines.last&.strip
+        detail = errors.lines.reject { |line| line.include?(": warning: ") }.last&.strip
         suffix = detail && !detail.empty? ? ": #{detail}" : ""
-        raise Ibex::Error, "(test):1:1: grammar test process exited with status #{status.exitstatus}#{suffix}"
+        ending = "exited with status #{status.exitstatus}"
+        ending = "was stopped by signal #{status.termsig}" if status.signaled?
+        raise Ibex::Error, "(test):1:1: grammar test process #{ending}#{suffix}"
       end
 
       # @rbs (String output) -> Array[Result]

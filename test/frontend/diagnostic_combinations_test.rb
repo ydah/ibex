@@ -57,6 +57,7 @@ class FrontendDiagnosticCombinationsTest < Minitest::Test
     # An extended grammar reads the names in deeper columns as references.
     source = "class P\npragma extended\nrule\ns : A\n | t : ) u : B\nv : ) end\n"
     assert_equal [[5, 8, bad], [6, 5, bad]], diagnose(source, :default)
+    assert_equal [[4, 8, bad], [5, 5, bad]], diagnose(source.sub("pragma extended\n", ""), :extended)
   end
 
   def test_an_incomplete_grammar
