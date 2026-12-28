@@ -51,6 +51,7 @@ module Ibex
       # @rbs (Integer? byte) -> bool
       def skip_action_opaque?: (Integer? byte) -> bool
 
+      # A C++ type can hold other brackets and the arrow of a member access.
       # @rbs (Integer opener, Integer closer) -> String
       def scan_delimited: (Integer opener, Integer closer) -> String
 

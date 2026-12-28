@@ -10,6 +10,8 @@ module Ibex
 
       type rule = { lhs: String, alternatives: Array[alternative] }
 
+      TAG: Regexp
+
       DEFAULT_MAX_BYTES: Integer
 
       DEFAULT_MAX_TOKENS: Integer
@@ -101,7 +103,7 @@ module Ibex
       def declaration_atoms: (String detail) -> Array[String]
 
       # @rbs (String source) -> String
-      def strip_declaration_comments: (String source) -> String
+      def strip_comments_and_tags: (String source) -> String
 
       # @rbs (String value) -> bool
       def identifier_atom?: (String value) -> bool

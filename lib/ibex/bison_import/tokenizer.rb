@@ -160,18 +160,20 @@ module Ibex
         true
       end
 
+      # A C++ type can hold other brackets and the arrow of a member access.
       # @rbs (Integer opener, Integer closer) -> String
       def scan_delimited(opener, closer)
         start = @index
-        advance
-        until eof? || current_byte == closer
-          current_byte == 92 ? 2.times { advance unless eof? } : advance
+        depth = 0
+        until eof?
+          byte = current_byte
+          advance if byte == 45 && peek_byte == 62
+          advance
+          depth += 1 if byte == opener
+          depth -= 1 if byte == closer
+          break if depth.zero?
         end
-        advance if current_byte == closer
-        value = @source.byteslice(start, @index - start) || ""
-        return value if value.getbyte(0) == opener
-
-        ""
+        @source.byteslice(start, @index - start) || ""
       end
 
       # @rbs () -> void
@@ -191,7 +193,6 @@ module Ibex
       # @rbs () -> void
       def skip_line
         advance until eof? || current_byte == 10
-        advance if current_byte == 10
       end
 
       # @rbs (String value) -> Symbol

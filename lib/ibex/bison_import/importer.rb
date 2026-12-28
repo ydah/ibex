@@ -11,6 +11,7 @@ module Ibex
       #   type alternative = { items: Array[String], precedence: String? }
       #   type rule = { lhs: String, alternatives: Array[alternative] }
 
+      TAG = /(?<tag><(?>->|[^<>]|\g<tag>)*>)/ #: Regexp
       DEFAULT_MAX_BYTES = 20 * 1024 * 1024 #: Integer
       DEFAULT_MAX_TOKENS = 1_000_000 #: Integer
       DEFAULT_MAX_RULES = 50_000 #: Integer
@@ -207,20 +208,15 @@ module Ibex
         token = tokens.fetch(cursor)
         name = token.value.delete_prefix("%")
         record_directive(name, token.line, token.column, token.value)
-        return cursor if name == "empty"
+        return cursor unless name == "prec"
 
-        if name == "prec"
-          following = tokens[cursor + 1]
-          if following && %i[symbol literal].include?(following.type)
-            alternative[:precedence] = declared_terminal(following.value)
-            return cursor + 1
-          end
+        following = tokens[cursor + 1]
+        unless following && %i[symbol literal].include?(following.type)
           raise Ibex::Error, "#{@file}:#{token.line}:#{token.column}: %prec requires a symbol"
         end
 
-        return cursor + 1 if %w[dprec merge].include?(name) && tokens[cursor + 1]
-
-        cursor
+        alternative[:precedence] = declared_terminal(following.value)
+        cursor + 1
       end
 
       # A string alias such as `%token EQ "=="` is another spelling of the terminal and not a second one.
@@ -255,11 +251,11 @@ module Ibex
 
       # @rbs (String code) -> String
       def transform_action(code)
-        transformed = code.gsub(/\$<[^>]+>\$/, "result")
-        transformed = transformed.gsub(/\$<[^>]+>(\d+)/) { "val[#{::Regexp.last_match(1).to_i - 1}]" }
+        transformed = code.gsub(/\$#{TAG}\$/o, "result")
+        transformed = transformed.gsub(/\$#{TAG}(?<index>\d+)/o) { "val[#{::Regexp.last_match(:index).to_i - 1}]" }
         transformed = transformed.gsub("$$", "result")
         transformed = transformed.gsub(/\$(\d+)/) { "val[#{::Regexp.last_match(1).to_i - 1}]" }
-        transformed = transformed.gsub(/@<[^>]+>(\d+)/, '@\1')
+        transformed = transformed.gsub(/@#{TAG}(?<index>\d+)/o, '@\k<index>')
         transformed.gsub(/@\$/, "result_loc")
       end
 
@@ -354,16 +350,16 @@ module Ibex
 
       # @rbs (String detail) -> Array[String]
       def declaration_atoms(detail)
-        source = strip_declaration_comments(detail)
+        source = strip_comments_and_tags(detail)
         source = source.gsub(/\b[A-Z][A-Z0-9_]*\([^()\n]*\)/, " ")
         source.scan(
-          /<[^>]*>|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|[A-Za-z_$][A-Za-z0-9_$.-]*|\d+/
+          /"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|[A-Za-z_$][A-Za-z0-9_$.-]*|\d+/
         ).map(&:to_s)
       end
 
       # @rbs (String source) -> String
-      def strip_declaration_comments(source)
-        pattern = %r{("(?:\\.|[^"])*"|'(?:\\.|[^'])*')|/\*.*?\*/|//[^\n]*|^[ \t]*\#[^\n]*}m
+      def strip_comments_and_tags(source)
+        pattern = %r{"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|/\*.*?\*/|//[^\n]*|^[ \t]*\#[^\n]*|#{TAG}}mo
         source.gsub(pattern) do |match|
           match.start_with?('"', "'") ? match : " "
         end
