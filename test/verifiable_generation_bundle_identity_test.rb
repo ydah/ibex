@@ -61,6 +61,37 @@ class VerifiableGenerationBundleIdentityTest < Minitest::Test
     end
   end
 
+  def test_files_with_the_same_name_keep_their_own_identity
+    Dir.mktmpdir("ibex-verifiable-names") do |directory|
+      %w[a a/a].each { |name| Dir.mkdir(File.join(directory, name)) }
+      File.binwrite(File.join(directory, "a/a/x.y"), "fragment\nrule\nlast: ITEM\nend\n")
+      File.binwrite(File.join(directory, "a/x.y"), "fragment\ninclude \"a/x.y\"\nrule\nmiddle: last\nend\n")
+      root = File.join(directory, "x.y")
+      File.binwrite(root, "class P\npragma extended\ntoken ITEM\ninclude \"a/x.y\"\nrule\nstart: middle\nend\n")
+      automaton, records = automaton_with_records(root)
+
+      grammar = Ibex::VerificationReport.canonical_automaton(automaton, source_records: records).grammar
+      files = grammar.productions.to_h { |item| [grammar.symbol_by_id(item.lhs).name, item.origin.dig(:loc, :file)] }
+      order = records.map { |record| File.dirname(record.path).delete_prefix(File.realpath(directory)) }
+
+      expected = { "start" => "", "middle" => "/a", "last" => "/a/a" }
+      assert_equal expected.transform_values { |name| format("input/%04d/x.y", order.index(name)) }, files
+    end
+  end
+
+  def test_an_absolute_location_matches_a_recorded_path
+    Dir.mktmpdir("ibex-verifiable-absolute") do |directory|
+      input = generation_input(directory, "grammar.y", SOURCE)
+      [input.path, File.join(directory, "other/../grammar.y")].each do |file|
+        found = Ibex::VerificationReport.canonical_automaton(automaton(SOURCE, file), source_records: [input])
+        assert_equal "input/0000/grammar.y", found.grammar.productions.first.origin.dig(:loc, :file)
+      end
+      assert_raises(ArgumentError) do
+        Ibex::VerificationReport.canonical_automaton(automaton(SOURCE, "/grammar.y"), source_records: [input])
+      end
+    end
+  end
+
   def test_canonical_automaton_is_idempotent_and_matches_table_and_report_claims
     with_input("grammar.y") do |input|
       first = Ibex::VerificationReport.canonical_automaton(automaton(SOURCE, "grammar.y"), source_records: [input])
@@ -108,11 +139,15 @@ class VerifiableGenerationBundleIdentityTest < Minitest::Test
     root_path = File.join(directory, "grammar.y")
     File.binwrite(root_path, root_source)
     File.binwrite(File.join(directory, "rules.y"), "fragment\nrule\n#{fragment_source}end\n")
+    automaton, source_records = automaton_with_records(root_path)
+    bundle = build_bundle(directory, automaton, source_records)
+    { directory: directory, automaton: automaton, artifacts: artifacts_by_kind(bundle.render) }
+  end
+
+  def automaton_with_records(root_path)
     loader = Ibex::Frontend::SourceLoader.new(record_reads: true)
     resolver = Ibex::Frontend::Resolver.new(root_path, mode: :extended, loader: loader)
-    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(resolver.resolve).normalize).build
-    bundle = build_bundle(directory, automaton, resolver.source_records)
-    { directory: directory, automaton: automaton, artifacts: artifacts_by_kind(bundle.render) }
+    [Ibex::LALR::Builder.new(Ibex::Normalizer.new(resolver.resolve).normalize).build, resolver.source_records]
   end
 
   def build_bundle(directory, automaton, source_records)

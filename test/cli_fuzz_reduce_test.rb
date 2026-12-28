@@ -138,8 +138,12 @@ class CLIFuzzReduceTest < Minitest::Test
       )
 
       assert_equal 0, status
-      assert_includes output.string, "result=minimized"
-      assert_includes output.string, 'minimized=["BAD"]'
+      assert_equal ["result=minimized\n", "mode=tokens original_size=2 minimized_size=1 trials=4\n",
+                    "minimized=[\"BAD\"]\n"], output.string.lines
+
+      arguments = ["reduce", "--command=true", "--format=text", "--max-input-bytes=1", input]
+      assert_equal 2, Ibex::CLI.start(arguments, stdout: output = StringIO.new, stderr: StringIO.new)
+      assert_match(/\Aresult=budget_exhausted\nbudget=.*input_bytes.*\n\z/, output.string)
     end
   end
 
