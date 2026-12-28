@@ -71,6 +71,24 @@ class VisualizationTest < Minitest::Test
     assert_equal expected_neighbors, neighbor_ids
   end
 
+  def test_html_describes_each_conflict_with_links
+    source = "class P\nprechigh\nleft '+'\npreclow\nrule\ns: e | b\ne: e '+' e | e '-' e | A\nb: A\nend\n"
+    ast = Ibex::Frontend::Parser.new(source, file: "conflicts.y").parse
+    html = Ibex::Codegen::HTML.render(Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build)
+    conflicts = html.scan(%r{<li class="conflict">.*?</li>}).map { |line| line.gsub(/<[^>]+>/, "") }
+
+    assert_equal(
+      ["state N: reduce/reduce on $eof: reduce by rule 4 or reduce by rule 5; chosen: rule 4 (definition order)",
+       "state N: shift/reduce on '+': shift to state N or reduce by rule 2; chosen: reduce (associativity)",
+       "state N: shift/reduce on '+': shift to state N or reduce by rule 3; chosen: shift (default shift)",
+       "state N: shift/reduce on '-': shift to state N or reduce by rule 2; chosen: shift (default shift)",
+       "state N: shift/reduce on '-': shift to state N or reduce by rule 3; chosen: shift (default shift)"],
+      conflicts.map { |line| line.gsub(/state \d+/, "state N") }.sort
+    )
+    links = html.scan(/<a href="#([^"]+)"/).flatten.uniq
+    assert_empty links - html.scan(/ id="([^"]+)"/).flatten
+  end
+
   def test_reports_render_extended_ebnf_instead_of_internal_helper_names
     source = <<~GRAMMAR
       class Extended

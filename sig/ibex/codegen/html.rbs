@@ -20,9 +20,9 @@ module Ibex
 
       private def self.interaction_script: () -> String
 
-      private def one_hop_neighbors: (IR::Automaton automaton, Integer state_id) -> Array[Integer]
+      private def one_hop_neighbors: (IR::Automaton automaton) -> Hash[Integer, Array[Integer]]
 
-      private def self.one_hop_neighbors: (IR::Automaton automaton, Integer state_id) -> Array[Integer]
+      private def self.one_hop_neighbors: (IR::Automaton automaton) -> Hash[Integer, Array[Integer]]
 
       private def item_html: (IR::AutomatonItem item, IR::Grammar grammar, Hash[Integer, String] labels) -> String
 
@@ -35,6 +35,10 @@ module Ibex
       private def conflict_sections: (IR::Automaton automaton, IR::Grammar grammar, Hash[Integer, String] labels) -> String
 
       private def self.conflict_sections: (IR::Automaton automaton, IR::Grammar grammar, Hash[Integer, String] labels) -> String
+
+      private def conflict_text: (IR::conflict conflict, String symbol) -> String
+
+      private def self.conflict_text: (IR::conflict conflict, String symbol) -> String
 
       private def escape: (String value) -> String
 

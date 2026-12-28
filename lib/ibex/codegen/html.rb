@@ -17,8 +17,8 @@ module Ibex
       #   private def self.styles: () -> String
       #   private def interaction_script: () -> String
       #   private def self.interaction_script: () -> String
-      #   private def one_hop_neighbors: (IR::Automaton automaton, Integer state_id) -> Array[Integer]
-      #   private def self.one_hop_neighbors: (IR::Automaton automaton, Integer state_id) -> Array[Integer]
+      #   private def one_hop_neighbors: (IR::Automaton automaton) -> Hash[Integer, Array[Integer]]
+      #   private def self.one_hop_neighbors: (IR::Automaton automaton) -> Hash[Integer, Array[Integer]]
       #   private def item_html: (IR::AutomatonItem item, IR::Grammar grammar, Hash[Integer, String] labels) -> String
       #   private def self.item_html: (IR::AutomatonItem item, IR::Grammar grammar,
       #     Hash[Integer, String] labels) -> String
@@ -28,6 +28,8 @@ module Ibex
       #     Hash[Integer, String] labels) -> String
       #   private def self.conflict_sections: (IR::Automaton automaton, IR::Grammar grammar,
       #     Hash[Integer, String] labels) -> String
+      #   private def conflict_text: (IR::conflict conflict, String symbol) -> String
+      #   private def self.conflict_text: (IR::conflict conflict, String symbol) -> String
       #   private def escape: (String value) -> String
       #   private def self.escape: (String value) -> String
       #   private def symbol_name: (Hash[Integer, String] labels, Integer id) -> String
@@ -114,6 +116,7 @@ module Ibex
 
       # @rbs skip
       def state_sections(automaton, grammar, labels)
+        neighbors = one_hop_neighbors(automaton)
         automaton.states.map do |state|
           transitions = state.transitions.map do |symbol_id, target|
             symbol = escape(symbol_name(labels, symbol_id))
@@ -121,9 +124,8 @@ module Ibex
           end.join
           items = state.items.map { |item| item_html(item, grammar, labels) }.join
           class_name = state.conflicts.empty? ? "state" : "state conflict-state"
-          neighbors = one_hop_neighbors(automaton, state.id).join(" ")
           <<~HTML
-            <section class="#{class_name}" id="state-#{state.id}" data-state-id="#{state.id}" data-neighbors="#{neighbors}">
+            <section class="#{class_name}" id="state-#{state.id}" data-state-id="#{state.id}" data-neighbors="#{neighbors.fetch(state.id).join(' ')}">
             <h2>State #{state.id}</h2>
             <ul>#{transitions}</ul><ul>#{items}</ul></section>
           HTML
@@ -131,12 +133,15 @@ module Ibex
       end
 
       # @rbs skip
-      def one_hop_neighbors(automaton, state_id)
-        outgoing = automaton.states.fetch(state_id).transitions.values
-        incoming = automaton.states.filter_map do |state|
-          state.id if state.transitions.value?(state_id)
+      def one_hop_neighbors(automaton)
+        neighbors = automaton.states.to_h { |state| [state.id, [state.id]] } #: Hash[Integer, Array[Integer]]
+        automaton.states.each do |state|
+          state.transitions.each_value do |target|
+            neighbors.fetch(state.id) << target
+            neighbors.fetch(target) << state.id
+          end
         end
-        ([state_id] + outgoing + incoming).uniq.sort
+        neighbors.transform_values { |ids| ids.uniq.sort }
       end
 
       # @rbs skip
@@ -166,11 +171,23 @@ module Ibex
           state.conflicts.map do |conflict|
             link = "<a href=\"#state-#{state.id}\">state #{state.id}</a>"
             symbol = grammar.symbol(conflict[:symbol])
-            displayed = symbol ? conflict.merge(symbol: symbol_name(labels, symbol.id)) : conflict
-            "<li class=\"conflict\">#{link}: #{escape(displayed.inspect)}</li>"
+            name = symbol ? symbol_name(labels, symbol.id) : conflict[:symbol]
+            "<li class=\"conflict\">#{link}: #{conflict_text(conflict, name)}</li>"
           end
         end
         conflicts.empty? ? "<p>None</p>" : "<ul>#{conflicts.join}</ul>"
+      end
+
+      # @rbs skip
+      def conflict_text(conflict, symbol)
+        rules = conflict[:reductions] || [conflict[:reduce]] #: Array[Integer]
+        choices = rules.map { |id| "reduce by <a href=\"#rule-#{id}\">rule #{id}</a>" }
+        target = conflict[:shift_to]
+        choices.unshift("shift to <a href=\"#state-#{target}\">state #{target}</a>") if target
+        resolution = conflict[:resolution]
+        chosen = resolution[:chose]
+        "#{conflict[:type].to_s.tr('_', '/')} on <code>#{escape(symbol)}</code>: #{choices.join(' or ')}; " \
+          "chosen: #{chosen.is_a?(Integer) ? "rule #{chosen}" : chosen} (#{resolution[:by].to_s.tr('_', ' ')})"
       end
 
       # @rbs skip
@@ -183,11 +200,11 @@ module Ibex
         labels.fetch(id) { raise Ibex::Error, "missing grammar symbol id #{id}" }
       end
       module_function :styles, :interaction_script, :controls, :state_sections, :one_hop_neighbors
-      module_function :item_html, :rule_sections, :conflict_sections, :escape, :symbol_name
+      module_function :item_html, :rule_sections, :conflict_sections, :conflict_text, :escape, :symbol_name
 
       class << self
         private :styles, :interaction_script, :controls, :state_sections, :one_hop_neighbors
-        private :item_html, :rule_sections, :conflict_sections, :escape, :symbol_name
+        private :item_html, :rule_sections, :conflict_sections, :conflict_text, :escape, :symbol_name
       end
     end
   end

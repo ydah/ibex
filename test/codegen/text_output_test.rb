@@ -124,7 +124,7 @@ class TextOutputTest < Minitest::Test
     assert_includes html, <<~HTML
       <h2 id="rules">Rules</h2><p id="rule-0"><strong>0</strong> <code>sum → sum '+' sum</code></p><p id="rule-1"><strong>1</strong> <code>sum → number</code></p><p id="rule-2"><strong>2</strong> <code>pair → sum sum</code></p><p id="rule-3"><strong>3</strong> <code>pair → </code></p>
     HTML
-    assert_match(%r{<ul><li class="conflict"><a href="#state-8">state 8</a>: .*&quot;'\+'&quot;.*</li></ul>$}, html)
+    assert_match(%r{<ul><li class="conflict"><a href="#state-8">state 8</a>: .*<code>'\+'</code>.*</li></ul>$}, html)
     assert_includes html, '<option value="">All states</option><option value="8">State 8</option></select>'
     assert_includes html, ".conflict-state{background:"
     assert_includes html, 'search.addEventListener("input", update);'
