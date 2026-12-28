@@ -16,14 +16,15 @@ class DocumentCorruptionTest < Minitest::Test
   TABLES = File.read(File.expand_path("fixtures/document_corruptions/tables.y", __dir__))
   EXPECTATIONS = File.read(File.expand_path("fixtures/document_corruptions/expectations.y", __dir__))
   NODES = File.read(File.expand_path("fixtures/document_corruptions/nodes.y", __dir__))
+  WARNINGS = File.read(File.expand_path("fixtures/document_corruptions/warnings.y", __dir__))
 
   def test_grammar
     plain = GRAMMAR.sub("pragma cst\n", "").sub(" @node Num(value)", "")
-    check("grammar", [GRAMMAR, plain].map { |source| dump(grammar(source)) }) { |json| validate_ir(json) }
+    check("grammar", [GRAMMAR, plain, WARNINGS].map { |source| dump(grammar(source)) }) { |json| validate_ir(json) }
   end
 
   def test_lexer
-    check("lexer", [dump(grammar(GRAMMAR).lexer)]) { |json| validate_ir(json) }
+    check("lexer", [GRAMMAR, WARNINGS].map { |source| dump(grammar(source).lexer) }) { |json| validate_ir(json) }
   end
 
   def test_automaton

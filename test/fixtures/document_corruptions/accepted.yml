@@ -324,6 +324,8 @@ grammar:
   - '9999'
   lexer:
   - "(deleted)"
+  lexer.rules.*:
+  - "(deleted)"
   lexer.rules.*.action:
   - '""'
   - '"$eof"'
@@ -363,6 +365,27 @@ grammar:
   - '"$eof"'
   - '"a\nb"'
   - '"x"'
+  lexer.warnings:
+  - "(repeated entry)"
+  - "[]"
+  lexer.warnings.*:
+  - "(deleted)"
+  lexer.warnings.*.loc.column:
+  - "(next)"
+  - '9999'
+  lexer.warnings.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  lexer.warnings.*.loc.line:
+  - "(next)"
+  - '9999'
+  lexer.warnings.*.rule:
+  - "(next)"
+  - '9999'
+  mode:
+  - "(deleted)"
   options.cst:
   - "(deleted)"
   options.omit_action_call:
@@ -520,6 +543,22 @@ grammar:
   - '"$eof"'
   - '"a\nb"'
   - '"x"'
+  productions.*.expansion.parameter:
+  - 'null'
+  productions.*.expansion.parameter.arguments:
+  - "(repeated entry)"
+  - "(reversed)"
+  - '["x"]'
+  - "[]"
+  productions.*.expansion.parameter.arguments.*:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  productions.*.expansion.parameter.rule:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
   productions.*.lhs:
   - "(next)"
   productions.*.node:
@@ -659,7 +698,19 @@ grammar:
   - '"$eof"'
   - '"a\nb"'
   - '"x"'
+  user_code:
+  - "{}"
   user_code.footer:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  user_code.header:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  user_code.inner:
   - '"$eof"'
   - '"a\nb"'
   - '"x"'
@@ -693,7 +744,42 @@ grammar:
   user_code_chunks.inner.*.loc.line:
   - "(next)"
   - '9999'
+  warnings:
+  - "(repeated entry)"
+  - "(reversed)"
+  - "[]"
+  warnings.*:
+  - "(deleted)"
+  warnings.*.loc:
+  - 'null'
+  warnings.*.loc.column:
+  - "(next)"
+  - '9999'
+  warnings.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  warnings.*.loc.line:
+  - "(next)"
+  - '9999'
+  warnings.*.original:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  warnings.*.production:
+  - "(deleted)"
+  - '0'
+  warnings.*.symbol:
+  - '"$eof"'
+  - "(deleted)"
+  warnings.*.type:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
 lexer:
+  rules.*:
+  - "(deleted)"
   rules.*.action:
   - '""'
   - '"$eof"'
@@ -736,6 +822,25 @@ lexer:
   - '"$eof"'
   - '"a\nb"'
   - '"x"'
+  warnings:
+  - "(repeated entry)"
+  - "[]"
+  warnings.*:
+  - "(deleted)"
+  warnings.*.loc.column:
+  - "(next)"
+  - '9999'
+  warnings.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  warnings.*.loc.line:
+  - "(next)"
+  - '9999'
+  warnings.*.rule:
+  - "(next)"
+  - '9999'
 plain table artifact:
   payload.cst.kinds.named:
   - "[]"
