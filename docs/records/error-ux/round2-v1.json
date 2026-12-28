@@ -683,11 +683,11 @@
       },
       {
         "path": "lib/ibex/runtime/cst/syntax_node.rb",
-        "sha256": "a86e3dc8f358ce4076402f65832885f4180b7e4faf11fe1d01e87a681fa3934e"
+        "sha256": "8a5842c26b91f16923d43762d2b937dcfed9e50e583013b3eeea54fe27ad4fc4"
       },
       {
         "path": "lib/ibex/runtime/cst/syntax_token.rb",
-        "sha256": "b04044b301a451e24cd505efa531dd334a6d018fe6227920f698644f6e4313f6"
+        "sha256": "9091358d98583a88e95b614a314e966e773be34703726f46dfa4ff1fe5db2dfd"
       },
       {
         "path": "lib/ibex/runtime/cst/text_edit.rb",
