@@ -235,7 +235,7 @@ module Ibex
         # @rbs (String start) -> void
         def validate_multiple_starts(start)
           starts = array(@data["starts"], "#{@path}.starts")
-          invalid("#{@path}.starts", "must not be empty") if starts.empty?
+          invalid("#{@path}.starts", "must contain at least two start symbols") if starts.length < 2
           invalid("#{@path}.starts[0]", "must equal start #{start.inspect}") unless starts.first == start
           invalid("#{@path}.mode", "must be extended for multiple start symbols") unless @data["mode"] == "extended"
           seen = {} #: Hash[String, bool]

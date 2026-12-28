@@ -237,8 +237,6 @@ grammar:
   - '9999'
   lexer:
   - "(deleted)"
-  lexer.rules:
-  - "[]"
   lexer.rules.*.action:
   - '""'
   - '"$eof"'
@@ -510,8 +508,6 @@ grammar:
   - '"x"'
   starts:
   - "(deleted)"
-  starts.*:
-  - "(deleted)"
   superclass:
   - '""'
   - '"$eof"'
@@ -611,8 +607,6 @@ grammar:
   - "(next)"
   - '9999'
 lexer:
-  rules:
-  - "[]"
   rules.*.action:
   - '""'
   - '"$eof"'

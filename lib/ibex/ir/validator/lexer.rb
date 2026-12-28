@@ -26,6 +26,7 @@ module Ibex
           literal(@data["schema_version"], "#{@path}.schema_version", LEXER_SCHEMA_VERSION)
           literal(@data["initial_state"], "#{@path}.initial_state", "INITIAL")
           validate_states
+          invalid("#{@path}.rules", "must contain at least one rule") if array(@data["rules"], "#{@path}.rules").empty?
           validate_rules
           validate_warnings
           validate_source_provenance
