@@ -425,7 +425,11 @@ module Ibex
 
       # @rbs () -> String
       def resolved_class_name
-        return sanitize_class_name(@class_name) if @class_name
+        if @class_name
+          return @class_name if @class_name.match?(/\A[A-Z]\w*(?:::[A-Z]\w*)*\z/)
+
+          return sanitize_class_name(@class_name)
+        end
 
         stem = File.basename(@file).sub(/\.[^.]+\z/, "")
         "Imported#{sanitize_class_name(stem)}Parser"

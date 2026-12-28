@@ -80,6 +80,41 @@ class CLIBisonImportTest < Minitest::Test
     end
   end
 
+  def test_each_budget_admits_the_exact_size
+    limits = { "bytes" => [SOURCE.bytesize - 1, SOURCE.bytesize], "rules" => [1, 2], "actions" => [1, 2],
+               "tokens" => 1..60 }
+    with_source do |path|
+      limits.each do |name, values|
+        statuses = values.map do |limit|
+          invoke(["import", "bison", "--max-#{name}=#{limit}", path], output: StringIO.new)
+        end
+        assert_equal [2, 0], statuses.uniq, name
+      end
+    end
+  end
+
+  def test_the_class_name_is_kept_when_it_is_a_constant
+    { "Name" => "Name", "Outer::My_Name2" => "Outer::My_Name2", "my-name" => "MyName", "2d" => "Grammar2d" }
+      .each do |name, expected|
+      with_source do |path|
+        output = StringIO.new
+        assert_equal 0, invoke(["import", "bison", "--class=#{name}", path], output: output)
+        assert_includes output.string.lines, "class #{expected}\n"
+        assert_equal expected, Ibex::Frontend::Parser.new(output.string, file: "g.y").parse.class_name
+      end
+    end
+  end
+
+  def test_rejects_arguments_that_it_cannot_use
+    { %w[yacc g.y] => "import requires the `bison` format", [] => "import requires the `bison` format",
+      %w[bison] => "requires exactly one source file", %w[bison a b] => "requires exactly one source file",
+      %w[bison --max-rules=0 a] => "--max-rules must be positive" }.each do |arguments, message|
+      errors = StringIO.new
+      assert_equal 1, Ibex::CLI.start(["import", *arguments], stdout: StringIO.new, stderr: errors)
+      assert_includes errors.string, message
+    end
+  end
+
   def test_explain_auto_imports_bison_source
     with_source do |path|
       output = StringIO.new
