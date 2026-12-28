@@ -220,6 +220,8 @@ end
 ```
 
 Each state tries its rules at the current position with an internal `\A` anchor.
+Patterns see only the text from that position on: `^` holds at the start of every
+lexeme, not only at the start of a line, and a look-behind never sees earlier text.
 The longest lexeme wins; declaration order breaks equal-length ties. A named
 rule emits its declared terminal and uses the lexeme as its value. Its optional
 action may return a converted value or call `emit TOKEN, value`. `skip` consumes
@@ -232,7 +234,8 @@ states are flat and unique, named rules must reference declared terminals, and
 patterns that match the empty string are rejected.
 
 Generated `parse(source, file: "(input)")` accepts String, IO, or Fiber input.
-IO/Fiber chunks can end inside tokens. Locations use one-based grapheme
+IO/Fiber chunks can end inside tokens: the lexer reads on while more input could
+change the match. A rule with a back-reference makes it read the whole input. Locations use one-based grapheme
 `column`/`grapheme_column`, explicit byte columns, and half-open
 `start_byte`/`end_byte` offsets. Unicode property escapes use Ruby Regexp
 semantics.
