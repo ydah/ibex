@@ -20,7 +20,7 @@
     "logical_processors": 12
   },
   "provenance": {
-    "base_revision": "21faea22b86a6a6e2fcfbcf89c4aa4c5ff31e30d",
+    "base_revision": "df64e61f456451656ced0bd516f767bcbe946861",
     "base_revision_role": "Git base only; modified and untracked bound paths are identified separately",
     "capture_worktree_clean": true,
     "capture_worktree_status": [],
@@ -58,9 +58,9 @@
       },
       {
         "path": "docs/registry/maturity.yml",
-        "sha256": "1cacb7cedac0d92f3f1ab67bfe01c86b1b2f35535e4411aac8630f7aacae3bf6",
+        "sha256": "fe19ca67195bcf76ad4c53f60b46ed6ad06d27d80d86958b7976225038849615",
         "git_state": "base",
-        "base_sha256": "1cacb7cedac0d92f3f1ab67bfe01c86b1b2f35535e4411aac8630f7aacae3bf6"
+        "base_sha256": "fe19ca67195bcf76ad4c53f60b46ed6ad06d27d80d86958b7976225038849615"
       },
       {
         "path": "lib/ibex/analysis/digraph.rb",
@@ -267,7 +267,7 @@
         "base_sha256": "e1a1a025bb1e032ee934ef68e27fa1cecc67612892c0077e8f8ba66694f641f5"
       }
     ],
-    "bound_paths_sha256": "cc2328dd64d548d3c7282f73295fe7a942dba54eecca6351fde06d014017e56b",
+    "bound_paths_sha256": "2f218e39ec407ba45238c9eef27ae156ccf6ce1a9c213d91e40481395b7671f6",
     "implementation_sha256": "f95414d44b9747870d47af854c453c75b83849dc4b5fb7120c96b585ee30a875",
     "environment_observation_sha256": "3ced37961cad0c14f1057f26907ddebe738d5d70c3de0e8f9f5843ecfcfa4460",
     "measurement_policy_sha256": "b0de1ed81a9cb3f357206dea3bf8f16f457405c5b5d51a3c114cd6165a658006",
@@ -411,7 +411,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.002025,
+                  "value": 0.002737,
                   "release_gate": false
                 }
               },
@@ -512,7 +512,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001271,
+                  "value": 0.001452,
                   "release_gate": false
                 }
               },
@@ -636,7 +636,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001336,
+                  "value": 0.001869,
                   "release_gate": false
                 }
               },
@@ -737,7 +737,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.00106,
+                  "value": 0.001161,
                   "release_gate": false
                 }
               },
@@ -861,7 +861,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.001091,
+                  "value": 0.001554,
                   "release_gate": false
                 }
               },
@@ -962,7 +962,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000734,
+                  "value": 0.000833,
                   "release_gate": false
                 }
               },
@@ -1088,7 +1088,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000589,
+                  "value": 0.00065,
                   "release_gate": false
                 }
               },
@@ -1190,7 +1190,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000549,
+                  "value": 0.000599,
                   "release_gate": false
                 }
               },
@@ -1292,7 +1292,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.000956,
+                  "value": 0.001147,
                   "release_gate": false
                 }
               },
@@ -1394,7 +1394,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.00056,
+                  "value": 0.000546,
                   "release_gate": false
                 }
               },
@@ -1435,7 +1435,7 @@
           "grammar": {
             "identity": "Ibex production self-hosted grammar frontend",
             "path": "lib/ibex/frontend/grammar.y",
-            "revision": "fd30cf013bb4881ef5a72ef133f30467e8717ac9",
+            "revision": "821de7355a0f35710c043ffa2d93a06b18d877fe",
             "sha256": "f12bd4710b1a02b8f31f277730ae0565dd9e2f226d982b32ca4b78c7d36521b8"
           },
           "registry_status": "registered",
@@ -1540,7 +1540,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.009898,
+                  "value": 0.011412,
                   "release_gate": false
                 }
               },
@@ -1641,7 +1641,7 @@
               "observations": {
                 "elapsed_seconds": {
                   "status": "observation",
-                  "value": 0.011396,
+                  "value": 0.013105,
                   "release_gate": false
                 }
               },
