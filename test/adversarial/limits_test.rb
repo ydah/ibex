@@ -37,7 +37,7 @@ class AdversarialLimitsTest < Minitest::Test
       within_limit("invalid UTF-8") { Ibex::Frontend::Lexer.new("\xFF".b, file: "invalid.y") }
     end
 
-    assert_equal "invalid.y: input must be valid UTF-8", error.message
+    assert_equal "invalid.y:1:1: input must be valid UTF-8", error.message
   end
 
   def test_large_alternative_set_is_bounded_by_normalization_limits

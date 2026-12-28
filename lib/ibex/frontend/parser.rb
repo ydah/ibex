@@ -155,9 +155,10 @@ module Ibex
         @lexical_diagnostics = diagnostics
         document.tokens
       rescue Ibex::Error => e
-        location = Location.new(file: file, line: 1, column: 1)
+        match = e.message.delete_prefix("#{file}:").match(/\A(\d+):(\d+): (.*)\z/m)
+        location = Location.new(file: file, line: Integer(match&.[](1) || 1), column: Integer(match&.[](2) || 1))
         @lexical_diagnostics = [
-          Diagnostic.new(code: "frontend.lexical_error", phase: :lexical, message: e.message,
+          Diagnostic.new(code: "frontend.lexical_error", phase: :lexical, message: match&.[](3) || e.message,
                          location: location, rendered: e.message)
         ]
         @source_document_error_message = e.message.dup.freeze

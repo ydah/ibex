@@ -230,7 +230,7 @@ class SourceDocumentTest < Minitest::Test
     error = assert_raises(Ibex::Error) do
       Ibex::Frontend::Lexer.new("\xFF".b, file: "invalid.y")
     end
-    assert_equal "invalid.y: input must be valid UTF-8", error.message
+    assert_equal "invalid.y:1:1: input must be valid UTF-8", error.message
 
     tokens = Ibex::Frontend::Lexer.new("class P\nrule\ns: X\nend\n").tokenize
     parser = Ibex::Frontend::Parser.new(tokens)

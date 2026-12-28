@@ -198,9 +198,11 @@ class SourceCursorTest < Minitest::Test
   end
 
   def test_invalid_utf8_is_rejected_before_cursor_initialization
-    error = assert_raises(Ibex::Error) { Cursor.new("\xFF".b, "invalid.y") }
+    { "\xFF" => "1:1", "a\n\u00E9b\xE9\n" => "2:3", "\n\xE3\x81" => "2:1" }.each do |source, position|
+      error = assert_raises(Ibex::Error) { Cursor.new(source.b, "invalid.y") }
 
-    assert_equal "invalid.y: input must be valid UTF-8", error.message
+      assert_equal "invalid.y:#{position}: input must be valid UTF-8", error.message
+    end
   end
 
   def test_random_operation_sequences_match_character_indexing

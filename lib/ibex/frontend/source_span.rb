@@ -7,9 +7,11 @@ module Ibex
       # @rbs (String source, String file) -> String
       def self.validated_utf8(source, file)
         validated = source.dup.force_encoding(Encoding::UTF_8)
-        raise Ibex::Error, "#{file}: input must be valid UTF-8" unless validated.valid_encoding?
+        return validated.freeze if validated.valid_encoding?
 
-        validated.freeze
+        read = validated.each_char.take_while(&:valid_encoding?).join
+        column = read.length - (read.rindex("\n") || -1)
+        raise Ibex::Error, "#{file}:#{read.count("\n") + 1}:#{column}: input must be valid UTF-8"
       end
 
       # @rbs (String file) -> String

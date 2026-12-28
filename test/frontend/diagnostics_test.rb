@@ -177,16 +177,16 @@ class FrontendDiagnosticsTest < Minitest::Test
   end
 
   def test_invalid_utf8_is_one_lexical_diagnostic_without_a_document
-    parser = Ibex::Frontend::Parser.new("\xFF".b, file: "invalid.y")
+    parser = Ibex::Frontend::Parser.new("\n \xFF".b, file: "invalid.y")
     error = assert_raises(Ibex::Error) { parser.parse }
     document_error = assert_raises(Ibex::Error) { parser.parse_document }
     result = parser.parse_with_diagnostics
 
-    assert_equal "invalid.y: input must be valid UTF-8", error.message
+    assert_equal "invalid.y:2:2: input must be valid UTF-8", error.message
     assert_equal error.message, document_error.message
     assert_instance_of Ibex::Frontend::GeneratedParser, parser.implementation
-    assert_equal 1, result.diagnostics.length
-    assert_equal "frontend.lexical_error", result.diagnostics.first.code
+    found = result.diagnostics.map { |entry| [entry.code, entry.location.to_s, entry.message, entry.to_s] }
+    assert_equal [["frontend.lexical_error", "invalid.y:2:2", "input must be valid UTF-8", error.message]], found
     assert_nil result.ast
     assert_nil result.document
   end
