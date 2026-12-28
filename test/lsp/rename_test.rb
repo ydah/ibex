@@ -76,10 +76,9 @@ class LSPRenameTest < Minitest::Test
   # The positions of the names that can be renamed.
   def identifiers
     @identifiers ||= SOURCE.lines.each_with_index.flat_map do |line, number|
-      line.to_enum(:scan, /[A-Za-z]+/).filter_map do
-        position = { "line" => number, "character" => Regexp.last_match.begin(0) }
-        [Regexp.last_match[0], position] if prepared?(position)
-      end
+      starts = line.length.times.select { |column| line[0, column + 1].match?(/(?<![A-Za-z])[A-Za-z]\z/) }
+      starts.map { |column| [line[column..][/\A[A-Za-z]+/], { "line" => number, "character" => column }] }
+            .select { |_name, position| prepared?(position) }
     end
   end
 

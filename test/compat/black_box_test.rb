@@ -300,7 +300,9 @@ class BlackBoxCompatibilityTest < Minitest::Test # rubocop:disable Metrics/Class
       racc_parser = File.join(directory, "racc_parser.rb")
       ibex_parser = File.join(directory, "ibex_parser.rb")
       File.write(grammar, source)
-      _out, racc_errors, racc_status = Open3.capture3("racc", "-o", racc_parser, grammar)
+      # On JRuby, racc needs more than the default stack for the large grammar.
+      _out, racc_errors, racc_status = Open3.capture3({ "JRUBY_OPTS" => "#{ENV.fetch('JRUBY_OPTS', '')} -J-Xss16m" },
+                                                      "racc", "-o", racc_parser, grammar)
       _out, ibex_errors, ibex_status = Open3.capture3(RbConfig.ruby, "-Ilib", "exe/ibex", "-o", ibex_parser, grammar,
                                                       chdir: File.expand_path("../..", __dir__))
       assert racc_status.success?, racc_errors
