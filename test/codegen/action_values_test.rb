@@ -19,8 +19,18 @@ class ActionValuesTest < Minitest::Test
     "a, b = val; result = [b, a]" => ->(val) { [val[1], val[0]] },
     "result = (a, b = val)" => ->(val) { val },
     'result = eval("val[0]")' => ->(val) { val[0] },
-    "result = binding.local_variable_get('val')" => ->(val) { val }
+    "result = binding.local_variable_get('val')" => ->(val) { val },
+    "val[0].then { |first| result = [first, 'x'] }" => ->(val) { [val[0], "x"] },
+    "result = 'val[0]'" => ->(_val) { "val[0]" },
+    "v0 = 5; result = [v0, val[0]]" => ->(val) { [5, val[0]] },
+    "v0 = 'x'; result = [v0, val[0]]" => ->(val) { ["x", val[0]] },
+    "result = [self&.val[0], 'x']" => ->(_val) { [:method, "x"] },
+    "result = [self. val[0], 'x']" => ->(_val) { [:method, "x"] },
+    "result = [_values, @1]" => ->(_val) { [[], nil] }
   }.freeze
+  CHANGES = [
+    "val[0] = :changed", "val[0]; val.clear", "result = 'x'; val.clear", "list = val; list.clear", "[val].first.clear"
+  ].freeze
 
   def test_each_way_to_read_the_values_gives_the_values_of_the_rule
     ACTIONS.each do |action, expected|
@@ -32,24 +42,55 @@ class ActionValuesTest < Minitest::Test
     end
   end
 
+  def test_a_named_reference_can_have_the_name_of_a_generated_argument
+    assert_equal 1, parser("A A:v0", "result = val[0]", [1, 2]).do_parse
+    assert_equal [2, 1], parser("A A:v0", "result = [v0, val[0]]", [1, 2]).do_parse
+  end
+
+  def test_a_hook_installed_by_the_action_receives_the_values_before_the_action_changed_them
+    CHANGES.each do |action|
+      [1, 2, 4, 5].each do |length|
+        values = Array.new(length) { |index| "value#{index}" }
+        parser = parser(rule(length), "record_reductions; #{action}", values)
+        parser.do_parse
+
+        assert_equal [values], parser.reductions, "#{action} with #{length} symbols"
+      end
+    end
+  end
+
   private
 
   def parse(action, values)
+    parser(rule(values.length), action, values).do_parse
+  end
+
+  def rule(length)
+    (["A"] * length).join(" ")
+  end
+
+  def parser(symbols, action, values)
     source = <<~GRAMMAR
       class ActionValuesParser
       rule
-      start: #{(['A'] * values.length).join(' ')} { #{action} }
+      start: #{symbols} {#{action}}
       end
       ---- inner
       attr_writer :tokens
+      attr_reader :reductions
       def next_token = @tokens.shift
+      def val = [:method]
+      def record_reductions
+        @reductions = []
+        define_singleton_method(:on_reduce) { |_id, values, _result| @reductions << values.dup }
+      end
     GRAMMAR
-    ast = Ibex::Frontend::Parser.new(source, file: "values.y").parse
-    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    ast = Ibex::Frontend::Parser.new(source, file: "values.y", mode: :extended).parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast, mode: :extended).normalize).build
     namespace = Module.new
     namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "values.rb", 1)
-    parser = namespace.const_get(:ActionValuesParser).new
-    parser.tokens = values.map { |value| [:A, value] }
-    parser.do_parse
+    namespace.const_get(:ActionValuesParser).new.tap do |parser|
+      parser.tokens = values.map { |value| [:A, value] }
+    end
   end
 end
