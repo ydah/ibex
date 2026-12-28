@@ -8,7 +8,7 @@
     "basis": "repository_evidence",
     "review_state": "validated",
     "date": "2026-12-28",
-    "revision": "9a87cf34e513543a768027501c46d0b406e7f4e9",
+    "revision": "91abd44c8a3bc6c377a921b5d4d1a55d3c238274",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -136,8 +136,8 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "715299148c2eaef3d8b2d0d3eeb4536c7939c179",
-    "profile_bound_paths_sha256": "f9b425e34b7b4b00ec29eb5525a11df3cd0169af6c9d22f29bb220522af9615d",
+    "profile_capture_base_revision": "b6bf418aef48e28fac82cb2479ab1428c2c79281",
+    "profile_bound_paths_sha256": "58d99d271a836fdcaf87ecada036912f4fb6d3364b17adf3160949899c9e419c",
     "profile_implementation_sha256": "f95414d44b9747870d47af854c453c75b83849dc4b5fb7120c96b585ee30a875",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
@@ -150,7 +150,7 @@
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "5ef8c4081ed4ef491b53e9103c7298ebb290e7e6c97e395b2ecec9f9190b6485",
+        "sha256": "04371954d24189714a00fb91d30f18d3c2c8960cb6710ff0df396170a14156e3",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -178,6 +178,6 @@
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "cded57a9becbffd718fc865882360cd699f17c4e349303a47d6aca833bb020ce"
+    "sources_sha256": "2f6fc50a2a4c713bd384544568971b5548e1f51ac0adbe59dd1fd68d59329bd5"
   }
 }
