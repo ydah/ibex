@@ -53,9 +53,6 @@ module Ibex
       # @rbs (String path, ?editing: bool) -> Array[publication]
       def refresh: (String path, ?editing: bool) -> Array[publication]
 
-      # @rbs (String path) -> Array[publication]
-      def refresh_dependents: (String path) -> Array[publication]
-
       # @rbs (String root, ?editing: bool) -> void
       def refresh_root: (String root, ?editing: bool) -> void
 

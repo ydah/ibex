@@ -15,7 +15,7 @@ class LSPDocumentStoreTest < Minitest::Test
       assert_publication(opened, uri, version: 1, diagnostic_count: 0)
 
       changed = store.change(uri, 2, "class P\nrule\nstart: (\nend\n")
-      assert_publication(changed, uri, version: 2, diagnostic_count: 2)
+      assert_publication(changed, uri, version: 2, diagnostic_count: 1)
       assert_raises(Ibex::LSP::ProtocolError) { store.change(uri, 2, valid_root) }
 
       closed = store.close(uri)

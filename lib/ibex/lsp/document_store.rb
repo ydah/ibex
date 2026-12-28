@@ -87,24 +87,18 @@ module Ibex
         open_snapshot(path, uri)
         clear = { uri: uri, diagnostics: [] } #: publication
         old_files = files_for(path)
-        was_root = @roots[path]
         disk_path = disk_path_for_close(path, uri)
         disk_source = loader.disk_source(disk_path) if disk_path && loader.disk_file?(disk_path)
         loader.delete_overlay(path)
         if disk_source
           @snapshots[path] = snapshot(uri, path, nil, disk_source, false, nil)
-          if was_root
-            analyzed = @analyzer.analyze(path)
-            update_snapshot(path, analyzed)
-            remove_root_state(path)
-            [clear] + publish_paths((old_files + [path]).uniq)
-          else
-            [clear] + refresh(path)
-          end
+          update_snapshot(path, @analyzer.analyze(path))
+          remove_root_state(path)
         else
           remove_path(path)
-          [clear] + refresh_dependents(path)
         end
+        affected_roots(path).each { |root| refresh_root(root) }
+        [clear] + publish_paths((old_files + files_for(path)).uniq)
       end
 
       # @rbs (String path) -> snapshot?
@@ -153,13 +147,6 @@ module Ibex
         roots.delete(path) unless @roots[path]
         roots.each { |root| refresh_root(root, editing: editing) }
         publish_paths((old_files + files_for(path) + [path]).uniq)
-      end
-
-      # @rbs (String path) -> Array[publication]
-      def refresh_dependents(path)
-        roots = affected_roots(path)
-        roots.each { |root| refresh_root(root) }
-        publish_paths(roots.flat_map { |root| @closures.fetch(root, [root]) }.uniq)
       end
 
       # @rbs (String root, ?editing: bool) -> void

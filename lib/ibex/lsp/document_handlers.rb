@@ -71,14 +71,19 @@ module Ibex
         source = store.snapshot_for(path)&.fetch(:source)
         return [] unless source
 
-        formatted = Frontend::Formatter.format(source, file: path, mode: store.mode_for(path))
+        formatted = formatted_source(source, path)
         return [] if formatted == source
 
         codec = PositionCodec.new(source)
         [{ "range" => { "start" => codec.position(0), "end" => codec.position(source.bytesize) },
            "newText" => formatted }]
+      end
+
+      # @rbs (String source, String path) -> String
+      def formatted_source(source, path)
+        Frontend::Formatter.format(source, file: path, mode: store.mode_for(path))
       rescue Ibex::Error
-        []
+        source
       end
     end
   end

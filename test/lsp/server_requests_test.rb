@@ -1,0 +1,86 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require_relative "../support/json_corruptions"
+require "ibex/lsp"
+require "stringio"
+require "tmpdir"
+
+# Sends each message with one wrong place. The server must name the problem and keep running.
+class LSPServerRequestsTest < Minitest::Test
+  SOURCE = "class P\ntoken A B\nrule\ns: A t | B\nt: A\nend\n"
+  POSITION = { "line" => 3, "character" => 5 }.freeze
+  CONTEXTS = {
+    "references" => { "includeDeclaration" => true },
+    "codeAction" => { "only" => ["quickfix"], "diagnostics" => [{ "range" => {}, "message" => "m", "data" => {} }] }
+  }.freeze
+
+  def test_requests
+    %w[definition references prepareRename rename hover completion documentHighlight documentSymbol formatting
+       codeAction].each do |name|
+      params = { "textDocument" => { "uri" => :uri }, "position" => POSITION, "newName" => "other",
+                 "context" => CONTEXTS[name] }.compact
+      check("textDocument/#{name}", params) do |method, value|
+        replies, = session([open_message, { "id" => 2, "method" => method, "params" => value }])
+        replies.find { |reply| reply["id"] == 2 }.then { |reply| reply["error"]&.values_at("code", "message") }
+      end
+      replies, errors = session([open_message, { "method" => "textDocument/#{name}", "params" => {} }])
+      assert_equal([1, nil, 9], replies.map { |reply| reply["id"] })
+      assert_equal "(lsp):1:1: textDocument/#{name} must be a request\n", errors
+    end
+  end
+
+  def test_notifications
+    document = { "uri" => :uri, "version" => 2, "text" => SOURCE }
+    changed = { "textDocument" => document.slice("uri", "version"), "contentChanges" => [{ "text" => SOURCE }] }
+    { "didOpen" => [{ "textDocument" => document }, []],
+      "didChange" => [changed, [open_message]],
+      "didSave" => [{ "textDocument" => document.slice("uri"), "text" => SOURCE }, [open_message]],
+      "didClose" => [{ "textDocument" => document.slice("uri") }, [open_message]] }.each do |name, (params, before)|
+      check("textDocument/#{name}", params) do |method, value|
+        _, errors = session([*before, { "method" => method, "params" => value }])
+        [-32_602, errors] unless errors.empty?
+      end
+    end
+  end
+
+  private
+
+  # Yields the message with every change and expects an error for each change of a required member.
+  def check(method, params)
+    assert_nil yield(method, params), method
+    accepted = 0
+    valid = { "params" => JSON.parse(JSON.generate(params)) }
+    Ibex::TestSupport::JSONCorruptions.each(valid) do |place, change, document|
+      code, message = yield(method, document["params"])
+      code ? assert_equal(-32_602, code, "#{method} #{place} #{change}: #{message}") : accepted += 1
+      refute_match(/internal error|undefined method/, message.to_s)
+      required = place.match?(/\Aparams(?:\.textDocument(?:\.uri)?)?\z/) && change != "(extra key)"
+      assert code, "#{method} accepts #{place} #{change}" if required
+    end
+    assert_operator accepted, :>, 0
+  end
+
+  def open_message
+    { "method" => "textDocument/didOpen",
+      "params" => { "textDocument" => { "uri" => :uri, "version" => 1, "text" => SOURCE } } }
+  end
+
+  def session(messages)
+    Dir.mktmpdir("ibex-lsp-requests") do |directory|
+      root = "file://#{File.realpath(directory)}"
+      input = [{ "id" => 1, "method" => "initialize", "params" => { "rootUri" => root } },
+               { "method" => "initialized" }, *messages, { "id" => 9, "method" => "shutdown" }, { "method" => "exit" }]
+      output = StringIO.new
+      errors = StringIO.new
+      frames = input.map { |message| frame({ "jsonrpc" => "2.0" }.merge(message), "#{root}/grammar.y") }
+      assert_equal 0, Ibex::LSP::Server.new(stdin: StringIO.new(frames.join), stdout: output, stderr: errors).run
+      [output.string.split(/Content-Length: \d+\r\n\r\n/).drop(1).map { |body| JSON.parse(body) }, errors.string]
+    end
+  end
+
+  def frame(message, uri)
+    body = JSON.generate(message).gsub(/"uri":"(?:uri|:uri)"/) { "\"uri\":#{JSON.generate(uri)}" }
+    "Content-Length: #{body.bytesize}\r\n\r\n#{body}"
+  end
+end
