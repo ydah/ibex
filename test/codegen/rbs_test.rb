@@ -70,6 +70,33 @@ class RBSCodegenTest < Minitest::Test
     assert_rbs_valid(signature)
   end
 
+  def test_typed_syntax_contract_lists_the_methods_of_each_generated_node
+    source = <<~GRAMMAR
+      class SyntaxContract
+      pragma extended
+      pragma cst
+      token A B COMMA
+      rule
+      start: A B*:items @node Items(name, items)
+           | separated_list(A, COMMA):first separated_list(B, COMMA):second @node Lists(first, second)
+      end
+    GRAMMAR
+    ast = Ibex::Frontend::Parser.new(source, file: "syntax.y").parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    signature = Ibex::Codegen::RBS.new(automaton).generate
+    namespace = Module.new
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "syntax.rb", 1)
+
+    { "Items" => %w[name items each_items_element each_element],
+      "Lists" => %w[first second each_first_element each_first_separator each_second_element each_second_separator] }
+      .each do |name, methods|
+        contract = signature[/    class #{name} < Ibex::Runtime::CST::TypedNode\n.*?^    end\n/m]
+        assert_equal ["self.cast", *methods], contract.scan(/def ([\w.]+):/).flatten
+        node = namespace.const_get(:SyntaxContract).const_get(:Syntax).const_get(name)
+        assert_equal methods.sort, node.public_instance_methods(false).map(&:to_s).sort
+      end
+  end
+
   def test_generates_contracts_for_requested_implicit_action_methods
     source = "class TypedParser\nrule\nstart: TOKEN\nend\n"
     ast = Ibex::Frontend::Parser.new(source, file: "typed.y").parse

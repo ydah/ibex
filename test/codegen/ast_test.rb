@@ -86,6 +86,18 @@ class ASTCodegenTest < Minitest::Test
     assert_equal %i[enter_root enter_addition exit_addition exit_root], events
   end
 
+  def test_a_listener_can_override_only_some_hooks
+    parser_class, = generated
+    events = []
+    listener = Class.new(parser_class::AST::Listener) do
+      define_method(:enter_addition) { |_node| events << :enter_addition }
+    end.new
+    tree = parser_class.new.parse("1 + 2")
+
+    assert_equal tree, listener.walk(tree)
+    assert_equal [:enter_addition], events
+  end
+
   def test_rbs_lists_typed_nodes_and_every_traversal_hook
     _, signature = generated
 
