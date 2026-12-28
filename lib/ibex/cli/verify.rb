@@ -45,7 +45,8 @@ module Ibex
         ibex_report: "verify", schema_version: 1, result: "budget_exhausted",
         strict: settings&.fetch(:strict, false), bounds: e.bounds, violations: violations
       }
-      @stdout.puts(JSON.pretty_generate(report))
+      text = "result=budget_exhausted\nverification incomplete: #{e.message}"
+      @stdout.puts(settings&.fetch(:format) == "text" ? text : JSON.pretty_generate(report))
       2
     end
 
