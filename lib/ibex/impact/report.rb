@@ -60,7 +60,7 @@ module Ibex
           grammar_digest: { before: stable_grammar_digest(@before), after: stable_grammar_digest(@after) },
           seeds: @seeds.map { |seed| seed.slice(:symbol, :origin, :nullable_boundary) },
           symbols: symbols, automaton: @automaton, actions: action_records,
-          coverage: coverage_document, warnings: stable_warnings,
+          coverage: coverage_document, warnings: @warnings.sort.uniq,
           totals: totals(symbols, action_records, @automaton)
         }
       end
@@ -227,22 +227,13 @@ module Ibex
         { status: status,
           reports: reports.sort_by { |report| coverage_report_path(report) }.map do |report|
             productions = report.fetch(:productions) #: Array[Integer]
-            { path: stable_path(coverage_report_path(report)), productions: productions.sort }
+            { path: coverage_report_path(report), productions: productions.sort }
           end }
       end
 
       # @rbs (Hash[Symbol, Object?] report) -> String
       def coverage_report_path(report)
         report.fetch(:path) #: String
-      end
-
-      # @rbs () -> Array[String]
-      def stable_warnings
-        empty_reports = [] #: Array[Hash[Symbol, Object?]]
-        paths = @coverage.fetch(:reports, empty_reports).map { |report| coverage_report_path(report) }
-        @warnings.map do |warning|
-          paths.reduce(warning) { |current, path| current.gsub(path, stable_path(path)) }
-        end.sort.uniq
       end
 
       # @rbs (IR::location?) -> Hash[Symbol, Integer]?
@@ -260,13 +251,6 @@ module Ibex
         canonical = serialized.gsub(/"file":\s*"[^"]*"/, '"file": "<source>"')
         canonical = canonical.gsub(/"root":\s*"[^"]*"/, '"root": null')
         "sha256:#{Digest::SHA256.hexdigest(canonical)}"
-      end
-
-      # @rbs (String) -> String
-      def stable_path(path)
-        return path unless path.start_with?(File::SEPARATOR)
-
-        File.basename(path)
       end
     end
   end

@@ -91,17 +91,11 @@ module Ibex
       # @rbs (Hash[Symbol, Object?] report) -> String
       def coverage_report_path: (Hash[Symbol, Object?] report) -> String
 
-      # @rbs () -> Array[String]
-      def stable_warnings: () -> Array[String]
-
       # @rbs (IR::location?) -> Hash[Symbol, Integer]?
       def stable_location: (IR::location?) -> Hash[Symbol, Integer]?
 
       # @rbs (IR::Automaton?) -> String?
       def stable_grammar_digest: (IR::Automaton?) -> String?
-
-      # @rbs (String) -> String
-      def stable_path: (String) -> String
     end
   end
 end

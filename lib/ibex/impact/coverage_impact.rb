@@ -29,6 +29,8 @@ module Ibex
       # @rbs (Array[[String, Coverage::Report]]) -> Array[Hash[Symbol, Object?]]
       def select_reports(reports)
         selected = reports.filter_map do |path, report|
+          # The document does not depend on the place of the files.
+          path = File.basename(path) if path.start_with?(File::SEPARATOR)
           unless report.grammar_digest == @automaton.grammar_digest
             @warnings << "#{path}: coverage grammar digest does not match the analysis input; report ignored"
             next
