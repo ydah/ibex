@@ -70,8 +70,93 @@ class IRValidatorReferencesTest < Minitest::Test
     ["steps", 0, "lookahead"] => { 2 => ".steps[0].lookahead must reference a physical slot below 2", 1 => nil }
   }.freeze
 
+  SHAPES = {
+    %w[expect_rr] => { -1 => ".expect_rr must be greater than or equal to 0" },
+    ["starts", 1] => { "" => ".starts[1] must not be empty" },
+    %w[options error_on_expect_mismatch] => {
+      true => nil, false => ".options.error_on_expect_mismatch must be true"
+    },
+    ["symbols", 2, "kind"] => { "rule" => ".symbols[2].kind must be one of terminal, nonterminal" },
+    ["productions", 0, "rhs", 0] => { -1 => ".productions[0].rhs[0] must be greater than or equal to 0" },
+    ["productions", 0, "action", "composition"] => {
+      { "strategy" => "sequence", "fragments" => [] } =>
+        ".productions[0].action.composition.fragments must not be empty",
+      { "strategy" => "sequence", "fragments" => [{ "kind" => "rules", "source" => nil }] } =>
+        ".productions[0].action.composition.fragments[0].kind must be one of rule, inline",
+      { "strategy" => "sequence", "fragments" => [{ "kind" => "inline", "source" => nil }] } => nil
+    },
+    %w[source_provenance] => {
+      { "file" => nil, "root" => nil, "byte_span" => { "start" => 3, "end" => 3 } } => nil,
+      { "file" => nil, "root" => nil, "byte_span" => { "start" => 3, "end" => 2 } } =>
+        ".source_provenance.byte_span.end must be greater than or equal to start",
+      { "file" => nil, "root" => nil, "byte_span" => { "start" => -1, "end" => 2 } } =>
+        ".source_provenance.byte_span.start must be greater than or equal to 0"
+    },
+    %w[parser_contract algorithm] => {
+      { "value" => "glr", "explicit" => true, "loc" => nil } => ".parser_contract.algorithm.value must be one of slr,"
+    }
+  }.freeze
+
+  AUTOMATON = "class P\nexpect 1\nrule\ns: s A s | N | x | y\nx: N N\ny: N N\nend\n"
+  AUTOMATON_CHANGES = {
+    %w[states] => { [] => ".states must contain at least one state" },
+    %w[grammar_digest] => { "sha256:0" => ".grammar_digest must be a sha256 digest" },
+    ["states", 0, "transitions"] => { { "nope" => 1 } => ".states[0].transitions.nope references missing symbol",
+                                      { "s" => 99 } => ".states[0].transitions.s references missing state id 99",
+                                      { "s" => -1 } => ".states[0].transitions.s must be greater than or equal to 0" },
+    ["states", 0, "actions"] => {
+      { "s" => { "type" => "error" } } => ".states[0].actions.s must reference a terminal",
+      { "A" => { "type" => "go" } } => ".states[0].actions.A.type must be one of",
+      { "A" => { "type" => "shift", "state" => 99 } } => ".states[0].actions.A.state references missing state id 99",
+      { "A" => { "type" => "reduce", "production" => 99 } } =>
+        ".states[0].actions.A.production references missing production id 99"
+    },
+    ["states", 0, "gotos"] => { { "A" => 1 } => ".states[0].gotos.A must reference a nonterminal" },
+    ["states", 0, "items", 0, "dot"] => {
+      1 => nil, 2 => ".states[0].items[0].dot must not exceed 1 for the augmented production"
+    },
+    ["states", 0, "items", 0, "lookaheads"] => {
+      [1] => ".states[0].items[0].lookaheads[0] must be a string",
+      ["s"] => ".states[0].items[0].lookaheads[0] must reference a terminal"
+    },
+    %w[conflict_summary sr] => { nil => ".conflict_summary.sr must be an integer",
+                                 2 => ".conflict_summary.sr must equal the 1 recorded shift/reduce conflicts" },
+    %w[conflict_summary rr] => { 0 => ".conflict_summary.rr must equal the 2 recorded reduce/reduce conflicts" },
+    %w[conflict_summary expectation_met] => { 1 => ".conflict_summary.expectation_met must be a boolean",
+                                              false => ".conflict_summary.expectation_met must be true" },
+    %w[conflict_summary expected_sr] => { 2 => ".conflict_summary.expected_sr must equal embedded grammar expect 1" }
+  }.freeze
+
   def test_each_reference_is_checked
     assert_changes([], CHANGES)
+    assert_changes([], SHAPES)
+  end
+
+  def test_each_part_of_an_automaton_is_checked
+    @document = automaton
+    assert_changes([], AUTOMATON_CHANGES)
+  end
+
+  def test_each_extension_requires_the_extended_mode
+    { "%test accept \"a\"" => "for grammar tests", "start s t" => "for multiple start symbols",
+      "%recover sync: A" => "for recovery declarations" }.each do |declaration, message|
+      @document = dump(grammar("class P\npragma extended\n#{declaration}\nrule\ns: A\nt: A\nend\n"))
+      assert_changes([], { %w[mode] => { "default" => ".mode must be extended #{message}" } })
+    end
+  end
+
+  def test_the_reserved_symbols_are_required
+    @document = dump(grammar("class P\nrule\ns: A\nend\n"))
+    assert_changes([], { %w[symbols] => { [] => ".symbols must contain reserved symbol \"$eof\" at id 0" } })
+  end
+
+  def test_each_field_of_a_node_is_checked
+    @document = dump(grammar("class P\npragma extended\nrule\ns: A B @node Pair(left, right)\nend\n"))
+    assert_changes(["productions", 0, "node"],
+                   ["fields", 1] => { "left" => ".fields[1] duplicates field \"left\"", "other" => nil,
+                                      "end" => ".fields[1] must be a Ruby local identifier" },
+                   ["name"] => { "pair" => ".name must be a Ruby constant identifier" },
+                   ["fields"] => { ["left"] => ".fields must contain 2 entries" })
   end
 
   def test_each_step_of_a_composed_action_is_checked
@@ -103,10 +188,11 @@ class IRValidatorReferencesTest < Minitest::Test
     e.message
   end
 
-  def document
-    @text ||= Ibex::IR::Serialize.dump(
-      Ibex::Normalizer.new(Ibex::Frontend::Parser.new(SOURCE, file: "g.y").parse).normalize
-    )
-    JSON.parse(@text)
-  end
+  def document = JSON.parse(@document ||= dump(grammar(SOURCE)))
+
+  def dump(value) = Ibex::IR::Serialize.dump(value)
+
+  def grammar(source) = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "g.y").parse).normalize
+
+  def automaton = dump(Ibex::LALR::Builder.new(grammar(AUTOMATON)).build)
 end
