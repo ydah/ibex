@@ -452,11 +452,6 @@ module Ibex
         values.compact.sum if values.none?(&:nil?)
       end
 
-      # @rbs () -> Integer
-      def output_schema_version
-        IR::SCHEMA_VERSION
-      end
-
       # @rbs () -> String?
       def output_entry_construction
         @entry_isolation ? "isolated" : "shared"

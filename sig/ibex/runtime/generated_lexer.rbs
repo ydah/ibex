@@ -157,14 +157,8 @@ module Ibex
       # @rbs (Array[CST::GreenTrivia] trivia) -> [Array[CST::GreenTrivia], Array[CST::GreenTrivia]]
       def split_balanced_trivia: (Array[CST::GreenTrivia] trivia) -> [ Array[CST::GreenTrivia], Array[CST::GreenTrivia] ]
 
-      # @rbs () -> CST::SourceText
-      def cst_source_text: () -> CST::SourceText
-
       # @rbs () -> Array[CST::GreenTrivia]
       def take_cst_pending_green_trivia: () -> Array[CST::GreenTrivia]
-
-      # @rbs (Array[CST::GreenTrivia] values) -> Array[CST::GreenTrivia]
-      def green_trivia_values: (Array[CST::GreenTrivia] values) -> Array[CST::GreenTrivia]
 
       # Push a named lexer state.
       # @rbs (Symbol | String state) -> Symbol

@@ -16,9 +16,6 @@ module Ibex
       # @rbs (IR::Automaton automaton, Array[Integer]) -> void
       def initialize: (IR::Automaton automaton, Array[Integer]) -> void
 
-      # @rbs (Hash[Symbol, Object?] diff) -> Hash[Symbol, Object?]
-      def conflict_changes: (Hash[Symbol, Object?] diff) -> Hash[Symbol, Object?]
-
       # @rbs () -> Hash[Symbol, Object?]
       def to_h: () -> Hash[Symbol, Object?]
 

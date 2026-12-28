@@ -22,16 +22,6 @@ module Ibex
         freeze
       end
 
-      # @rbs (IR::Grammar grammar, Hash[Symbol, Object?] diff, ?origin: String) -> Seeds
-      def self.from_diff(grammar, diff, origin: "diff")
-        rules = diff.fetch(:rules) #: Hash[Symbol, Object?]
-        names = %i[added removed changed].flat_map do |section|
-          records = rules.fetch(section) #: Array[Hash[Symbol, Object?]]
-          records.map { |record| record.fetch(:id).to_s }
-        end.uniq.sort
-        new(grammar, names, origin: origin)
-      end
-
       private
 
       # @rbs (Hash[Symbol, Object?] record) -> String

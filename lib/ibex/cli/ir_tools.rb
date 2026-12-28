@@ -8,26 +8,6 @@ module Ibex
     private
 
     # @rbs (Array[String] arguments) -> Integer
-    def run_validate_ir_command(arguments)
-      if arguments == ["--help"]
-        @stdout.puts("Usage: ibex validate-ir FILE")
-        return 0
-      end
-
-      path = single_ir_path(arguments, "validate-ir")
-      value = IR::Validator.validate(File.read(path))
-      kind = if value.is_a?(IR::Grammar)
-               "grammar"
-             elsif value.is_a?(IR::Lexer)
-               "lexer"
-             else
-               "automaton"
-             end
-      @stdout.puts("valid current #{kind} IR")
-      0
-    end
-
-    # @rbs (Array[String] arguments) -> Integer
     def run_compare_command(arguments)
       if arguments == ["--help"]
         @stdout.puts("Usage: ibex compare BEFORE_IR AFTER_IR")
@@ -45,13 +25,6 @@ module Ibex
 
       @stdout.puts(JSON.pretty_generate(compare_ir(before, after)))
       0
-    end
-
-    # @rbs (Array[String] arguments, String command) -> String
-    def single_ir_path(arguments, command)
-      return arguments.first if arguments.length == 1
-
-      raise Ibex::Error, "(cli):1:1: #{command} requires exactly one IR file"
     end
 
     # @rbs (IR::Grammar | IR::Automaton | IR::Lexer before,

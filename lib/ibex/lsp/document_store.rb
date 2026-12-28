@@ -128,11 +128,6 @@ module Ibex
         (files + [path]).uniq
       end
 
-      # @rbs (String path) -> Array[Frontend::Resolution]
-      def resolutions_for(path)
-        affected_roots(path).filter_map { |root| @resolutions[root] }
-      end
-
       # @rbs (String path) -> Array[String]
       def roots_for(path)
         affected_roots(path)

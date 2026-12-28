@@ -22,11 +22,6 @@ module Ibex
         freeze
       end
 
-      # @rbs (Hash[Symbol, Object?] diff) -> Hash[Symbol, Object?]
-      def conflict_changes(diff)
-        diff.fetch(:conflicts) #: Hash[Symbol, Object?]
-      end
-
       # @rbs () -> Hash[Symbol, Object?]
       def to_h
         { states: @affected_states, productions: @production_ids, conflict_states: @conflict_states }

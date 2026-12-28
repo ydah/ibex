@@ -489,24 +489,11 @@ module Ibex
         [before, after]
       end
 
-      # @rbs () -> CST::SourceText
-      def cst_source_text
-        input = @lexer_input || raise(ParseError, "(lexer):1:1: lexer input is unavailable")
-        CST::SourceText.new(input.source_bytes.byteslice(0, @lexer_byte_offset || 0) || "".b, file: @lexer_file)
-      end
-
       # @rbs () -> Array[CST::GreenTrivia]
       def take_cst_pending_green_trivia
         values = @lexer_pending_green_trivia
         @lexer_pending_green_trivia = []
         values.freeze
-      end
-
-      # @rbs (Array[CST::GreenTrivia] values) -> Array[CST::GreenTrivia]
-      def green_trivia_values(values)
-        result = [] #: Array[CST::GreenTrivia]
-        values.each { |item| result << item if item.is_a?(CST::GreenTrivia) }
-        result
       end
 
       # Push a named lexer state.

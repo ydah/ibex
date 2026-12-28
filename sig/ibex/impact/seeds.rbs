@@ -15,9 +15,6 @@ module Ibex
       # @rbs (IR::Grammar grammar, Array[String] names, ?origin: String) -> void
       def initialize: (IR::Grammar grammar, Array[String] names, ?origin: String) -> void
 
-      # @rbs (IR::Grammar grammar, Hash[Symbol, Object?] diff, ?origin: String) -> Seeds
-      def self.from_diff: (IR::Grammar grammar, Hash[Symbol, Object?] diff, ?origin: String) -> Seeds
-
       private
 
       # @rbs (Hash[Symbol, Object?] record) -> String
