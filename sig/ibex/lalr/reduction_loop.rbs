@@ -10,6 +10,9 @@ module Ibex
       # Stacks that agree on this many top states are searched once.
       COMPARED_STATES: Integer
 
+      # A lexer can return a token that the grammar does not have.
+      UNKNOWN_TOKEN: [ Integer, String ]
+
       @grammar: IR::Grammar
 
       @automaton: IR::Automaton
@@ -33,8 +36,8 @@ module Ibex
       #   [Array[Integer], Integer] following, Array[String] tokens) -> void
       def enqueue: (Array[[ Array[Integer], Integer, Array[String] ]] queue, Hash[[ Integer, Array[Integer] ], bool] visited, [ Array[Integer], Integer ] following, Array[String] tokens) -> void
 
-      # @rbs () -> Array[IR::GrammarSymbol]
-      def terminals: () -> Array[IR::GrammarSymbol]
+      # @rbs () -> Array[[Integer, String]]
+      def terminals: () -> Array[[ Integer, String ]]
 
       # Whether some state repeats reductions, reachable or not. This is much cheaper than the search for an input.
       # @rbs () -> bool

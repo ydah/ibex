@@ -7,6 +7,28 @@ require "ibex/lalr/reduction_loop"
 class ReductionLoopSearchTest < Minitest::Test
   ALGORITHMS = %i[slr lalr ielr lr1].freeze
   LIMIT = 200
+  STEPS = <<~RUBY.freeze
+    ---- inner
+    def endless?(input)
+      @input = input.map { |name| [name.to_sym, name] } << [false, nil]
+      @steps = 0
+      do_parse
+      false
+    rescue ParseError
+      false
+    rescue RangeError
+      true
+    end
+
+    def next_token
+      @steps = 0
+      @input.shift
+    end
+
+    def step = (@steps += 1) > #{LIMIT} && raise(RangeError)
+
+    def on_error(*) = nil
+  RUBY
 
   def test_a_rule_can_repeat_without_deriving_itself
     grammar = normalize("class P\nrule\ns: s b Y |\nb: s\nend\n")
@@ -33,7 +55,33 @@ class ReductionLoopSearchTest < Minitest::Test
     assert_operator looping, :>, 50
   end
 
+  # The parser runs its own error recovery, and an action that is run too often without a new token ends it.
+  def test_the_parser_with_error_recovery_never_stops_on_the_same_grammars
+    random = Random.new(5)
+    found = 1_500.times.filter_map do |index|
+      source = random_source(random, %w[s a b s a b X Y error], " { step }")
+      automaton = Ibex::LALR::Builder.new(normalize(source + STEPS), algorithm: ALGORITHMS[index % 4]).build
+      parser = parser_for(automaton)
+      tokens = find(automaton)&.fetch(:tokens)
+      assert parser.endless?(tokens - ["$eof"]), "#{tokens}\n#{source}" if tokens
+      endless = (0..2).flat_map { |length| %w[X Y ?].repeated_permutation(length).to_a }
+                      .find { |input| parser.endless?(input) }
+      assert tokens, "#{automaton.algorithm} #{endless}\n#{source}" if endless
+      tokens&.last
+    rescue Ibex::Error
+      nil
+    end
+
+    assert_equal ["$eof", "(unknown token)", "X", "Y"], found.uniq.sort
+  end
+
   private
+
+  def parser_for(automaton)
+    namespace = Module.new
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "loop.rb", 1)
+    namespace.const_get(:P).new
+  end
 
   def find(automaton) = Ibex::LALR::ReductionLoop.new(automaton).call
 
@@ -41,10 +89,10 @@ class ReductionLoopSearchTest < Minitest::Test
     Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "loop.y").parse).normalize
   end
 
-  def random_source(random)
+  def random_source(random, symbols = %w[s a b s a b X Y], action = "")
     rules = %w[s a b].map do |name|
       alternatives = Array.new(random.rand(1..3)) do
-        Array.new(random.rand(0..3)) { %w[s a b s a b X Y].sample(random: random) }.join(" ")
+        Array.new(random.rand(0..3)) { symbols.sample(random: random) }.join(" ") + action
       end
       "#{name}: #{alternatives.uniq.join(' | ')}\n"
     end

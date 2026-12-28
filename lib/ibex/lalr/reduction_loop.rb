@@ -11,6 +11,8 @@ module Ibex
       MAX_STACKS = 5_000 #: Integer
       # Stacks that agree on this many top states are searched once.
       COMPARED_STATES = 4 #: Integer
+      # A lexer can return a token that the grammar does not have.
+      UNKNOWN_TOKEN = [-1, "(unknown token)"].freeze #: [Integer, String]
       # @rbs @automaton: IR::Automaton
       # @rbs @grammar: IR::Grammar
 
@@ -36,10 +38,10 @@ module Ibex
         visited = {} #: Hash[[Integer, Array[Integer]], bool]
         @automaton.entry_states.each_value { |state| enqueue(queue, visited, [[state], 0], []) }
         queue.each do |stack, shifts, prefix|
-          terminals.each do |terminal|
-            tokens = prefix + [terminal.name]
+          terminals.each do |id, name|
+            tokens = prefix + [name]
             production = repeated do
-              following = @stack.follow(stack.dup, terminal.id, shifts)
+              following = @stack.follow(stack.dup, id, shifts)
               enqueue(queue, visited, following, tokens) if following
             end
             return { production: production, tokens: tokens } if production
@@ -68,9 +70,12 @@ module Ibex
         queue << [stack, shifts, tokens]
       end
 
-      # @rbs () -> Array[IR::GrammarSymbol]
+      # @rbs () -> Array[[Integer, String]]
       def terminals
-        @terminals ||= @grammar.terminals.reject { |symbol| symbol.reserved && symbol.name != "$eof" }
+        @terminals ||= begin
+          known = @grammar.terminals.reject { |symbol| symbol.reserved && symbol.name != "$eof" }
+          [*known.map { |symbol| [symbol.id, symbol.name] }, UNKNOWN_TOKEN]
+        end
       end
 
       # Whether some state repeats reductions, reachable or not. This is much cheaper than the search for an input.
@@ -83,7 +88,7 @@ module Ibex
         @automaton.states.any? do |state|
           starts = state.gotos.slice(*cyclic).values.map { |target| [state.id, target] }
           starts << [state.id] if hidden && empty_reduction?(state)
-          starts.any? { |stack| terminals.any? { |terminal| repeats?(stack, terminal.id) } }
+          starts.any? { |stack| terminals.any? { |id, _name| repeats?(stack, id) } }
         end
       end
 

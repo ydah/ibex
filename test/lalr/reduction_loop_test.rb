@@ -27,6 +27,12 @@ class ReductionLoopTest < Minitest::Test
     assert_nil loop_in("class P\nrule\ns: e | error\ne: e '+' e | N\nend\n")
   end
 
+  def test_finds_a_loop_that_only_an_unknown_token_starts
+    source = "class P\nrule\ns: b Y error |\na: Y Y | error\nb: b s | b b a |\nend\n"
+
+    assert_equal ["s", ["(unknown token)"]], loop_in(source)
+  end
+
   def test_accepts_conflicts_that_always_read_the_next_token
     assert_nil loop_in("class P\nrule\ns: list 'x'\nlist: | list opt\nopt: | 'o'\nend\n")
     assert_nil loop_in("class P\nrule\ns: IF s | IF s ELSE s | X\nend\n")
