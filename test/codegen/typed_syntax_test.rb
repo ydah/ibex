@@ -70,6 +70,22 @@ class TypedSyntaxCodegenTest < Minitest::Test
     assert_equal list.each_separator.to_a, list.each_values_separator.to_a
   end
 
+  def test_list_views_find_the_elements_of_empty_short_and_nested_lists
+    [["separated_list(NUM, COMMA)", { "" => [], "1" => %w[1], "1,2" => %w[1 2] }],
+     ["separated_nonempty_list(NUM, COMMA)", { "1" => %w[1], "1,2" => %w[1 2] }],
+     ["separated_list(separated_nonempty_list(NUM, PLUS), COMMA)", { "1" => %w[1], "1+2,3" => %w[1+2 3] }],
+     ["separated_nonempty_list(separated_nonempty_list(NUM, PLUS), COMMA)", { "1+2" => %w[1+2] }]]
+      .each do |expression, inputs|
+      parser_class, = generate(LIST_SOURCE.sub("separated_list(NUM, COMMA)", expression))
+      inputs.each do |input, elements|
+        root = parser_class.new.parse_with_syntax(input).syntax_root.children.fetch(0)
+        list = parser_class::Syntax::NumberList.cast(parser_class::Syntax::Root.cast(root).value)
+        found = list.each_element.map { |element| element.respond_to?(:text) ? element.text : element.to_source }
+        assert_equal elements, found, "#{expression} #{input}"
+      end
+    end
+  end
+
   def test_generated_ruby_and_rbs_are_byte_stable
     parser_class, signature, ruby = generate(SOURCE)
     _, second_signature, second_ruby = generate(SOURCE)

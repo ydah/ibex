@@ -60,7 +60,7 @@ class IRParameterizedRuleOrderingTest < Minitest::Test
     GRAMMAR
 
     assert_equal(
-      %w[$parameter_1 $group_2 $parameter_3 $inline_4 $parameter_5 $separated_list_6],
+      %w[$parameter_1 $group_2 $parameter_3 $inline_4 $parameter_5 $separated_list_6 $separated_nonempty_list_7],
       helper_names(grammar)
     )
     assert_equal(
@@ -69,7 +69,8 @@ class IRParameterizedRuleOrderingTest < Minitest::Test
         ["$group_2", :group_expansion, "outer"],
         ["$inline_4", :inline_action, "outer"],
         ["$parameter_5", :user, "right"],
-        ["$separated_list_6", :separated_list_expansion, "outer"],
+        ["$separated_nonempty_list_7", :separated_list_expansion, "outer"],
+        ["$separated_nonempty_list_7", :separated_list_expansion, "outer"],
         ["$separated_list_6", :separated_list_expansion, "outer"],
         ["$separated_list_6", :separated_list_expansion, "outer"],
         ["$parameter_1", :user, "outer"],

@@ -1,0 +1,17 @@
+# Generated from lib/ibex/normalize/list_lowering.rb with RBS::Inline
+
+module Ibex
+  # Lowers separated lists to helper productions.
+  module NormalizeListLowering
+    private
+
+    # @rbs (Frontend::AST::SeparatedList item) -> String
+    def expand_separated_list: (Frontend::AST::SeparatedList item) -> String
+
+    # @rbs (Frontend::AST::SeparatedList item, String base, String separator) -> String
+    def build_separated_list: (Frontend::AST::SeparatedList item, String base, String separator) -> String
+
+    # @rbs (Frontend::AST::SeparatedList item, String base, String separator) -> String
+    def build_nonempty_list: (Frontend::AST::SeparatedList item, String base, String separator) -> String
+  end
+end

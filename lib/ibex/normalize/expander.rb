@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
+require_relative "list_lowering"
+
 module Ibex
   # Production and EBNF expansion used by Normalizer.
   module NormalizeExpander
+    include NormalizeListLowering
+
     private
 
     # @rbs () -> void
@@ -126,28 +130,6 @@ module Ibex
       add_production(helper, [base], synthetic_action("[val[0]]", item.loc), nil, synthetic_origin(:plus, item))
       add_production(helper, [helper, base], synthetic_action("val[0] + [val[1]]", item.loc), nil,
                      synthetic_origin(:plus, item))
-      helper
-    end
-
-    # @rbs (Frontend::AST::SeparatedList item) -> String
-    def expand_separated_list(item)
-      # @type self: Normalizer
-      base = normalize_item(item.item)
-      separator = normalize_item(item.separator)
-      build_separated_list(item, base, separator)
-    end
-
-    # @rbs (Frontend::AST::SeparatedList item, String base, String separator) -> String
-    def build_separated_list(item, base, separator)
-      # @type self: Normalizer
-      helper = new_helper("separated_list", item.loc)
-      unless item.nonempty
-        add_production(helper, [], synthetic_action("[]", item.loc), nil, synthetic_origin(:separated_list, item))
-      end
-      add_production(helper, [base], synthetic_action("[val[0]]", item.loc), nil,
-                     synthetic_origin(:separated_list, item))
-      add_production(helper, [helper, separator, base], synthetic_action("val[0] + [val[2]]", item.loc), nil,
-                     synthetic_origin(:separated_list, item))
       helper
     end
 

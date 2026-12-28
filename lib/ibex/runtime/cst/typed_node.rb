@@ -57,7 +57,7 @@ module Ibex
         # Flatten a lowered repetition helper and enumerate elements or separators.
         # @rbs (Integer index, separated: bool, ?separators: bool) -> Enumerator[element, void]
         def list_items(index, separated:, separators: false)
-          root = node_at_slot(index)
+          root = list_root(node_at_slot(index))
           flattened = [] #: Array[element]
           flatten_list(root, root.kind, flattened)
           return flattened.each unless separated
@@ -70,6 +70,15 @@ module Ibex
         end
 
         private
+
+        # A list that can be empty holds the nonempty list in its own node.
+        # @rbs (SyntaxNode node) -> SyntaxNode
+        def list_root(node)
+          list = node.children.first
+          return node unless node.kind_name.start_with?("$separated_list_") && list.is_a?(SyntaxNode)
+
+          list.kind_name.start_with?("$separated_nonempty_list_") ? list : node
+        end
 
         # @rbs (SyntaxNode current, Integer helper_kind, Array[element] result) -> void
         def flatten_list(current, helper_kind, result)

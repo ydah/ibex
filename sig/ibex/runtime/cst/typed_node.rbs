@@ -42,6 +42,10 @@ module Ibex
 
         private
 
+        # A list that can be empty holds the nonempty list in its own node.
+        # @rbs (SyntaxNode node) -> SyntaxNode
+        def list_root: (SyntaxNode node) -> SyntaxNode
+
         # @rbs (SyntaxNode current, Integer helper_kind, Array[element] result) -> void
         def flatten_list: (SyntaxNode current, Integer helper_kind, Array[element] result) -> void
       end
