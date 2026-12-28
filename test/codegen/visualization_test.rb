@@ -89,6 +89,16 @@ class VisualizationTest < Minitest::Test
     assert_empty links - html.scan(/ id="([^"]+)"/).flatten
   end
 
+  def test_dot_labels_escape_backslashes_and_quotes
+    source = "class P\npragma extended\ntoken A B\ndisplay A \"back\\\\\"\ndisplay B \"\\\\n\\\"\"\nrule\ns: A B\nend\n"
+    ast = Ibex::Frontend::Parser.new(source, file: "labels.y", mode: :extended).parse
+    grammar = Ibex::Normalizer.new(ast, mode: :extended).normalize
+    labels = Ibex::Codegen::Dot.render(Ibex::LALR::Builder.new(grammar).build).scan(/-> .*\[label="(.*)"\];$/).flatten
+
+    assert_equal ["back\\", "\\n\""], grammar.symbols.filter_map(&:display_name)
+    assert_equal ["\\\\n\\\"", "back\\\\", "s"], labels.sort
+  end
+
   def test_reports_render_extended_ebnf_instead_of_internal_helper_names
     source = <<~GRAMMAR
       class Extended

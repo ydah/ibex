@@ -58,6 +58,24 @@ class ErrorMessagesUpdateTest < Minitest::Test
     assert_equal({ 0 => "first" }, messages(source.sub("| second\n", "")))
   end
 
+  def test_repeated_updates_keep_every_character_of_a_message
+    ast = Ibex::Frontend::Parser.new("class P\nrule\nstart: TOKEN\nend\n", file: "grammar.y").parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    written = { "\\" => "\\\\", "\t" => "\\t", "\r" => "\\r", "\n" => "\n| " }
+    characters = [*written.keys, "t", "n", "|", "#", " ", "é"]
+    random = Random.new(5)
+    50.times do
+      message = ["a", *Array.new(8) { characters.sample(random: random) }, "b"].join
+      source = Ibex::ErrorMessages.update(automaton).source
+                                  .sub(/^# Add one.*$/) { "| #{message.gsub(/[\\\t\r\n]/, written)}" }
+      2.times do
+        document = Ibex::ErrorMessages.parse(source, file: "grammar.messages")
+        assert_equal message, document.entries.first.message
+        source = Ibex::ErrorMessages.update(automaton, existing: document).source
+      end
+    end
+  end
+
   private
 
   def update(source)

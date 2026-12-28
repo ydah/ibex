@@ -35,7 +35,7 @@ module Ibex
 
       # @rbs skip
       def escape(value)
-        value.gsub("\\", "\\\\").gsub('"', '\\"')
+        value.gsub(/["\\]/) { |character| "\\#{character}" }
       end
 
       # @rbs skip

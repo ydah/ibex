@@ -44,7 +44,7 @@ module Ibex
 
     # @rbs (String line) -> String
     def encode_line(line)
-      line.gsub("\\", "\\\\").gsub("\t", "\\t").gsub("\r", "\\r")
+      line.gsub("\\") { "\\\\" }.gsub("\t", "\\t").gsub("\r", "\\r")
     end
 
     # @rbs (IR::Automaton automaton, IR::AutomatonState state) -> Array[String]
