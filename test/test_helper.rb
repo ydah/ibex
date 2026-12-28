@@ -24,6 +24,12 @@ module PublicTestMethods
 end
 Minitest::Test.extend(PublicTestMethods)
 
+# A test process that a test starts must not inherit the shard.
+if (shard = ENV.delete("TEST_SHARD"))
+  require_relative "support/test_shard"
+  TestShard.install(shard)
+end
+
 module TestURI
   PARSER = begin
     URI::RFC2396_PARSER

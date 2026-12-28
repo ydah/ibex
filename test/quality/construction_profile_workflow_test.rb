@@ -10,6 +10,7 @@ class ConstructionProfileWorkflowTest < Minitest::Test
   HISTORY_DEPENDENT_COMMANDS = [
     "bundle exec rake",
     "bundle exec rake test",
+    "bundle exec ruby tool/parallel_checks.rb",
     "bundle exec rake quality:construction_profile"
   ].freeze
 
@@ -34,7 +35,25 @@ class ConstructionProfileWorkflowTest < Minitest::Test
     end
   end
 
+  def test_each_ruby_runs_every_test_shard_and_lint
+    entries = workflow.dig("jobs", "build", "strategy", "matrix", "include").group_by { |entry| entry.fetch("ruby") }
+    checks = entries.transform_values { |jobs| jobs.flat_map { |job| job.fetch("checks").split } }
+
+    assert_equal %w[3.0 3.1 3.2 3.3 3.4 4.0 head jruby truffleruby], checks.keys
+    checks.each do |ruby, names|
+      assert_equal 1, names.count("lint"), ruby
+      assert_complete(names - ["lint"], ruby)
+    end
+
+    assert_complete(workflow.dig("jobs", "frozen-strings", "env", "CHECKS").split, "frozen-strings")
+  end
+
   private
+
+  def assert_complete(shards, label)
+    refute_empty shards, label
+    assert_equal((1..shards.length).map { |index| "#{index}/#{shards.length}" }, shards, label)
+  end
 
   def workflow
     YAML.safe_load_file(WORKFLOW, permitted_classes: [], permitted_symbols: [], aliases: false)

@@ -22,30 +22,70 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Ruby ${{ matrix.ruby }}
+    name: Ruby ${{ matrix.ruby }}${{ matrix.suffix }}
     env:
       BUNDLE_GEMFILE: gemfiles/compat.Gemfile
+      CHECKS: ${{ matrix.checks }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - ruby: '3.0'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: false
           - ruby: '3.1'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: false
           - ruby: '3.2'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: false
           - ruby: '3.3'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: false
           - ruby: '3.4'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: false
           - ruby: '4.0'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: false
           - ruby: 'head'
+            checks: 1/4 2/4 3/4 4/4 lint
             experimental: true
           - ruby: jruby
+            checks: 1/8 2/8
+            suffix: ' (tests 1)'
+            experimental: true
+          - ruby: jruby
+            checks: 3/8 4/8
+            suffix: ' (tests 2)'
+            experimental: true
+          - ruby: jruby
+            checks: 5/8 6/8
+            suffix: ' (tests 3)'
+            experimental: true
+          - ruby: jruby
+            checks: 7/8 8/8
+            suffix: ' (tests 4)'
+            experimental: true
+          - ruby: jruby
+            checks: lint
+            suffix: ' (lint)'
             experimental: true
           - ruby: truffleruby
+            checks: 1/6 2/6
+            suffix: ' (tests 1)'
+            experimental: true
+          - ruby: truffleruby
+            checks: 3/6 4/6
+            suffix: ' (tests 2)'
+            experimental: true
+          - ruby: truffleruby
+            checks: 5/6 6/6
+            suffix: ' (tests 3)'
+            experimental: true
+          - ruby: truffleruby
+            checks: lint
+            suffix: ' (lint)'
             experimental: true
     continue-on-error: ${{ matrix.experimental }}
 
@@ -60,13 +100,14 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
       - name: Run the default task
-        run: bundle exec rake
+        run: bundle exec ruby tool/parallel_checks.rb
 
   frozen-strings:
     runs-on: ubuntu-latest
     name: Frozen string literals
     env:
       BUNDLE_WITHOUT: types:docs:mutation:profile
+      CHECKS: 1/4 2/4 3/4 4/4
       RUBYOPT: --enable-frozen-string-literal
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -79,7 +120,7 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
       - name: Run tests with global frozen string literals
-        run: bundle exec rake test
+        run: bundle exec ruby tool/parallel_checks.rb
 
   grammar-tests:
     runs-on: ubuntu-latest
