@@ -69,6 +69,26 @@ class RuntimeLocationSpanTest < Minitest::Test
     assert_equal [5, 9, false], [span.column, span.end_column, span.empty?]
   end
 
+  def test_the_end_falls_back_to_the_start_of_the_last_location
+    point = Struct.new(:file, :line, :column, :source_line)
+    first = point.new("a", 1, 2, "text")
+    span = Ibex::Runtime::LocationSpan.for_reduction([first, point.new("b", 3, 4)], lookahead: nil)
+    expected = { file: "a", line: 1, column: 2, end_file: "b", end_line: 3, end_column: 4, empty: false }
+    assert_equal expected, span.to_h
+    assert_equal "text", span.source_line
+
+    nested = Ibex::Runtime::LocationSpan.for_reduction([first, span], lookahead: nil)
+    assert_same span.finish, nested.finish
+    empty = Ibex::Runtime::LocationSpan.for_reduction([], lookahead: first)
+    assert_equal expected.merge(end_file: "a", end_line: 1, end_column: 2, empty: true), empty.to_h
+  end
+
+  def test_a_location_without_coordinates_has_none
+    span = Ibex::Runtime::LocationSpan.for_reduction([12], lookahead: nil)
+    assert_equal [12, 12], [span.start, span.finish]
+    assert_equal [false], span.to_h.values.compact
+  end
+
   def test_reduction_without_any_location_remains_unlocated
     assert_nil Ibex::Runtime::LocationSpan.for_reduction([nil], lookahead: Object.new)
     assert_nil Ibex::Runtime::LocationSpan.for_reduction([], lookahead: nil)
