@@ -125,7 +125,7 @@ class SyntaxRepairValueTest < Minitest::Test
 
   def test_a_repair_may_reach_each_limit_but_not_exceed_it
     { max_source_bytes: [:source_bytes, 4], max_inserted_bytes: [:inserted_bytes, 1],
-      max_edits_per_operation: [:edits_per_operation, 2, "1 2 +"] }.each do |name, (resource, limit, source)|
+      max_edits_per_operation: [:edits_per_operation, 2, "2 + + + 3"] }.each do |name, (resource, limit, source)|
       assert_equal :accepted, limited_repair(name, limit, source || "1 2").status, name
       error = assert_raises(Runtime::SyntaxSessionResourceLimitError, name.to_s) do
         limited_repair(name, limit - 1, source || "1 2")
