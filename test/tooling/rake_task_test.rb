@@ -135,13 +135,15 @@ class RakeTaskTest < Minitest::Test
       File.write(fragment, "fragment\ninclude \"shared.y\"\nrule\nhelper: shared\nend\n")
       File.write(shared, "fragment\nrule\nshared: TOKEN\nend\n")
 
-      Ibex::RakeTask.new(output) do |task|
-        task.grammar = root
-        task.options = ["--mode=extended"]
-      end
-
       expected = [root, File.realpath(fragment), File.realpath(shared)]
-      assert_equal expected, Rake::Task[output].prerequisites
+      [["--mode=extended"], %w[--mode extended]].each do |options|
+        Rake.application = Rake::Application.new
+        Ibex::RakeTask.new(output) do |task|
+          task.grammar = root
+          task.options = options
+        end
+        assert_equal expected, Rake::Task[output].prerequisites
+      end
     end
   end
 
