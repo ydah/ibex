@@ -20,9 +20,10 @@ module Ibex
         _ibex_location
         _ibex_lookahead_location
       ].freeze #: Array[String]
-      SIMPLE_POSITIONAL_READ = /(?<![.\w@$])val\[\s*(\d+)\s*\]/ #: Regexp
+      SIMPLE_POSITIONAL_READ = /(?<![.:\w@$])val\[\s*(\d+)\s*\]/ #: Regexp
       SIMPLE_POSITIONAL_UNSAFE = %r{['"`#%/\\]|<<} #: Regexp
-      private_constant :LEGACY_PARAMETERS
+      LOCAL_SCOPE_ACCESS = /\b(?:binding|\w*eval)\b/ #: Regexp
+      private_constant :LEGACY_PARAMETERS, :LOCAL_SCOPE_ACCESS
       private_constant :SIMPLE_POSITIONAL_READ, :SIMPLE_POSITIONAL_UNSAFE
 
       # Keeps semantic-action analysis local to one code-generation run.
@@ -90,6 +91,7 @@ module Ibex
 
         action = production.action
         return false unless action
+        return false if action.code.match?(LOCAL_SCOPE_ACCESS)
 
         maximum = production.rhs.length
         source = ActionLocations.new(action.code, maximum: maximum, location: action.location).rewrite
@@ -123,7 +125,8 @@ module Ibex
         tokens = Object.const_get(:Ripper).__send__(:lex, source)
         return nil unless tokens.map { |_position, _event, token, _state| token }.join == source
 
-        rewrite_positional_values(tokens, parameters)
+        assigned = multiple_assignment_values(Object.const_get(:Ripper).__send__(:sexp, source))
+        rewrite_positional_values(tokens, parameters, assigned)
       end
 
       # @rbs (String source, Array[String] parameters) -> String?
@@ -191,12 +194,24 @@ module Ibex
       end
       private_class_method :simple_indexed_positional_action_source
 
-      # @rbs (Array[ripper_token] tokens, Array[String] parameters) -> String?
-      def rewrite_positional_values(tokens, parameters)
+      # Positions of each bare `val` that is the whole right-hand side of a multiple assignment.
+      # @rbs (untyped node) -> Array[untyped]
+      def multiple_assignment_values(node)
+        return [] unless node.is_a?(Array)
+
+        found = node.flat_map { |child| multiple_assignment_values(child) }
+        return found unless node[0] == :massign && value_reference?(node[2])
+
+        [*found, node.dig(2, 1, 2)]
+      end
+      private_class_method :multiple_assignment_values
+
+      # @rbs (Array[ripper_token] tokens, Array[String] parameters, Array[untyped] assigned) -> String?
+      def rewrite_positional_values(tokens, parameters, assigned)
         result = [] #: Array[String]
         index = 0
         while index < tokens.length
-          _position, event, token, _state = tokens[index]
+          position, event, token, _state = tokens[index]
           return nil if event == :on_ident && parameters.include?(token)
 
           unless event == :on_ident && token == "val"
@@ -209,13 +224,11 @@ module Ibex
           if reference
             result << reference.fetch(0)
             index = reference.fetch(1)
-          elsif receiver_before_value?(tokens, index) || parameters.empty?
-            return nil
-          else
-            # borrowed_values? has already proven that a bare `val` occurs
-            # only as the right-hand side of parallel assignment.
+          elsif parameters.length > 1 && assigned.include?(position)
             result << parameters.join(", ")
             index += 1
+          else
+            return nil
           end
         end
         result.join
@@ -273,7 +286,7 @@ module Ibex
 
       # @rbs (untyped node) -> bool
       def value_reference?(node)
-        node[0] == :vcall && node.dig(1, 0) == :@ident && node.dig(1, 1) == "val"
+        %i[vcall var_ref].include?(node[0]) && node.dig(1, 0) == :@ident && node.dig(1, 1) == "val"
       end
       private_class_method :value_reference?
 
