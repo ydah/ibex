@@ -5,6 +5,14 @@ require "ibex/table_artifact"
 require "stringio"
 
 class TableArtifactTest < Minitest::Test
+  # Returns its chunks one by one and records the requested lengths.
+  ChunkReader = Struct.new(:chunks, :asked) do
+    def read(length)
+      asked << length
+      chunks.shift
+    end
+  end
+
   SOURCE = <<~GRAMMAR
     class DataOnlyParser
     pragma extended
@@ -126,6 +134,32 @@ class TableArtifactTest < Minitest::Test
     assert_raises(Ibex::TableArtifact::ValidationError) do
       Ibex::TableArtifact.load(artifact(:compact).dump, max_bytes: 8)
     end
+  end
+
+  def test_a_reader_is_read_up_to_the_limit
+    text = artifact(:compact).dump
+    size = text.bytesize
+    chunks = ChunkReader.new([text.byteslice(0, 10), text.byteslice(10, size)], [])
+
+    [StringIO.new(text), chunks, ChunkReader.new([text, "", " "], [])].each do |source|
+      assert_equal text, Ibex::TableArtifact.load(source, max_bytes: size).dump
+    end
+    assert_equal [size + 1, size - 9, 1], chunks.asked
+  end
+
+  def test_a_source_that_cannot_be_read_is_rejected_with_the_reason
+    text = artifact(:compact).dump
+    limit = text.bytesize - 1
+    { StringIO.new(text) => "table artifact exceeds #{limit} bytes",
+      text => "table artifact exceeds #{limit} bytes",
+      ChunkReader.new(["\"\xFF\""], []) => "table artifact must be UTF-8 JSON",
+      ChunkReader.new([1], []) => "table artifact reader must return strings" }.each do |source, message|
+      error = assert_raises(Ibex::TableArtifact::ValidationError) do
+        Ibex::TableArtifact.load(source, max_bytes: limit)
+      end
+      assert_equal message, error.message
+    end
+    [0, -1, 1.5].each { |size| assert_raises(ArgumentError) { Ibex::TableArtifact.load(text, max_bytes: size) } }
   end
 
   def test_executor_requires_internal_token_ids_and_obeys_step_bound
