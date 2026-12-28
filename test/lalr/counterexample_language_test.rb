@@ -21,6 +21,20 @@ class CounterexampleLanguageTest < Minitest::Test
     assert_equal 2, seen.length
   end
 
+  def test_an_example_without_two_trees_leads_to_the_conflict
+    count = 0
+    each_automaton(150) do |automaton|
+      lengths = shortest_lengths(automaton.grammar)
+      Ibex::LALR::Counterexample.new(automaton, max_tokens: 1, max_configurations: 5).all.each do |example|
+        next if example.fetch(:unifying)
+
+        count += 1
+        assert_reaches_conflict(automaton, example, lengths)
+      end
+    end
+    assert_operator count, :>, 100
+  end
+
   def test_the_ambiguity_check_finds_every_grammar_with_a_short_ambiguous_sentence
     seen = Hash.new(0)
     each_automaton(150) do |automaton|
@@ -60,6 +74,35 @@ class CounterexampleLanguageTest < Minitest::Test
       "#{name}: #{alternatives.uniq.join(' | ')}\n"
     end
     "class RandomConflicts\ntoken A B\nrule\n#{rules.join}end\n"
+  end
+
+  def assert_reaches_conflict(automaton, example, lengths)
+    grammar = automaton.grammar
+    path = example.fetch(:symbol_path)
+    state = path.reduce(automaton.entry_states.fetch(grammar.start)) do |id, name|
+      automaton.states.fetch(id).transitions.fetch(grammar.symbol(name).id)
+    end
+    sentence = example.fetch(:sentence)
+
+    assert_equal example.fetch(:state), state
+    assert_includes automaton.states.fetch(state).conflicts.map { |conflict| conflict[:symbol] }, sentence.last
+    assert_equal sentence.length - 1, example.fetch(:lookahead_index)
+    # A symbol that derives no sentence has no tokens in the example.
+    assert_equal path.sum { |name| lengths.fetch(name, 0) }, sentence.length - 1
+  end
+
+  def shortest_lengths(grammar)
+    lengths = TERMINALS.to_h { |name| [name, 1] }
+    loop do
+      before = lengths.dup
+      grammar.productions.each do |production|
+        names = [production.lhs, *production.rhs].map { |id| grammar.symbol_by_id(id).name }
+        next unless names.drop(1).all? { |name| lengths.key?(name) }
+
+        lengths[names.first] = [lengths[names.first], names.drop(1).sum { |name| lengths[name] }].compact.min
+      end
+      return lengths if lengths == before
+    end
   end
 
   def assert_two_trees(grammar, example)
