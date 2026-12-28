@@ -18,7 +18,7 @@ group :types do
 end
 
 group :docs do
-  gem "rdoc", "8.0.0", require: false
+  gem "rdoc", "8.1.0", require: false
   gem "yard", "0.9.47", require: false
 end
 
