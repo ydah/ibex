@@ -3,6 +3,7 @@
 require_relative "../test_helper"
 require "ibex/lsp"
 require "fileutils"
+require "stringio"
 require "tmpdir"
 
 class LSPDocumentStoreDiagnosticsTest < Minitest::Test
@@ -49,6 +50,18 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_an_include_is_accepted_as_it_is_by_the_command
+    accepted = %w[shared.y ./shared.y sub/shared.y sub//shared.y linked.y]
+    refused = ["", "..", "../shared.y", "sub/../shared.y", 'sub\..\shared.y', "/shared.y", "C:/shared.y", 'c:\shared.y',
+               '\\\\host\shared.y', "*.y", "share?.y", "[s]hared.y", "{shared}.y", "shared..y", "outside.y"]
+    (accepted + refused).each do |path|
+      command, server = include_diagnostics(path)
+
+      assert_equal command, server, path
+      assert_equal accepted.include?(path), command.empty?, path
+    end
+  end
+
   def test_an_include_that_cannot_be_read_is_reported_once
     { nil => 'include path is not a file: "shared.y"',
       "fragment\nrule\nx: T # \xE9\nend\n" => "input must be valid UTF-8" }.each do |content, message|
@@ -65,6 +78,30 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
   end
 
   private
+
+  # The errors of the command and those of the language server, as positions and messages.
+  def include_diagnostics(path)
+    Dir.mktmpdir("ibex-outside") do |outside|
+      with_store do |store, directory|
+        fragment = "fragment\nrule\nx: T\nend\n"
+        %w[shared.y sub/shared.y].each { |name| write(directory, name, fragment) }
+        File.symlink("shared.y", File.join(directory, "linked.y"))
+        File.symlink(write(outside, "shared.y", fragment), File.join(directory, "outside.y"))
+        source = "class A\npragma extended\ninclude \"#{path}\"\nstart start\nrule\nstart: x\nend\n"
+        root = File.realpath(write(directory, "root.y", source))
+        errors = StringIO.new
+        Ibex::CLI.start(["--check-only", root], stdout: StringIO.new, stderr: errors)
+        server = store.open(file_uri(root), 1, source).flat_map { |publication| publication.fetch(:diagnostics) }
+        command = errors.string.lines(chomp: true).map { |line| line.delete_prefix("#{root}:") }
+        [command, server.map { |entry| place(entry) }]
+      end
+    end
+  end
+
+  def place(diagnostic)
+    line, character = diagnostic.dig("range", "start").values_at("line", "character")
+    "#{line + 1}:#{character + 1}: #{diagnostic.fetch('message')}"
+  end
 
   def with_store
     Dir.mktmpdir("ibex-lsp-diagnostics") do |directory|
