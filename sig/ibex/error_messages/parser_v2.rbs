@@ -45,8 +45,8 @@ module Ibex
       # @rbs (Array[String] message_lines, String line, Integer index) -> void
       def append_v2_message_line: (Array[String] message_lines, String line, Integer index) -> void
 
-      # @rbs (String source, Integer line) -> Array[String]
-      def parse_sentence: (String source, Integer line) -> Array[String]
+      # @rbs (String source, Integer index, Integer line) -> Array[String]
+      def parse_sentence: (String source, Integer index, Integer line) -> Array[String]
 
       # @rbs (String source, Integer index) -> Integer
       def skip_sentence_space: (String source, Integer index) -> Integer

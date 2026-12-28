@@ -225,7 +225,7 @@ class ErrorMessagesTest < Minitest::Test
 
     malformed = "# ibex-messages v2\nsentence: '+'junk\n## E0001\nend\n"
     error = assert_raises(Ibex::Error) { Ibex::ErrorMessages.parse(malformed, file: "malformed.messages") }
-    assert_equal "malformed.messages:2:4: quoted token must be followed by whitespace", error.message
+    assert_equal "malformed.messages:2:14: quoted token must be followed by whitespace", error.message
   end
 
   private

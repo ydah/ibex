@@ -60,7 +60,7 @@ module Ibex
 
         if (sentence = opening.match(/\A(sentence|unreachable):[ \t]*(.*)\z/))
           status = sentence[1] == "unreachable" ? :unreachable : :active #: :unreachable | :active
-          return [status, parse_sentence(sentence[2] || "", opening_index + 1), nil]
+          return [status, parse_sentence(opening, sentence.begin(2) || 0, opening_index + 1), nil]
         end
 
         fail_at(opening_index + 1, column(opening),
@@ -130,10 +130,9 @@ module Ibex
         message_lines << decode_line(content, index + 1, content_column)
       end
 
-      # @rbs (String source, Integer line) -> Array[String]
-      def parse_sentence(source, line)
+      # @rbs (String source, Integer index, Integer line) -> Array[String]
+      def parse_sentence(source, index, line)
         tokens = [] #: Array[String]
-        index = 0
         loop do
           index = skip_sentence_space(source, index)
           break if index == source.length
