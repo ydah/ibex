@@ -207,6 +207,7 @@ module Ibex
           path = "$.payload.tables.default_actions[#{state}]"
           code = integer(code, path)
           invalid(path, "must be an error or reduction") if code >= 0
+          validate_action_code(code, path)
         end
       end
 
