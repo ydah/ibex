@@ -1,0 +1,51 @@
+# Generated from lib/ibex/fix/source_edits.rb with RBS::Inline
+
+module Ibex
+  class Fix
+    # Edits a grammar at the places of its tokens, so comments and the layout do not matter.
+    class SourceEdits
+      ALTERNATIVE_ENDS: Array[Frontend::external_token]
+
+      @bytes: String
+
+      @tokens: Array[[ Frontend::external_token, Frontend::Token ]]
+
+      # @rbs (String source, extended: bool) -> void
+      def initialize: (String source, extended: bool) -> void
+
+      # @rbs (String lines) -> String
+      def insert_before_rule: (String lines) -> String
+
+      # Declare the number of conflicts, or change the number in the declaration.
+      # @rbs (Integer count, reduce_reduce: bool) -> String
+      def expect: (Integer count, reduce_reduce: bool) -> String
+
+      # @rbs (String level) -> String
+      def insert_lowest_level: (String level) -> String
+
+      # @rbs (Hash[Symbol, Object?] location, String text) -> String?
+      def append_to_alternative: (Hash[Symbol, Object?] location, String text) -> String?
+
+      # @rbs (String nonterminal) -> String?
+      def inline: (String nonterminal) -> String?
+
+      private
+
+      # @rbs (Frontend::external_token type) -> Integer?
+      def find: (Frontend::external_token type) -> Integer?
+
+      # @rbs (Integer start) -> Integer
+      def alternative_end: (Integer start) -> Integer
+
+      # @rbs (Integer index) -> [Integer, Integer]
+      def span: (Integer index) -> [ Integer, Integer ]
+
+      # Put whole lines before a token, which keeps the rest of its line.
+      # @rbs (Integer index, String lines) -> String
+      def insert_lines: (Integer index, String lines) -> String
+
+      # @rbs ([Integer, Integer] range, String text) -> String
+      def replace: ([ Integer, Integer ] range, String text) -> String
+    end
+  end
+end

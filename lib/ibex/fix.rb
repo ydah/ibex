@@ -4,6 +4,7 @@
 require_relative "equiv"
 require_relative "error_messages"
 require_relative "configuration/analysis_grammar"
+require_relative "fix/source_edits"
 
 module Ibex
   # Bounded conflict-repair candidate generation and safety evaluation.
@@ -14,10 +15,7 @@ module Ibex
 
     SCHEMA_VERSION = 3 #: Integer
     DIFF_CONTEXT_LINES = 3 #: Integer
-    EXPECT = /^[ \t]*\Kexpect\s+\d+[ \t]*$/ #: Regexp
-    EXPECT_RR = /^[ \t]*\K%expect-rr\s+\d+[ \t]*$/ #: Regexp
-    LOWEST_LEVEL = /^[ \t]*(?:prechigh\b.*?\n\K(?=[ \t]*preclow\b)|preclow\b[^\n]*\n\K)/m #: Regexp
-    private_constant :DIFF_CONTEXT_LINES, :EXPECT, :EXPECT_RR, :LOWEST_LEVEL
+    private_constant :DIFF_CONTEXT_LINES
     CATEGORIES = %w[
       precedence_declaration precedence_override algorithm_change
       mechanical_rewrite
@@ -170,7 +168,7 @@ module Ibex
       # One `right` level for both terminals shifts, as the parser does without a declaration.
       levels << ["right", other, symbol] if other
       levels.map do |associativity, *symbols|
-        source = insert_lowest_level("  #{associativity} #{symbols.join(' ')}\n")
+        source = edits.insert_lowest_level("  #{associativity} #{symbols.join(' ')}\n")
         candidate(
           "precedence_declaration",
           "declare #{associativity} precedence for #{symbols.join(' and ')}",
@@ -193,16 +191,6 @@ module Ibex
       terminal.name unless grammar.symbol(value.fetch(:symbol))&.precedence
     end
 
-    # @rbs (String level) -> String
-    def insert_lowest_level(level)
-      source = @source #: String
-      declarations = source[0...source.index(/^[ \t]*rule\b/)] || source
-      position = declarations.match(LOWEST_LEVEL)&.end(0)
-      return insert_before_rule("preclow\n#{level}prechigh\n") unless position
-
-      source.dup.insert(position, level)
-    end
-
     # A grammar cannot give the reserved `$eof` a precedence.
     # @rbs (IR::conflict conflict) -> bool
     def precedence_applies?(conflict)
@@ -218,14 +206,14 @@ module Ibex
       production = grammar.productions.fetch(value.fetch(:reduce))
       return if production.node
 
-      line = production.origin.dig(:loc, :line)
-      return unless line
+      location = production.origin[:loc] #: Hash[Symbol, Object?]?
+      edited = location && edits.append_to_alternative(location, "= #{value.fetch(:symbol)}")
+      return unless edited
 
-      edited = update_expectation(append_to_line(line, " = #{value.fetch(:symbol)}"), conflict)
       candidate(
         "precedence_override",
         "override production #{production.id} precedence with #{value.fetch(:symbol)}",
-        source: edited
+        source: update_expectation(edited, conflict)
       )
     end
 
@@ -246,29 +234,24 @@ module Ibex
                         reduce_reduce.fetch(:reductions).first
                       end
       grammar = @grammar #: IR::Grammar
-      source = @source #: String
       production = grammar.productions.fetch(production_id)
       lhs = grammar.symbol_by_id(production.lhs)&.name
       return unless lhs && !grammar.starts.include?(lhs)
 
-      pattern = /^(\s*)#{Regexp.escape(lhs)}\s*:/
-      return unless source.match?(pattern)
+      edited = edits.inline(lhs)
+      return unless edited
 
-      edited = update_expectation(source.sub(pattern, "\\1%inline #{lhs}:"), conflict)
-      candidate("mechanical_rewrite", "inline nonterminal #{lhs}", source: edited)
+      candidate("mechanical_rewrite", "inline nonterminal #{lhs}", source: update_expectation(edited, conflict))
     end
 
     # @rbs (IR::conflict conflict) -> candidate
     def expectation_candidate(conflict)
       automaton = @automaton #: IR::Automaton
-      directive = if conflict.fetch(:type).to_sym == :reduce_reduce
-                    "%expect-rr #{automaton.conflict_summary.fetch(:rr)}\n"
-                  else
-                    "expect #{automaton.conflict_summary.fetch(:sr)}\n"
-                  end
+      reduce_reduce = conflict.fetch(:type).to_sym == :reduce_reduce
+      count = automaton.conflict_summary.fetch(reduce_reduce ? :rr : :sr) #: Integer
       candidate(
         "expectation_declaration", "acknowledge the current conflict count",
-        source: replace_or_insert_expectation(directive)
+        source: edits.expect(count, reduce_reduce: reduce_reduce)
       )
     end
 
@@ -288,7 +271,7 @@ module Ibex
 
       candidate(
         "recovery_quality", "prefer #{lhs} during error recovery",
-        source: insert_before_rule("%on_error_reduce #{lhs}\n")
+        source: edits.insert_before_rule("%on_error_reduce #{lhs}\n")
       )
     end
 
@@ -341,11 +324,10 @@ module Ibex
       met = automaton.conflict_summary.fetch(reduce_reduce ? :rr_expectation_met : :expectation_met)
       return [original, automaton] if met
 
-      count = automaton.conflict_summary.fetch(reduce_reduce ? :rr : :sr)
-      directive = reduce_reduce ? "%expect-rr #{count}" : "expect #{count}"
+      count = automaton.conflict_summary.fetch(reduce_reduce ? :rr : :sr) #: Integer
       corrected = candidate(
         original.fetch(:category), original.fetch(:description),
-        source: source.sub(reduce_reduce ? EXPECT_RR : EXPECT, directive), algorithm: original.fetch(:algorithm)
+        source: edits(source).expect(count, reduce_reduce: reduce_reduce), algorithm: original.fetch(:algorithm)
       )
       [corrected, build_candidate(corrected)]
     end
@@ -548,58 +530,17 @@ module Ibex
       (left & right).to_h { |name| [name, name] }
     end
 
-    # @rbs (String insertion) -> String
-    def insert_before_rule(insertion)
-      insert_before_rule_in(@source, insertion)
-    end
-
-    # @rbs (String source, String insertion) -> String
-    def insert_before_rule_in(source, insertion)
-      match = source.match(/^[ \t]*rule\b/)
-      raise Ibex::Error, "(fix):1:1: source has no rule section" unless match
-
-      offset = match.begin(0)
-      raise Ibex::Error, "(fix):1:1: rule section has no source offset" unless offset
-
-      source.dup.insert(offset, insertion)
-    end
-
-    # @rbs (Integer line_number, String suffix) -> String
-    def append_to_line(line_number, suffix)
-      source = @source #: String
-      lines = source.lines
-      line = lines.fetch(line_number - 1)
-      ending = line.end_with?("\n") ? "\n" : ""
-      lines[line_number - 1] = "#{line.delete_suffix("\n")}#{suffix}#{ending}"
-      lines.join
-    rescue IndexError
-      raise Ibex::Error, "(fix):1:1: production source line is outside the root file"
-    end
-
-    # @rbs (String directive) -> String
-    def replace_or_insert_expectation(directive)
-      pattern = directive.start_with?("%expect-rr") ? EXPECT_RR : EXPECT
-      source = @source #: String
-      return source.sub(pattern, directive.chomp) if source.match?(pattern)
-
-      insert_before_rule(directive)
+    # @rbs (?String source) -> SourceEdits
+    def edits(source = @source)
+      SourceEdits.new(source, extended: @mode == :extended)
     end
 
     # @rbs (String source, IR::conflict conflict) -> String
     def update_expectation(source, conflict)
       automaton = @automaton #: IR::Automaton
-      if conflict.fetch(:type).to_sym == :reduce_reduce
-        current = automaton.conflict_summary.fetch(:rr)
-        directive = "%expect-rr #{[current - 1, 0].max}"
-        pattern = EXPECT_RR
-      else
-        current = automaton.conflict_summary.fetch(:sr)
-        directive = "expect #{[current - 1, 0].max}"
-        pattern = EXPECT
-      end
-      return source.sub(pattern, directive) if source.match?(pattern)
-
-      insert_before_rule_in(source, "#{directive}\n")
+      reduce_reduce = conflict.fetch(:type).to_sym == :reduce_reduce
+      current = automaton.conflict_summary.fetch(reduce_reduce ? :rr : :sr) #: Integer
+      edits(source).expect([current - 1, 0].max, reduce_reduce: reduce_reduce)
     end
 
     # @rbs (String before, String after) -> String

@@ -10,12 +10,6 @@ module Ibex
 
     DIFF_CONTEXT_LINES: Integer
 
-    EXPECT: Regexp
-
-    EXPECT_RR: Regexp
-
-    LOWEST_LEVEL: Regexp
-
     CATEGORIES: Array[String]
 
     ADVICE_CATEGORIES: Array[String]
@@ -59,9 +53,6 @@ module Ibex
     # The terminal that gives the reduced rule its precedence, when neither side of the conflict has a level yet.
     # @rbs (IR::conflict conflict) -> String?
     def undeclared_rule_terminal: (IR::conflict conflict) -> String?
-
-    # @rbs (String level) -> String
-    def insert_lowest_level: (String level) -> String
 
     # A grammar cannot give the reserved `$eof` a precedence.
     # @rbs (IR::conflict conflict) -> bool
@@ -141,17 +132,8 @@ module Ibex
     # @rbs (IR::Grammar candidate_grammar) -> Hash[String, String]
     def identity_rule_map: (IR::Grammar candidate_grammar) -> Hash[String, String]
 
-    # @rbs (String insertion) -> String
-    def insert_before_rule: (String insertion) -> String
-
-    # @rbs (String source, String insertion) -> String
-    def insert_before_rule_in: (String source, String insertion) -> String
-
-    # @rbs (Integer line_number, String suffix) -> String
-    def append_to_line: (Integer line_number, String suffix) -> String
-
-    # @rbs (String directive) -> String
-    def replace_or_insert_expectation: (String directive) -> String
+    # @rbs (?String source) -> SourceEdits
+    def edits: (?String source) -> SourceEdits
 
     # @rbs (String source, IR::conflict conflict) -> String
     def update_expectation: (String source, IR::conflict conflict) -> String
