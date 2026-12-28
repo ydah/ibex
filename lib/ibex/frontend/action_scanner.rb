@@ -13,9 +13,18 @@ module Ibex
       #   }
 
       PAIRED_DELIMITERS = { "(" => ")", "[" => "]", "{" => "}", "<" => ">" }.freeze #: Hash[String, String]
-      REGEX_PREFIXES = "=([{!,:;?&|+-*%^~<>" #: String
+      # Ruby reads `/`, `%`, `?`, `<<`, and `:` as the start of a literal where it expects a value.
+      VALUE_POSITION = /
+        (?:\A | \n | [=(\[{,:;&|+\-*%^~<>] | (?<!\w)[?!] |
+        (?<![\w.@$:])(?:and|begin|case|do|else|elsif|ensure|if|in|not|or|rescue|return|then|unless|until|when|while|
+                       yield))
+        \s*\z
+      /x #: Regexp
+      # After a name and a space, Ruby decides by whether the name is a local variable.
+      OPERATOR_POSITION = /(?:\S|[^\w?!\s]\s+|(?<![\w.@$:])(?:result|val|\d+)\s+)\z/ #: Regexp
 
       # @rbs @cursor: SourceCursor
+      # @rbs @start: Integer
       # @rbs @pending_heredocs: Array[heredoc]
 
       # @rbs (SourceCursor cursor) -> void
@@ -28,11 +37,11 @@ module Ibex
       def scan
         location = @cursor.location
         @cursor.advance
-        start = @cursor.index
-        scan_code(1)
+        @start = @cursor.index
+        scan_code("unterminated action")
         finish = @cursor.index
         @cursor.advance
-        Token.new(type: :action, value: @cursor.source[start...finish], location: location)
+        Token.new(type: :action, value: @cursor.source[@start...finish], location: location)
       rescue Ibex::Error
         raise
       rescue StandardError => e
@@ -41,8 +50,10 @@ module Ibex
 
       private
 
-      # @rbs (Integer depth) -> void
-      def scan_code(depth)
+      # Stops at the brace that closes the code.
+      # @rbs (String message) -> void
+      def scan_code(message)
+        depth = 1
         until @cursor.eof?
           if @cursor.peek == "\n" && @pending_heredocs.any?
             @cursor.advance
@@ -60,7 +71,7 @@ module Ibex
 
           @cursor.advance
         end
-        raise Ibex::Error, "#{@cursor.location}: unterminated action"
+        raise Ibex::Error, "#{@cursor.location}: #{message}"
       end
 
       # @rbs () -> void
@@ -72,8 +83,34 @@ module Ibex
         when "/" then scan_regexp if regexp_start?
         when "#" then scan_comment
         when "?" then scan_character_literal
-        when "<" then scan_heredoc if @cursor.peek(1) == "<"
+        when "$" then @cursor.advance(2)
+        when ":" then scan_symbol
+        when "<" then scan_heredoc
         end
+      end
+
+      # @rbs () -> (:value | :operator | :either)
+      def position
+        code = recent_code
+        return :value if code.match?(VALUE_POSITION)
+
+        code.match?(OPERATOR_POSITION) ? :operator : :either
+      end
+
+      # The end of the code is enough to decide, and a long action stays fast.
+      # @rbs () -> String
+      def recent_code
+        @cursor.source[[@start, @cursor.index - 200].max...@cursor.index] || ""
+      end
+
+      # `:/` is a symbol, but in `a ? b :/c/` the colon starts the other branch.
+      # @rbs () -> void
+      def scan_symbol
+        return unless ["/", "%", "`"].include?(@cursor.peek(1))
+        return if position == :operator
+        return if position == :either && recent_code[/.*\z/].to_s.include?("?")
+
+        @cursor.advance(2)
       end
 
       # @rbs (String quote) -> void
@@ -84,7 +121,6 @@ module Ibex
           if @cursor.peek == "\\"
             @cursor.advance(2)
           elsif quote != "'" && @cursor.rest.start_with?("\#{")
-            @cursor.advance(2)
             scan_interpolation
           elsif @cursor.peek == quote
             @cursor.advance
@@ -98,50 +134,32 @@ module Ibex
 
       # @rbs () -> void
       def scan_interpolation
-        depth = 1
-        until @cursor.eof?
-          character = @cursor.peek
-          raise Ibex::Error, "#{@cursor.location}: unterminated string interpolation" unless character
-
-          if ["'", '"', "`"].include?(character)
-            scan_quoted(character)
-            next
-          end
-          if character == "{"
-            depth += 1
-          elsif character == "}"
-            depth -= 1
-            @cursor.advance
-            return if depth.zero?
-
-            next
-          end
-          @cursor.advance
-        end
-        raise Ibex::Error, "#{@cursor.location}: unterminated string interpolation"
+        @cursor.advance(2)
+        scan_code("unterminated string interpolation")
+        @cursor.advance
       end
 
       # @rbs () -> void
       def scan_percent_literal
-        match = @cursor.rest.match(/\A%(?:[qQwWiIxrs])?([^\w\s])/)
-        return unless match
+        match = @cursor.rest.match(/\A%([qQwWiIxrs]?)([^\w\s])/)
+        return if match.nil? || position == :operator
 
-        literal_prefix = match[0]
-        opener = match[1]
-        return unless literal_prefix && opener
-
+        opener = match[2] || ""
         closer = PAIRED_DELIMITERS.fetch(opener, opener)
-        @cursor.advance(literal_prefix.length)
-        scan_delimited(opener, closer)
+        @cursor.advance(match[0].to_s.length)
+        scan_delimited(opener, closer, interpolated: !%w[q w i s].include?(match[1]))
       end
 
-      # @rbs (String opener, String closer) -> void
-      def scan_delimited(opener, closer)
+      # @rbs (String opener, String closer, interpolated: bool) -> void
+      def scan_delimited(opener, closer, interpolated:)
         start = @cursor.location
         depth = 1
         until @cursor.eof?
           if @cursor.peek == "\\"
             @cursor.advance(2)
+            next
+          elsif interpolated && @cursor.rest.start_with?("\#{")
+            scan_interpolation
             next
           end
           depth += 1 if opener != closer && @cursor.peek == opener
@@ -152,10 +170,14 @@ module Ibex
         raise Ibex::Error, "#{start}: unterminated percent literal"
       end
 
+      # Ruby reads `puts /a/` as a call with a regular expression, but `x /a/ b` as a division if `x` is a variable.
       # @rbs () -> bool
       def regexp_start?
-        prefix = @cursor.source.chars.take(@cursor.index).join.rstrip[-1]
-        prefix.nil? || REGEX_PREFIXES.include?(prefix)
+        place = position
+        return place == :value unless place == :either && @cursor.rest.match?(%r{\A/[^\s=/][^\n]*/})
+
+        code = @cursor.source[@start...@cursor.index] || ""
+        !code.match?(/\b#{code[/\w+(?=\s+\z)/]}\s*(?:[,|]|=[^=~])/)
       end
 
       # @rbs () -> void
@@ -164,16 +186,13 @@ module Ibex
         @cursor.advance
         in_class = false
         until @cursor.eof?
-          if @cursor.peek == "\\"
-            @cursor.advance(2)
-            next
-          end
-          in_class = true if @cursor.peek == "["
-          in_class = false if @cursor.peek == "]"
-          if @cursor.peek == "/" && !in_class
-            @cursor.advance
-            @cursor.advance while @cursor.peek&.match?(/[a-z]/i)
-            return
+          case @cursor.peek
+          when "\\" then next @cursor.advance(2)
+          when "#" then next scan_interpolation if @cursor.peek(1) == "{"
+          when "[" then in_class = true
+          when "]" then in_class = false
+          when "/"
+            return @cursor.advance(@cursor.rest[%r{\A/[a-z]*}i].to_s.length) unless in_class
           end
           @cursor.advance
         end
@@ -187,15 +206,15 @@ module Ibex
 
       # @rbs () -> void
       def scan_character_literal
-        @cursor.advance
-        @cursor.advance if @cursor.peek == "\\"
-        @cursor.advance unless @cursor.eof?
+        return if position == :operator
+
+        @cursor.advance(@cursor.rest[/\A\?(?:\\(?:(?:[CM]-|c)\\?)*)?.?/m].to_s.length)
       end
 
       # @rbs () -> void
       def scan_heredoc
         opener = heredoc_opener
-        return unless opener
+        return if opener.nil? || position == :operator
 
         @cursor.advance(opener[:length])
         @pending_heredocs << opener
@@ -206,9 +225,7 @@ module Ibex
         prefix = @cursor.rest.match(/\A<<([~-]?)/)
         return unless prefix
 
-        marker = prefix[0]
-        return unless marker
-
+        marker = prefix[0] || ""
         quote = @cursor.rest[marker.length]
         identifier, length = if quote && ["'", '"', "`"].include?(quote)
                                quoted_heredoc_identifier(marker, quote)
@@ -228,8 +245,7 @@ module Ibex
         finish = @cursor.rest.index(quote, start)
         return unless finish
 
-        identifier = @cursor.rest[start...finish]
-        return unless identifier
+        identifier = @cursor.rest[start...finish] || ""
         return if identifier.match?(/[\r\n]/)
 
         [identifier, finish + 1]
