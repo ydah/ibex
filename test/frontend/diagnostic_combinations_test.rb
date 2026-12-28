@@ -66,6 +66,16 @@ class FrontendDiagnosticCombinationsTest < Minitest::Test
                  diagnose("class P\nrule\ns : ) | A\nt : B\n", :default)
   end
 
+  def test_a_missing_end_that_hides_the_rest_is_one_error
+    { "t : A { foo(" => "7: unterminated action", "t : A { 'x" => "9: unterminated ' string in action",
+      "t : 'A" => "5: unterminated quoted token", "/* t : A" => "1: unterminated block comment" }.each do |rule, error|
+      column, message = error.split(": ", 2)
+      assert_equal [[3, column.to_i, message]], diagnose("class P\nrule\n#{rule}\nend\n", :default), rule
+    end
+    assert_equal [[4, 1, 'unexpected character "["'], [4, 2, "expected end, got eof"]],
+                 diagnose("class P\nrule\nt : A\n[", :default)
+  end
+
   private
 
   def check_pairs(slots, header, mode)

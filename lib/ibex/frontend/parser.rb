@@ -179,11 +179,20 @@ module Ibex
 
       # @rbs (Array[Diagnostic] lexical, Array[Diagnostic] syntax, Integer limit) -> Array[Diagnostic]
       def merge_diagnostics(lexical, syntax, limit)
+        syntax = syntax.reject { |entry| entry.location == @tokens.last&.location } if
+          lexical.any? { |entry| unterminated_until_the_end?(entry) }
         (lexical + syntax)
           .uniq { |diagnostic| diagnostic_key(diagnostic) }
           .sort_by { |diagnostic| diagnostic_sort_key(diagnostic) }
           .first(limit)
           .freeze
+      end
+
+      # Nothing is left to read after a literal or an action without its end.
+      # @rbs (Diagnostic diagnostic) -> bool
+      def unterminated_until_the_end?(diagnostic)
+        diagnostic.message.start_with?("unterminated ") &&
+          diagnostic.span&.end_byte == @source_document&.source&.bytesize
       end
 
       # @rbs (Diagnostic diagnostic) -> [String, String, Integer, Integer, String]
