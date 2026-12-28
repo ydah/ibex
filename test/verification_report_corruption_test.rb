@@ -33,6 +33,24 @@ class VerificationReportCorruptionTest < Minitest::Test
     assert_equal BEYOND_SCHEMA, stricter.sort
   end
 
+  def test_a_report_cannot_claim_fewer_or_more_checks_than_its_profile
+    passed, _strict, exhausted, violated = reports
+    fewer = JSON.parse(JSON.generate(passed))
+    fewer["outcome"].values_at("requested_checks", "executed_checks").each(&:pop)
+    checked = JSON.parse(JSON.generate(exhausted))
+    checked["outcome"]["executed_checks"] = checked["outcome"]["requested_checks"]
+    found = JSON.parse(JSON.generate(exhausted))
+    found["outcome"]["violations"] = violated["outcome"]["violations"]
+
+    { "outcome.requested_checks" => fewer, "outcome.executed_checks" => checked,
+      "outcome.violations" => found }.each do |path, document|
+      error = assert_raises(Ibex::VerificationReport::ValidationError) do
+        Ibex::VerificationReport.validate(JSON.generate(sign(document)))
+      end
+      assert_includes error.message, "#{path} mismatch"
+    end
+  end
+
   private
 
   def accepted?(document)

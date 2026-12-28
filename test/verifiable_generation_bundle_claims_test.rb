@@ -37,6 +37,19 @@ class VerifiableGenerationBundleClaimsTest < Minitest::Test
     end
   end
 
+  def test_a_published_file_cannot_change
+    Dir.mktmpdir("ibex-verifiable-bundle") do |directory|
+      artifacts = bundle(directory, SOURCE).publish.to_h { |artifact| [artifact.kind, artifact.path] }
+      assert Ibex::VerifiableGenerationBundle.validate_file(artifacts.fetch(:manifest))
+
+      File.write(artifacts.fetch(:parser), "# changed\n", mode: "a")
+      error = assert_raises(Ibex::Error) do
+        Ibex::VerifiableGenerationBundle.validate_file(artifacts.fetch(:manifest))
+      end
+      assert_includes error.message, "artifact bytesize mismatch for #{artifacts.fetch(:parser)}"
+    end
+  end
+
   private
 
   # Signs the report again and lists it in the manifest, so that only the claim itself can be wrong.
