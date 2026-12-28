@@ -35,7 +35,7 @@
       },
       {
         "path": "lib/ibex/codegen/action_method_source.rb",
-        "sha256": "70bf5042f0643d3cf530ffe46e6490933120eb1d00282a5acbb299f686bd407c"
+        "sha256": "a4942e57d3387e7adc500783d1ee32f8e1c02309fe2a3d5666da651b70eab46a"
       },
       {
         "path": "lib/ibex/codegen/action_source.rb",
@@ -59,7 +59,7 @@
       },
       {
         "path": "lib/ibex/codegen/dot.rb",
-        "sha256": "92111bc3bc75d6e1e285a39717d04652e539ca096f5c33531efb3064b7fe2447"
+        "sha256": "fe28d358f677a587e80830a7fd7db8d70adbd1628f4b668ff442e953c42bcb1d"
       },
       {
         "path": "lib/ibex/codegen/explain.rb",
@@ -163,7 +163,7 @@
       },
       {
         "path": "lib/ibex/error_messages/renderer.rb",
-        "sha256": "57aa86d63bab12417a885a62617d314d8757de649a8e67ea3aba75b585746142"
+        "sha256": "db2dfcbed2d543142b1b0da346f739364f0b9c0a9a54cb487c45da4bbbb73e2e"
       },
       {
         "path": "lib/ibex/error_messages/sentence_search.rb",
@@ -411,7 +411,7 @@
       },
       {
         "path": "lib/ibex/lalr/direct_lookaheads.rb",
-        "sha256": "180b6410f50b384228d1dc7485021c11297cc8273c0a82fc93ec989caca039cf"
+        "sha256": "c8704e7d889949ad2baf803a70a6aaf0e346e346275b402b13ac06c7f82b42b2"
       },
       {
         "path": "lib/ibex/lalr/eager_reductions.rb",
@@ -499,7 +499,7 @@
       },
       {
         "path": "lib/ibex/normalize/declarations.rb",
-        "sha256": "6c70b5103da8f3dd3ba7686e5f406c66c22833af467c48cb8b35b3e4fa3f0bb7"
+        "sha256": "6fee8efedeae5475531e9062d86ba384a41f90fd6ba2c77574b807455bbeab6a"
       },
       {
         "path": "lib/ibex/normalize/diagnostics.rb",
@@ -576,6 +576,10 @@
       {
         "path": "lib/ibex/normalize/parser_configuration.rb",
         "sha256": "483d3207717818b592cc381ff814ea8fef6f1f4f69012c7f4833d824f9f606d4"
+      },
+      {
+        "path": "lib/ibex/normalize/parser_parameters.rb",
+        "sha256": "f4768fd3b9e874d7f4025a69245e742ad40a8f4d51fe9d349f375231fff916fc"
       },
       {
         "path": "lib/ibex/normalize/phase_guard.rb",
@@ -727,7 +731,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "6b9cf9e164019fe61019fd8e2cb35fe83a9c6e45f966cfe2e108a3ec4ea84c02"
+        "sha256": "2553d57fad23796134efac0e2801b006b5531a08afaff78ffd493afe269fc1d8"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",

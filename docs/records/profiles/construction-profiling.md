@@ -99,7 +99,7 @@ recorded exact revision, not a new language fixture.
 | `gallery-json` | repository synthetic | 27 / 82 | 111 | 57 / 272 | 27 / 27 | 27 |
 | `gallery-sql-lite` | repository synthetic | 26 / 53 | 55 | 26 / 115 | 26 / 26 | 26 |
 | `matrix-multi-entry` | repository synthetic | 9 / 14 | n/a | 9 / 20 | 9 / 9 | 9 |
-| `ibex-frontend` | repository real | 233 / 668 | 808 | 593 / 14,850 | 233 / 233 | 233 |
+| `ibex-frontend` | repository real | 233 / 668 | 855 | 593 / 14,850 | 233 / 233 | 233 |
 
 The table pairs direct-LALR edge counts with the canonical collection used by
 current IELR. The multi-entry row reports the shared result; its committed run
