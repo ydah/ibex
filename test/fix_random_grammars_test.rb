@@ -58,9 +58,11 @@ class FixRandomGrammarsTest < Minitest::Test
       rules = NAMES.map { |name| "#{name}: #{alternatives(random).map { |items| items.join(' ') }.join(' | ')}\n" }
       "class P\n#{pragma}token #{TOKENS.join(' ')}\nrule\n#{rules.join}end\n"
     end
-    sources.lazy.map { |source| [source, build(source)] }
-           .select { |_source, automaton| automaton.conflict_summary.values_at(:sr, :rr).sum.between?(1, 6) }
-           .first(count)
+    conflicting = sources.lazy.filter_map do |source|
+      automaton = build(source)
+      [source, automaton] if automaton.conflict_summary.values_at(:sr, :rr).sum.between?(1, 6)
+    end
+    conflicting.first(count)
   end
 
   def alternatives(random)

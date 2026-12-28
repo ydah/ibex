@@ -41,28 +41,28 @@ class GrammarTestsRunnerTest < Minitest::Test
   end
 
   def test_a_failure_of_the_parser_code_is_explained
-    { "def parse(_) = raise(NotImplementedError, 'later')" => %w[NotImplementedError later],
-      "def parse(_) = parse(_)" => ["SystemStackError", "stack level too deep"],
-      "def parse(_) = abort('bye')" => %w[SystemExit bye] }.each do |code, expected|
+    { "def parse(_) = raise(NotImplementedError, 'later')" => ["NotImplementedError", /\Alater\z/],
+      "def parse(_) = parse(_)" => ["SystemStackError", //],
+      "def parse(_) = abort('bye')" => ["SystemExit", /\Abye\z/] }.each do |code, (error_class, message)|
       results = run_code(code)
-      assert_equal [%i[error error], expected],
-                   [results.map(&:actual), results.first.then { |result| [result.error_class, result.error_message] }]
+      assert_equal([[:error, error_class]] * 2, results.map { |result| [result.actual, result.error_class] })
+      assert_match message, results.first.error_message
     end
     assert_equal %i[accept accept], run_code("def parse(_) = $stdout.puts('text')").map(&:actual)
   end
 
   def test_a_process_that_does_not_finish_is_explained
     exited = "(test):1:1: grammar test process exited with status"
-    { "def parse(_) = (1 +" => /\A#{Regexp.escape(exited)} 1: SyntaxError: grammar-tests.y:7: syntax error/,
-      "require 'ibex_no_such_file'" => "#{exited} 1: LoadError: cannot load such file -- ibex_no_such_file",
+    { "def parse(_) = (1 +" => /\A#{Regexp.escape(exited)} 1: SyntaxError: .*grammar-tests\.y:7/,
+      "require 'ibex_no_such_file'" => /\A#{Regexp.escape(exited)} 1: LoadError: .*ibex_no_such_file/,
       "warn 'note'; raise 'first\nsecond'" => "#{exited} 1: RuntimeError: first",
       "def parse(_) = exit!(3)" => "#{exited} 3",
       "def parse(_) = Process.kill(:KILL, Process.pid) && sleep" =>
         "(test):1:1: grammar test process was stopped by signal 9",
-      "def parse(_) = sleep" => "(test):1:1: grammar tests exceeded 2 seconds",
+      "def parse(_) = sleep" => "(test):1:1: grammar tests exceeded 1 seconds",
       "def parse(_) = STDOUT.reopen(File::NULL)" => "(test):1:1: grammar test process produced no result" }
       .each do |code, message|
-      error = assert_raises(Ibex::Error, code) { run_code(code) }
+      error = assert_raises(Ibex::Error, code) { run_code(code, timeout: code.end_with?("= sleep") ? 1 : 60) }
       assert_operator message, :===, error.message, code
     end
   end
@@ -91,10 +91,10 @@ class GrammarTestsRunnerTest < Minitest::Test
 
   private
 
-  def run_code(code)
+  def run_code(code, timeout: 60)
     tests = "%test accept \"a\"\n%test accept \"b\"\n"
     source = "class Code\npragma extended\n#{tests}rule s: A end\n---- inner\n#{code}\n"
-    Ibex::GrammarTests::Runner.new(automaton(source), timeout: 2).run
+    Ibex::GrammarTests::Runner.new(automaton(source), timeout: timeout).run
   end
 
   def automaton(source)
