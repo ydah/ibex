@@ -3681,7 +3681,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
@@ -3711,7 +3711,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
@@ -3741,7 +3741,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
@@ -3771,7 +3771,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
@@ -3801,7 +3801,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
@@ -3831,7 +3831,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
@@ -3861,7 +3861,7 @@ registrations:
   method: add_fix_budget_options
   line: 145
   declaration_sha256: a361384959a682ad8891826048b4edcd88c3fff2b6f0d82a3b1d0b5dd3c8ab03
-  context_sha256: 16001484a1628d1d10ae547d65a191bbd78679185b468ccbf4845426993830a1
+  context_sha256: f1eebc06f2fb71d54cd3b1ea9be7d2b5d247688d7d112f813078e46c4d7fa16b
   surface: fix
   declared_spellings:
   - "--#{name}=N"
