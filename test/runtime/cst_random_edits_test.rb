@@ -44,6 +44,24 @@ class CSTRandomEditsTest < Minitest::Test
     end
   end
 
+  def test_lookups_by_offset_find_the_smallest_element
+    random = Random.new(2)
+    20.times do
+      root = parse(" #{text(random, 2)}\n")
+      nodes = [root, *root.descendants.grep(CST::SyntaxNode)]
+      size = root.to_source.bytesize
+      nodes.each do |node|
+        (-1..(size + 1)).each do |offset|
+          expected = node.tokens.find { |token| token.full_span.cover?(offset) }
+          assert expected.equal?(node.token_at(offset)), "token at #{offset}"
+        end
+      end
+      (0..size).to_a.combination(2).each { |from, to| assert_covering(root, from, to) }
+      assert_nil root.covering(0..size)
+      assert_nil root.covering(2...1)
+    end
+  end
+
   private
 
   def text(random, depth)
@@ -75,6 +93,15 @@ class CSTRandomEditsTest < Minitest::Test
       assert_equal element.full_text, root.to_source.byteslice(element.full_span)
       assert_equal element.span, element.location.start_byte...element.location.end_byte
     end
+  end
+
+  def assert_covering(root, from, to)
+    holders = [root, *root.descendants].select do |element|
+      element.full_span.begin <= from && element.full_span.end >= to
+    end
+
+    assert_same holders.last, root.covering(from...to)
+    assert_same holders.last, root.covering(from..(to - 1))
   end
 
   def assert_edge_tokens(node)
