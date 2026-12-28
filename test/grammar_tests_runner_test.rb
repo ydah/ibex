@@ -44,6 +44,9 @@ class GrammarTestsRunnerTest < Minitest::Test
     { "def parse(_) = raise(NotImplementedError, 'later')" => ["NotImplementedError", /\Alater\z/],
       "def parse(_) = parse(_)" => ["SystemStackError", //],
       "def parse(_) = abort('bye')" => ["SystemExit", /\Abye\z/] }.each do |code, (error_class, message)|
+      # An endless recursion can end the whole process of JRuby.
+      next if error_class == "SystemStackError" && RUBY_ENGINE == "jruby"
+
       results = run_code(code)
       assert_equal([[:error, error_class]] * 2, results.map { |result| [result.actual, result.error_class] })
       assert_match message, results.first.error_message

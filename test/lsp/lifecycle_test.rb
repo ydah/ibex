@@ -52,9 +52,9 @@ class LSPLifecycleTest < Minitest::Test
 
   def session(methods)
     @directory ||= Dir.mktmpdir("ibex-lsp-lifecycle")
-    uri = "file://#{File.realpath(@directory)}/grammar.y"
+    root = "file://#{File.realpath(@directory)}"
     File.write(File.join(@directory, "grammar.y"), "class P\nrule\ns: A\nend\n")
-    params = { "rootUri" => File.dirname(uri), "textDocument" => { "uri" => uri } }
+    params = { "rootUri" => root, "textDocument" => { "uri" => "#{root}/grammar.y" } }
     messages = methods.each_with_index.map do |method, id|
       { "method" => method, "params" => params }.merge(REQUESTS.include?(method) ? { "id" => id } : {})
     end
