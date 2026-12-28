@@ -68,7 +68,35 @@ class TableArtifactExecutorTest < Minitest::Test
     assert_raises(ArgumentError) { executor.recognize([nil]) }
   end
 
+  def test_tables_that_do_not_fit_together_are_rejected
+    automaton = build
+    production = automaton.grammar.productions.find { |candidate| candidate.rhs.length == 1 }.id
+    underflow = damaged(automaton) do |tables|
+      tables["actions"]["rows"][0] = []
+      tables["default_actions"][0] = -2 - production
+    end
+    missing = damaged(automaton) { |tables| tables["gotos"]["rows"].map! { [] } }
+    input = [token(automaton, "A")]
+
+    assert_equal [:rejected, 1, 0, "reduction underflow"], facts(underflow.recognize(input))
+    assert_equal [:rejected, 2, 1, "missing goto after reduction"], facts(missing.recognize(input))
+    assert_predicate missing.recognize(input), :rejected?
+    refute_predicate Executor.new(Ibex::TableArtifact.build(automaton)).recognize(input), :rejected?
+  end
+
   private
+
+  def damaged(automaton)
+    document = JSON.parse(Ibex::TableArtifact.build(automaton, representation: :plain).dump)
+    yield document["payload"]["tables"]
+    document["identity"]["payload_digest"] = Ibex::TableArtifact::Serializer.digest(document["payload"])
+    document["cost"].merge!(
+      "canonical_payload_bytes" => Ibex::TableArtifact::Serializer.compact(document["payload"]).bytesize,
+      "action_cells" => document["payload"]["tables"]["actions"]["rows"].sum(&:length),
+      "goto_cells" => document["payload"]["tables"]["gotos"]["rows"].sum(&:length)
+    )
+    Executor.new(document)
+  end
 
   def build
     ast = Ibex::Frontend::Parser.new(SOURCE, file: "executor.y", mode: :extended).parse
