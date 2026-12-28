@@ -114,12 +114,12 @@ module Ibex
           fail_at(file, entry.line, 1,
                   "error sentence no longer reaches a syntax error; run `ibex errors --update`")
         end
-        if records[state]
+        error_id = entry.error_id || raise(Ibex::Error, "missing error id")
+        if (other = records[state])
           fail_at(file, entry.line, 1,
-                  "multiple messages reach error state #{state}; run `ibex errors --update`")
+                  "messages #{other.fetch(:id)} and #{error_id} reach the same error state #{state}; keep one of them")
         end
 
-        error_id = entry.error_id || raise(Ibex::Error, "missing error id")
         records[state] = { id: error_id, message: entry.message }
       end
       records.sort.to_h.freeze
