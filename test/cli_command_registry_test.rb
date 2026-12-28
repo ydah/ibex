@@ -23,7 +23,7 @@ class CLICommandRegistryTest < Minitest::Test
       )
 
       assert process.success?, "#{command}: #{stderr}"
-      refute_empty stdout, command
+      assert stdout.start_with?("Usage: ibex #{command}"), "#{command}: #{stdout}"
     end
   end
 end
