@@ -66,6 +66,27 @@ class CLIReduceBudgetsTest < Minitest::Test
     end
   end
 
+  def test_reduce_line_mode_keeps_characters_and_rejects_invalid_utf8
+    Dir.mktmpdir("ibex-reduce-utf8") do |directory|
+      input = File.join(directory, "input.txt")
+      checker = File.join(directory, "checker.rb")
+      File.write(checker, "exit(STDIN.binmode.read.include?('BAD') ? 1 : 0)\n")
+      arguments = ["reduce", "--mode=lines", "--command=#{RbConfig.ruby} #{checker}", input]
+
+      File.binwrite(input, "é\nBAD ü\r\nあ\n")
+      output = StringIO.new
+      assert_equal 0, Ibex::CLI.start(arguments, stdout: output, stderr: StringIO.new)
+      report = JSON.parse(output.string)
+      assert_equal ["BAD ü\r\n"], report.fetch("minimized")
+      assert_reduce_schema(report)
+
+      File.binwrite(input, "a\nBAD \xFF\n")
+      errors = StringIO.new
+      assert_equal 1, Ibex::CLI.start(arguments, stdout: StringIO.new, stderr: errors)
+      assert_equal "(reduce):1:1: input is not valid UTF-8; use --mode=bytes\n", errors.string
+    end
+  end
+
   def test_reduce_distinguishes_incomplete_minimization_from_a_complete_result
     Dir.mktmpdir("ibex-reduce-trial-budget") do |directory|
       input = File.join(directory, "tokens.json")

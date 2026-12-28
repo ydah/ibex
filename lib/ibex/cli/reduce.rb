@@ -162,7 +162,11 @@ module Ibex
         raise Ibex::Error, "(reduce):1:1: every token must be a string" unless parsed.all?(String)
 
         parsed
-      when :lines then source.lines
+      when :lines
+        text = source.dup.force_encoding(Encoding::UTF_8)
+        raise Ibex::Error, "(reduce):1:1: input is not valid UTF-8; use --mode=bytes" unless text.valid_encoding?
+
+        text.lines
       when :bytes then source.bytes
       else raise Ibex::Error, "(reduce):1:1: unknown reduction mode #{mode.inspect}"
       end
