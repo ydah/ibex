@@ -261,8 +261,10 @@ module Ibex
           "  def next_token: () -> [untyped, untyped, Hash[Symbol, untyped]]"
         )
         if @grammar.options[:cst] == true
-          lines << "  def parse_with_syntax: (String | IO | Fiber source, ?file: String) -> " \
-                   "Ibex::Runtime::CST::ParseResult"
+          lines.push(
+            "  def parse_with_syntax: (String | IO | Fiber source, ?file: String) -> Ibex::Runtime::CST::ParseResult",
+            "  def parse_syntax: (String source, ?file: String) -> Ibex::Runtime::CST::SyntaxResult"
+          )
         end
         lexer.rules.each do |rule|
           lines << "  private def _ibex_lexer_action_#{rule.id}: (String lexeme) -> untyped" if rule.action
@@ -271,6 +273,7 @@ module Ibex
 
       # @rbs (Array[String] lines) -> void
       def append_value_printer_signatures(lines)
+        lines << "  VALUE_PRINTERS: Hash[Integer, Symbol]" unless @grammar.value_printers.empty?
         @grammar.value_printers.each do |printer|
           symbol = @grammar.symbol(printer[:symbol]) || raise(Ibex::Error, "missing printer symbol #{printer[:symbol]}")
           lines << ""
