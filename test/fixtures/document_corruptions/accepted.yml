@@ -1,0 +1,975 @@
+---
+automaton:
+  entry_states.s:
+  - "(next)"
+  entry_states.t:
+  - "(next)"
+  - '0'
+  states.*.actions:
+  - "{}"
+  states.*.actions.$eof:
+  - "(deleted)"
+  states.*.actions.$eof.production:
+  - "(next)"
+  - '0'
+  states.*.actions.A:
+  - "(deleted)"
+  states.*.actions.A.production:
+  - "(next)"
+  - '0'
+  states.*.actions.A.state:
+  - "(next)"
+  - '0'
+  states.*.actions.B:
+  - "(deleted)"
+  states.*.actions.B.state:
+  - "(next)"
+  - '0'
+  states.*.actions.SEMI:
+  - "(deleted)"
+  states.*.actions.SEMI.state:
+  - "(next)"
+  - '0'
+  states.*.actions.error:
+  - "(deleted)"
+  states.*.conflicts.*.entries:
+  - "(deleted)"
+  states.*.conflicts.*.reduce:
+  - "(next)"
+  - '0'
+  states.*.conflicts.*.reductions:
+  - "(reversed)"
+  states.*.conflicts.*.reductions.*:
+  - '0'
+  states.*.conflicts.*.resolution.associativity:
+  - "(deleted)"
+  states.*.conflicts.*.resolution.chose:
+  - "(next)"
+  states.*.conflicts.*.shift_to:
+  - "(next)"
+  - '0'
+  states.*.conflicts.*.symbol:
+  - '"$eof"'
+  states.*.default_action:
+  - 'null'
+  states.*.default_action.production:
+  - "(next)"
+  - '0'
+  states.*.gotos:
+  - "{}"
+  states.*.gotos.s:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.gotos.t:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.gotos.u:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.gotos.v:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.items:
+  - "(repeated entry)"
+  - "(reversed)"
+  - "[]"
+  states.*.items.*:
+  - "(deleted)"
+  states.*.items.*.dot:
+  - "(next)"
+  states.*.items.*.lookaheads:
+  - "(repeated entry)"
+  - "(reversed)"
+  - "[]"
+  states.*.items.*.lookaheads.*:
+  - "(deleted)"
+  states.*.items.*.production:
+  - "(next)"
+  - "-1"
+  - '0'
+  states.*.transitions:
+  - "{}"
+  states.*.transitions.A:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.B:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.SEMI:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.s:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.t:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.u:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  states.*.transitions.v:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+compact table artifact:
+  payload.cst.kinds.names:
+  - "(repeated entry)"
+  payload.cst.kinds.names.*:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  payload.cst.kinds.nonterminal_range.*:
+  - "(next)"
+  - '0'
+  payload.cst.kinds.synthetic:
+  - "[]"
+  payload.cst.kinds.synthetic.*:
+  - "(deleted)"
+  payload.cst.kinds.terminal_range.*:
+  - "(next)"
+  - '0'
+  payload.cst.kinds.trivia:
+  - "[]"
+  payload.cst.kinds.trivia.*:
+  - "(deleted)"
+  payload.entry_states:
+  - "(reversed)"
+  payload.entry_states.*:
+  - "(deleted)"
+  payload.entry_states.*.state:
+  - "(next)"
+  - '0'
+  payload.productions.*.lhs:
+  - "(next)"
+  payload.productions.*.rhs:
+  - "(reversed)"
+  payload.productions.*.rhs.*:
+  - "(next)"
+  - '0'
+  payload.recovery.on_error_reduce_symbol_ids:
+  - "(repeated entry)"
+  - "[]"
+  payload.recovery.on_error_reduce_symbol_ids.*:
+  - "(deleted)"
+  payload.recovery.on_error_reduce_symbol_ids.*.*:
+  - "(next)"
+  payload.recovery.sync_token_ids:
+  - "[]"
+  payload.recovery.sync_token_ids.*:
+  - "(deleted)"
+  - '0'
+  payload.tables.actions.checks.*:
+  - '0'
+  payload.tables.actions.codes.*:
+  - "(next)"
+  - "-1"
+  payload.tables.default_actions:
+  - "(reversed)"
+  payload.tables.default_actions.*:
+  - "(next)"
+  - "-1"
+  - 'null'
+  payload.tables.gotos.checks.*:
+  - "(next)"
+  - '0'
+  payload.tables.gotos.offsets.*:
+  - "(next)"
+  payload.tables.gotos.values.*:
+  - "(next)"
+  - '0'
+coverage report:
+  events:
+  - "(next)"
+  - '9999'
+  production_hits:
+  - "[]"
+  production_hits.*:
+  - "(deleted)"
+  production_hits.*.count:
+  - "(next)"
+  production_hits.*.id:
+  - "(next)"
+  - '0'
+  sessions:
+  - "(next)"
+  state_hits:
+  - "[]"
+  state_hits.*:
+  - "(deleted)"
+  state_hits.*.count:
+  - "(next)"
+  state_hits.*.id:
+  - "(next)"
+  table_format_version:
+  - "(next)"
+  - '9999'
+  totals.productions:
+  - "(next)"
+  - '9999'
+  totals.states:
+  - "(next)"
+  - '9999'
+grammar:
+  class_name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  conversions:
+  - "{}"
+  conversions.ID:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  expect:
+  - "(next)"
+  - '9999'
+  lexer:
+  - "(deleted)"
+  lexer.rules:
+  - "[]"
+  lexer.rules.*.action:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  lexer.rules.*.loc.column:
+  - "(next)"
+  - '9999'
+  lexer.rules.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  lexer.rules.*.loc.line:
+  - "(next)"
+  - '9999'
+  lexer.rules.*.options:
+  - '""'
+  - '"x"'
+  lexer.rules.*.pattern:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  lexer.rules.*.token:
+  - '"$eof"'
+  lexer.source_provenance:
+  - 'null'
+  lexer.source_provenance.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  lexer.source_provenance.root:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  options.cst:
+  - "(deleted)"
+  options.omit_action_call:
+  - 'false'
+  options.result_var:
+  - 'false'
+  params:
+  - "(deleted)"
+  - "[]"
+  params.*:
+  - "(deleted)"
+  params.*.name:
+  - '"x"'
+  params.*.semantic_type:
+  - '"$eof"'
+  - '"x"'
+  - 'null'
+  printers:
+  - "(deleted)"
+  - "[]"
+  printers.*:
+  - "(deleted)"
+  printers.*.code:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  printers.*.loc.column:
+  - "(next)"
+  - '9999'
+  printers.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  printers.*.loc.line:
+  - "(next)"
+  - '9999'
+  printers.*.symbol:
+  - '"$eof"'
+  productions:
+  - "[]"
+  productions.*.action:
+  - 'null'
+  productions.*.action.code:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.action.composition:
+  - 'null'
+  productions.*.action.composition.fragments.*.source:
+  - 'null'
+  productions.*.action.composition.fragments.*.source.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  productions.*.action.composition.fragments.*.source.root:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.action.composition.plan:
+  - "(deleted)"
+  productions.*.action.composition.plan.steps.*.code:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  productions.*.action.composition.plan.steps.*.context_length:
+  - "(next)"
+  - '9999'
+  productions.*.action.composition.plan.steps.*.inputs:
+  - "(repeated entry)"
+  - "(reversed)"
+  - "[]"
+  productions.*.action.composition.plan.steps.*.inputs.*:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  productions.*.action.composition.plan.steps.*.loc.column:
+  - "(next)"
+  - '9999'
+  productions.*.action.composition.plan.steps.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.action.composition.plan.steps.*.loc.line:
+  - "(next)"
+  - '9999'
+  productions.*.action.composition.plan.steps.*.lookahead:
+  - '0'
+  productions.*.action.composition.plan.steps.*.named_refs:
+  - "[]"
+  productions.*.action.composition.plan.steps.*.named_refs.*:
+  - "(deleted)"
+  productions.*.action.composition.plan.steps.*.named_refs.*.index:
+  - "(next)"
+  - '0'
+  productions.*.action.composition.plan.steps.*.named_refs.*.name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.action.composition.plan.steps.*.result_type:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  productions.*.action.composition.plan.steps.*.result_var:
+  - 'false'
+  productions.*.action.composition.plan.steps.*.rule:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.action.context_length:
+  - "(next)"
+  - '0'
+  - '9999'
+  productions.*.action.loc.column:
+  - "(next)"
+  - '9999'
+  productions.*.action.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.action.loc.line:
+  - "(next)"
+  - '9999'
+  productions.*.action.named_refs:
+  - "[]"
+  productions.*.action.named_refs.*:
+  - "(deleted)"
+  productions.*.action.named_refs.*.name:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.doc:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  productions.*.expansion:
+  - 'null'
+  productions.*.expansion.inline:
+  - 'null'
+  productions.*.expansion.inline.rule:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.lhs:
+  - "(next)"
+  productions.*.node:
+  - "(deleted)"
+  - 'null'
+  productions.*.node.fields:
+  - '["x"]'
+  productions.*.node.fields.*:
+  - '"x"'
+  productions.*.node.loc.column:
+  - "(next)"
+  - '9999'
+  productions.*.node.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.node.loc.line:
+  - "(next)"
+  - '9999'
+  productions.*.origin.expression:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  productions.*.origin.loc.column:
+  - "(next)"
+  - '9999'
+  productions.*.origin.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  productions.*.origin.loc.line:
+  - "(next)"
+  - '9999'
+  productions.*.prec_override:
+  - "(next)"
+  - '0'
+  - 'null'
+  productions.*.rhs:
+  - "(repeated entry)"
+  - "(reversed)"
+  - "[]"
+  productions.*.rhs.*:
+  - "(deleted)"
+  - "(next)"
+  - '0'
+  recovery:
+  - "(deleted)"
+  recovery.on_error_reduce:
+  - "[]"
+  recovery.on_error_reduce.*:
+  - "(deleted)"
+  recovery.sync_tokens:
+  - "[]"
+  recovery.sync_tokens.*:
+  - '"$eof"'
+  - "(deleted)"
+  source_provenance:
+  - 'null'
+  source_provenance.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  source_provenance.root:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  starts:
+  - "(deleted)"
+  starts.*:
+  - "(deleted)"
+  superclass:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  symbols.*.display_name:
+  - '"$eof"'
+  - '"x"'
+  - "(deleted)"
+  - 'null'
+  symbols.*.doc:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  symbols.*.loc:
+  - 'null'
+  symbols.*.loc.column:
+  - "(next)"
+  - '9999'
+  symbols.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  symbols.*.loc.line:
+  - "(next)"
+  - '9999'
+  symbols.*.prec:
+  - 'null'
+  symbols.*.prec.level:
+  - "(next)"
+  - '9999'
+  symbols.*.reserved:
+  - 'true'
+  symbols.*.semantic_type:
+  - '"$eof"'
+  - '"x"'
+  - "(deleted)"
+  - 'null'
+  tests:
+  - "(deleted)"
+  - "(reversed)"
+  - "[]"
+  tests.*:
+  - "(deleted)"
+  tests.*.loc.column:
+  - "(next)"
+  - '9999'
+  tests.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  tests.*.loc.line:
+  - "(next)"
+  - '9999'
+  tests.*.source:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  user_code.footer:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  user_code_chunks:
+  - "(deleted)"
+  - "{}"
+  user_code_chunks.header:
+  - "(deleted)"
+  user_code_chunks.header.*.loc.column:
+  - "(next)"
+  - '9999'
+  user_code_chunks.header.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  user_code_chunks.header.*.loc.line:
+  - "(next)"
+  - '9999'
+  user_code_chunks.inner:
+  - "(deleted)"
+  user_code_chunks.inner.*.loc.column:
+  - "(next)"
+  - '9999'
+  user_code_chunks.inner.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  user_code_chunks.inner.*.loc.line:
+  - "(next)"
+  - '9999'
+lexer:
+  rules:
+  - "[]"
+  rules.*.action:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  rules.*.loc.column:
+  - "(next)"
+  - '9999'
+  rules.*.loc.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  rules.*.loc.line:
+  - "(next)"
+  - '9999'
+  rules.*.options:
+  - '""'
+  - '"x"'
+  rules.*.pattern:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  rules.*.token:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  source_provenance:
+  - 'null'
+  source_provenance.file:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  source_provenance.root:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+plain table artifact:
+  payload.cst.kinds.names:
+  - "(repeated entry)"
+  payload.cst.kinds.names.*:
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  payload.cst.kinds.nonterminal_range.*:
+  - "(next)"
+  - '0'
+  payload.cst.kinds.synthetic:
+  - "[]"
+  payload.cst.kinds.synthetic.*:
+  - "(deleted)"
+  payload.cst.kinds.terminal_range.*:
+  - "(next)"
+  - '0'
+  payload.cst.kinds.trivia:
+  - "[]"
+  payload.cst.kinds.trivia.*:
+  - "(deleted)"
+  payload.entry_states:
+  - "(reversed)"
+  payload.entry_states.*:
+  - "(deleted)"
+  payload.entry_states.*.state:
+  - "(next)"
+  - '0'
+  payload.productions.*.lhs:
+  - "(next)"
+  payload.productions.*.rhs:
+  - "(reversed)"
+  payload.productions.*.rhs.*:
+  - "(next)"
+  - '0'
+  payload.recovery.on_error_reduce_symbol_ids:
+  - "(repeated entry)"
+  - "[]"
+  payload.recovery.on_error_reduce_symbol_ids.*:
+  - "(deleted)"
+  payload.recovery.on_error_reduce_symbol_ids.*.*:
+  - "(next)"
+  payload.recovery.sync_token_ids:
+  - "[]"
+  payload.recovery.sync_token_ids.*:
+  - "(deleted)"
+  - '0'
+  payload.tables.actions.rows:
+  - "(reversed)"
+  payload.tables.actions.rows.*.*.code:
+  - "(next)"
+  - "-1"
+  payload.tables.actions.rows.*.*.token_id:
+  - "(next)"
+  payload.tables.default_actions:
+  - "(reversed)"
+  payload.tables.default_actions.*:
+  - "(next)"
+  - "-1"
+  - 'null'
+  payload.tables.gotos.rows:
+  - "(reversed)"
+  payload.tables.gotos.rows.*.*.state:
+  - "(next)"
+  - '0'
+  payload.tables.gotos.rows.*.*.symbol_id:
+  - "(next)"
+runtime event:
+  data.from_state:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.goto_state:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.grammar_digest:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - 'null'
+  data.initial_state:
+  - "(next)"
+  - "-1"
+  - '9999'
+  data.lhs:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.location:
+  - "{}"
+  data.post_state:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.pre_state:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.production_count:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  - 'null'
+  data.production_id:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.result:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(extra key)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.result.class:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.result.type:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.rhs_length:
+  - "(next)"
+  - '0'
+  - '9999'
+  data.state:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.state_count:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  - 'null'
+  data.table_format_version:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  data.token:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.token_id:
+  - "(next)"
+  - "-1"
+  - '0'
+  - '9999'
+  - 'null'
+  data.value:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(extra key)"
+  - "(next)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.value.entries:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "(repeated entry)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.value.entries.*:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "(repeated entry)"
+  - "(reversed)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.value.entries.*.*:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "(repeated entry)"
+  - "(reversed)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.value.entries.*.*.*:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "(next)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
+  data.value.type:
+  - '""'
+  - '"$eof"'
+  - '"a\nb"'
+  - '"x"'
+  - "(deleted)"
+  - "-1"
+  - '0'
+  - '1.5'
+  - '9999'
+  - '["x"]'
+  - "[]"
+  - 'false'
+  - 'null'
+  - 'true'
+  - '{"zzz":1}'
+  - "{}"
