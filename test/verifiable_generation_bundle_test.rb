@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
-require "ibex/verifiable_generation_bundle"
+require_relative "support/verifiable_bundles"
 require "tmpdir"
 
 class VerifiableGenerationBundleTest < Minitest::Test
+  include Ibex::TestSupport::VerifiableBundles
+
   SOURCE = <<~GRAMMAR
     class BundleParser
     token ITEM
@@ -173,45 +175,5 @@ class VerifiableGenerationBundleTest < Minitest::Test
       end
       assert_includes error.message, "exactly one verification_report"
     end
-  end
-
-  private
-
-  def bundle(directory, source)
-    value = automaton(source)
-    Ibex::VerifiableGenerationBundle.new(
-      value,
-      wrapper_path: File.join(directory, "parser.rb"),
-      wrapper_source: Ibex::Codegen::Ruby.new(value).generate,
-      table_path: File.join(directory, "parser.tables.ibex.json"),
-      report_path: File.join(directory, "parser.verification.ibex.json"),
-      manifest_path: File.join(directory, "manifest.ibex.json"),
-      source_records: source_records(directory, source),
-      manifest_options: { "table" => "compact" }
-    )
-  end
-
-  def source_records(directory, source)
-    path = File.join(directory, "grammar.y")
-    File.binwrite(path, source)
-    [Ibex::GenerationInput.new(path, source)]
-  end
-
-  def automaton(source)
-    ast = Ibex::Frontend::Parser.new(source, file: "grammar.y").parse
-    Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
-  end
-
-  def artifact_sources(artifacts)
-    artifacts.to_h { |artifact| [artifact.kind, artifact.content] }
-  end
-
-  def artifacts_by_kind(artifacts)
-    artifacts.to_h { |artifact| [artifact.kind, artifact] }
-  end
-
-  def resign_report!(document)
-    document.delete("evidence_digest")
-    document["evidence_digest"] = Ibex::TableArtifact::Serializer.digest(document)
   end
 end
