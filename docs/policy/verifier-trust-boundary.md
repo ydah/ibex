@@ -44,7 +44,7 @@ run; “strict” means the ID is listed only for `--strict`.
 <!-- verifier-checks:start -->
 | ID | Mode | What the implementation checks |
 | --- | --- | --- |
-| V1 | default | The embedded grammar digest, state item soundness against the algorithm-specific reference, transition shift preservation, no transition without an item that shifts its symbol, nonterminal transition/GOTO agreement, and exact single-candidate ACTION selection. Unsupported programmatic algorithm values are also V1. |
+| V1 | default | The embedded grammar digest, state item soundness against the algorithm-specific reference, transition shift preservation (exact for LR(1)), a transition for exactly the symbols that an item shifts, nonterminal transition/GOTO agreement, and exact single-candidate ACTION selection. Unsupported programmatic algorithm values are also V1. |
 | V2 | strict | Collection completeness: exact LR(0) core coverage for SLR; exact derived-state/item coverage for LALR(1) and LR(1); and canonical-core lookahead-union coverage for IELR(1). |
 | V3 | default | Every completed SLR item has exactly its independently requested FOLLOW lookaheads (or EOF for an augmented production). Non-completed SLR lookaheads cannot select ACTION cells and are deliberately outside this check. |
 | V4 | default | Default actions are reductions, terminals with no candidate remain errors after expanding defaults and explicit masks or, except for `error`, select the one completed production of the last matching `%on_error_reduce` group, and rebuilt plain/compact ACTION, GOTO, and default rows are equal. A table transformation failure is also V4 in default mode. |
@@ -193,7 +193,7 @@ one invariant; they do not turn the finite corpus into completeness evidence.
 | `remove_item` | V1, V2 |
 | `remove_lookahead` | V2 |
 | `move_item_dot` | V1, V2 |
-| `remove_transition` | V4 |
+| `remove_transition` | V1, V4 |
 | `redirect_transition` | V1 |
 | `remove_action` | V1 |
 | `redirect_shift` | V1 |

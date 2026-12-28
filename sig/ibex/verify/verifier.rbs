@@ -90,6 +90,11 @@ module Ibex
       # @rbs (IR::AutomatonState state) -> void
       def verify_transition_items: (IR::AutomatonState state) -> void
 
+      # Only a canonical state has exactly the items of each state before it. A merged state can have more lookaheads.
+      # @rbs (IR::AutomatonState state, IR::GrammarSymbol symbol, Hash[ReferenceCollection::item, Integer] shifted,
+      #   Hash[ReferenceCollection::item, Integer] actual) -> void
+      def verify_shifted_items: (IR::AutomatonState state, IR::GrammarSymbol symbol, Hash[ReferenceCollection::item, Integer] shifted, Hash[ReferenceCollection::item, Integer] actual) -> void
+
       # @rbs (IR::AutomatonState state) -> void
       def verify_state_actions: (IR::AutomatonState state) -> void
 

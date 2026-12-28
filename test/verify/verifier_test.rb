@@ -81,6 +81,22 @@ class VerifyVerifierTest < Minitest::Test
     end
   end
 
+  def test_a_symbol_without_a_transition_and_a_transition_to_another_state_are_detected
+    source = "class P\nrule\ns: A a D | B b D | A b E | B a E | F s\na: C\nb: C\nend\n"
+    grammar = normalize(source, file: "sentences.y")
+    %i[slr lalr ielr lr1].each do |algorithm|
+      document = JSON.parse(Ibex::IR::Serialize.dump(Ibex::LALR::Builder.new(grammar, algorithm: algorithm).build))
+      states = document.fetch("states")
+      states.each_with_index do |state, index|
+        state.fetch("transitions").each do |symbol, target|
+          [nil, *states.each_index.to_a - [target]].each do |other|
+            assert_transition_fault(document, index, symbol, other)
+          end
+        end
+      end
+    end
+  end
+
   def test_epsilon_cycle_is_reported_as_a_termination_violation
     document = epsilon_document
     inject_fault(document, :epsilon_cycle)
@@ -185,5 +201,20 @@ class VerifyVerifierTest < Minitest::Test
     assert_raises(Ibex::Verify::BudgetExceeded) do
       Ibex::Verify::Verifier.new(automaton, max_items: 1).verify
     end
+  end
+
+  # Changes the transition and the action or goto that repeats it, so that the two still agree.
+  def assert_transition_fault(document, index, symbol, target)
+    copy = JSON.parse(JSON.generate(document))
+    state = copy.fetch("states").fetch(index)
+    if target
+      state["transitions"][symbol] = target
+      state["gotos"].key?(symbol) ? state["gotos"][symbol] = target : state["actions"][symbol]["state"] = target
+    else
+      %w[transitions gotos actions].each { |name| state[name].delete(symbol) }
+    end
+    result = Ibex::Verify::Verifier.new(Ibex::IR::Validator.validate(JSON.generate(copy))).verify
+
+    refute_predicate result, :valid?, "#{document['algorithm']} state #{index}: #{symbol} to #{target.inspect}"
   end
 end

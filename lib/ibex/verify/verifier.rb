@@ -252,6 +252,9 @@ module Ibex
       # @rbs (IR::AutomatonState state) -> void
       def verify_transition_items(state)
         shifted = shifted_items(state)
+        (shifted.keys - state.transitions.keys).each do |symbol_id|
+          violation("V1", state_path(state), "no transition on #{@grammar.symbol_by_id(symbol_id)&.name}")
+        end
         state.transitions.each do |symbol_id, target_id|
           symbol = @grammar.symbol_by_id(symbol_id)
           target = @automaton.states[target_id]
@@ -261,15 +264,27 @@ module Ibex
           end
 
           violation("V1", state_path(state), "no item shifts #{symbol.name}") unless shifted.key?(symbol_id)
-          actual = item_lookaheads(target)
-          missing = shifted.fetch(symbol_id, []).sum { |item, bits| count_bits(bits & ~actual.fetch(item, 0)) }
-          if missing.positive?
-            violation("V1", state_path(state), "transition on #{symbol.name} loses #{missing} shifted items")
-          end
+          verify_shifted_items(state, symbol, shifted.fetch(symbol_id, []).to_h, item_lookaheads(target))
           if symbol.nonterminal? && state.gotos[symbol_id] != target_id
             violation("V1", state_path(state), "nonterminal transition #{symbol.name} has no matching goto")
           end
         end
+      end
+
+      # Only a canonical state has exactly the items of each state before it. A merged state can have more lookaheads.
+      # @rbs (IR::AutomatonState state, IR::GrammarSymbol symbol, Hash[ReferenceCollection::item, Integer] shifted,
+      #   Hash[ReferenceCollection::item, Integer] actual) -> void
+      def verify_shifted_items(state, symbol, shifted, actual)
+        missing = shifted.sum { |item, bits| count_bits(bits & ~actual.fetch(item, 0)) }
+        if missing.positive?
+          violation("V1", state_path(state), "transition on #{symbol.name} loses #{missing} shifted items")
+        end
+        return unless @automaton.algorithm == "lr1"
+
+        added = actual.sum { |item, bits| item.last.zero? ? 0 : count_bits(bits & ~shifted.fetch(item, 0)) }
+        return unless added.positive?
+
+        violation("V1", state_path(state), "transition on #{symbol.name} adds #{added} items")
       end
 
       # @rbs (IR::AutomatonState state) -> void
