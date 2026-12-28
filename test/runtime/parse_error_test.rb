@@ -26,6 +26,22 @@ class RuntimeParseErrorTest < Minitest::Test
     assert_match(/did you mean INT\?/, error.message)
   end
 
+  def test_suggestions_allow_two_typing_errors_only_in_words_of_five_letters_or_more
+    ast = Ibex::Frontend::Parser.new("class Words\nrule\ns: INT | NUMBER | STRING\nend\n", file: "words.y").parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    namespace = Module.new
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "words.rb", 1)
+
+    {
+      IN: ["INT"], int4: ["INT"], INTO: ["INT"], ANT: ["INT"], INTOS: ["INT"],
+      NUMBRE: ["NUMBER"], UMBE: [], UMBER: ["NUMBER"], NUMMMER: ["NUMBER"], STRUNK: ["STRING"],
+      ITN: [], INXX: [], IT: ["INT"], NUMXYZ: [], STRONGER: [], "INT-": []
+    }.each do |word, suggestions|
+      error = assert_raises(Ibex::ParseError) { namespace.const_get(:Words).new.push(word, nil) }
+      assert_equal suggestions, error.suggestions, word.to_s
+    end
+  end
+
   def test_push_accepts_the_same_optional_location_contract
     parser = RuntimeParserTest::Calculator.new([])
 
