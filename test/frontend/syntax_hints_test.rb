@@ -7,6 +7,8 @@ class SyntaxHintsTest < Minitest::Test
     {
       "%token A\nrule\ns: A" => "2:1: unexpected character \"%\"; write `token NAME`",
       "%left '+'\nrule\ns: A" => "2:1: unexpected character \"%\"; write `left NAME` between `prechigh` and `preclow`",
+      "%{ x %}\nrule\ns: A" =>
+        "2:1: unexpected character \"%\"; write the code after `---- header` at the end of the file",
       "rule\ns: '-' A %prec U" => "3:10: unexpected character \"%\"; write `= NAME`",
       "rule\ns -> A" => "3:3: unexpected character \"-\"; write `:` after the name of a rule",
       "// note\nrule\ns: A" =>

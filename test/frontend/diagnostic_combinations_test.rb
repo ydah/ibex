@@ -76,6 +76,12 @@ class FrontendDiagnosticCombinationsTest < Minitest::Test
                  diagnose("class P\nrule\nt : A\n[", :default)
   end
 
+  def test_the_word_after_an_unreadable_character_is_not_another_error
+    assert_equal [[2, 1, 'unexpected character "%"']], diagnose("class P\n%unknown a\nrule\nt : A\nend\n", :default)
+    assert_equal [[3, 7, 'unexpected character "["'], [3, 9, "expected a grammar symbol, got )"]],
+                 diagnose("class P\nrule\nt : A [ )\nend\n", :default)
+  end
+
   private
 
   def check_pairs(slots, header, mode)

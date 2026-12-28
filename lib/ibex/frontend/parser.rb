@@ -179,8 +179,7 @@ module Ibex
 
       # @rbs (Array[Diagnostic] lexical, Array[Diagnostic] syntax, Integer limit) -> Array[Diagnostic]
       def merge_diagnostics(lexical, syntax, limit)
-        syntax = syntax.reject { |entry| entry.location == @tokens.last&.location } if
-          lexical.any? { |entry| unterminated_until_the_end?(entry) }
+        syntax = syntax.reject { |entry| lexical.any? { |cause| follows_from?(entry, cause) } }
         (lexical + syntax)
           .uniq { |diagnostic| diagnostic_key(diagnostic) }
           .sort_by { |diagnostic| diagnostic_sort_key(diagnostic) }
@@ -188,11 +187,13 @@ module Ibex
           .freeze
       end
 
-      # Nothing is left to read after a literal or an action without its end.
-      # @rbs (Diagnostic diagnostic) -> bool
-      def unterminated_until_the_end?(diagnostic)
-        diagnostic.message.start_with?("unterminated ") &&
-          diagnostic.span&.end_byte == @source_document&.source&.bytesize
+      # The text right after an unreadable character belongs to it, such as `left` in `%left`. The end of the
+      # file only follows from a literal or an action without its end.
+      # @rbs (Diagnostic diagnostic, Diagnostic cause) -> bool
+      def follows_from?(diagnostic, cause)
+        return false unless diagnostic.span && diagnostic.span.start_byte == cause.span&.end_byte
+
+        diagnostic.received != "eof" || cause.message.start_with?("unterminated ")
       end
 
       # @rbs (Diagnostic diagnostic) -> [String, String, Integer, Integer, String]

@@ -72,9 +72,10 @@ module Ibex
       # @rbs (Array[Diagnostic] lexical, Array[Diagnostic] syntax, Integer limit) -> Array[Diagnostic]
       def merge_diagnostics: (Array[Diagnostic] lexical, Array[Diagnostic] syntax, Integer limit) -> Array[Diagnostic]
 
-      # Nothing is left to read after a literal or an action without its end.
-      # @rbs (Diagnostic diagnostic) -> bool
-      def unterminated_until_the_end?: (Diagnostic diagnostic) -> bool
+      # The text right after an unreadable character belongs to it, such as `left` in `%left`. The end of the
+      # file only follows from a literal or an action without its end.
+      # @rbs (Diagnostic diagnostic, Diagnostic cause) -> bool
+      def follows_from?: (Diagnostic diagnostic, Diagnostic cause) -> bool
 
       # @rbs (Diagnostic diagnostic) -> [String, String, Integer, Integer, String]
       def diagnostic_key: (Diagnostic diagnostic) -> [ String, String, Integer, Integer, String ]

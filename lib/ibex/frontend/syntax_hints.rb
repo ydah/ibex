@@ -11,6 +11,7 @@ module Ibex
         "%right" => "write `right NAME` between `prechigh` and `preclow`",
         "%nonassoc" => "write `nonassoc NAME` between `prechigh` and `preclow`",
         "%prec" => "write `= NAME`", "%%" => "write `rule` before the rules and `end` after them",
+        "%{" => "write the code after `---- header` at the end of the file",
         "->" => "write `:` after the name of a rule", "//" => "start a comment with `#`"
       }.freeze #: Hash[String, String]
       DECLARATIONS = %w[
@@ -23,7 +24,7 @@ module Ibex
       def self.for_notation(rest, first: false)
         return "; run `ibex import bison` to convert a Bison grammar" if first && rest.start_with?("%")
 
-        advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|->|//)}].to_s]
+        advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|%\{|->|//)}].to_s]
         advice ? "; #{advice}" : ""
       end
 
