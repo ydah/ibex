@@ -850,7 +850,7 @@ module Ibex
     # @rbs (String path) -> Frontend::Resolution
     def resolve_grammar_path(path)
       loader = Frontend::SourceLoader.new(record_reads: true)
-      @last_resolver = Frontend::Resolver.new(path, mode: configuration_value("grammar.mode"), loader: loader)
+      @last_resolver = Frontend::Resolver.new(path, mode: grammar_mode, loader: loader)
       @last_resolver.resolve
     end
 
@@ -863,7 +863,14 @@ module Ibex
         return Normalizer.new(ast, mode: :extended).normalize
       end
 
-      Normalizer.new(resolve_grammar_path(path), mode: configuration_value("grammar.mode")).normalize
+      Normalizer.new(resolve_grammar_path(path), mode: grammar_mode).normalize
+    end
+
+    # The mode of the request, which stays the same when a command activates a grammar and then reads another one.
+    # @rbs () -> Symbol
+    def grammar_mode
+      explicit_keys = @configuration_explicit_options.keys
+      resolve_configuration_options(@options, explicit_keys: explicit_keys).value("grammar.mode") #: Symbol
     end
 
     # @rbs (String source) -> bool

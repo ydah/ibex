@@ -76,6 +76,20 @@ class CLISubcommandOptionsTest < Minitest::Test
     assert_equal({ sample_count: 9, **bounds }, report_of("equiv", "--samples=9", *options, "g.y", "g.y")[:bounds])
   end
 
+  def test_the_mode_applies_to_both_grammars
+    Dir.mktmpdir do |directory|
+      paths = { "plain.y" => "class A\nrule\ns: M\nend\n", "optional.y" => "class A\nrule\ns: N? M\nend\n" }
+              .map { |name, source| File.join(directory, name).tap { |path| File.write(path, source) } }
+      %w[diff equiv impact].product([paths, paths.reverse]).each do |command, operands|
+        output = StringIO.new
+        errors = StringIO.new
+        Ibex::CLI.start([command, "--mode=extended", *operands], stdout: output, stderr: errors)
+        assert_equal "", errors.string, [command, operands].inspect
+        assert_equal command, JSON.parse(output.string)["ibex_report"]
+      end
+    end
+  end
+
   def test_text_reports
     assert_equal "result=no_difference_within_bounds\nBounded search is not a proof of equivalence.\n",
                  invoke("equiv", "--format=text", "g.y", "g.y")[1]

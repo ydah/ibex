@@ -215,6 +215,10 @@ module Ibex
     # @rbs (String path) -> IR::Grammar
     def normalize_grammar_path: (String path) -> IR::Grammar
 
+    # The mode of the request, which stays the same when a command activates a grammar and then reads another one.
+    # @rbs () -> Symbol
+    def grammar_mode: () -> Symbol
+
     # @rbs (String source) -> bool
     def bison_source?: (String source) -> bool
 
