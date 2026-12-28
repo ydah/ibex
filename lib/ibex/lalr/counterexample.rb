@@ -138,7 +138,8 @@ module Ibex
       # whose children are symbol names rather than recursively expanded nodes.
       # @rbs (IR::shift_reduce_conflict conflict) -> untyped
       def shift_interpretation(conflict)
-        { kind: :shift, state: conflict[:shift_to], tree: { token: conflict[:symbol] } }
+        kind = ConflictResolver.shift_action(conflict)[:type]
+        { kind: kind, state: conflict[:shift_to], tree: { token: conflict[:symbol] } }
       end
 
       # @rbs (Integer production_id) -> untyped
