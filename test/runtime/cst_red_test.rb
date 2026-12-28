@@ -27,6 +27,20 @@ class CSTRedTest < Minitest::Test
     assert first.same_node?(root.child_at(0).child_at(0))
   end
 
+  def test_every_occurrence_is_the_same_node_only_as_itself
+    green = ->(children) { Ibex::Runtime::CST::GreenNode.new(kind: 4, children: children) }
+    empty = green.call([])
+    pair = green.call([empty, empty, green_token(2, "")])
+    root = Ibex::Runtime::CST::SyntaxNode.new(green: green.call([pair, pair, empty]), kinds: kinds)
+    elements = [root, *root.descendants]
+    again = [root, *root.descendants]
+
+    assert_equal 10, elements.length
+    elements.each_with_index do |element, index|
+      assert_equal([index], again.each_index.select { |other| element.same_node?(again.fetch(other)) })
+    end
+  end
+
   def test_spans_locations_and_trivia_ownership_use_byte_offsets
     root = syntax_root
     first = root.first_token

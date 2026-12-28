@@ -124,7 +124,7 @@ module Ibex
 
         # @rbs (SyntaxToken other) -> bool
         def same_node?(other)
-          root.equal?(other.root) && @green.equal?(other.green) && @offset == other.offset
+          @green.equal?(other.green) && @index == other.index && @parent.same_node?(other.parent)
         end
 
         # @rbs (Object? other) -> bool
