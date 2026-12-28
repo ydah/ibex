@@ -53,6 +53,25 @@ class BoundedSubprocessTest < Minitest::Test
     refute_predicate result.status, :success?
   end
 
+  def test_a_child_that_ignores_the_first_signal_is_killed
+    skip "signals are unavailable" if Gem.win_platform?
+
+    result = Ibex::BoundedSubprocess.new(
+      timeout_seconds: CHILD_STARTUP_TIMEOUT_SECONDS, max_output_bytes: 100
+    ).run([RbConfig.ruby, "-e", "trap('TERM', 'IGNORE'); $stdout.write('ready'); $stdout.flush; sleep 60"], input: "")
+
+    assert_equal ["ready", true, Signal.list.fetch("KILL")], [result.stdout, result.timed_out, result.status.termsig]
+  end
+
+  def test_rejects_limits_that_are_not_positive_and_an_empty_command
+    [{ timeout_seconds: 0 }, { max_output_bytes: 0 }].each do |limit|
+      error = assert_raises(ArgumentError) { Ibex::BoundedSubprocess.new(**limit) }
+      assert_equal "#{limit.keys.first} must be positive", error.message
+    end
+    error = assert_raises(ArgumentError) { Ibex::BoundedSubprocess.new.run([], input: "") }
+    assert_equal "command must not be empty", error.message
+  end
+
   def test_terminates_a_child_that_exceeds_the_output_budget
     result = Ibex::BoundedSubprocess.new(
       timeout_seconds: CHILD_STARTUP_TIMEOUT_SECONDS, max_output_bytes: 16

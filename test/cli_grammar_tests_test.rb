@@ -53,6 +53,75 @@ class CLIGrammarTestsTest < Minitest::Test
     end
   end
 
+  def test_an_exception_of_the_parser_is_reported_and_the_next_test_runs
+    with_grammar(<<~GRAMMAR) do |path|
+      class CLIRaisingTestParser
+      pragma extended
+      %test accept "stop"
+      %test accept "a"
+      rule
+      start: 'a' | 'a'
+      end
+      ---- inner
+      def parse(source)
+        raise ArgumentError, "bad input" if source == "stop"
+
+        @tokens = source.each_char.map { |character| [character, nil] }
+        do_parse
+      end
+      def next_token = @tokens.shift || false
+    GRAMMAR
+      status, output = run_tests("--coverage=50", path)
+
+      assert_equal 1, status
+      assert_equal "not ok 1 - accept #{path}:3 (ArgumentError: bad input)", output.lines.first.chomp
+      assert_includes output, "ok 2 - accept #{path}:4\n2 tests, 1 failures\n"
+      assert_includes output, "production coverage: 1/2 (50.0%), required 50%"
+    end
+  end
+
+  def test_options_select_the_mode_and_the_entries
+    with_grammar("class CLIModeTestParser\nrule\nstart: 'a'?\nend\n") do |path|
+      assert_includes run_tests(path).last, "EBNF suffixes require extended mode"
+      assert_includes run_tests("--mode=extended", path).last, "grammar declares no %test cases"
+    end
+    entries = <<~GRAMMAR
+      class CLIEntryTestParser
+      pragma extended
+      parser
+        entries shared
+      end
+      start a b
+      %test accept "a"
+      rule
+      a: 'a'
+      b: 'b'
+      end
+      ---- inner
+      def parse(source)
+        @tokens = source.each_char.map { |character| [character, nil] }
+        do_parse
+      end
+      def next_token = @tokens.shift || false
+    GRAMMAR
+    with_grammar(entries) do |path|
+      assert_equal [0, ""], run_tests(path).values_at(0, 2)
+      assert_includes run_tests("--entry-isolation", path).last, "selected :shared, cli requested :isolated"
+    end
+  end
+
+  def test_rejects_arguments_that_it_cannot_use
+    {
+      ["--timeout=0", "a.y"] => "timeout", [] => "missing argument: Usage: ibex test [options] grammarfile",
+      ["a.y", "b.y"] => "test accepts exactly one grammarfile"
+    }.each do |arguments, message|
+      status, output, errors = run_tests(*arguments)
+
+      assert_equal [1, ""], [status, output]
+      assert_includes errors, message
+    end
+  end
+
   def test_help_does_not_require_a_grammar
     output = StringIO.new
 
@@ -122,6 +191,13 @@ class CLIGrammarTestsTest < Minitest::Test
   end
 
   private
+
+  def run_tests(*arguments)
+    output = StringIO.new
+    errors = StringIO.new
+    status = Ibex::CLI.start(["test", *arguments], stdout: output, stderr: errors)
+    [status, output.string, errors.string]
+  end
 
   def with_grammar(source)
     Tempfile.create(["grammar-tests", ".y"]) do |file|

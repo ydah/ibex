@@ -123,6 +123,48 @@ class CLIReduceBudgetsTest < Minitest::Test
     end
   end
 
+  def test_reduce_rejects_input_and_commands_that_it_cannot_use
+    Dir.mktmpdir("ibex-reduce-rejected") do |directory|
+      input = File.join(directory, "tokens.json")
+      failing = "--command=#{RbConfig.ruby} -e 'exit 1'"
+      {
+        ["{}", failing] => "(reduce):1:1: token input must be a JSON array",
+        ["[1]", failing] => "(reduce):1:1: every token must be a string",
+        ["[\"BAD\"]", "--command="] => "invalid argument: --command must not be empty",
+        ["[\"BAD\"]", "--format=text"] => "missing argument: --command",
+        ["[\"BAD\"]", "--command=#{RbConfig.ruby} -e 'Process.kill(:KILL, $$)'"] =>
+          "(reduce):1:1: checker terminated by signal 9"
+      }.each do |(source, option), message|
+        next if Gem.win_platform? && message.include?("signal")
+
+        File.write(input, source)
+        errors = StringIO.new
+        status = Ibex::CLI.start(["reduce", option, input], stdout: StringIO.new, stderr: errors)
+
+        assert_equal [1, message], [status, errors.string.chomp]
+      end
+    end
+  end
+
+  def test_reduce_accepts_an_input_and_an_output_as_large_as_their_limits
+    Dir.mktmpdir("ibex-reduce-limits") do |directory|
+      input = File.join(directory, "tokens.json")
+      File.write(input, "[\"A\"]")
+      output = StringIO.new
+      command = "--command=#{RbConfig.ruby} -e 'print 123; exit 1'"
+      run = lambda do |bytes|
+        output.truncate(output.rewind)
+        Ibex::CLI.start(["reduce", command, "--max-input-bytes=5", "--max-output-bytes=#{bytes}", input],
+                        stdout: output, stderr: StringIO.new)
+      end
+
+      assert_equal 0, run.call(3)
+      assert_equal 2, run.call(2)
+      budget = JSON.parse(output.string).fetch("budget")
+      assert_equal ["subprocess_output", 1], [budget.fetch("kind"), budget.fetch("trials")]
+    end
+  end
+
   private
 
   def assert_reduce_schema(report)
