@@ -27,6 +27,34 @@ class EquivLanguageTest < Minitest::Test
     assert_equal [false, true], verdicts.uniq.sort_by(&:to_s), "both results occur"
   end
 
+  def test_a_rule_map_compares_the_derivations
+    maps = %w[s t u].to_h { |name| [name, name] }
+    verdicts = grammars.first(40).combination(2).map do |(left, _, left_traces), (right, _, right_traces)|
+      report = compare(left, right, rule_map: maps)
+      if left_traces == right_traces
+        assert_equal "no_difference_within_bounds", report.fetch(:result)
+      else
+        witness = report.fetch(:witness)
+        refute_equal left_traces[witness], right_traces[witness], witness.inspect
+        both = left_traces.key?(witness) && right_traces.key?(witness)
+        assert_equal both ? "tree" : "language", report.fetch(:difference_kind)
+      end
+      report.fetch(:difference_kind, "none")
+    end
+    assert_equal %w[language none tree], verdicts.uniq.sort, "all results occur"
+  end
+
+  def test_a_rule_map_follows_renamed_and_reordered_rules
+    names = { "s" => "x", "t" => "y", "u" => "s", "A" => "A", "B" => "B" }
+    grammars.first(40).each do |automaton, _, _, rules|
+      renamed = rules.to_h { |name, list| [names.fetch(name), list.map { |items| names.values_at(*items) }] }
+      other = build(renamed.sort.reverse, start: "x")
+      map = names.slice(*rules.keys)
+      report = compare(automaton, other, rule_map: map)
+      assert_equal ["no_difference_within_bounds", map], report.values_at(:result, :rule_map), rules.inspect
+    end
+  end
+
   def test_the_machine_accepts_the_language
     grammars.first(40).each do |automaton, language|
       machine = Ibex::Equiv::Machine.new(automaton, entry: "s", max_actions: 100, max_stack: 100)
@@ -67,8 +95,8 @@ class EquivLanguageTest < Minitest::Test
 
   private
 
-  def compare(left, right)
-    Ibex::Equiv.new(left, right, **LIMITS).run
+  def compare(left, right, **options)
+    Ibex::Equiv.new(left, right, **LIMITS, **options).run
   rescue Ibex::Equiv::Difference => e
     e.details
   end
@@ -78,17 +106,17 @@ class EquivLanguageTest < Minitest::Test
     machine.finish(machine.run(%w[A A B]))
   end
 
-  # Grammars without conflicts, each with the sentences up to LENGTH that it derives.
+  # Grammars without conflicts, each with the sentences up to LENGTH that it derives, and their only derivations.
   def grammars
     @grammars ||= begin
       random = Random.new(7)
       Enumerator.produce { %w[s t u].to_h { |name| [name, alternatives(random)] } }.lazy.filter_map do |rules|
-        sentences = languages(rules)
-        next if sentences.value?([])
+        derivations = languages(rules)
+        next if derivations.value?({})
 
-        lines = rules.map { |name, list| "#{name}: #{list.map { |items| items.join(' ') }.join(' | ')}" }
-        automaton = build(lines.join("\n"))
-        [automaton, sentences.fetch("s")] if automaton.conflict_summary.values_at(:sr, :rr) == [0, 0]
+        automaton = build(rules)
+        traces = derivations.fetch("s")
+        [automaton, traces.keys, traces, rules] if automaton.conflict_summary.values_at(:sr, :rr) == [0, 0]
       end
     end
   end
@@ -97,24 +125,34 @@ class EquivLanguageTest < Minitest::Test
     Array.new(random.rand(1..3)) { Array.new(random.rand(0..3)) { %w[A B A B t u s].sample(random: random) } }.uniq
   end
 
+  # The sentences of each rule with the reductions, in their order, that read them.
   def languages(rules)
-    sets = Hash.new { |_hash, token| [[token]] }.merge(rules.transform_values { [] })
+    sets = Hash.new { |_hash, token| { [token] => [] } }.merge(rules.transform_values { {} })
     loop do
-      grown = rules.to_h { |name, list| [name, list.flat_map { |items| sequences(items, sets) }.uniq] }
-      return grown if grown.all? { |name, sentences| sentences.length == sets[name].length }
+      grown = rules.to_h do |name, list|
+        traces = list.flat_map do |items|
+          sequences(items, sets).map { |tokens, trace| [tokens, trace + [[name, items]]] }
+        end
+        [name, traces.uniq(&:first).to_h]
+      end
+      return grown if grown.all? { |name, traces| traces.length == sets[name].length }
 
       sets.merge!(grown)
     end
   end
 
   def sequences(items, sets)
-    items.reduce([[]]) do |prefixes, item|
-      prefixes.product(sets[item]).map { |prefix, rest| prefix + rest }.select { |tokens| tokens.length <= LENGTH }.uniq
+    items.reduce([[[], []]]) do |prefixes, item|
+      joined = prefixes.product(sets[item].to_a).map { |(tokens, trace), (more, rest)| [tokens + more, trace + rest] }
+      joined.select { |tokens, _trace| tokens.length <= LENGTH }.uniq(&:first)
     end
   end
 
-  def build(rules)
-    ast = Ibex::Frontend::Parser.new("class P\ntoken A B\nrule\n#{rules}\nend\n", file: "g.y").parse
+  def build(rules, start: "s")
+    rules = rules.map { |name, list| "#{name}: #{list.map { |items| items.join(' ') }.join(' | ')}\n" } unless
+      rules.is_a?(String)
+    source = "class P\ntoken A B\nstart #{start}\nrule\n#{Array(rules).join}\nend\n"
+    ast = Ibex::Frontend::Parser.new(source, file: "g.y").parse
     Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
   end
 end
