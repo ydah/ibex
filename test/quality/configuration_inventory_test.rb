@@ -225,6 +225,11 @@ class ConfigurationInventoryTest < Minitest::Test # rubocop:disable Metrics/Clas
     end
   RUBY
 
+  # Scanning every source file dominates a verification, and a changed registry does not change its result.
+  def self.repository_declarations
+    @repository_declarations ||= Ibex::Quality::ConfigurationInventory.new.declarations.freeze
+  end
+
   def test_repository_inventory_and_generated_document_are_current
     assert Ibex::Quality::ConfigurationInventory.new.verify!
   end
@@ -2030,9 +2035,10 @@ class ConfigurationInventoryTest < Minitest::Test # rubocop:disable Metrics/Clas
     Dir.mktmpdir("ibex-configuration-inventory") do |directory|
       registry = File.join(directory, "options.yml")
       File.binwrite(registry, YAML.dump(JSON.parse(JSON.generate(changed))))
-      error = assert_raises(RuntimeError) do
-        Ibex::Quality::ConfigurationInventory.new(registry: registry).verify!
-      end
+      declarations = self.class.repository_declarations
+      inventory = Ibex::Quality::ConfigurationInventory.new(registry: registry)
+      inventory.define_singleton_method(:declarations) { declarations }
+      error = assert_raises(RuntimeError) { inventory.verify! }
       assert_includes error.message, message
     end
   end
