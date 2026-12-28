@@ -243,18 +243,28 @@ module Ibex
           lexer_rules.each do |rule|
             length = input.match_bytesize(rule.fetch(:regexp))
             next unless length && length > longest
+            next if length.zero? && endless_skip?(rule)
 
             selected = rule
             longest = length
           rescue ArgumentError, Encoding::CompatibilityError
             raise_lexer_encoding_error(input)
           end
-          if input.eof? || (selected && longest < input.buffer_bytesize && !input.open_ended?(lexer_rules))
-            return [selected, selected && input.peek(longest)]
-          end
+          return [selected, selected && input.peek(longest)] if lexer_match_settled?(input, longest)
 
           input.read_more?
         end
+      end
+
+      # Skipping no text without an action changes nothing, so the lexer would repeat it forever.
+      # @rbs (Hash[Symbol, untyped] rule) -> bool
+      def endless_skip?(rule)
+        rule.fetch(:kind) == :skip && !rule[:action]
+      end
+
+      # @rbs (LexerInput input, Integer longest) -> bool
+      def lexer_match_settled?(input, longest)
+        input.eof? || (longest >= 0 && longest < input.buffer_bytesize && !input.open_ended?(lexer_rules))
       end
 
       # @rbs () -> Array[Hash[Symbol, untyped]]

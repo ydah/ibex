@@ -33,7 +33,7 @@ files:
   sig/ibex/runtime/cst/syntax_node.rbs: c1ad173bb100457baddc0ed7ebc88875038c23aa1c0047b5b0a13b107296300a
   sig/ibex/runtime/cst/syntax_token.rbs: 3c4f568a40da5772ff40eaaae53641735906358b32000e6c35b3f6ddc50e4d28
   sig/ibex/runtime/cst/text_edit.rbs: 2c299ab114604ac807bb7cbb4d058f693622be6cd35b8065dc4535cc0a174d51
-  sig/ibex/runtime/cst/typed_node.rbs: 2026a9e898e8a55200173740ed3b93fa7b5a2c53b1dd91d964103ec166f1b148
+  sig/ibex/runtime/cst/typed_node.rbs: c677eaef0dd24e6070916a7f18230663584de812a76a82dee31122b2a75010f3
   sig/ibex/runtime/cst/validator.rbs: 033de7e07834459e865b1d17fed5037d4c1f0ad32852843dec0a824c83844dfe
   sig/ibex/runtime/event.rbs: 64228884896c57933093f9998acb58f3b0e36545df8eb246755a20a4835c88cb
   sig/ibex/runtime/event_jsonl_tracer.rbs: 047d7261153b2d884899aba020512bdaa9a8311f2b5ebb27ab1511ca5a23d4df

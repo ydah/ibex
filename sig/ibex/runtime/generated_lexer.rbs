@@ -103,6 +103,13 @@ module Ibex
       # @rbs (LexerInput input) -> [Hash[Symbol, untyped]?, String?]
       def select_lexer_match: (LexerInput input) -> [ Hash[Symbol, untyped]?, String? ]
 
+      # Skipping no text without an action changes nothing, so the lexer would repeat it forever.
+      # @rbs (Hash[Symbol, untyped] rule) -> bool
+      def endless_skip?: (Hash[Symbol, untyped] rule) -> bool
+
+      # @rbs (LexerInput input, Integer longest) -> bool
+      def lexer_match_settled?: (LexerInput input, Integer longest) -> bool
+
       # @rbs () -> Array[Hash[Symbol, untyped]]
       def lexer_rules: () -> Array[Hash[Symbol, untyped]]
 

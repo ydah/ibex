@@ -102,6 +102,17 @@ class LexerSessionTest < Minitest::Test
     assert_match(/unknown lexer state :MISSING/, assert_raises(ArgumentError) { @parser.parse("!") }.message)
   end
 
+  def test_a_skip_rule_that_matches_no_text_does_not_stop_the_lexer
+    grammar = "class EmptySkip\npragma extended\ntoken WORD\nlexer\n  skip /-*(?=[b!])/\n  WORD /[a-z]+/\nend\n" \
+              "rule\nstart: WORD WORD\nend\n"
+    parser = build(grammar, :EmptySkip)
+    lexer = parser.lex("a--b!")
+
+    assert_equal([[:WORD, "a"], [:WORD, "b"]], Array.new(2) { lexer.next_token.first(2) })
+    error = assert_raises(Ibex::Runtime::ParseError) { lexer.next_token }
+    assert_equal '(input):1:5: no lexer rule matches "!" in state INITIAL', error.message
+  end
+
   def test_unusable_inputs_are_rejected
     assert_match(/call parse or lex before/, assert_raises(Ibex::Runtime::ParseError) { @parser.next_token }.message)
     assert_match(/must be a String, IO, or Fiber/, assert_raises(ArgumentError) { @parser.parse(42) }.message)
