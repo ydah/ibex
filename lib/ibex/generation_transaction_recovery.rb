@@ -64,6 +64,9 @@ module Ibex
     # @rbs (Hash[Symbol, Object?] record) -> void
     def rollback_record(record)
       target = record.fetch(:target) #: String
+      # A signal can arrive after the rename and before the record says so.
+      stage = record.fetch(:stage) #: String?
+      record[:installed] = true if stage && !File.exist?(stage)
       if record.fetch(:backed_up)
         if record.fetch(:installed)
           File.rename(record.fetch(:backup).to_s, target)

@@ -216,8 +216,8 @@ module Ibex
       selected = @records.select { |record| publication_group(record.fetch(:artifact)) == group }
       selected.sort_by { |record| record.fetch(:target) }.each do |record|
         File.rename(record.fetch(:stage), record.fetch(:target))
-        record[:stage] = nil
         record[:installed] = true
+        record[:stage] = nil
       end
     end
 
