@@ -134,13 +134,20 @@ module Ibex
       raise Ibex::Error, "(fix):1:1: requested state does not exist"
     end
 
+    # A grammar in the default mode cannot use the declarations that racc does not have.
+    # @rbs () -> bool
+    def extended?
+      grammar = @grammar #: IR::Grammar
+      grammar.mode == :extended
+    end
+
     # @rbs (IR::conflict conflict) -> Array[candidate]
     def candidate_space(conflict)
       candidates = precedence_declaration_candidates(conflict)
       override = precedence_override_candidate(conflict)
       candidates << override if override
       candidates.concat(algorithm_candidates)
-      rewrite = inline_candidate(conflict)
+      rewrite = inline_candidate(conflict) if extended?
       candidates << rewrite if rewrite
       candidates
     end
@@ -163,7 +170,8 @@ module Ibex
       return [] unless precedence_applies?(conflict)
 
       symbol = conflict.fetch(:symbol) #: String
-      levels = %w[left right nonassoc %precedence].map { |associativity| [associativity, symbol] }
+      associativities = extended? ? %w[left right nonassoc %precedence] : %w[left right nonassoc]
+      levels = associativities.map { |associativity| [associativity, symbol] }
       other = undeclared_rule_terminal(conflict)
       # One `right` level for both terminals shifts, as the parser does without a declaration.
       levels << ["right", other, symbol] if other
@@ -244,10 +252,12 @@ module Ibex
       candidate("mechanical_rewrite", "inline nonterminal #{lhs}", source: update_expectation(edited, conflict))
     end
 
-    # @rbs (IR::conflict conflict) -> candidate
+    # @rbs (IR::conflict conflict) -> candidate?
     def expectation_candidate(conflict)
       automaton = @automaton #: IR::Automaton
       reduce_reduce = conflict.fetch(:type).to_sym == :reduce_reduce
+      return if reduce_reduce && !extended?
+
       count = automaton.conflict_summary.fetch(reduce_reduce ? :rr : :sr) #: Integer
       candidate(
         "expectation_declaration", "acknowledge the current conflict count",
@@ -257,6 +267,8 @@ module Ibex
 
     # @rbs (IR::conflict conflict) -> candidate?
     def recovery_candidate(conflict)
+      return unless extended?
+
       production_id = if conflict.fetch(:type).to_sym == :shift_reduce
                         shift_reduce = conflict #: IR::shift_reduce_conflict
                         shift_reduce.fetch(:reduce)

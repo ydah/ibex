@@ -94,6 +94,18 @@ class CLIInputFormsTest < Minitest::Test
     end
   end
 
+  def test_the_text_of_a_report_without_a_safe_proposal
+    File.write(File.join(@directory, "merged.y"),
+               "class A\nrule\ns: A t D | B u D | A u E | B t E\nt: C\nu: C\nend\n")
+
+    assert_equal [1, <<~TEXT, ""], invoke("fix", "--format=text", "merged.y")
+      result=no_safe_proposal proposals=0
+      rejected: construct with ielr (bounded_language_or_tree_difference)
+      rejected: construct with lr1 (bounded_language_or_tree_difference)
+      Bounded search is not a proof of equivalence.
+    TEXT
+  end
+
   def test_a_proposal_must_exist
     source = "class A\nrule\ne: e '+' e | N\nend\n"
     path = File.join(@directory, "ambiguous.y")

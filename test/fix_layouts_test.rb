@@ -17,7 +17,7 @@ class FixLayoutsTest < Minitest::Test
   }.freeze
 
   def test_the_layout_does_not_change_the_proposals
-    expected = [["declare right precedence for IF and ELSE"], 7]
+    expected = [["declare right precedence for IF and ELSE"], 6]
     DANGLING_ELSE.each do |source|
       report = fixer(source).run
       proposals = report.fetch(:proposals).map { |proposal| proposal.fetch(:description) }

@@ -201,6 +201,10 @@ module Ibex
       report.fetch(:proposals, []).each do |proposal|
         @stdout.puts("#{proposal.fetch(:id)} #{proposal.fetch(:description)}")
       end
+      report.fetch(:rejections, []).each do |rejection|
+        @stdout.puts("rejected: #{rejection.fetch(:description)} (#{rejection.fetch(:reason)})")
+      end
+      report.fetch(:advice, []).each { |advice| @stdout.puts("advice: #{advice.fetch(:description)}") }
       @stdout.puts(report.fetch(:statement, Equiv::CAVEAT))
     end
 

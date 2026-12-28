@@ -41,6 +41,10 @@ module Ibex
     # @rbs () -> [IR::AutomatonState, Integer, IR::conflict]
     def select_target: () -> [ IR::AutomatonState, Integer, IR::conflict ]
 
+    # A grammar in the default mode cannot use the declarations that racc does not have.
+    # @rbs () -> bool
+    def extended?: () -> bool
+
     # @rbs (IR::conflict conflict) -> Array[candidate]
     def candidate_space: (IR::conflict conflict) -> Array[candidate]
 
@@ -67,8 +71,8 @@ module Ibex
     # @rbs (IR::conflict conflict) -> candidate?
     def inline_candidate: (IR::conflict conflict) -> candidate?
 
-    # @rbs (IR::conflict conflict) -> candidate
-    def expectation_candidate: (IR::conflict conflict) -> candidate
+    # @rbs (IR::conflict conflict) -> candidate?
+    def expectation_candidate: (IR::conflict conflict) -> candidate?
 
     # @rbs (IR::conflict conflict) -> candidate?
     def recovery_candidate: (IR::conflict conflict) -> candidate?
