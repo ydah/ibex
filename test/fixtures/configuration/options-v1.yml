@@ -6341,7 +6341,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#add_verify_grammar_options#--algorithm=NAME
   source: lib/ibex/cli/verify.rb
   method: add_verify_grammar_options
-  line: 82
+  line: 83
   declaration_sha256: 97eda4df9798d13610aaa66f4f773d1f9fe792448fb4af9377db527da34813f0
   context_sha256:
   surface: verify
@@ -6372,7 +6372,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#add_verify_grammar_options#--mode=MODE
   source: lib/ibex/cli/verify.rb
   method: add_verify_grammar_options
-  line: 87
+  line: 88
   declaration_sha256: 340150aeb982167de31111889e5860eca10fc68a0cc971c18461785be7ad2d4c
   context_sha256:
   surface: verify
@@ -6403,7 +6403,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#verify_options#--format=FORMAT
   source: lib/ibex/cli/verify.rb
   method: verify_options
-  line: 72
+  line: 73
   declaration_sha256: 03d0ea46cc73dfd89e8e1d7db753efada82431442e23693be017d52738438776
   context_sha256:
   surface: verify
@@ -6433,7 +6433,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#verify_options#--grammar=GRAMMAR
   source: lib/ibex/cli/verify.rb
   method: verify_options
-  line: 63
+  line: 64
   declaration_sha256: 47735ae499b3c48d4725cf7c77db8fe3a2d53d3fa93d3df6139462456b891084
   context_sha256:
   surface: verify
@@ -6462,7 +6462,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#verify_options#--help
   source: lib/ibex/cli/verify.rb
   method: verify_options
-  line: 73
+  line: 74
   declaration_sha256: 755ed0e58917fe980e92adc77f206959febc69f4af5490e4f9966c77e28af457
   context_sha256:
   surface: verify
@@ -6491,7 +6491,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#verify_options#--max-items=N
   source: lib/ibex/cli/verify.rb
   method: verify_options
-  line: 69
+  line: 70
   declaration_sha256: 25ad80d1a89070cd8434595285dfa424a39d94b32228d813742c801be45334c6
   context_sha256:
   surface: verify
@@ -6521,7 +6521,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#verify_options#--max-states=N
   source: lib/ibex/cli/verify.rb
   method: verify_options
-  line: 66
+  line: 67
   declaration_sha256: 869ed53aaeaf1a9e4f406ede84b3d1e0846925f772901191192ffb8715ad8eb0
   context_sha256:
   surface: verify
@@ -6551,7 +6551,7 @@ registrations:
 - id: lib/ibex/cli/verify.rb#verify_options#--strict
   source: lib/ibex/cli/verify.rb
   method: verify_options
-  line: 62
+  line: 63
   declaration_sha256: 0c9e55e9aa06c67616acc7583dfc05c39384b579dea8c4f9aa5c6cf08e50c16c
   context_sha256:
   surface: verify

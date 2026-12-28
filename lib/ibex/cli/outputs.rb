@@ -8,6 +8,8 @@ module Ibex
     #   private def register_artifact: (Symbol, String, String, ?mode: Integer?, ?status: bool) -> Artifact
     #   private def configuration_value: (String) -> Object?
 
+    # Ruby adds the name of its own C function to the message of a system error.
+    RUBY_FUNCTION = / @ (?:rb_|dir_|apply2)\w+(?= - )/ #: Regexp
     WARNING_MESSAGE_IDS = {
       undeclared_terminal: "warning.undeclared_terminal",
       unused_terminal: "warning.unused_terminal",

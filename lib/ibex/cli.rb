@@ -339,7 +339,7 @@ module Ibex
         process_grammar(path)
       end
     rescue OptionParser::ParseError, Ibex::Error, SystemCallError, SystemStackError => e
-      @stderr.puts(Messages.translate("cli.error", language: @language, detail: e.message))
+      @stderr.puts(Messages.translate("cli.error", language: @language, detail: e.message.sub(RUBY_FUNCTION, "")))
       1
     end
 

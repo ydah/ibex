@@ -8,6 +8,9 @@ module Ibex
 
     private def configuration_value: (String) -> Object?
 
+    # Ruby adds the name of its own C function to the message of a system error.
+    RUBY_FUNCTION: Regexp
+
     WARNING_MESSAGE_IDS: Hash[Symbol, String]
 
     private

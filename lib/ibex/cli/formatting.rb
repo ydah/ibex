@@ -139,7 +139,7 @@ module Ibex
         formatted = Frontend::Formatter.format(source, file: label, mode: settings.fetch(:mode))
         results << { path: path, label: label, source: source, formatted: formatted }
       rescue Ibex::Error, SystemCallError => e
-        @stderr.puts(formatting_label(e.message))
+        @stderr.puts(formatting_label(e.message.sub(CLIOutputs::RUBY_FUNCTION, "")))
         failed = true
       end
       [results, failed]
