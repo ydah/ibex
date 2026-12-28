@@ -41,7 +41,9 @@ class ImpactActionImpactTest < Minitest::Test
         "\n\nx: C { c } | A B C { a } | B { b }" => { "x -> A B C" => [2, 3] },
         "\n\nx: A C C { z } | A B C { y } | B { b }" => {},
         "x: A B C | B { b }" => {},
-        "x: A B { a } | B { b }" => {}
+        "x: A B { a } | B { b }" => {},
+        "x: A B C { z } | B { b } | C { c }" => { "x -> A B C" => [2, 3] },
+        "x: A C { a } = B | B { b }" => {}
       },
       "x: { a }" => { "x: A { a }" => { "x -> A" => [0, 1] } },
       "x: A B { a } C { b } A { c }" => {
@@ -60,6 +62,15 @@ class ImpactActionImpactTest < Minitest::Test
         assert_equal expected, actual, "#{before} => #{after}"
         assert_equal actual.length, findings.length
       end
+    end
+  end
+
+  def test_only_the_named_rules_are_compared
+    before, after = ["A", "A A"].map { |rhs| rule_grammar("x: y { a }\ny: #{rhs} { b }\nz: #{rhs} { c }") }
+    { nil => ["y -> A A", "z -> A A"], ["z"] => ["z -> A A"], ["x"] => [], %w[y missing] => ["y -> A A"] }
+      .each do |names, expected|
+      findings = Ibex::Impact::ActionImpact.new(before, after, affected_names: names).to_a
+      assert_equal(expected, findings.map { |finding| finding.fetch(:production) })
     end
   end
 
