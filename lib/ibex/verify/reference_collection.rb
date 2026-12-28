@@ -11,6 +11,7 @@ module Ibex
       # @rbs!
       #   type item = [Integer, Integer]
       #   type shift = [Integer, Integer, Array[Integer]]
+      #   type steps = Hash[Integer, [Integer, bool]]
 
       # The items of states with the same kernel in sorted order. An item has the lookaheads in `generated`
       # in every state, and those of the kernel items in the bit set `inherited`.
@@ -73,6 +74,7 @@ module Ibex
       # @rbs @max_items: Integer
       # @rbs @sets: Analysis::Sets
       # @rbs @productions: Hash[Integer, Array[IR::Production]]
+      # @rbs @steps: Hash[Integer, steps]
       # @rbs @core_indexes: Hash[Array[item], Integer]
       # @rbs @core_kernels: Array[Array[item]]
       # @rbs @cores: Array[Core?]
@@ -98,6 +100,7 @@ module Ibex
         @max_items = max_items
         @sets = sets
         @productions = grammar.productions.group_by(&:lhs)
+        @steps = {}
         @core_indexes = {}
         @core_kernels = []
         @cores = []
@@ -186,47 +189,56 @@ module Ibex
 
       # @rbs (Array[item] kernel) -> Core
       def build_core(kernel)
-        items = {} #: Hash[item, [Integer, Integer]]
-        kernel.each_with_index { |item, index| items[item] = [0, 1 << index] }
-        close(items)
-        sorted = items.sort_by(&:first)
+        entries = kernel.each_with_index.map { |item, index| [item, 0, 1 << index] } #: Array[[item, Integer, Integer]]
+        close(kernel).each do |symbol_id, (bits, sources)|
+          @productions.fetch(symbol_id).each do |production|
+            item = [production.id, 0].freeze #: item
+            entries << [item, bits, sources]
+          end
+        end
+        entries.sort_by!(&:first)
+        items = entries.map(&:first).freeze
         Core.new(
-          items: sorted.map(&:first).freeze, generated: sorted.map { |_item, (bits, _sources)| bits }.freeze,
-          inherited: sorted.map { |_item, (_bits, sources)| sources }.freeze,
-          shifts: shifts(sorted.map(&:first)), kernel_length: kernel.length
+          items: items, generated: entries.map { |entry| entry.fetch(1) }.freeze, inherited: entries.map(&:last).freeze,
+          shifts: shifts(items), kernel_length: kernel.length
         )
       end
 
-      # @rbs (Hash[item, [Integer, Integer]] items) -> void
-      def close(items)
-        queue = items.keys
-        until queue.empty?
-          item = queue.shift #: item
-          expanded, first, nullable = expansion(item)
-          # Without a lookahead there is no LR(1) item.
-          next if first.zero? && !nullable
+      # Finds `generated` and `inherited` for each nonterminal that the kernel expands to. All its items share them.
+      # @rbs (Array[item] kernel) -> Hash[Integer, [Integer, Integer]]
+      def close(kernel)
+        found = {} #: Hash[Integer, [Integer, Integer]]
+        pending = kernel.each_with_index.map do |(production_id, dot), index|
+          [steps([rhs_for(production_id).drop(dot)]), 0, 1 << index]
+        end #: Array[[steps, Integer, Integer]]
+        until pending.empty?
+          steps, bits, sources = pending.shift #: [steps, Integer, Integer]
+          steps.each do |symbol_id, (first, nullable)|
+            known = found[symbol_id] || [0, 0] #: [Integer, Integer]
+            joined = [known.first | first, known.last] #: [Integer, Integer]
+            joined = [joined.first | bits, joined.last | sources] if nullable #: [Integer, Integer]
+            # Without a lookahead there is no LR(1) item.
+            next if joined == known
 
-          bits, sources = nullable ? items.fetch(item) : [0, 0]
-          bits |= first
-          expanded.each do |target|
-            known = items.fetch(target, [0, 0])
-            joined = [known.first | bits, known.last | sources] #: [Integer, Integer]
-            next if joined == items[target]
-
-            items[target] = joined
-            queue << target
+            found[symbol_id] = joined
+            next_steps = (@steps[symbol_id] ||= steps(@productions.fetch(symbol_id).map(&:rhs)))
+            pending << [next_steps, joined.first, joined.last]
           end
         end
+        found
       end
 
-      # The items for the symbol after the dot, and FIRST and nullability of what follows that symbol.
-      # @rbs (item item) -> [Array[item], Integer, bool]
-      def expansion(item)
-        symbol_id, *suffix = rhs_for(item.fetch(0)).drop(item.fetch(1))
-        expanded = @productions.fetch(symbol_id || -1, []).map do |production|
-          [production.id, 0].freeze #: item
+      # The nonterminals that start the sequences, with FIRST and nullability of what follows them.
+      # @rbs (Array[Array[Integer]] sequences) -> steps
+      def steps(sequences)
+        found = {} #: steps
+        sequences.each do |symbol_id, *suffix|
+          next unless symbol_id && @productions.key?(symbol_id)
+
+          first, nullable = found[symbol_id] || [0, false]
+          found[symbol_id] = [first | @sets.first_of_sequence(suffix), nullable || @sets.sequence_nullable?(suffix)]
         end
-        [expanded, @sets.first_of_sequence(suffix), @sets.sequence_nullable?(suffix)]
+        found
       end
 
       # @rbs (Array[item] items) -> Array[shift]

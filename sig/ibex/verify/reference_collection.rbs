@@ -11,6 +11,8 @@ module Ibex
 
       type shift = [ Integer, Integer, Array[Integer] ]
 
+      type steps = Hash[Integer, [ Integer, bool ]]
+
       # The items of states with the same kernel in sorted order. An item has the lookaheads in `generated`
       # in every state, and those of the kernel items in the bit set `inherited`.
       class Core
@@ -63,6 +65,8 @@ module Ibex
       @sets: Analysis::Sets
 
       @productions: Hash[Integer, Array[IR::Production]]
+
+      @steps: Hash[Integer, steps]
 
       @core_indexes: Hash[Array[item], Integer]
 
@@ -119,12 +123,13 @@ module Ibex
       # @rbs (Array[item] kernel) -> Core
       def build_core: (Array[item] kernel) -> Core
 
-      # @rbs (Hash[item, [Integer, Integer]] items) -> void
-      def close: (Hash[item, [ Integer, Integer ]] items) -> void
+      # Finds `generated` and `inherited` for each nonterminal that the kernel expands to. All its items share them.
+      # @rbs (Array[item] kernel) -> Hash[Integer, [Integer, Integer]]
+      def close: (Array[item] kernel) -> Hash[Integer, [ Integer, Integer ]]
 
-      # The items for the symbol after the dot, and FIRST and nullability of what follows that symbol.
-      # @rbs (item item) -> [Array[item], Integer, bool]
-      def expansion: (item item) -> [ Array[item], Integer, bool ]
+      # The nonterminals that start the sequences, with FIRST and nullability of what follows them.
+      # @rbs (Array[Array[Integer]] sequences) -> steps
+      def steps: (Array[Array[Integer]] sequences) -> steps
 
       # @rbs (Array[item] items) -> Array[shift]
       def shifts: (Array[item] items) -> Array[shift]

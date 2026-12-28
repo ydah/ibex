@@ -6,8 +6,8 @@ module Ibex
     # The canonical LR(1) collection. States with the same LR(0) items share one Core, and a state adds
     # only the lookahead bit sets of its kernel, because they determine all its other lookaheads.
     class CanonicalCollection
-      EMPTY_ITEMS = Array.new(0).freeze #: Array[item_core]
-      private_constant :EMPTY_ITEMS
+      # @rbs!
+      #   type expansion = [Integer, Integer, bool]
 
       # The LR(0) items shared by states, with the kernel first.
       class Core
@@ -42,6 +42,7 @@ module Ibex
       # @rbs @grammar: IR::Grammar
       # @rbs @sets: Analysis::Sets
       # @rbs @expanded: Hash[Integer?, Array[item_core]]
+      # @rbs @expansions: Hash[Integer, Array[expansion]]
       # @rbs @kernel_items: Array[Array[item_core]]
       # @rbs @kernel_ids: Hash[Array[item_core], Integer]
       # @rbs @kernels: Array[Array[Integer]]
@@ -55,6 +56,7 @@ module Ibex
             [production.id, 0].freeze #: item_core
           end
         end
+        @expansions = {}
         @cores = []
         @kernel_items = []
         @kernel_ids = {}
@@ -139,35 +141,50 @@ module Ibex
 
       # @rbs (Array[item_core] kernel) -> Core
       def build_core(kernel)
-        generated = kernel.to_h { |item| [item, 0] }
-        inherited = kernel.each_with_index.to_h { |item, index| [item, 1 << index] }
-        close(generated, inherited)
-        items = generated.keys.freeze
+        items = kernel.dup
+        generated = Array.new(kernel.length, 0)
+        inherited = kernel.each_index.map { |index| [index] }
+        close(kernel).each do |symbol_id, (bits, sources)|
+          indexes = kernel.each_index.select { |index| sources[index] == 1 }
+          @expanded.fetch(symbol_id).each do |item|
+            items << item
+            generated << bits
+            inherited << indexes
+          end
+        end
         Core.new(
-          items: items, generated: generated.values.freeze,
-          inherited: inherited.values.map { |bits| kernel.each_index.select { |index| bits[index] == 1 } }.freeze,
+          items: items.freeze, generated: generated.freeze, inherited: inherited.freeze,
           shifts: shifts(items), completed: items.each_index.select { |index| next_symbol(items.fetch(index)).nil? }
         )
       end
 
-      # Adds the items that the kernel expands to, with the lookahead bits that they always have and the
-      # bits of the kernel items whose lookaheads they inherit.
-      # @rbs (Hash[item_core, Integer] generated, Hash[item_core, Integer] inherited) -> void
-      def close(generated, inherited)
-        queue = generated.keys
-        until queue.empty?
-          item = queue.shift #: item_core
-          expanded, bits, nullable = expansion(item)
-          bits |= generated.fetch(item) if nullable
-          sources = nullable ? inherited.fetch(item) : 0
-          expanded.each do |target|
-            # An item without a possible lookahead belongs to no LR(1) state.
-            next if generated.fetch(target, 0).allbits?(bits) && inherited.fetch(target, 0).allbits?(sources)
+      # The nonterminals that the kernel expands to. All items of one have the same lookaheads: the bits that they
+      # always have, and those of the kernel items in the second bit set.
+      # @rbs (Array[item_core] kernel) -> Hash[Integer, [Integer, Integer]]
+      def close(kernel)
+        reached = {} #: Hash[Integer, [Integer, Integer]]
+        queue = [] #: Array[Integer]
+        kernel.each_with_index { |item, index| reach(reached, queue, expansions([item]), 0, 1 << index) }
+        while (symbol_id = queue.shift)
+          bits, sources = reached.fetch(symbol_id)
+          reach(reached, queue, @expansions[symbol_id] ||= expansions(@expanded.fetch(symbol_id)), bits, sources)
+        end
+        reached
+      end
 
-            generated[target] = generated.fetch(target, 0) | bits
-            inherited[target] = inherited.fetch(target, 0) | sources
-            queue << target
-          end
+      # @rbs (Hash[Integer, [Integer, Integer]] reached, Array[Integer] queue, Array[expansion] expansions,
+      #   Integer bits, Integer sources) -> void
+      def reach(reached, queue, expansions, bits, sources)
+        expansions.each do |target, first, nullable|
+          known_bits, known_sources = reached[target] || [0, 0]
+          joined_bits = known_bits | first
+          joined_bits |= bits if nullable
+          joined_sources = nullable ? known_sources | sources : known_sources
+          # An item without a possible lookahead belongs to no LR(1) state.
+          next if joined_bits == known_bits && joined_sources == known_sources
+
+          reached[target] = [joined_bits, joined_sources]
+          queue << target
         end
       end
 
@@ -188,13 +205,20 @@ module Ibex
         end
       end
 
-      # The items that an item expands to, and the lookaheads that the rest of the item gives them.
-      # @rbs (item_core item) -> [Array[item_core], Integer, bool]
-      def expansion(item)
-        production_id, dot = item
-        suffix = rhs_for(production_id).drop(dot + 1)
-        [@expanded.fetch(next_symbol(item), EMPTY_ITEMS), @sets.first_of_sequence(suffix),
-         @sets.sequence_nullable?(suffix)]
+      # The nonterminals after the dots, and the lookaheads that the rest of the items gives them.
+      # @rbs (Array[item_core] items) -> Array[expansion]
+      def expansions(items)
+        joined = {} #: Hash[Integer, expansion]
+        items.each do |item|
+          symbol_id = next_symbol(item)
+          next unless symbol_id && @expanded.key?(symbol_id)
+
+          suffix = rhs_for(item.fetch(0)).drop(item.fetch(1) + 1)
+          _symbol_id, first, nullable = joined[symbol_id] || [symbol_id, 0, false]
+          joined[symbol_id] = [symbol_id, first | @sets.first_of_sequence(suffix),
+                               nullable || @sets.sequence_nullable?(suffix)]
+        end
+        joined.values
       end
 
       # @rbs (item_core item) -> Integer?

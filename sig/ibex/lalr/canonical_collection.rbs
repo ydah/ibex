@@ -5,7 +5,7 @@ module Ibex
     # The canonical LR(1) collection. States with the same LR(0) items share one Core, and a state adds
     # only the lookahead bit sets of its kernel, because they determine all its other lookaheads.
     class CanonicalCollection
-      EMPTY_ITEMS: Array[item_core]
+      type expansion = [ Integer, Integer, bool ]
 
       # The LR(0) items shared by states, with the kernel first.
       class Core
@@ -34,6 +34,8 @@ module Ibex
       @kernel_ids: Hash[Array[item_core], Integer]
 
       @kernel_items: Array[Array[item_core]]
+
+      @expansions: Hash[Integer, Array[expansion]]
 
       @expanded: Hash[Integer?, Array[item_core]]
 
@@ -82,17 +84,21 @@ module Ibex
       # @rbs (Array[item_core] kernel) -> Core
       def build_core: (Array[item_core] kernel) -> Core
 
-      # Adds the items that the kernel expands to, with the lookahead bits that they always have and the
-      # bits of the kernel items whose lookaheads they inherit.
-      # @rbs (Hash[item_core, Integer] generated, Hash[item_core, Integer] inherited) -> void
-      def close: (Hash[item_core, Integer] generated, Hash[item_core, Integer] inherited) -> void
+      # The nonterminals that the kernel expands to. All items of one have the same lookaheads: the bits that they
+      # always have, and those of the kernel items in the second bit set.
+      # @rbs (Array[item_core] kernel) -> Hash[Integer, [Integer, Integer]]
+      def close: (Array[item_core] kernel) -> Hash[Integer, [ Integer, Integer ]]
+
+      # @rbs (Hash[Integer, [Integer, Integer]] reached, Array[Integer] queue, Array[expansion] expansions,
+      #   Integer bits, Integer sources) -> void
+      def reach: (Hash[Integer, [ Integer, Integer ]] reached, Array[Integer] queue, Array[expansion] expansions, Integer bits, Integer sources) -> void
 
       # @rbs (Array[item_core] items) -> Array[[Integer, Integer, Array[Integer]]]
       def shifts: (Array[item_core] items) -> Array[[ Integer, Integer, Array[Integer] ]]
 
-      # The items that an item expands to, and the lookaheads that the rest of the item gives them.
-      # @rbs (item_core item) -> [Array[item_core], Integer, bool]
-      def expansion: (item_core item) -> [ Array[item_core], Integer, bool ]
+      # The nonterminals after the dots, and the lookaheads that the rest of the items gives them.
+      # @rbs (Array[item_core] items) -> Array[expansion]
+      def expansions: (Array[item_core] items) -> Array[expansion]
 
       # @rbs (item_core item) -> Integer?
       def next_symbol: (item_core item) -> Integer?
