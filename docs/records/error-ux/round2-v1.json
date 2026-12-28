@@ -19,7 +19,7 @@
       },
       {
         "path": "lib/ibex/analysis/digraph.rb",
-        "sha256": "470aa4ed7af53c60993044667ed74813e15c19d3f0450a3404f12c10a88f9b98"
+        "sha256": "bf26a880ce360c588f78a3bf89d18fb8f9909fbe37f829d36b75455dd3c93804"
       },
       {
         "path": "lib/ibex/analysis/sets.rb",
@@ -299,7 +299,7 @@
       },
       {
         "path": "lib/ibex/frontend/token_adapter/rule_state.rb",
-        "sha256": "dde1d8c29baedc9db7c9012c74dfd60dfd08b14dcf67490e6f6263379150522e"
+        "sha256": "fae4459ca77f7e0e232fb3cd000d0252db8f031e788f02035de84fa18a352d46"
       },
       {
         "path": "lib/ibex/generation_input.rb",
