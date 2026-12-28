@@ -153,7 +153,7 @@ module Ibex
         document_role = document_token_role(external, state)
         return document_role if document_role
 
-        rule_token_role(external, state)
+        rule_token_role(external, state) || (:rule_item if state.fetch(:section) == :rules)
       end
 
       # @rbs (external_token external, formatter_state state) -> Symbol?
@@ -338,7 +338,8 @@ module Ibex
           newlines = gap.select { |segment| segment.kind == :newline }.map(&:text)
           return newlines.join + (" " * indentation(current))
         end
-        if previous_segment.kind == :line_comment || newline_in?(gap)
+        # A rule start is told from a named reference by its column.
+        if previous_segment.kind == :line_comment || newline_in?(gap) || current.fetch(:role) == :rule_start
           return render_separator(:line, gap, indentation(current))
         end
         return " " if current_segment.kind == :line_comment || previous_segment.kind == :block_comment ||
@@ -391,7 +392,8 @@ module Ibex
         case element.fetch(:role)
         when :rule_start, :precedence_level, :conversion_entry, :parser_setting, :lexer_rule, :lexer_state_end,
              :rule_comment then 2
-        when :alternative, :list_item, :lexer_state_rule, :alternative_comment then 4
+        when :alternative, :list_item, :lexer_state_rule, :alternative_comment, :rule_item, :rule_colon,
+             :named_reference then 4
         else 0
         end
       end
