@@ -169,15 +169,9 @@ module Ibex
 
       # @rbs (Integer rule_marker) -> Integer
       def grammar_end_index(rule_marker)
-        depth = 0
-        ((rule_marker + 1)...@tokens.length).each do |index|
-          token = @tokens.fetch(index)
-          depth += 1 if token.type == :"("
-          depth -= 1 if token.type == :")" && depth.positive?
-          return index if depth.zero? && token.type == :identifier && token.value == "end"
-        end
-        # A group that is not closed hides the end of the grammar.
-        @tokens.rindex { |token| token.type == :identifier && token.value == "end" } || (@tokens.length - 1)
+        after_marker = @tokens.drop(rule_marker + 1)
+        length = after_marker.index { |token| token.type == :identifier && token.value == "end" }
+        length ? rule_marker + 1 + length : @tokens.length - 1
       end
 
       # @rbs (Integer rule_marker, Integer grammar_end) -> Array[Integer]

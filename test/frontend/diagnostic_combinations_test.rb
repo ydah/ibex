@@ -49,6 +49,23 @@ class FrontendDiagnosticCombinationsTest < Minitest::Test
     assert_equal [[3, 5, "unterminated EBNF group"]], diagnose("class P\nrule\nt : ( A\nu : A\nend\n", :extended)
   end
 
+  def test_a_rule_can_start_to_the_right_of_the_first_rule
+    bad = "expected a grammar symbol, got )"
+    source = "class P\nrule\n  s : A ) x : A\n    t : ) | B\n    u:A\n    v:) | A\nend\n"
+
+    assert_equal [[3, 9, bad], [4, 9, bad], [6, 7, bad]], diagnose(source, :default)
+    # An extended grammar reads the names in deeper columns as references.
+    source = "class P\npragma extended\nrule\ns : A\n | t : ) u : B\nv : ) end\n"
+    assert_equal [[5, 8, bad], [6, 5, bad]], diagnose(source, :default)
+  end
+
+  def test_an_incomplete_grammar
+    assert_equal [[1, 1, "expected class, got eof"]], diagnose("", :default)
+    assert_equal [[2, 1, "expected rule, got eof"]], diagnose("class P\n", :default)
+    assert_equal [[3, 5, "expected a grammar symbol, got )"], [5, 1, "expected end, got eof"]],
+                 diagnose("class P\nrule\ns : ) | A\nt : B\n", :default)
+  end
+
   private
 
   def check_pairs(slots, header, mode)
