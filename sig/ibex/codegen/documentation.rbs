@@ -34,6 +34,7 @@ module Ibex
       # @rbs (IR::Grammar grammar) -> Array[[IR::GrammarSymbol, Array[IR::Production]]]
       private def self.rule_groups: (IR::Grammar grammar) -> Array[[ IR::GrammarSymbol, Array[IR::Production] ]]
 
+      # Markdown reads no entities inside code.
       # @rbs (String value) -> String
       private def self.markdown_code: (String value) -> String
 
@@ -45,6 +46,9 @@ module Ibex
 
       # @rbs (String value) -> String
       private def self.html_escape: (String value) -> String
+
+      # @rbs (String value) -> String
+      private def self.printable: (String value) -> String
     end
   end
 end

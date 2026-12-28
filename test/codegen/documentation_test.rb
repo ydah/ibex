@@ -12,9 +12,10 @@ class CodegenDocumentationTest < Minitest::Test
     assert_includes markdown, "# Documentation grammar"
     assert_includes markdown, "## `value`"
     assert_includes markdown, "> &lt;script&gt;&amp; \\*em\\* \\[link\\]"
-    assert_includes markdown, "> Second line\\."
-    assert_includes markdown, "`&lt;token&amp;&gt;`"
+    assert_includes markdown, "> Don't use \\~\\=\\."
+    assert_includes markdown, "`<token&>`"
     refute_includes markdown, "<script>"
+    refute_match(/&(?!lt;|gt;|amp;|>)/, markdown)
   end
 
   def test_html_is_self_contained_accessible_and_escapes_all_text
@@ -56,7 +57,7 @@ class CodegenDocumentationTest < Minitest::Test
       display TOKEN "<token&>"
       rule
       ## <script>& *em* [link]
-      ## Second line.
+      ## Don't use ~=.
       value: TOKEN |
       end
     GRAMMAR

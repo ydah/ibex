@@ -136,9 +136,10 @@ module Ibex
           end
         end
 
+        # Markdown reads no entities inside code.
         # @rbs (String value) -> String
         def markdown_code(value)
-          safe = html_escape(value)
+          safe = printable(value)
           longest_run = safe.scan(/`+/).map(&:length).max.to_i
           delimiter = "`" * (longest_run + 1)
           padding = markdown_code_padding?(safe) ? " " : ""
@@ -154,15 +155,21 @@ module Ibex
 
         # @rbs (String value) -> String
         def markdown_escape(value)
-          html_escape(value).gsub(/([\\`*_{}\[\]()#+\-.!|>])/) { |match| "\\#{match}" }
+          printable(value).gsub(/[\\`*_{}\[\]()#+\-.!|~=&<>]/) do |match|
+            { "&" => "&amp;", "<" => "&lt;", ">" => "&gt;" }.fetch(match, "\\#{match}")
+          end
         end
 
         # @rbs (String value) -> String
         def html_escape(value)
-          safe = value.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
-                      .gsub(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u, "\uFFFD")
-          safe.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;")
-              .gsub('"', "&quot;").gsub("'", "&#39;")
+          printable(value).gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;")
+                          .gsub('"', "&quot;").gsub("'", "&#39;")
+        end
+
+        # @rbs (String value) -> String
+        def printable(value)
+          value.encode(Encoding::UTF_8, invalid: :replace, undef: :replace)
+               .gsub(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u, "\uFFFD")
         end
       end
     end
