@@ -26,6 +26,7 @@ class CLISubcommandOptionsTest < Minitest::Test
     ["fix", "--state=-1"] => "--state must be nonnegative",
     ["fix", "--conflict-index=-1"] => "--conflict-index must be nonnegative",
     ["impact", "--depth=-1"] => "--depth must be non-negative",
+    ["impact", "--kind="] => "--kind must name at least one kind",
     ["impact", "--kind=first,later"] => "unknown impact kind :later",
     ["impact", "--fail-on=later"] => 'unknown --fail-on value "later"',
     ["coverage", "check", "--min-states=100.5"] => "--min-states must be between 0 and 100",

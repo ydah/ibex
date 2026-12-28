@@ -88,6 +88,8 @@ module Ibex
     # @rbs (String value) -> Array[Symbol]
     def parse_kinds(value)
       kinds = value.split(",").map(&:strip).map(&:to_sym)
+      raise InvalidOptionValue, "--kind must name at least one kind" if kinds.empty?
+
       unknown = kinds - %i[reference first follow]
       raise InvalidOptionValue, "unknown impact kind #{unknown.first.inspect}" unless unknown.empty?
 
@@ -132,8 +134,7 @@ module Ibex
       metadata_names = symbol_changes.values.flatten.map { |record| record.fetch(:id).to_s }.uniq.sort
       graph = Impact::Graph.new(after.grammar)
       nodes, symbol_kinds = propagate(graph, seeds.ids, settings)
-      set_changes, changed_kinds = compare_sets(before, after)
-      symbol_kinds = merge_symbol_kinds(symbol_kinds, changed_kinds, after.grammar)
+      set_changes = compare_sets(before, after)
       precedence_kinds = precedence_symbol_kinds(symbol_changes, after.grammar)
       symbol_kinds = merge_symbol_kinds(symbol_kinds, precedence_kinds, after.grammar)
       automaton_impact = Impact::AutomatonImpact.new(after, nodes.keys)
@@ -255,14 +256,12 @@ module Ibex
       JSON.generate(items)
     end
 
-    # @rbs (IR::Automaton, IR::Automaton) ->
-    #   [Hash[String, Hash[Symbol, Object?]], Hash[String, Array[String]]]
+    # @rbs (IR::Automaton, IR::Automaton) -> Hash[String, Hash[Symbol, Object?]]
     def compare_sets(before, after)
       before_sets = Analysis::Sets.new(before.grammar)
       after_sets = Analysis::Sets.new(after.grammar)
       names = (before.grammar.nonterminals.map(&:name) + after.grammar.nonterminals.map(&:name)).uniq.sort
       changes = {} #: Hash[String, Hash[Symbol, Object?]]
-      kinds = {} #: Hash[String, Array[String]]
       names.each do |name|
         before_symbol = before.grammar.symbol(name)
         after_symbol = after.grammar.symbol(name)
@@ -272,12 +271,8 @@ module Ibex
         next if set_change_empty?(first, follow, nullable)
 
         changes[name] = { first: first, follow: follow, nullable: nullable }
-        kinds[name] = []
-        kinds[name] << "first" unless first[:added].empty? && first[:removed].empty?
-        kinds[name] << "follow" unless follow[:added].empty? && follow[:removed].empty?
-        kinds[name] << "nullable" if nullable
       end
-      [changes, kinds]
+      changes
     end
 
     # @rbs (Analysis::Sets, Analysis::Sets, IR::GrammarSymbol?, IR::GrammarSymbol?, Symbol) ->

@@ -57,9 +57,8 @@ module Ibex
     # @rbs (IR::Automaton, Integer) -> String
     def unreachable_state_key: (IR::Automaton, Integer) -> String
 
-    # @rbs (IR::Automaton, IR::Automaton) ->
-    #   [Hash[String, Hash[Symbol, Object?]], Hash[String, Array[String]]]
-    def compare_sets: (IR::Automaton, IR::Automaton) -> [ Hash[String, Hash[Symbol, Object?]], Hash[String, Array[String]] ]
+    # @rbs (IR::Automaton, IR::Automaton) -> Hash[String, Hash[Symbol, Object?]]
+    def compare_sets: (IR::Automaton, IR::Automaton) -> Hash[String, Hash[Symbol, Object?]]
 
     # @rbs (Analysis::Sets, Analysis::Sets, IR::GrammarSymbol?, IR::GrammarSymbol?, Symbol) ->
     #   Hash[Symbol, Array[String]]

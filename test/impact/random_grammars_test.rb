@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require "json"
+require "stringio"
+require "tmpdir"
 
 # Changes one rule of small random grammars and compares the propagation with the sets that really change.
 class ImpactRandomGrammarsTest < Minitest::Test
@@ -27,6 +30,19 @@ class ImpactRandomGrammarsTest < Minitest::Test
       end
     end
     assert_operator changed.values.min, :>, 300
+  end
+
+  def test_the_command_reports_the_changes_of_the_sets
+    random = Random.new(11)
+    30.times do |index|
+      rules = NAMES.to_h { |name| [name, alternatives(random)] }
+      edited = rules.merge(NAMES.sample(random: random) => alternatives(random))
+      edited = without_last_rule(edited) if (index % 3).zero?
+      entries = report(source(rules), source(edited)).fetch("symbols").to_h { |entry| [entry["symbol"], entry] }
+      NAMES.each do |name|
+        assert_entry(expected_sets(grammar(rules), grammar(edited), name), entries[name])
+      end
+    end
   end
 
   def test_a_witness_leads_from_a_seed_to_the_symbol
@@ -100,6 +116,42 @@ class ImpactRandomGrammarsTest < Minitest::Test
     end
   end
 
+  def report(before, after)
+    output = StringIO.new
+    Dir.mktmpdir do |directory|
+      paths = { "before.y" => before, "after.y" => after }.map do |name, text|
+        File.join(directory, name).tap { |path| File.write(path, text) }
+      end
+      Ibex::CLI.start(["impact", "--kind=reference", "--severity=info", *paths], stdout: output, stderr: StringIO.new)
+    end
+    JSON.parse(output.string)
+  end
+
+  # A symbol without a changed set is reported only if a changed rule uses it.
+  def assert_entry(expected, entry)
+    kinds = expected.keys.select { |kind| expected[kind]&.values&.any? { |value| value != [] } }
+    return assert_empty(kinds) unless entry
+
+    assert_equal [expected, kinds], [entry.fetch("sets"), entry.fetch("kinds") - %w[reference metadata]]
+  end
+
+  def without_last_rule(rules)
+    rules.except(NAMES.last).transform_values { |list| list.map { |items| items - [NAMES.last] }.uniq }
+  end
+
+  def expected_sets(before, after, name)
+    versions = [before, after].map do |version|
+      symbol = version.symbol(name)
+      analysis = Ibex::Analysis::Sets.new(version)
+      symbol ? [analysis.first(symbol), analysis.follow(symbol), analysis.nullable?(symbol)] : [[], [], false]
+    end
+    first, follow, nullable = versions.transpose
+    { "first" => change(first), "follow" => change(follow),
+      "nullable" => nullable.uniq.length == 1 ? nil : { "before" => nullable.first, "after" => nullable.last } }
+  end
+
+  def change((before, after)) = { "added" => after - before, "removed" => before - after }
+
   def changed_names(grammars, kind)
     before, after = grammars.map { |version| sets(version, kind) }
     NAMES.reject { |name| before.fetch(name) == after.fetch(name) }
@@ -124,8 +176,11 @@ class ImpactRandomGrammarsTest < Minitest::Test
   end
 
   def grammar(rules)
+    Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source(rules), file: "impact.y").parse).normalize
+  end
+
+  def source(rules)
     lines = rules.map { |name, list| "#{name}: #{list.map { |items| items.join(' ') }.join(' | ')}\n" }
-    source = "class P\ntoken #{TOKENS.join(' ')}\nrule\n#{lines.join}end\n"
-    Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "impact.y").parse).normalize
+    "class P\ntoken #{TOKENS.join(' ')}\nrule\n#{lines.join}end\n"
   end
 end
