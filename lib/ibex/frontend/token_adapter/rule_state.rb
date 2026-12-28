@@ -102,8 +102,7 @@ module Ibex
         # @rbs (Token token, Array[Token] remaining) -> external_token
         def classify_rhs_identifier(token, remaining)
           value = string_value(token)
-          return :IDENTIFIER if value == "end" && @delimiters.open_kind
-          return finish_rules if value == "end"
+          return finish_rules if value == "end" && !@delimiters.open_kind
 
           following = remaining.first
           return :IDENTIFIER unless following

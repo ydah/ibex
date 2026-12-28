@@ -90,6 +90,15 @@ class FrontendParameterizedRulesTest < Minitest::Test
     assert(grammar.productions.any? { |production| production.rhs.include?(grammar.symbol("end").id) })
   end
 
+  def test_end_before_an_adjacent_parenthesis_is_a_call_in_a_group
+    source = "class P\npragma extended\ntoken A end\nrule\ns: (A | %s)\nend\n"
+    error = assert_raises(Ibex::Error) { Ibex::Normalizer.new(parse(format(source, "end(A)"), mode: :extended)).normalize }
+    assert_equal "parameter.y:5:9: undefined parameterized rule end", error.message
+
+    grammar = Ibex::Normalizer.new(parse(format(source, "end (A)"), mode: :extended)).normalize
+    assert(grammar.productions.any? { |production| production.rhs.first == grammar.symbol("end").id })
+  end
+
   def test_rule_constructor_defaults_omitted_parameters_for_legacy_keyword_and_hash_callers
     location = Ibex::Frontend::Location.new(file: "legacy.rb", line: 1, column: 1)
     keyword_rule = Ibex::Frontend::AST::Rule.new(lhs: "start", alternatives: [], loc: location)
