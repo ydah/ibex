@@ -70,6 +70,28 @@ class FixLayoutsTest < Minitest::Test
     assert_equal "(fix):1:1: source has no rule section", error.message
   end
 
+  def test_every_candidate_for_conflicts_that_have_no_safe_repair
+    prefix = "class P\npragma extended\ntoken M N X Y Z\n"
+    sources = {
+      "%expect-rr 2\nrule\ns: x X\n | y X Y\n | M v X\n | M w X\nx: Z\ny: Z\nv: Z\nw: Z\nend\n" =>
+        ["%expect-rr 2", [["inline nonterminal x", "conflict_count_did_not_decrease"]]],
+      "expect 2\nrule\ns: opt X Y\n | X Z\n | N opt X Y\n | N X Z\nopt:\n | M\nend\n" =>
+        ["expect 2", [*["left", "right", "nonassoc", "%precedence"].map do |associativity|
+          ["declare #{associativity} precedence for X", "target_conflict_remains"]
+        end, ["override production 4 precedence with X", "target_conflict_remains"],
+                      ["inline nonterminal opt", "bounded_language_or_tree_difference"]]]
+    }
+    algorithms = %w[ielr lr1].map { |name| ["construct with #{name}", "target_conflict_remains"] }
+    sources.each do |source, (declaration, expected)|
+      report = fixer(prefix + source.sub(/\d/, "1")).run
+      rejections = report.fetch(:rejections).map { |entry| entry.values_at(:description, :reason) }
+
+      assert_empty report.fetch(:proposals)
+      assert_equal (expected + algorithms).sort, rejections.sort
+      assert_includes report.fetch(:advice).first.fetch(:unified_diff), "+#{declaration}\n"
+    end
+  end
+
   private
 
   def proposed(source, category)
