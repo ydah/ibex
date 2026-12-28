@@ -411,7 +411,7 @@
     "unrecoverable": {
       "source": "1",
       "reconstructed": "1",
-      "diagnostic_count": 0,
+      "diagnostic_count": 1,
       "tree": {
         "kind": "synthetic_root",
         "flags": 17,

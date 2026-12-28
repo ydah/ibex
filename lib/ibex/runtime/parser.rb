@@ -2076,7 +2076,6 @@ module Ibex
       # @rbs (Integer token_id, runtime_value value, runtime_value location, Symbol reason) -> void
       def capture_cst_error(token_id, value, location, reason)
         return unless cst_enabled?
-        return if token_id == EOF_TOKEN
 
         @syntax_diagnostics << {
           token_id: token_id, value: value, location: location, reason: reason
