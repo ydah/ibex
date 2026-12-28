@@ -55,8 +55,8 @@ module Ibex
       # @rbs () -> void
       def scan_percent_literal: () -> void
 
-      # @rbs (String opener, String closer, interpolated: bool) -> void
-      def scan_delimited: (String opener, String closer, interpolated: bool) -> void
+      # @rbs (String opener, String closer, Location start, interpolated: bool) -> void
+      def scan_delimited: (String opener, String closer, Location start, interpolated: bool) -> void
 
       # Ruby reads `puts /a/` as a call with a regular expression, but `x /a/ b` as a division if `x` is a variable.
       # @rbs () -> bool

@@ -59,9 +59,9 @@ class ActionScannerTest < Minitest::Test
     result = x ? y :%w[}].size
   RUBY
   UNTERMINATED = {
-    "'a" => "2:12: unterminated ' string in action", "\"\#{{" => "4:4: unterminated string interpolation",
-    "%w[a" => "2:15: unterminated percent literal", "x = /a" => "2:16: unterminated regular expression",
-    "<<E\n" => "2:12: unterminated heredoc E", "{" => "4:4: unterminated action"
+    "'a" => "2:12: unterminated ' string in action", "\"\#{{" => "2:13: unterminated string interpolation",
+    "%w[a" => "2:12: unterminated percent literal", "x = /a" => "2:16: unterminated regular expression",
+    "<<E\n" => "2:12: unterminated heredoc E", "{" => "2:10: unterminated action"
   }.freeze
 
   def test_a_brace_inside_a_literal_does_not_close_the_action

@@ -38,7 +38,7 @@ module Ibex
         location = @cursor.location
         @cursor.advance
         @start = @cursor.index
-        scan_code("unterminated action")
+        scan_code("#{location}: unterminated action")
         finish = @cursor.index
         @cursor.advance
         Token.new(type: :action, value: @cursor.source[@start...finish], location: location)
@@ -71,7 +71,7 @@ module Ibex
 
           @cursor.advance
         end
-        raise Ibex::Error, "#{@cursor.location}: #{message}"
+        raise Ibex::Error, message
       end
 
       # @rbs () -> void
@@ -134,8 +134,9 @@ module Ibex
 
       # @rbs () -> void
       def scan_interpolation
+        start = @cursor.location
         @cursor.advance(2)
-        scan_code("unterminated string interpolation")
+        scan_code("#{start}: unterminated string interpolation")
         @cursor.advance
       end
 
@@ -145,23 +146,19 @@ module Ibex
         return if match.nil? || position == :operator
 
         opener = match[2] || ""
-        closer = PAIRED_DELIMITERS.fetch(opener, opener)
+        start = @cursor.location
         @cursor.advance(match[0].to_s.length)
-        scan_delimited(opener, closer, interpolated: !%w[q w i s].include?(match[1]))
+        interpolated = !%w[q w i s].include?(match[1])
+        scan_delimited(opener, PAIRED_DELIMITERS.fetch(opener, opener), start, interpolated: interpolated)
       end
 
-      # @rbs (String opener, String closer, interpolated: bool) -> void
-      def scan_delimited(opener, closer, interpolated:)
-        start = @cursor.location
+      # @rbs (String opener, String closer, Location start, interpolated: bool) -> void
+      def scan_delimited(opener, closer, start, interpolated:)
         depth = 1
         until @cursor.eof?
-          if @cursor.peek == "\\"
-            @cursor.advance(2)
-            next
-          elsif interpolated && @cursor.rest.start_with?("\#{")
-            scan_interpolation
-            next
-          end
+          next @cursor.advance(2) if @cursor.peek == "\\"
+          next scan_interpolation if interpolated && @cursor.rest.start_with?("\#{")
+
           depth += 1 if opener != closer && @cursor.peek == opener
           depth -= 1 if @cursor.peek == closer
           @cursor.advance
