@@ -199,7 +199,7 @@
       },
       {
         "path": "lib/ibex/frontend/formatter.rb",
-        "sha256": "6ead693d544c0a20b90e0de03f5f79266e2b292ba2eba24d60800b4dd8af351d"
+        "sha256": "c9493d07d89ccad3aeef80cc17a572c53c588872efb6f1f56830b4fbfe926d62"
       },
       {
         "path": "lib/ibex/frontend/generated_parser.rb",
@@ -687,7 +687,7 @@
       },
       {
         "path": "lib/ibex/runtime/embedded_source.rb",
-        "sha256": "9f4c2df7a3933d72808a8d12f0aeaf1e4998ad83619d6bab50fa35e0d15fcdff"
+        "sha256": "ad8961c4ddbf91bc34977288a29d1e7cab2e3aa88fbf5d47206cf24bb1bd5869"
       },
       {
         "path": "lib/ibex/runtime/event.rb",
