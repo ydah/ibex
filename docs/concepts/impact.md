@@ -48,6 +48,8 @@ witnesses are deterministic for identical inputs.
 `--depth=N` bounds it. `--severity=medium` is the default display threshold.
 The accepted `--fail-on` values are `new_conflict`, `nullable_change`,
 `first_change`, `follow_change`, `action_arity`, and `unreachable`.
+`action_arity` fails when an action receives another number of values than
+before, because the positions in `val` can then refer to other symbols.
 The report separates unreachable parser states from newly unreachable nonterminals;
 either kind activates `--fail-on=unreachable`.
 

@@ -26,6 +26,13 @@ module Ibex
       # @rbs (Array[IR::Production] before, Array[IR::Production] after) -> Array[[IR::Production, IR::Production]]
       def pair_productions: (Array[IR::Production] before, Array[IR::Production] after) -> Array[[ IR::Production, IR::Production ]]
 
+      # Alternatives that moved to other lines still correspond when none was added or removed, or by equal actions.
+      # @rbs (Array[IR::Production] before, Array[IR::Production] after) -> Array[[IR::Production, IR::Production]]
+      def pair_in_order: (Array[IR::Production] before, Array[IR::Production] after) -> Array[[ IR::Production, IR::Production ]]
+
+      # @rbs (Array[[IR::Production, IR::Production]] pairs, IR::Production production) -> bool
+      def paired?: (Array[[ IR::Production, IR::Production ]] pairs, IR::Production production) -> bool
+
       # @rbs (Array[IR::Production] unmatched, Array[IR::Production] after) -> Array[[IR::Production, IR::Production]]
       def pair_exact_productions: (Array[IR::Production] unmatched, Array[IR::Production] after) -> Array[[ IR::Production, IR::Production ]]
 
@@ -42,14 +49,15 @@ module Ibex
       # @rbs (IR::Production production) -> [Integer, Integer]?
       def action_location_identity: (IR::Production production) -> [ Integer, Integer ]?
 
+      # @rbs (IR::Grammar grammar, IR::Production production) -> Array[IR::Production]
+      def inline_actions: (IR::Grammar grammar, IR::Production production) -> Array[IR::Production]
+
+      # An action inside a rule receives the values that are to the left of it.
+      # @rbs (IR::Production production) -> Integer
+      def value_count: (IR::Production production) -> Integer
+
       # @rbs (IR::Production before, IR::Production after) -> Hash[Symbol, Object?]
       def finding_for: (IR::Production before, IR::Production after) -> Hash[Symbol, Object?]
-
-      # @rbs (IR::Action?, Integer, Integer) -> [String, String]
-      def finding_reason: (IR::Action?, Integer, Integer) -> [ String, String ]
-
-      # @rbs (IR::Action?, Integer) -> bool
-      def out_of_range?: (IR::Action?, Integer) -> bool
 
       # @rbs (IR::Grammar grammar, IR::Production production) -> String
       def production_name: (IR::Grammar grammar, IR::Production production) -> String

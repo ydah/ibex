@@ -37,10 +37,12 @@ module Ibex
       def compare_rule(name)
         before = productions_for(@before, name)
         after = productions_for(@after, name)
-        pair_productions(before, after).filter_map do |previous, production|
-          next if previous.rhs.length == production.rhs.length
-
-          finding_for(previous, production)
+        pairs = pair_productions(before, after)
+        pairs += pairs.flat_map do |previous, production|
+          pair_in_order(inline_actions(@before, previous), inline_actions(@after, production))
+        end
+        pairs.filter_map do |previous, production|
+          finding_for(previous, production) if production.action && value_count(previous) != value_count(production)
         end
       end
 
@@ -48,7 +50,28 @@ module Ibex
       def pair_productions(before, after)
         unmatched = before.dup
         pairs = pair_exact_productions(unmatched, after)
-        pair_by_location(unmatched, after, pairs)
+        pairs = pair_by_location(unmatched, after, pairs)
+        pairs + pair_in_order(unmatched, after.reject { |production| paired?(pairs, production) })
+      end
+
+      # Alternatives that moved to other lines still correspond when none was added or removed, or by equal actions.
+      # @rbs (Array[IR::Production] before, Array[IR::Production] after) -> Array[[IR::Production, IR::Production]]
+      def pair_in_order(before, after)
+        same_length = before.length == after.length
+        rest = before.dup
+        pairs = [] #: Array[[IR::Production, IR::Production]]
+        after.each do |production|
+          index = rest.index do |candidate|
+            same_length || (candidate.action && candidate.action&.code == production.action&.code)
+          end
+          pairs << [rest.delete_at(index), production] if index
+        end
+        pairs
+      end
+
+      # @rbs (Array[[IR::Production, IR::Production]] pairs, IR::Production production) -> bool
+      def paired?(pairs, production)
+        pairs.any? { |_, candidate| candidate.equal?(production) }
       end
 
       # @rbs (Array[IR::Production] unmatched, Array[IR::Production] after) -> Array[[IR::Production, IR::Production]]
@@ -71,7 +94,7 @@ module Ibex
       #   Array[[IR::Production, IR::Production]]) -> Array[[IR::Production, IR::Production]]
       def pair_by_location(unmatched, after, pairs)
         after.each do |production|
-          next if pairs.any? { |_, candidate| candidate.equal?(production) }
+          next if paired?(pairs, production)
 
           index = unmatched.index do |candidate|
             location = action_location_identity(production)
@@ -90,7 +113,7 @@ module Ibex
         lhs = grammar.symbol(name)&.id
         return [] unless lhs
 
-        grammar.productions.select { |production| production.lhs == lhs }
+        grammar.productions.select { |production| production.lhs == lhs && production.origin[:kind] != :inline_action }
       end
 
       # @rbs (IR::Grammar grammar, IR::Production production) -> [Array[String], String?]
@@ -112,29 +135,28 @@ module Ibex
         [line, column]
       end
 
+      # @rbs (IR::Grammar grammar, IR::Production production) -> Array[IR::Production]
+      def inline_actions(grammar, production)
+        production.rhs.flat_map do |id|
+          grammar.productions.select { |other| other.lhs == id && other.origin[:kind] == :inline_action }
+        end
+      end
+
+      # An action inside a rule receives the values that are to the left of it.
+      # @rbs (IR::Production production) -> Integer
+      def value_count(production)
+        action = production.action
+        action && production.origin[:kind] == :inline_action ? action.context_length : production.rhs.length
+      end
+
       # @rbs (IR::Production before, IR::Production after) -> Hash[Symbol, Object?]
       def finding_for(before, after)
-        action = after.action
-        reason, severity = finding_reason(action, before.rhs.length, after.rhs.length)
         {
-          production: production_name(@after, after), severity: severity,
-          reason: reason,
-          context_length: { before: before.rhs.length, after: after.rhs.length },
+          production: production_name(@after, after), severity: "medium",
+          reason: "rhs_length_changed",
+          context_length: { before: value_count(before), after: value_count(after) },
           loc: after.action&.location || after.origin[:loc]
         }
-      end
-
-      # @rbs (IR::Action?, Integer, Integer) -> [String, String]
-      def finding_reason(action, before_length, after_length)
-        return %w[named_ref_index_out_of_range high] if out_of_range?(action, after_length)
-        return %w[context_length_stale high] if action&.context_length == before_length
-
-        %w[rhs_length_changed medium]
-      end
-
-      # @rbs (IR::Action?, Integer) -> bool
-      def out_of_range?(action, length)
-        action&.named_refs&.any? { |reference| reference.fetch(:index) >= length } || false
       end
 
       # @rbs (IR::Grammar grammar, IR::Production production) -> String

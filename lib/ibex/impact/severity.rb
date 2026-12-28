@@ -124,7 +124,7 @@ module Ibex
         return false unless gates.include?("action_arity")
 
         action_records = report.fetch(:actions, []) #: Array[Hash[Symbol, Object?]]
-        action_records.any? { |item| item[:severity] == "high" }
+        action_records.any?
       end
 
       # @rbs (Array[String] gates) -> Array[String]

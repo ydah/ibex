@@ -33,7 +33,45 @@ class ImpactActionImpactTest < Minitest::Test
     assert_empty Ibex::Impact::ActionImpact.new(before, after, affected_names: ["start"]).to_a
   end
 
+  def test_changed_numbers_of_values
+    changes = {
+      "x: A C { a } | B { b }" => {
+        "\n\nx: A B C { a } | B { b }" => { "x -> A B C" => [2, 3] },
+        "\n\nx: B { b } | A B C { z }" => { "x -> A B C" => [2, 3] },
+        "\n\nx: C { c } | A B C { a } | B { b }" => { "x -> A B C" => [2, 3] },
+        "\n\nx: A C C { z } | A B C { y } | B { b }" => {},
+        "x: A B C | B { b }" => {},
+        "x: A B { a } | B { b }" => {}
+      },
+      "x: { a }" => { "x: A { a }" => { "x -> A" => [0, 1] } },
+      "x: A B { a } C { b } A { c }" => {
+        "x: A { a } B C { b } A { c }" => { "$inline_1 -> " => [2, 1] },
+        "x: A B { a } C A { c }" => { "x -> A B $inline_1 C A" => [6, 5] },
+        "x: A B C { b } A { c }" => { "x -> A B C $inline_1 A" => [6, 5], "$inline_1 -> " => [4, 3] }
+      }
+    }
+    changes.each do |before, afters|
+      afters.each do |after, expected|
+        findings = Ibex::Impact::ActionImpact.new(*[before, after].map { |rules| rule_grammar(rules) }).to_a
+        actual = findings.to_h do |item|
+          [item.fetch(:production), item.fetch(:context_length).values_at(:before, :after)]
+        end
+
+        assert_equal expected, actual, "#{before} => #{after}"
+        assert_equal actual.length, findings.length
+      end
+    end
+  end
+
+  def test_the_position_of_the_changed_action_is_reported
+    findings = Ibex::Impact::ActionImpact.new(rule_grammar("x: A { a }"), rule_grammar("x: A\n B { a }")).to_a
+
+    assert_equal [5, 4], findings.fetch(0).fetch(:loc).values_at(:line, :column)
+  end
+
   private
+
+  def rule_grammar(rules) = normalize("class P\ntoken A B C\nrule\n#{rules}\nend\n")
 
   def normalize(source)
     ast = Ibex::Frontend::Parser.new(source, file: "impact-action.y").parse
