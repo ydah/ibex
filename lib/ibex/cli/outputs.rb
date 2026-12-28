@@ -93,7 +93,7 @@ module Ibex
 
     # @rbs (IR::grammar_warning warning) -> String
     def grammar_warning_message(warning)
-      id = WARNING_MESSAGE_IDS.fetch(warning[:type])
+      id = WARNING_MESSAGE_IDS.fetch(warning[:type]) { |type| return type.to_s }
       id = "warning.lexer_redos_symbol" if warning[:type] == :lexer_redos && warning[:symbol]
       values = warning.to_h.transform_values(&:to_s) #: Hash[Symbol, String]
       Messages.translate(id, language: @language, **values)

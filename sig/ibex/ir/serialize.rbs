@@ -6,6 +6,9 @@ module Ibex
     # rubocop:disable Metrics/ModuleLength -- explicit fields keep serialization changes auditable.
     # rubocop:disable Lint/SelfAssignment -- RBS inline assertions narrow schema-decoded values in place.
     module Serialize
+      # The values of these fields come from a fixed list, and the rest of Ibex compares them as symbols.
+      ENUMERATED_FIELDS: Array[String]
+
       private def validate_version: (Hash[String, IR::serialized_value] data) -> void
 
       private def self.validate_version: (Hash[String, IR::serialized_value] data) -> void
@@ -85,6 +88,10 @@ module Ibex
       private def load_parser_contract: (IR::serialized_value value) -> IR::serialized_value
 
       private def self.load_parser_contract: (IR::serialized_value value) -> IR::serialized_value
+
+      private def symbolize_types: (IR::serialized_value values) -> Array[IR::serialized_value]
+
+      private def self.symbolize_types: (IR::serialized_value values) -> Array[IR::serialized_value]
 
       private def symbolize: (IR::serialized_value value) -> IR::serialized_value
 

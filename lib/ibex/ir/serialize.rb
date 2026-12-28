@@ -8,6 +8,10 @@ module Ibex
     # rubocop:disable Metrics/ModuleLength -- explicit fields keep serialization changes auditable.
     # rubocop:disable Lint/SelfAssignment -- RBS inline assertions narrow schema-decoded values in place.
     module Serialize
+      # The values of these fields come from a fixed list, and the rest of Ibex compares them as symbols.
+      ENUMERATED_FIELDS = %w[associativity by chose kind].freeze #: Array[String]
+      private_constant :ENUMERATED_FIELDS
+
       # @rbs!
       #   private def validate_version: (Hash[String, IR::serialized_value] data) -> void
       #   private def self.validate_version: (Hash[String, IR::serialized_value] data) -> void
@@ -53,6 +57,8 @@ module Ibex
       #   private def self.symbol_source_position: (Hash[String, IR::serialized_value] symbol) -> String
       #   private def load_parser_contract: (IR::serialized_value value) -> IR::serialized_value
       #   private def self.load_parser_contract: (IR::serialized_value value) -> IR::serialized_value
+      #   private def symbolize_types: (IR::serialized_value values) -> Array[IR::serialized_value]
+      #   private def self.symbolize_types: (IR::serialized_value values) -> Array[IR::serialized_value]
       #   private def symbolize: (IR::serialized_value value) -> IR::serialized_value
       #   private def self.symbolize: (IR::serialized_value value) -> IR::serialized_value
 
@@ -119,7 +125,7 @@ module Ibex
           recovery: symbolize(data.fetch("recovery", empty_recovery)),
           productions: load_productions(data),
           user_code: data.fetch("user_code"), conversions: data.fetch("conversions"),
-          warnings: symbolize(data.fetch("warnings")),
+          warnings: symbolize_types(data.fetch("warnings")),
           user_code_chunks: load_user_code_chunks(data.fetch("user_code_chunks", empty_chunks)),
           source_provenance: symbolize(data["source_provenance"]),
           parser_contract: load_parser_contract(data.fetch("parser_contract"))
@@ -210,7 +216,7 @@ module Ibex
           )
         end
         Lexer.new(
-          states: data.fetch("states"), rules: rules, warnings: symbolize(data.fetch("warnings")),
+          states: data.fetch("states"), rules: rules, warnings: symbolize_types(data.fetch("warnings")),
           schema_version: version, source_provenance: symbolize(data["source_provenance"])
         )
       end
@@ -232,7 +238,7 @@ module Ibex
                            actions: symbol_keyed(state.fetch("actions"), grammar, actions: true),
                            gotos: symbol_keyed(state.fetch("gotos"), grammar),
                            default_action: normalize_action(state["default_action"]),
-                           conflicts: symbolize(state.fetch("conflicts")))
+                           conflicts: symbolize_types(state.fetch("conflicts")))
       end
 
       # @rbs skip
@@ -340,13 +346,22 @@ module Ibex
         ParserContract.new(**entries)
       end
 
+      # The type of a parser parameter is Ruby code, so only the callers know which types are enumerated.
+      # @rbs skip
+      def symbolize_types(values)
+        symbolize(values).map { |value| value.merge(type: value.fetch(:type).to_sym) }
+      end
+
       # Parsed IR values are recursively heterogeneous until schema validation narrows them.
       # @rbs skip
       def symbolize(value)
         value = value #: IR::serialized_value
         case value
         when Array then value.map { |item| symbolize(item) }
-        when Hash then value.to_h { |key, item| [key.to_sym, symbolize(item)] }
+        when Hash
+          value.to_h do |key, item|
+            [key.to_sym, ENUMERATED_FIELDS.include?(key) && item.is_a?(String) ? item.to_sym : symbolize(item)]
+          end
         else value
         end
       end
@@ -355,7 +370,7 @@ module Ibex
                       :load_automaton, :load_lexer, :load_state, :symbol_keyed,
                       :normalize_action, :load_production, :load_user_code_chunks, :load_symbol_metadata,
                       :symbol_source_position, :load_grammar_tests,
-                      :load_parser_contract, :symbolize
+                      :load_parser_contract, :symbolize_types, :symbolize
 
       class << self
         private :validate_version, :load_grammar, :load_symbols, :load_productions,
@@ -363,7 +378,7 @@ module Ibex
                 :load_automaton, :load_lexer, :load_state, :symbol_keyed,
                 :normalize_action, :load_production, :load_user_code_chunks, :load_symbol_metadata,
                 :symbol_source_position, :load_grammar_tests,
-                :load_parser_contract, :symbolize
+                :load_parser_contract, :symbolize_types, :symbolize
       end
     end
     # rubocop:enable Lint/SelfAssignment

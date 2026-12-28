@@ -6,7 +6,7 @@ files:
   sig/ibex/ir/automaton_ir.rbs: ab9c57864fff750ff01a2a394ea224efb74be075156a45da644530c32615ae8b
   sig/ibex/ir/grammar_ir.rbs: 1d3bbe4e89e07b3df2c04ae2102e95c5960b45dae6adc97be063b02b552b296d
   sig/ibex/ir/lexer_ir.rbs: 9cf8bac34bcc43fe7371aa9a72e6b4c223714b62994638b6993583a14706a5b3
-  sig/ibex/ir/serialize.rbs: 8d4b722bc0dd7d4bfa89a517568b14f8a35897b64c03cd3715ab913a4746ae73
+  sig/ibex/ir/serialize.rbs: 14c0962c6724a428c2edb921cfd5ccd717c528b1e48294c0acfa4e300f3f1d1b
   sig/ibex/ir/validator.rbs: 5de07834bc4d4f7bcc4f8d1eea414fbfd89f096ee03f7605a23c3ef8a869d1b8
   sig/ibex/ir/validator/automaton.rbs: b57f06a0a2a596af2f7b1a165ab94fa717654de0effba3b4b60186de67baaa27
   sig/ibex/ir/validator/base.rbs: 69f52171d5f817cfc87723061a62b33de2ae4b42e35a4f6699ac851df4bb1361
