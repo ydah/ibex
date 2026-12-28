@@ -20,6 +20,9 @@ class CLISubcommandOptionsTest < Minitest::Test
   }.freeze
   REJECTED = {
     ["fuzz", "--path-length=3"] => "--path-length must be 1 or 2",
+    ["import", "bison", "--max-rules=0"] => "--max-rules must be positive",
+    ["migrate-harness", "--samples=0"] => "--samples must be positive",
+    ["migrate-harness", "--invalid=0"] => "--invalid must be positive",
     ["samples", "--path-length=3"] => "--path-length must be 1 or 2",
     ["fuzz", "--against-runtime="] => "--against-runtime must not be empty",
     ["fuzz", "--regression-dir="] => "--regression-dir must not be empty",
@@ -42,6 +45,13 @@ class CLISubcommandOptionsTest < Minitest::Test
     %w[impact g.y] => "(impact):1:1: one-version impact requires --symbol",
     %w[verify] => "(verify):1:1: verify requires exactly one Automaton IR or grammar file",
     %w[coverage merge] => "(cli):1:1: coverage merge requires at least one input",
+    %w[fuzz g.y --against=true] =>
+      "invalid argument: --against requires --against-runtime so the comparison target is reproducible",
+    %w[fuzz g.y --against-runtime=r1] => "invalid argument: --against-runtime requires --against",
+    %w[fuzz g.y --against= --against-runtime=r1] => "invalid argument: --against command must not be empty",
+    %w[import bison] => "(bison-import):1:1: import bison requires exactly one source file",
+    %w[import yacc g.y] => "(bison-import):1:1: import requires the `bison` format",
+    %w[fmt --check -] => "(cli):1:1: fmt --check and --write require file inputs",
     %w[fmt] => "(cli):1:1: fmt requires at least one grammar file",
     %w[fmt --diff - -] => "(cli):1:1: fmt standard input may be specified only once",
     %w[verify missing.json] => "No such file or directory - missing.json",

@@ -197,13 +197,15 @@ module Ibex
           bounds: { timeout_seconds: timeout, max_output_bytes: max_output }
         )
       end
-      unless result.status.exited? && [0, 1].include?(result.status.exitstatus)
+      status = result.status
+      unless status.exited? && [0, 1].include?(status.exitstatus)
         detail = result.stderr.empty? ? result.stdout : result.stderr
+        ended = status.signaled? ? "signal #{status.termsig}" : "exit #{status.exitstatus}"
         raise Ibex::Error,
-              "(fuzz):1:1: external target did not exit with 0 or 1: #{detail}"
+              "(fuzz):1:1: external target did not exit with 0 or 1 for #{JSON.generate(tokens)} (#{ended}): #{detail}"
       end
 
-      result.status.success? ? :accepted : :error
+      status.success? ? :accepted : :error
     end
 
     # @rbs (String name, Integer value) -> Integer
