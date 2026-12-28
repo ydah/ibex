@@ -68,6 +68,27 @@ class EquivLanguageTest < Minitest::Test
     end
   end
 
+  def test_a_context_is_completed_to_the_shortest_sentence
+    starts = (0..2).flat_map { |length| TOKENS.repeated_permutation(length).to_a }
+    grammars.first(40).each do |automaton, language|
+      machine = Ibex::Equiv::Machine.new(automaton, entry: "s", max_actions: 100, max_stack: 100)
+      witness = Ibex::Equiv::ContextWitness.new(automaton.grammar, [[automaton, machine]])
+      starts.product([*TOKENS, "$eof"]).each do |symbols, terminal|
+        difference = Ibex::Verify::ContextComparison::Difference.new(entry: "s", symbols: symbols, terminal: terminal,
+                                                                     states: [], actions: [])
+        found = witness.candidates(difference).first
+        next assert_equal(symbols, found) if terminal == "$eof"
+
+        prefix = [*symbols, terminal]
+        shortest = language.select { |tokens| tokens.first(prefix.length) == prefix }.map(&:length).min
+        next assert_operator(found&.length || LENGTH.succ, :>, LENGTH) unless shortest
+
+        assert_equal shortest, found&.length, prefix.inspect
+        assert_includes language, found
+      end
+    end
+  end
+
   def test_the_machine_stops_after_its_limits
     # Reading A A B takes three shifts, three reductions and the final accept, with four states on the stack.
     automaton = build("s: A s | B")
