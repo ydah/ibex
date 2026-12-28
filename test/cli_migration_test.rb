@@ -68,12 +68,30 @@ class CLIMigrationTest < Minitest::Test
       tokens = %q([[:word, "WORD"], [',', ','], [:NUMBER, "NUMBER"]])
       assert_includes output.string, <<~RUBY
         CASES = [
-          { name: "sample 1", tokens: #{tokens} },
-          { name: "sample 2", tokens: #{tokens} }
+          { name: "sample 1", tokens: #{tokens} }
         ].freeze
       RUBY
       assert_equal 1, Ibex::CLI.start(["migrate-harness", "--samples=0", grammar.path], stdout: output, stderr: errors)
       assert_includes errors.string, "--samples must be positive"
+    end
+  end
+
+  def test_migrate_harness_adds_inputs_that_the_grammar_rejects
+    Tempfile.create(["migration", ".y"]) do |file|
+      source = "class Compatible\nrule\nlist: | list ITEM ','\nend\n"
+      file.write(source)
+      file.flush
+      output = StringIO.new
+
+      assert_equal 0, Ibex::CLI.start(["migrate-harness", "--samples=2", "--invalid=5", file.path], stdout: output)
+      names = output.string.scan(/name: "(\w+ \d+)", tokens/).flatten
+      assert_equal ["sample 1", "sample 2", *(1..5).map { |number| "invalid #{number}" }], names
+      grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "g.y").parse).normalize
+      rejected = output.string.lines.grep(/"invalid/).map do |line|
+        line.scan(/, ("ITEM"|',')\]/).flatten.map { |token| token.delete('"') }
+      end
+      assert_equal 5, rejected.uniq.length
+      refute(rejected.any? { |tokens| Ibex::Analysis::Recognizer.new(grammar).accept?(tokens) })
     end
   end
 

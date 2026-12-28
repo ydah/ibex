@@ -5,7 +5,7 @@ module Ibex
   module CLIRaccMigration
     type migration_check_settings = { format: String, ?help: bool }
 
-    type migration_harness_settings = { ?output: String, ?samples: Integer, ?help: bool }
+    type migration_harness_settings = { ?output: String, ?samples: Integer, ?invalid: Integer, ?help: bool }
 
     private def input_path: (Array[String]) -> String
 
@@ -22,6 +22,9 @@ module Ibex
 
     # @rbs (Array[String] arguments) -> Integer
     def run_migrate_harness_command: (Array[String] arguments) -> Integer
+
+    # @rbs (String path, migration_harness_settings settings) -> Array[String]
+    def migration_cases: (String path, migration_harness_settings settings) -> Array[String]
 
     # @rbs (migration_check_settings settings) -> OptionParser
     def migrate_check_options: (migration_check_settings settings) -> OptionParser

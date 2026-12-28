@@ -11,10 +11,12 @@ copy racc's internal table arrays, internal method names, native runtime, or gen
 ## Typical migration
 
 1. Run `ibex migrate-check grammar.y` and resolve any errors. Use `--format=json` for CI.
-2. Generate a reviewable parity harness with `ibex migrate-harness --samples=20 -o migration_harness.rb grammar.y`. It starts
-   with 20 sentences of the grammar, in which the value of each token is its text. A token that `convert` maps to a
-   constant is written as `{ code: "Lexer::NUMBER" }` and evaluated in the parser class. Add cases with real token values, and
-   run it inside an isolation boundary appropriate for the grammar code.
+2. Generate a reviewable parity harness with
+   `ibex migrate-harness --samples=20 --invalid=20 -o migration_harness.rb grammar.y`. It starts with up to 20 different
+   sentences of the grammar, and up to 20 inputs that the grammar rejects, in which the value of each token is its text. The
+   rejected inputs compare how both parsers handle syntax errors. See [Known differences](#known-differences) for the results
+   that can differ. A token that `convert` maps to a constant is written as `{ code: "Lexer::NUMBER" }` and evaluated in the
+   parser class. Add cases with real token values, and run it inside an isolation boundary appropriate for the grammar code.
 3. Run `ibex -o parser.rb grammar.y` in place of `racc -o parser.rb grammar.y`.
 4. Change the generated-file runtime dependency from deployment packaging only; application calls to `do_parse`, `yyparse`,
    `next_token`, `on_error`, `token_to_str`, `yyerror`, `yyerrok`, and `yyaccept` remain the same.

@@ -16,6 +16,7 @@ module Ibex
     #   type migration_harness_settings = {
     #     ?output: String,
     #     ?samples: Integer,
+    #     ?invalid: Integer,
     #     ?help: bool
     #   }
     #
@@ -58,9 +59,7 @@ module Ibex
         raise Ibex::Error, "(migration):1:1: grammar must pass migrate-check before harness generation"
       end
 
-      samples = settings[:samples]
-      cases = RaccMigration::Harness.sample_cases(normalize_grammar_path(path), count: samples) if samples
-      source = RaccMigration::Harness.generate(report.class_name, cases: cases || [])
+      source = RaccMigration::Harness.generate(report.class_name, cases: migration_cases(path, settings))
       output = settings[:output]
       if output && same_file_target?(path, output)
         raise Ibex::Error, "(migration):1:1: grammar and harness output paths must be distinct"
@@ -68,6 +67,19 @@ module Ibex
 
       output ? atomic_write_ir(output, source) : @stdout.write(source)
       0
+    end
+
+    # @rbs (String path, migration_harness_settings settings) -> Array[String]
+    def migration_cases(path, settings)
+      samples = settings[:samples]
+      invalid = settings[:invalid]
+      cases = [] #: Array[String]
+      return cases unless samples || invalid
+
+      grammar = normalize_grammar_path(path)
+      cases += RaccMigration::Harness.sample_cases(grammar, count: samples) if samples
+      cases += RaccMigration::Harness.invalid_cases(grammar, count: invalid) if invalid
+      cases
     end
 
     # @rbs (migration_check_settings settings) -> OptionParser
@@ -82,12 +94,17 @@ module Ibex
     # @rbs (migration_harness_settings settings) -> OptionParser
     def migrate_harness_options(settings)
       OptionParser.new do |options|
-        options.banner = "Usage: ibex migrate-harness [-o FILE] [--samples=N] grammarfile"
+        options.banner = "Usage: ibex migrate-harness [-o FILE] [--samples=N] [--invalid=N] grammarfile"
         options.on("-o FILE", "--output=FILE", "write the harness atomically") { |value| settings[:output] = value }
-        options.on("--samples=N", Integer, "add N sentences of the grammar as cases") do |value|
+        options.on("--samples=N", Integer, "add up to N different sentences of the grammar as cases") do |value|
           raise InvalidOptionValue, "--samples must be positive" unless value.positive?
 
           settings[:samples] = value
+        end
+        options.on("--invalid=N", Integer, "add up to N different inputs that the grammar rejects") do |value|
+          raise InvalidOptionValue, "--invalid must be positive" unless value.positive?
+
+          settings[:invalid] = value
         end
         options.on("--help", "show help") { settings[:help] = true }
       end

@@ -6,6 +6,8 @@ module Ibex
     # Emits, but never executes, a subprocess-separated differential harness.
     class Harness
       LITERAL_TOKEN = /\A(?::\w+|'[^'\\]*'|"[^"\\#]*")\z/ #: Regexp
+      ATTEMPTS = 4 #: Integer
+      private_constant :ATTEMPTS
       CLASS_NAME = /\A[A-Z]\w*(?:::[A-Z]\w*)*\z/ #: Regexp
 
       # @rbs (String class_name, ?cases: Array[String]) -> String
@@ -21,11 +23,41 @@ module Ibex
       # Ruby source of one case for each generated sentence. The value of a token is its text.
       # @rbs (IR::Grammar grammar, count: Integer) -> Array[String]
       def self.sample_cases(grammar, count:)
-        Samples.new(grammar, strategy: :coverage).generate(count: count).each_with_index.map do |sentence, index|
+        render_cases(grammar, "sample", sample_sentences(grammar, count * ATTEMPTS).first(count))
+      end
+
+      # Sentences with one token removed, added, or replaced, so that the grammar does not derive them.
+      # @rbs (IR::Grammar grammar, count: Integer) -> Array[String]
+      def self.invalid_cases(grammar, count:)
+        random = Random.new(0)
+        names = grammar.terminals.reject(&:reserved).map(&:name)
+        recognizer = Analysis::Recognizer.new(grammar)
+        changed = sample_sentences(grammar, count).cycle(ATTEMPTS * 3).lazy.map do |sentence|
+          change_token(sentence, names, random)
+        end
+        render_cases(grammar, "invalid", changed.uniq.reject { |tokens| recognizer.accept?(tokens) }.first(count))
+      end
+
+      # @rbs (IR::Grammar grammar, Integer count) -> Array[Array[String]]
+      def self.sample_sentences(grammar, count) = Samples.new(grammar, strategy: :coverage).generate(count: count).uniq
+      private_class_method :sample_sentences
+
+      # @rbs (Array[String] sentence, Array[String] names, Random random) -> Array[String]
+      def self.change_token(sentence, names, random)
+        position = random.rand(sentence.length + 1)
+        added = names.sample(random.rand(2), random: random)
+        [*sentence.take(position), *added, *sentence.drop(position + random.rand(2))]
+      end
+      private_class_method :change_token
+
+      # @rbs (IR::Grammar grammar, String label, Array[Array[String]] sentences) -> Array[String]
+      def self.render_cases(grammar, label, sentences)
+        sentences.each_with_index.map do |sentence, index|
           tokens = sentence.map { |name| sample_token(grammar, name) }
-          "{ name: \"sample #{index + 1}\", tokens: [#{tokens.join(', ')}] }"
+          "{ name: \"#{label} #{index + 1}\", tokens: [#{tokens.join(', ')}] }"
         end
       end
+      private_class_method :render_cases
 
       # @rbs (IR::Grammar grammar, String name) -> String
       def self.sample_token(grammar, name)

@@ -6,6 +6,8 @@ module Ibex
     class Harness
       LITERAL_TOKEN: Regexp
 
+      ATTEMPTS: Integer
+
       CLASS_NAME: Regexp
 
       # @rbs (String class_name, ?cases: Array[String]) -> String
@@ -14,6 +16,19 @@ module Ibex
       # Ruby source of one case for each generated sentence. The value of a token is its text.
       # @rbs (IR::Grammar grammar, count: Integer) -> Array[String]
       def self.sample_cases: (IR::Grammar grammar, count: Integer) -> Array[String]
+
+      # Sentences with one token removed, added, or replaced, so that the grammar does not derive them.
+      # @rbs (IR::Grammar grammar, count: Integer) -> Array[String]
+      def self.invalid_cases: (IR::Grammar grammar, count: Integer) -> Array[String]
+
+      # @rbs (IR::Grammar grammar, Integer count) -> Array[Array[String]]
+      def self.sample_sentences: (IR::Grammar grammar, Integer count) -> Array[Array[String]]
+
+      # @rbs (Array[String] sentence, Array[String] names, Random random) -> Array[String]
+      def self.change_token: (Array[String] sentence, Array[String] names, Random random) -> Array[String]
+
+      # @rbs (IR::Grammar grammar, String label, Array[Array[String]] sentences) -> Array[String]
+      def self.render_cases: (IR::Grammar grammar, String label, Array[Array[String]] sentences) -> Array[String]
 
       # @rbs (IR::Grammar grammar, String name) -> String
       def self.sample_token: (IR::Grammar grammar, String name) -> String

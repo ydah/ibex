@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "samples"
+require_relative "analysis/recognizer"
 require_relative "racc_migration/report"
 require_relative "racc_migration/checker"
 require_relative "racc_migration/harness"
