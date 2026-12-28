@@ -23,6 +23,10 @@ class CLILocaleTest < Minitest::Test
     end
   GRAMMAR
 
+  def setup
+    skip "the JVM cannot open such paths in the C locale" unless RUBY_ENGINE == "ruby"
+  end
+
   def test_paths_and_messages_do_not_depend_on_the_locale
     Dir.mktmpdir do |directory|
       directory = File.join(directory, "dé")
