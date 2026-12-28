@@ -66,22 +66,6 @@ module Ibex
         RANK.fetch(left) >= RANK.fetch(right) ? left : right
       end
 
-      # @rbs (Hash[String, Array[String]], Array[Hash[Symbol, String]]) -> Hash[String, String]
-      def symbols(changes, actions)
-        levels = Hash.new("info") #: Hash[String, String]
-        changes.each do |name, kinds|
-          kinds.each do |kind|
-            level = level_for_kind(kind)
-            levels[name] = max(levels[name], level)
-          end
-        end
-        actions.each do |finding|
-          name = finding.fetch(:production).split(" -> ").first
-          levels[name] = max(levels[name], finding.fetch(:severity))
-        end
-        levels
-      end
-
       # @rbs (String) -> String
       def level_for_kind(kind)
         return "high" if %w[first follow nullable].include?(kind)
@@ -101,8 +85,17 @@ module Ibex
         symbol_records = report.fetch(:symbols, []) #: Array[Hash[Symbol, Object?]]
         gates.any? do |gate|
           kind = GATE_TO_KIND[gate]
-          kind && symbol_records.any? { |item| item[:kinds].is_a?(Array) && item[:kinds].include?(kind) }
+          kind && symbol_records.any? { |item| changed?(item, kind, compared: report[:mode] == "diff") }
         end
+      end
+
+      # A symbol that a change can reach keeps the kind in its record, but two compared grammars show the real change.
+      # @rbs (Hash[Symbol, untyped] item, String kind, compared: bool) -> bool
+      def changed?(item, kind, compared:)
+        return item.fetch(:kinds).include?(kind) unless compared
+
+        change = item.fetch(:sets).fetch(kind.to_sym)
+        kind == "nullable" ? !change.nil? : change.fetch(:added).any? || change.fetch(:removed).any?
       end
 
       # @rbs (Hash[Symbol, Object?], Array[String]) -> bool

@@ -30,14 +30,15 @@ module Ibex
       # @rbs (String left, String right) -> String
       def self?.max: (String left, String right) -> String
 
-      # @rbs (Hash[String, Array[String]], Array[Hash[Symbol, String]]) -> Hash[String, String]
-      def self?.symbols: (Hash[String, Array[String]], Array[Hash[Symbol, String]]) -> Hash[String, String]
-
       # @rbs (String) -> String
       def self?.level_for_kind: (String) -> String
 
       # @rbs (Hash[Symbol, Object?] report, Array[String] gates) -> bool
       def self?.fails?: (Hash[Symbol, Object?] report, Array[String] gates) -> bool
+
+      # A symbol that a change can reach keeps the kind in its record, but two compared grammars show the real change.
+      # @rbs (Hash[Symbol, untyped] item, String kind, compared: bool) -> bool
+      def self?.changed?: (Hash[Symbol, untyped] item, String kind, compared: bool) -> bool
 
       # @rbs (Hash[Symbol, Object?], Array[String]) -> bool
       def self?.conflict_gate?: (Hash[Symbol, Object?], Array[String]) -> bool
