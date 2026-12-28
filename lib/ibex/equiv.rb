@@ -160,13 +160,14 @@ module Ibex
       left_samples.length + right_samples.length
     end
 
+    # The shortest sample is the first, so that a difference has a short witness.
     # @rbs (IR::Grammar grammar, String start, Integer seed) -> Array[Array[String]]
     def generated_samples(grammar, start, seed)
       Samples.new(
         grammar, seed: seed, max_tokens: @max_tokens, max_depth: [@max_tokens * 2, 16].max,
                  max_expansions: [Samples::DEFAULT_MAX_EXPANSIONS, @sample_count * @max_tokens * 8].max,
                  strategy: :coverage, path_length: 2
-      ).generate(count: @sample_count, rule: start)
+      ).generate(count: @sample_count, rule: start).sort_by { |tokens| [tokens.length, tokens] }
     end
 
     # @rbs (Entry entry) -> Integer

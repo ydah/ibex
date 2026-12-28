@@ -80,6 +80,7 @@ module Ibex
     # @rbs (Entry entry) -> Integer
     def compare_samples: (Entry entry) -> Integer
 
+    # The shortest sample is the first, so that a difference has a short witness.
     # @rbs (IR::Grammar grammar, String start, Integer seed) -> Array[Array[String]]
     def generated_samples: (IR::Grammar grammar, String start, Integer seed) -> Array[Array[String]]
 
