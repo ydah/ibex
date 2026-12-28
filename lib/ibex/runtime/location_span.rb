@@ -37,9 +37,10 @@ module Ibex
         return if locations.empty?
 
         locations = without_trailing_empty_spans(locations) if empty_span?(locations[-1])
-        return locations[0] if empty_span?(locations[-1])
+        last = locations[-1]
+        return last if last.is_a?(LocationSpan) && last.empty?
 
-        new(start: boundary_start(locations[0]), finish: boundary_finish(locations[-1]))
+        new(start: boundary_start(locations[0]), finish: boundary_finish(last))
       end
 
       # Whether this is the zero-width span of an empty production.
