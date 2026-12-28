@@ -36,6 +36,31 @@ class FormatterSpacingTest < Minitest::Test
     assert_equal expected, format(expected)
   end
 
+  def test_the_layout_of_every_declaration
+    source, expected = %w[source formatted].map do |name|
+      File.read(File.expand_path("../fixtures/formatter/#{name}.y", __dir__))
+    end
+    spread = document(source).cst.each_cons(2).map do |before, segment|
+      segment.kind == :whitespace && !before.text.end_with?("\n") ? "\t  " : segment.text
+    end
+    spread = document(source).cst.first.text + spread.join
+    refute_equal source, spread
+
+    [source, spread, expected].each { |text| assert_equal expected, format(text) }
+    windows = source.gsub("\n", "\r\n")
+    assert_equal expected.gsub("\n", "\r\n"), format(windows)
+  end
+
+  def test_text_around_a_grammar
+    { "\n\nclass P\nrule\ns: A\nend" => "\n\nclass P\nrule\n  s : A\nend\n",
+      "  class P\nrule s: A end\n\n\n" => "class P\nrule\n  s : A\nend\n\n\n",
+      " # c\nclass P rule s: A end # d" => "# c\nclass P\nrule\n  s : A\nend # d",
+      "class P rule s: A end # d\n" => "class P\nrule\n  s : A\nend # d\n",
+      "class P rule s: A end\n---- inner" => "class P\nrule\n  s : A\nend\n---- inner" }.each do |source, expected|
+      assert_equal expected, format(source)
+    end
+  end
+
   def test_formats_any_spacing_and_comments
     random = Random.new(1)
     segments = document(SOURCE).cst

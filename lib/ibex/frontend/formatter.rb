@@ -139,7 +139,9 @@ module Ibex
         elements.reverse_each do |element|
           segment = element.fetch(:segment)
           if comment?(segment)
-            element[:role] = :rule_comment if %i[rule_start lexer_rule lexer_end].include?(following_role)
+            element[:role] = :rule_comment if %i[rule_start lexer_rule lexer_end precedence_level precedence_end
+                                                 conversion_entry conversion_end parser_setting
+                                                 parser_end].include?(following_role)
             element[:role] = :alternative_comment if %i[alternative lexer_state_rule
                                                         lexer_state_end].include?(following_role)
           elsif element.fetch(:external)
