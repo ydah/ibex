@@ -20,6 +20,8 @@ module Ibex
 
     # Performs deterministic forward propagation over a dependency graph.
     class Propagation
+      type start = [ Integer, Integer, Array[Edge] ]
+
       # @rbs @graph: Graph
       # @rbs (Graph graph) -> void
       def initialize: (Graph graph) -> void
@@ -43,11 +45,23 @@ module Ibex
       # @rbs (Array[Array[Integer]], Array[Integer], Integer) -> Array[Array[Integer]]
       def component_adjacency: (Array[Array[Integer]], Array[Integer], Integer) -> Array[Array[Integer]]
 
-      # @rbs (Array[Integer], Array[Integer], Array[Array[Integer]], Integer?) -> Hash[Integer, Integer]
-      def traverse_components: (Array[Integer], Array[Integer], Array[Array[Integer]], Integer?) -> Hash[Integer, Integer]
+      # A change in the FIRST set of a symbol changes the FOLLOW sets of the symbols before it.
+      # @rbs (Array[Integer] seeds, Integer? max_depth) -> Array[start]
+      def follow_starts: (Array[Integer] seeds, Integer? max_depth) -> Array[start]
 
-      # @rbs (Array[Integer], Array[Array[Integer]], Symbol) -> Hash[Integer, Array[Edge]]
-      def symbol_witnesses: (Array[Integer], Array[Array[Integer]], Symbol) -> Hash[Integer, Array[Edge]]
+      # @rbs (Array[start] starts, Symbol edge_kind, Symbol kind, Integer? max_depth) -> Hash[Integer, Node]
+      def spread: (Array[start] starts, Symbol edge_kind, Symbol kind, Integer? max_depth) -> Hash[Integer, Node]
+
+      # @rbs (Array[start] starts, Array[Integer], Array[Array[Integer]], Integer?) -> Hash[Integer, Integer]
+      def traverse_components: (Array[start] starts, Array[Integer], Array[Array[Integer]], Integer?) -> Hash[Integer, Integer]
+
+      # @rbs (Array[start] starts, Array[Array[Integer]], Symbol) -> Hash[Integer, Array[Edge]]
+      def symbol_witnesses: (Array[start] starts, Array[Array[Integer]], Symbol) -> Hash[Integer, Array[Edge]]
+
+      # Breadth-first search from entries that already have different distances.
+      # @rbs (Array[untyped] starts) { (Integer key, Integer distance, untyped payload) -> Array[untyped] } ->
+      #   Hash[Integer, [Integer, untyped]]
+      def nearest: (Array[untyped] starts) { (Integer key, Integer distance, untyped payload) -> Array[untyped] } -> Hash[Integer, [ Integer, untyped ]]
 
       # @rbs (Hash[Integer, Integer], Array[Array[Integer]], Symbol, Hash[Integer, Array[Edge]]) -> Hash[Integer, Node]
       def build_nodes: (Hash[Integer, Integer], Array[Array[Integer]], Symbol, Hash[Integer, Array[Edge]]) -> Hash[Integer, Node]
