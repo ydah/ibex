@@ -52,6 +52,24 @@ class CLIImpactValuesTest < Minitest::Test
     end
   end
 
+  def test_a_known_conflict_does_not_fail_the_gate
+    Dir.mktmpdir("ibex-impact-gate") do |directory|
+      Dir.chdir(directory) do
+        File.write("before.y", BEFORE)
+        File.write("after.y", AFTER)
+        gate = lambda do |*options|
+          Ibex::CLI.start(["impact", *options, "--fail-on=new_conflict", "before.y", "after.y"], stdout: StringIO.new)
+        end
+
+        assert_equal 1, gate.call
+        assert_equal 0, gate.call("--baseline=known.json", "--update-baseline")
+        assert_equal 0, gate.call("--baseline=known.json")
+        File.write("known.json", JSON.generate("schema_version" => 1, "conflicts" => []))
+        assert_equal 1, gate.call("--baseline=known.json")
+      end
+    end
+  end
+
   def test_the_nearest_way_to_a_symbol_is_reported
     distances = %w[reference follow follow,reference].to_h do |kinds|
       report = impact([CHAIN], "--symbol=s", "--kind=#{kinds}", "--severity=info")

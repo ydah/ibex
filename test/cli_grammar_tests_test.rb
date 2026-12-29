@@ -178,6 +178,10 @@ class CLIGrammarTestsTest < Minitest::Test
       )
       assert_includes output.string, "production coverage: 1/2 (50.0%), required 100%"
       assert_includes output.string, "missing production ids: 1\n  1: start -> 'b' (#{path}:"
+      statuses = [50, 51].map do |minimum|
+        Ibex::CLI.start(["test", "--coverage=#{minimum}", path], stdout: StringIO.new, stderr: StringIO.new)
+      end
+      assert_equal [0, 1], statuses
     end
   end
 
