@@ -10,38 +10,23 @@ module Ibex
       DEFAULT_MAX_TOKENS = ConflictSearchLimits::DEFAULT_MAX_TOKENS #: Integer
       DEFAULT_MAX_CONFIGURATIONS = ConflictSearchLimits::DEFAULT_MAX_CONFIGURATIONS #: Integer
 
-      # One parser stack. A stack shares the entries below its top, so its height does not make a step slower.
-      # Two stacks with the same states are equal.
+      # The top of one parser stack. A stack shares the entries below its top, so its height does not make a step
+      # slower. Two stacks have the same `id` if they have the same states.
       class Configuration
-        HASH_MASK = (1 << 40) - 1 #: Integer
-
-        attr_reader :below #: Configuration?
+        attr_reader :id #: Integer
         attr_reader :state #: Integer
+        attr_reader :below #: Configuration?
         attr_reader :node #: derivation_node?
         attr_reader :height #: Integer
-        attr_reader :hash #: Integer
 
-        # @rbs (Integer state, ?below: Configuration?, ?node: derivation_node?) -> void
-        def initialize(state, below: nil, node: nil)
+        # @rbs (Integer id, Integer state, ?below: Configuration?, ?node: derivation_node?) -> void
+        def initialize(id, state, below: nil, node: nil)
+          @id = id
           @state = state
           @below = below
           @node = node
           @height = below ? below.height + 1 : 1
-          @hash = (((below ? below.hash : 0) * 1_000_003) + state + 1) & HASH_MASK
           freeze
-        end
-
-        # @rbs (Object? other) -> bool
-        def eql?(other)
-          left = self #: Configuration?
-          right = other #: untyped
-          until left.equal?(right)
-            return false unless left && right && left.hash == right.hash && left.state == right.state
-
-            left = left.below
-            right = right.below
-          end
-          true
         end
       end
 
@@ -49,9 +34,11 @@ module Ibex
       # share them; `costs` records how many configurations each expansion explored.
       PrefixSpace = Struct.new(
         :queue, #: Array[[Configuration, Array[Integer]]]
-        :visited, #: Hash[Configuration, bool]
+        :visited, #: Hash[Integer, bool]
         :costs, #: Array[Integer]
         :actions, #: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]
+        :stack_ids, #: Hash[Integer, Integer]
+        :last_stack_id, #: Integer
         keyword_init: true
       )
 
@@ -65,6 +52,7 @@ module Ibex
       # @rbs @explored: Integer
       # @rbs @input_tokens: Array[Integer]
       # @rbs @prefixes: PrefixSpace
+      # @rbs @stack_ids: Hash[Integer, Integer]
       # @rbs @action_pairs: Array[[IR::parser_action, IR::parser_action]]
 
       attr_reader :explored #: Integer
@@ -84,6 +72,7 @@ module Ibex
         @max_tokens = max_tokens
         @max_configurations = max_configurations
         @explored = 0
+        @stack_ids = {} #: Hash[Integer, Integer]
         @action_pairs = action_pairs(other_reductions)
         @input_tokens = @grammar.terminals.reject(&:reserved).sort_by(&:name).map(&:id)
         entries = conflict[:entries] || [@grammar.start]
@@ -134,11 +123,13 @@ module Ibex
 
       # @rbs (Array[Integer] initial_states) -> PrefixSpace
       def initial_prefixes(initial_states)
+        stack_ids = initial_states.uniq.each.with_index(1).to_h
         queue = initial_states.map do |state|
-          [Configuration.new(state), Array.new(0)] #: [Configuration, Array[Integer]]
+          [Configuration.new(stack_ids.fetch(state), state), Array.new(0)] #: [Configuration, Array[Integer]]
         end
-        visited = queue.to_h { |configuration, _prefix| [configuration, true] }
-        PrefixSpace.new(queue: queue, visited: visited, costs: [], actions: {})
+        visited = stack_ids.values.to_h { |id| [id, true] }
+        PrefixSpace.new(queue: queue, visited: visited, costs: [], actions: {}, stack_ids: stack_ids,
+                        last_stack_id: stack_ids.length)
       end
 
       # An expansion runs against a whole budget. One that exhausts it ends every search that reaches it.
@@ -147,7 +138,9 @@ module Ibex
         explored = @explored
         cost = @prefixes.costs[cursor] ||= begin
           @explored = 0
+          @stack_ids = @prefixes.stack_ids
           enqueue_prefixes(current, prefix)
+          @stack_ids = {}
           @explored
         end
         @explored = [explored + cost, @max_configurations].min
@@ -160,9 +153,9 @@ module Ibex
         @input_tokens.each do |token_id|
           advance(current, token_id).each do |status, candidate|
             next unless status == :shifted
-            next if @prefixes.visited[candidate]
+            next if @prefixes.visited[candidate.id]
 
-            @prefixes.visited[candidate] = true
+            @prefixes.visited[candidate.id] = true
             @prefixes.queue << [candidate, prefix + [token_id]]
           end
         end
@@ -201,8 +194,7 @@ module Ibex
         return if exhausted? || !shifted_pair?(left, right)
 
         queue = [[left.last, right.last, Array.new(0)]] #: Array[[Configuration, Configuration, Array[Integer]]]
-        visited = {} #: Hash[[Configuration, Configuration], bool]
-        visited[[left.last, right.last]] = true
+        visited = { pair_key(left.last, right.last) => true }
         until queue.empty? || exhausted?
           left_config, right_config, suffix = queue.shift
           accepted = accept_with_eof(left_config, right_config)
@@ -222,7 +214,7 @@ module Ibex
       end
 
       # @rbs (Array[[Configuration, Configuration, Array[Integer]]] queue,
-      #   Hash[[Configuration, Configuration], bool] visited, Configuration left_config,
+      #   Hash[[Integer, Integer], bool] visited, Configuration left_config,
       #   Configuration right_config, Array[Integer] suffix) -> void
       def enqueue_suffixes(queue, visited, left_config, right_config, suffix)
         @input_tokens.each do |token_id|
@@ -232,7 +224,7 @@ module Ibex
             # Each queued pair costs at least one configuration, so the budget never reaches a later pair.
             break if queue.length >= @max_configurations - @explored
 
-            key = [left_candidate, right_candidate] #: [Configuration, Configuration]
+            key = pair_key(left_candidate, right_candidate)
             next if visited[key]
 
             visited[key] = true
@@ -293,7 +285,7 @@ module Ibex
       #   Array[search_entry]
       def advance(initial, token_id, forced_action: nil, stop_at: nil)
         queue = [[initial, forced_action]] #: Array[[Configuration, IR::parser_action?]]
-        visited = {} #: Hash[Configuration, bool]
+        visited = {} #: Hash[Integer, bool]
         results = [] #: Array[search_entry]
         # A cycle of empty reductions pushes at most every state once, and each useful repeat needs a later token.
         height_limit = initial.height + (@automaton.states.length * (@max_tokens + 1))
@@ -307,9 +299,9 @@ module Ibex
           end
 
           unless forced
-            next if visited[current]
+            next if visited[current.id]
 
-            visited[current] = true
+            visited[current.id] = true
           end
           count_configuration
           actions = forced ? [forced] : actions_for(current.state, token_id)
@@ -369,7 +361,7 @@ module Ibex
       # @rbs (Configuration current, Integer state_id, Integer token_id) -> Configuration
       def shift(current, state_id, token_id)
         symbol = symbol_name(token_id)
-        Configuration.new(state_id, below: current, node: { symbol: symbol, token: symbol })
+        push(current, state_id, { symbol: symbol, token: symbol })
       end
 
       # @rbs (Configuration current, Integer production_id) -> Configuration?
@@ -387,8 +379,16 @@ module Ibex
         target = @automaton.states.fetch(base.state).gotos[production.lhs]
         return unless target
 
-        node = { symbol: symbol_name(production.lhs), production: production_id, children: children }
-        Configuration.new(target, below: base, node: node)
+        push(base, target, { symbol: symbol_name(production.lhs), production: production_id, children: children })
+      end
+
+      # The stacks of the prefixes keep their numbers, and those of a search last until the next prefix.
+      # @rbs (Configuration below, Integer state_id, derivation_node node) -> Configuration
+      def push(below, state_id, node)
+        key = (below.id * @automaton.states.length) + state_id
+        id = @prefixes.stack_ids[key] || @stack_ids[key]
+        id ||= @stack_ids[key] = @prefixes.last_stack_id += 1
+        Configuration.new(id, state_id, below: below, node: node)
       end
 
       # @rbs () -> Integer
@@ -401,6 +401,9 @@ module Ibex
         symbol = @grammar.symbol_by_id(id) || raise(Ibex::Error, "missing grammar symbol id #{id}")
         symbol.name
       end
+
+      # @rbs (Configuration left, Configuration right) -> [Integer, Integer]
+      def pair_key(left, right) = [left.id, right.id]
 
       # @rbs () -> Integer
       def count_configuration = (@explored += 1)
