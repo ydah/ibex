@@ -25,11 +25,8 @@ module Ibex
 
         # @rbs (IR::Grammar grammar, Array[core_set] states, transitions transitions,
         #   Array[packed_items] items, GotoFollows goto_follows, ?resolver: ConflictResolver?) -> void
-        # rubocop:disable Metrics/AbcSize -- initialization wires the phase tables once.
         def initialize(grammar, states, transitions, items, goto_follows, resolver: nil)
           @grammar = grammar
-          @base_states = states
-          @base_transitions = transitions
           @base_items = items
           @goto_follows = goto_follows
           @resolver = resolver || ConflictResolver.new(grammar)
@@ -56,7 +53,6 @@ module Ibex
           @worklist = []
           @queued = []
         end
-        # rubocop:enable Metrics/AbcSize
 
         # @rbs () -> [Array[packed_items], transitions]
         def build

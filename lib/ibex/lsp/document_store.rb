@@ -35,7 +35,6 @@ module Ibex
         @roots = {} #: Hash[String, bool]
         @closures = {} #: Hash[String, Array[String]]
         @reverse_dependencies = {} #: Hash[String, Array[String]]
-        @resolutions = {} #: Hash[String, Frontend::Resolution]
         @document_diagnostics = {} #: Hash[String, Array[WorkspaceAnalyzer::lsp_diagnostic]]
         @root_diagnostics = {} #: Hash[String, Hash[String, Array[WorkspaceAnalyzer::lsp_diagnostic]]]
       end
@@ -159,7 +158,6 @@ module Ibex
           !result.fetch(:diagnostics).empty? && loader.file?(path)
         end
         resolution, errors = parse_failed ? [nil, []] : @analyzer.resolve(root, mode: mode_for(root))
-        resolution ? @resolutions[root] = resolution : @resolutions.delete(root)
         errors += @grammar_diagnostics.call(resolution, mode: mode_for(root), editing: editing) if resolution
         replace_root_diagnostics(root, files, analyzed, errors)
       end
@@ -244,7 +242,6 @@ module Ibex
       def remove_root_state(path)
         @roots.delete(path)
         @closures.delete(path)
-        @resolutions.delete(path)
         @root_diagnostics.delete(path)
         rebuild_reverse_dependencies
       end
