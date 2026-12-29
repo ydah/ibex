@@ -121,6 +121,8 @@ module Ibex
       before = load_analysis_automaton(paths.fetch(0), settings.fetch(:algorithm), explicit: algo_set?(settings))
       after = load_analysis_automaton(paths.fetch(1), settings.fetch(:algorithm), explicit: algo_set?(settings))
       diff = Diff.new(before, after).to_h
+      original = before
+      before = HelperNames.align(before, after)
       rules = diff.fetch(:rules) #: Hash[Symbol, Array[Hash[Symbol, Object?]]]
       names = rules.values_at(:added, :removed, :changed).flatten.map do |record|
         record.fetch(:id).to_s
@@ -141,7 +143,7 @@ module Ibex
       actions = Impact::ActionImpact.new(before.grammar, after.grammar, affected_names: names).to_a
       coverage = load_coverage(after, automaton_impact.production_ids, settings)
       reporter = Impact::Report.new(
-        mode: "diff", algorithm: after.algorithm, grammar: after.grammar, before: before, after: after,
+        mode: "diff", algorithm: after.algorithm, grammar: after.grammar, before: original, after: after,
         seeds: seed_records, nodes: nodes, symbol_kinds: symbol_kinds, set_changes: set_changes,
         metadata_names: metadata_names,
         automaton: confirmed_automaton_document(before, after, diff, automaton_impact), actions: actions,
@@ -248,7 +250,7 @@ module Ibex
                             "$accept"
                           else
                             production = automaton.grammar.productions.fetch(item.production)
-                            production_shape(automaton.grammar, production.id)
+                            production_shape(automaton.grammar, production.id, HelperNames.labels(automaton.grammar))
                           end
         [production_name, item.dot,
          item.lookaheads.map { |lookahead| automaton.grammar.symbol_by_id(lookahead)&.name || lookahead.to_s }]
@@ -330,31 +332,30 @@ module Ibex
 
     # @rbs (IR::Automaton) -> Array[String]
     def conflict_identities(automaton)
+      labels = HelperNames.labels(automaton.grammar)
       automaton.states.flat_map do |state|
-        state.conflicts.map { |conflict| conflict_identity(automaton.grammar, conflict) }
+        state.conflicts.map { |conflict| conflict_identity(automaton.grammar, conflict, labels) }
       end.uniq.sort
     end
 
-    # @rbs (IR::Grammar, Hash[Symbol, Object?]) -> String
-    def conflict_identity(grammar, conflict)
+    # @rbs (IR::Grammar, Hash[Symbol, Object?], Hash[Integer, String]) -> String
+    def conflict_identity(grammar, conflict, labels)
       type = conflict.fetch(:type).to_s.to_sym
       symbol = conflict.fetch(:symbol).to_s
       if type == :shift_reduce
         reduce = conflict.fetch(:reduce) #: Integer
-        "shift_reduce:#{symbol}:#{production_shape(grammar, reduce)}"
+        "shift_reduce:#{symbol}:#{production_shape(grammar, reduce, labels)}"
       else
         reduction_ids = conflict.fetch(:reductions) #: Array[Integer]
-        reductions = reduction_ids.map { |id| production_shape(grammar, id) }.sort
+        reductions = reduction_ids.map { |id| production_shape(grammar, id, labels) }.sort
         "reduce_reduce:#{symbol}:#{reductions.join('|')}"
       end
     end
 
-    # @rbs (IR::Grammar, Integer) -> String
-    def production_shape(grammar, id)
+    # @rbs (IR::Grammar, Integer, Hash[Integer, String]) -> String
+    def production_shape(grammar, id, labels)
       production = grammar.productions.fetch(id)
-      lhs = grammar.symbol_by_id(production.lhs)&.name || production.lhs.to_s
-      rhs = production.rhs.map { |symbol_id| grammar.symbol_by_id(symbol_id)&.name || symbol_id.to_s }
-      "#{lhs}->#{rhs.join(' ')}"
+      "#{labels[production.lhs]}->#{labels.values_at(*production.rhs).join(' ')}"
     end
 
     # @rbs (Hash[Symbol, Object?], Array[String], Hash[Symbol, untyped]) -> void

@@ -56,7 +56,9 @@ The report separates unreachable parser states from newly unreachable nontermina
 either kind activates `--fail-on=unreachable`.
 
 `--baseline=PATH` records known conflict identities independently of numeric
-state IDs. `--update-baseline` writes the current identities. A missing
+state IDs. A nonterminal that Ibex adds, for example for `Y*`, is recorded by
+its alternatives, as in `$star(%empty | Y)`, because its number changes with
+other edits. `--update-baseline` writes the current identities. A missing
 baseline is treated as empty, so it is safe to introduce the option before a
 baseline file exists.
 

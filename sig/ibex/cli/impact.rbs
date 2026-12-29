@@ -79,11 +79,11 @@ module Ibex
     # @rbs (IR::Automaton) -> Array[String]
     def conflict_identities: (IR::Automaton) -> Array[String]
 
-    # @rbs (IR::Grammar, Hash[Symbol, Object?]) -> String
-    def conflict_identity: (IR::Grammar, Hash[Symbol, Object?]) -> String
+    # @rbs (IR::Grammar, Hash[Symbol, Object?], Hash[Integer, String]) -> String
+    def conflict_identity: (IR::Grammar, Hash[Symbol, Object?], Hash[Integer, String]) -> String
 
-    # @rbs (IR::Grammar, Integer) -> String
-    def production_shape: (IR::Grammar, Integer) -> String
+    # @rbs (IR::Grammar, Integer, Hash[Integer, String]) -> String
+    def production_shape: (IR::Grammar, Integer, Hash[Integer, String]) -> String
 
     # @rbs (Hash[Symbol, Object?], Array[String], Hash[Symbol, untyped]) -> void
     def apply_baseline: (Hash[Symbol, Object?], Array[String], Hash[Symbol, untyped]) -> void

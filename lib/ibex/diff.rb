@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require_relative "helper_names"
+
 module Ibex
   # Deterministic grammar and automaton change classification.
   class Diff
     # @rbs (IR::Automaton before, IR::Automaton after) -> void
     def initialize(before, after)
-      @before = before
+      @before = HelperNames.align(before, after)
       @after = after
+      @labels = [@before.grammar, after.grammar].to_h { |grammar| [grammar, HelperNames.labels(grammar)] }
     end
 
     # @rbs () -> Hash[Symbol, Object?]
@@ -109,10 +112,9 @@ module Ibex
 
     # @rbs (IR::Grammar grammar, Integer id) -> String
     def production_shape(grammar, id)
+      labels = @labels.fetch(grammar)
       production = grammar.productions.fetch(id)
-      lhs = symbol_name(grammar, production.lhs)
-      rhs = production.rhs.map { |symbol| symbol_name(grammar, symbol) }
-      "#{lhs}->#{rhs.join(' ')}"
+      "#{labels[production.lhs]}->#{labels.values_at(*production.rhs).join(' ')}"
     end
 
     # @rbs (IR::Grammar grammar, Integer id) -> String
@@ -124,7 +126,9 @@ module Ibex
     def warning_records(grammar)
       grouped = Hash.new { |hash, key| hash[key] = [] } #: Hash[String, Array[Object?]]
       grammar.warnings.each do |warning|
-        value = warning.except(:loc)
+        value = warning.except(:loc).to_h do |key, item|
+          [key, item.is_a?(Integer) && key != :rule ? production_shape(grammar, item) : item]
+        end
         identity = value.except(:message).values.join(":")
         grouped[identity] << value
       end

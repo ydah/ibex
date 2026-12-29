@@ -1,0 +1,35 @@
+# Generated from lib/ibex/helper_names.rb with RBS::Inline
+
+module Ibex
+  # Identifies the nonterminals that normalization adds, such as `$star_1`, when two grammars are compared.
+  # Their numbers change when another one is added, so they are recognized by their alternatives.
+  module HelperNames
+    NAME: Regexp
+
+    MAX_DEPTH: Integer
+
+    MAX_LENGTH: Integer
+
+    # Every symbol name by id, with the alternatives in place of the number, as in `$star(%empty | Y)`.
+    # @rbs (IR::Grammar grammar) -> Hash[Integer, String]
+    def self.labels: (IR::Grammar grammar) -> Hash[Integer, String]
+
+    # Gives the added nonterminals of `before` the names of their counterparts in `after`.
+    # @rbs (IR::Automaton before, IR::Automaton after) -> IR::Automaton
+    def self.align: (IR::Automaton before, IR::Automaton after) -> IR::Automaton
+
+    # @rbs (IR::Grammar grammar, Hash[Integer, Array[IR::Production]] productions, Integer id,
+    #   Hash[Integer, String] labels, Array[Integer] path) -> String
+    private def self.label: (IR::Grammar grammar, Hash[Integer, Array[IR::Production]] productions, Integer id, Hash[Integer, String] labels, Array[Integer] path) -> String
+
+    # @rbs (IR::Grammar before, IR::Grammar after) -> Hash[Integer, String]
+    private def self.paired_names: (IR::Grammar before, IR::Grammar after) -> Hash[Integer, String]
+
+    # @rbs (IR::Grammar grammar) -> Array[Hash[Symbol, untyped]]
+    private def self.identities: (IR::Grammar grammar) -> Array[Hash[Symbol, untyped]]
+
+    # The rule of the grammar that contains the expression.
+    # @rbs (IR::Grammar grammar, Hash[Integer, Integer] users, Integer id) -> String?
+    private def self.owner: (IR::Grammar grammar, Hash[Integer, Integer] users, Integer id) -> String?
+  end
+end

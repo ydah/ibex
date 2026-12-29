@@ -31,6 +31,19 @@ class ImpactGatesTest < Minitest::Test
     end
   end
 
+  def test_a_baseline_keeps_a_conflict_when_another_rule_gets_an_optional_item
+    Dir.mktmpdir("ibex-impact-gates") do |directory|
+      before = write(directory, "before.y", "s: a b\na: X\nb: b b | (Y | Z Y)+", pragma: "pragma extended\n")
+      after = write(directory, "after.y", "s: a b\na: X W?\nb: b b | (Y | Z Y)+", pragma: "pragma extended\n")
+      baseline = "--baseline=#{File.join(directory, 'baseline.json')}"
+
+      assert_equal 1, status("--fail-on=new_conflict", baseline, "--symbol=b", before)
+      assert_equal 0, status(baseline, "--update-baseline", "--symbol=b", before)
+      assert_equal 0, status("--fail-on=new_conflict", baseline, "--symbol=b", after)
+      assert_equal 0, status("--fail-on=new_conflict", before, after)
+    end
+  end
+
   def test_one_grammar_fails_when_the_change_can_reach_a_symbol
     Dir.mktmpdir("ibex-impact-gates") do |directory|
       grammar = write(directory, "grammar.y", BASE)
@@ -42,8 +55,9 @@ class ImpactGatesTest < Minitest::Test
 
   private
 
-  def write(directory, name, rules)
-    File.join(directory, name).tap { |path| File.write(path, "class P\ntoken A B C\nrule\n#{rules}\nend\n") }
+  def write(directory, name, rules, pragma: "")
+    source = "class P\n#{pragma}token A B C\nrule\n#{rules}\nend\n"
+    File.join(directory, name).tap { |path| File.write(path, source) }
   end
 
   def status(*arguments)
