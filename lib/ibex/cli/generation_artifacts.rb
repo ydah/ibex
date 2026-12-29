@@ -127,8 +127,8 @@ module Ibex
     def generation_manifest_options
       keys = %i[
         action_source algorithm counterexample_max_configurations counterexample_max_tokens debug
-        embedded emit entry_isolation executable frozen line_convert line_convert_all messages mode omit_actions rbs
-        superclass table
+        embedded emit entry_isolation executable frozen ielr_strategy line_convert line_convert_all messages mode
+        omit_actions rbs remove_unreachable superclass table
       ]
       options = {} #: Hash[String, Object?]
       keys.each do |key|

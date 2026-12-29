@@ -49,6 +49,26 @@ class CLIConstructionOptionsTest < Minitest::Test
     )
   end
 
+  def test_the_manifest_records_the_options_that_change_the_parser
+    options = [[], ["--algorithm=slr"], ["--algorithm=lr1"], ["--algorithm=ielr"],
+               ["--algorithm=ielr", "--ielr-strategy=direct"], ["--algorithm=ielr", "--remove-unreachable"],
+               ["--table=plain"], ["-E"], ["-t"], ["-l"], ["--line-convert-all"], ["-a"], ["--superclass=Base"],
+               ["-F"], ["--executable=jruby"]]
+    recorded = Dir.mktmpdir do |directory|
+      Dir.chdir(directory) do
+        File.write("g.y", UNREACHABLE)
+        options.map do |arguments|
+          assert_equal 0, Ibex::CLI.start([*arguments, "--manifest=m.json", "-o", "p.rb", "g.y"],
+                                          stdout: StringIO.new, stderr: StringIO.new)
+          JSON.parse(File.read("m.json")).fetch("options")
+        end
+      end
+    end
+    assert_equal recorded.uniq.length, options.length
+    assert_equal "direct", recorded.fetch(4).fetch("ielr_strategy")
+    assert recorded.fetch(5).fetch("remove_unreachable")
+  end
+
   private
 
   def assert_same_automata(source, options)
