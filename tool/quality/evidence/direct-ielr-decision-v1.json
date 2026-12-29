@@ -7,8 +7,8 @@
     "status": "final_no_go",
     "basis": "repository_evidence",
     "review_state": "validated",
-    "date": "2026-12-29",
-    "revision": "7823bf6b7f0f7ab0d346cf3872c3a50ff695f3ec",
+    "date": "2026-12-30",
+    "revision": "fbf7512664681c8b73eb7646af2bceb9881295c4",
     "revision_role": "reviewed repository evidence immediately before dossier publication"
   },
   "follow_on": {
@@ -136,8 +136,8 @@
     "rule": "future direct IELR design must remain independent; GPL implementation source must not be inspected or translated"
   },
   "evidence_identity": {
-    "profile_capture_base_revision": "3f436198884f9a9ce76af917b55f2c6351752646",
-    "profile_bound_paths_sha256": "22a04ff68588b4618ae531cc260466138fcdd011e81e2227b6a310699168d260",
+    "profile_capture_base_revision": "07539349596292c8e823c5977dad66c416eab47c",
+    "profile_bound_paths_sha256": "600eb9b5b6a34ee2680762ae8e8bab028beedd44f71df00742cf5b2618810ddf",
     "profile_implementation_sha256": "46d88e699b20aa13dcd9846d34bc5f03e67f8b2c21216624fbc00ef51ec3c570",
     "v001_revision": "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c",
     "sources": [
@@ -150,7 +150,7 @@
       {
         "id": "h005-machine-evidence",
         "path": "tool/profile/evidence/construction-profile-v1.json",
-        "sha256": "a2448fe3160ae9a9207dd1343ba5f26ba4eb4c734cfb039a6fb8cf922bd291c8",
+        "sha256": "9f717206758cb12b5aad2c80e54782850d16bcb3880194d2c20a9760300acf1a",
         "role": "machine-readable workload measurements, thresholds, decision, and capture provenance"
       },
       {
@@ -174,10 +174,10 @@
       {
         "id": "v001-verifier",
         "path": "lib/ibex/verify/verifier.rb",
-        "sha256": "cefdcde6581b14a7d2cc381cdcab03a3d5608a2bc41398563fb6a2e3402b4859",
+        "sha256": "64721ddbba189bc139b71b1f044f75c5d3d94daffa66b75612ba766584df8755",
         "role": "current verifier checks reviewed by V001"
       }
     ],
-    "sources_sha256": "c5de2703b1bb7ece3ebc1939acd1cea57e0fe3054cb6b807feb4d2a7d5f3fef5"
+    "sources_sha256": "795808e8812aa86b808082304ac151bbf5be6b3dd4a5d19edd09e26d18383a18"
   }
 }
