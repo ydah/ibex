@@ -835,7 +835,7 @@ module Ibex
         paths[:manifest] = manifest_output_path_for(output) if @options[:manifest]
       end
       paths[:intermediate_form] = intermediate_output_path
-      unless @options[:verify_output]
+      unless skip_reports?
         paths.merge!(dot: @options[:dot], mermaid: @options[:mermaid], html: @options[:html],
                      railroad: @options[:railroad])
         paths[:report] = @options[:log_file] || default_output_path(input_path, ".output") if @options[:verbose]
@@ -921,7 +921,7 @@ module Ibex
         return 0
       end
 
-      write_railroad(grammar) unless @options[:verify_output]
+      write_railroad(grammar) unless skip_reports?
       return emit_sets(grammar) if @options[:emit] == "sets"
       return emit_lexer(grammar) if @options[:emit] == "lexer-ir"
       return emit_grammar(grammar) if @options[:emit] == "grammar-ir"
@@ -937,7 +937,7 @@ module Ibex
       handle_grammar_warnings(automaton.grammar, path)
       return 0 if @options[:check_only]
 
-      write_railroad(automaton.grammar) unless @options[:verify_output]
+      write_railroad(automaton.grammar) unless skip_reports?
       return emit_sets(automaton.grammar) if @options[:emit] == "sets"
       return emit_lexer(automaton.grammar) if @options[:emit] == "lexer-ir"
       return emit_grammar(automaton.grammar) if @options[:emit] == "grammar-ir"
@@ -1152,8 +1152,8 @@ module Ibex
       write_ielr_report(grammar, automaton) if @options[:ielr_report]
       report_conflicts(automaton, input_path)
       suggest_ielr(automaton, input_path)
-      write_report(automaton, input_path) if @options[:verbose] && !@options[:verify_output]
-      write_visualizations(automaton) unless @options[:verify_output]
+      write_report(automaton, input_path) if @options[:verbose] && !skip_reports?
+      write_visualizations(automaton) unless skip_reports?
       automaton
     end
 
@@ -1167,8 +1167,8 @@ module Ibex
     def prepare_loaded_automaton(automaton, input_path)
       report_conflicts(automaton, input_path)
       suggest_ielr(automaton, input_path)
-      write_report(automaton, input_path) if @options[:verbose] && !@options[:verify_output]
-      write_visualizations(automaton) unless @options[:verify_output]
+      write_report(automaton, input_path) if @options[:verbose] && !skip_reports?
+      write_visualizations(automaton) unless skip_reports?
     end
 
     # @rbs (IR::Automaton automaton) -> void

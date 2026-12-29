@@ -64,6 +64,25 @@ class CLICheckTest < Minitest::Test
     end
   end
 
+  def test_check_with_a_manifest_verifies_reports_and_visualizations
+    Dir.mktmpdir do |directory|
+      File.write(grammar = File.join(directory, "parser.y"), "class P\nrule\nstart: TOKEN\nend\n")
+      parser = File.join(directory, "parser.rb")
+      %w[-O --dot --mermaid --html --railroad].each do |option|
+        path = File.join(directory, "extra")
+        arguments = ["--manifest", option, path, "-o", parser, grammar]
+        assert_equal 0, run_cli(arguments), option
+        assert_equal 0, run_cli(["--check", *arguments]), option
+
+        File.write(path, "stale")
+        errors = StringIO.new
+        assert_equal 1, run_cli(["--check", *arguments], stderr: errors), option
+        assert_match(/extra:1:1: generated \w+ is stale/, errors.string)
+        assert_equal "stale", File.read(path)
+      end
+    end
+  end
+
   def test_check_rejects_options_that_bypass_ruby_generation
     Dir.mktmpdir do |directory|
       grammar = File.join(directory, "parser.y")

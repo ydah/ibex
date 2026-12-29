@@ -27,6 +27,10 @@ module Ibex
     # @rbs () -> void
     def add_generation_manifest: () -> void
 
+    # --check compares the reports only with a manifest, which records them.
+    # @rbs () -> bool
+    def skip_reports?: () -> bool
+
     # @rbs () -> void
     def verify_artifact_generation: () -> void
 

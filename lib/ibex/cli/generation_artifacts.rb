@@ -67,6 +67,10 @@ module Ibex
       register_artifact(:manifest, path, source, status: true)
     end
 
+    # --check compares the reports only with a manifest, which records them.
+    # @rbs () -> bool
+    def skip_reports? = !!@options[:verify_output] && !@options[:manifest]
+
     # @rbs () -> void
     def verify_artifact_generation
       generation_artifacts.each do |artifact|
