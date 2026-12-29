@@ -38,7 +38,8 @@ module Ibex
           @last_relex_result = nil #: RelexResult?
           @last_blender = nil #: Blender?
           @last_full_fallback = false #: bool
-          @blender_enabled = blender
+          # Repair reads tokens ahead of the parser, so it cannot take a subtree in place of its tokens.
+          @blender_enabled = blender && @parser.repair_policy.nil?
           @mutex = Mutex.new
           @result, @token_memo, @parse_memo = parse_current(0.0)
           enforce_memo_budget!

@@ -99,6 +99,28 @@ class CSTSessionFaultsTest < Minitest::Test
     assert_equal [[5, 6], [6, 7], [nil, nil], [1, 7]], counts
   end
 
+  # Repair reads tokens ahead of the parser, which does not go together with subtrees that stand for their tokens.
+  def test_automatic_repair_gives_the_trees_of_new_sessions
+    parser_class.class_eval do
+      define_method(:initialize) do |**options|
+        super(**options)
+        self.repair_policy = Ibex::Runtime::RepairPolicy.new
+      end
+    end
+    random = Random.new(3)
+    errors = 0
+    20.times do
+      session = open_session("1 (2) 3+4 5 6 7")
+      12.times do
+        session.edit(random_edits(session, random))
+        assert_equal session.source_text.text, session.result.syntax_root.to_source
+        assert_like_a_new_session(session)
+        errors += 1 if session.result.diagnostics.any?
+      end
+    end
+    assert_operator errors, :>, 20
+  end
+
   def test_the_memo_budget_includes_its_limit
     memos = open_session("1 2 3").then { |session| [session.token_memo, session.parse_memo] }
     size = memos.sum(&:estimated_bytes)
