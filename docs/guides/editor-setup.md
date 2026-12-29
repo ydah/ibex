@@ -24,6 +24,7 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - hover for rule signatures/documentation, terminal metadata/precedence, and include targets;
 - completion of rule and terminal names, also in an unfinished grammar;
 - a quick fix for a misspelled name when the error suggests a similar one;
+- a note, with a quick fix that adds `pragma extended`, when only the extended mode accepts the grammar;
 - highlights for the symbol under the cursor and an outline of terminals and rules; and
 - whole-document formatting with the same result as `ibex fmt`.
 

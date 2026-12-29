@@ -39,6 +39,20 @@ class LSPGrammarDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_a_grammar_that_needs_the_extended_mode_says_so_and_is_still_checked
+    with_store do |store, uri|
+      source = "class P\ntoken A B\nrule\ns: A*\nend\n"
+      hint = [3, 4, 3, "ibex.extended_mode",
+              "only the extended mode accepts this grammar: EBNF suffixes require extended mode; " \
+              "add `pragma extended` or use --mode=extended"]
+      unused = [1, 0, 2, "ibex.unused_terminal", "unused terminal B"]
+
+      assert_equal [unused, hint], diagnostics(store.open(uri, 1, source), uri).sort
+      assert_equal [unused], diagnostics(store.change(uri, 2, source.sub("\n", " pragma extended\n")), uri)
+      assert_equal [unused], diagnostics(store.change(uri, 3, source.sub("A*", "A")), uri)
+    end
+  end
+
   def test_unexpected_conflicts_are_reported_at_the_rules_that_lose_them
     with_store do |store, uri|
       rules = "rule\ns: e | a | b\ne: e P e | e M e | N\na: X\nb: X\nend\n"

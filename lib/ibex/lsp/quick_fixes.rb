@@ -2,9 +2,11 @@
 
 module Ibex
   module LSP
-    # Offers to replace a misspelled name when the message of a diagnostic suggests a similar one.
+    # Offers to replace a misspelled name when the message of a diagnostic suggests a similar one,
+    # and to select the extended mode in a grammar that needs it.
     class QuickFixes
       SUGGESTION = /([A-Za-z_]\w*); did you mean `?([A-Za-z_]\w*)`?\?\z/ #: Regexp
+      EXTENDED_MODE = "ibex.extended_mode" #: String
 
       # @rbs (DocumentStore store, String path) -> void
       def initialize(store, path)
@@ -26,6 +28,8 @@ module Ibex
 
       # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
       def fix(diagnostic, document, version)
+        return extended_mode_fix(diagnostic, document, version) if diagnostic["code"] == EXTENDED_MODE
+
         match = diagnostic["message"].to_s.match(SUGGESTION)
         return unless match
 
@@ -33,16 +37,35 @@ module Ibex
         span = misspelled(document, codec.byte_offset(diagnostic.dig("range", "start")), match[1])
         return unless span
 
-        edit = { "range" => codec.range(span), "newText" => match[2] }
+        action(diagnostic, version, "Change to `#{match[2]}`", codec.range(span), match[2])
+      rescue ArgumentError
+        nil # The document changed after the diagnostic.
+      end
+
+      # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+      def extended_mode_fix(diagnostic, document, version)
+        ast = document.ast
+        return unless ast.is_a?(Frontend::AST::Root) && !ast.extended_loc
+
+        name = 1
+        name += 2 while %i[scope <].include?(document.tokens[name + 1]&.type)
+        header = document.tokens.fetch(name).span
+        return unless header
+
+        point = PositionCodec.new(document.source).position(header.end_byte)
+        action(diagnostic, version, "Add `pragma extended`", { "start" => point, "end" => point }, "\npragma extended")
+      end
+
+      # @rbs (Hash[untyped, untyped] diagnostic, Integer? version, String title, lsp_object range, String? text) ->
+      #   lsp_object
+      def action(diagnostic, version, title, range, text)
+        edit = { "range" => range, "newText" => text }
         {
-          "title" => "Change to `#{match[2]}`", "kind" => "quickfix", "isPreferred" => true,
-          "diagnostics" => [diagnostic],
+          "title" => title, "kind" => "quickfix", "isPreferred" => true, "diagnostics" => [diagnostic],
           "edit" => { "documentChanges" => [
             { "textDocument" => { "uri" => @store.uri_for(@path), "version" => version }, "edits" => [edit] }
           ] }
         }
-      rescue ArgumentError
-        nil # The document changed after the diagnostic.
       end
 
       # Some errors start at the declaration or the alternative that has the name.

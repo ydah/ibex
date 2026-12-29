@@ -28,6 +28,20 @@ class LSPQuickFixesTest < Minitest::Test
     end
   end
 
+  def test_selects_the_extended_mode_in_a_grammar_that_needs_it
+    ["class P\nrule\ns: A*\nend\n", "class A::B < C::D # c\n%param x\nrule\ns: A\nend\n",
+     "class P rule s: (A | B) C end\n"].each do |source|
+      actions = code_actions(source)
+      fixed = apply(source, actions.fetch(0).dig("edit", "documentChanges", 0, "edits"))
+
+      assert_equal ["Add `pragma extended`"], actions.map { |action| action["title"] }, source
+      assert_equal source, fixed.sub("\npragma extended", ""), source
+      assert Ibex::Frontend::Parser.new(fixed, file: "g.y").parse.extended, fixed
+      assert_empty code_actions(fixed), fixed
+      assert_empty(code_actions(source) { fixed }, source)
+    end
+  end
+
   def test_offers_nothing_without_a_suggestion_or_for_another_kind_or_an_old_diagnostic
     typo = "class P\nrule\ns: exprs\nexpr: X\nend\n"
 

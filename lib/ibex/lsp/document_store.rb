@@ -155,7 +155,7 @@ module Ibex
         rebuild_reverse_dependencies
         analyzed.each { |path, result| update_snapshot(path, result, own_diagnostics: false) }
         parse_failed = analyzed.any? do |path, result|
-          !result.fetch(:diagnostics).empty? && loader.file?(path)
+          result.fetch(:diagnostics).any? { |entry| entry["severity"] == 1 } && loader.file?(path)
         end
         resolution, errors = parse_failed ? [nil, []] : @analyzer.resolve(root, mode: mode_for(root))
         errors += @grammar_diagnostics.call(resolution, mode: mode_for(root), editing: editing) if resolution

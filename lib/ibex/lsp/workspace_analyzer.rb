@@ -90,13 +90,25 @@ module Ibex
       # @rbs (String path, String source) -> analyzed_document
       def analyze_root(path, source)
         result = Frontend::Parser.new(source, file: path).parse_with_diagnostics(max_diagnostics: 20)
+        hints = [] #: Array[lsp_diagnostic]
         unless result.diagnostics.empty?
           extended = Frontend::Parser.new(source, file: path, mode: :extended)
                                      .parse_with_diagnostics(max_diagnostics: 20)
+          hints = extended_mode_hint(result.diagnostics.first, source) if extended.diagnostics.empty?
           result = extended if extended.diagnostics.length <= result.diagnostics.length
         end
-        diagnostics = result.diagnostics.map { |entry| frontend_diagnostic(entry, source) }
+        diagnostics = hints + result.diagnostics.map { |entry| frontend_diagnostic(entry, source) }
         { source: source, document: result.document, diagnostics: diagnostics }
+      end
+
+      # The server cannot know whether a command selects the extended mode, so this is not an error.
+      # @rbs (Frontend::Diagnostic rejected, String source) -> Array[lsp_diagnostic]
+      def extended_mode_hint(rejected, source)
+        message = "only the extended mode accepts this grammar: #{rejected.message}; " \
+                  "add `pragma extended` or use --mode=extended"
+        [frontend_diagnostic(rejected, source).merge(
+          "severity" => 3, "code" => QuickFixes::EXTENDED_MODE, "message" => message
+        )]
       end
 
       # @rbs (String path, String source) -> analyzed_document

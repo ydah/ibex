@@ -238,7 +238,7 @@ class LSPDocumentStoreTest < Minitest::Test
   end
 
   def included_root(path, name)
-    "class P\ninclude #{path.dump}\nstart start\nrule\nstart: #{name}\nend\n"
+    "class P pragma extended\ninclude #{path.dump}\nstart start\nrule\nstart: #{name}\nend\n"
   end
 
   def assert_publication(publications, uri, version:, diagnostic_count:)

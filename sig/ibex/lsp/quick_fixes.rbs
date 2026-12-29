@@ -2,9 +2,12 @@
 
 module Ibex
   module LSP
-    # Offers to replace a misspelled name when the message of a diagnostic suggests a similar one.
+    # Offers to replace a misspelled name when the message of a diagnostic suggests a similar one,
+    # and to select the extended mode in a grammar that needs it.
     class QuickFixes
       SUGGESTION: Regexp
+
+      EXTENDED_MODE: String
 
       # @rbs (DocumentStore store, String path) -> void
       def initialize: (DocumentStore store, String path) -> void
@@ -16,6 +19,13 @@ module Ibex
 
       # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
       def fix: (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+
+      # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+      def extended_mode_fix: (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+
+      # @rbs (Hash[untyped, untyped] diagnostic, Integer? version, String title, lsp_object range, String? text) ->
+      #   lsp_object
+      def action: (Hash[untyped, untyped] diagnostic, Integer? version, String title, lsp_object range, String? text) -> lsp_object
 
       # Some errors start at the declaration or the alternative that has the name.
       # @rbs (Frontend::SourceDocument document, Integer offset, String? name) -> Frontend::SourceSpan?

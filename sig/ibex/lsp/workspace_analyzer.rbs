@@ -37,6 +37,10 @@ module Ibex
       # @rbs (String path, String source) -> analyzed_document
       def analyze_root: (String path, String source) -> analyzed_document
 
+      # The server cannot know whether a command selects the extended mode, so this is not an error.
+      # @rbs (Frontend::Diagnostic rejected, String source) -> Array[lsp_diagnostic]
+      def extended_mode_hint: (Frontend::Diagnostic rejected, String source) -> Array[lsp_diagnostic]
+
       # @rbs (String path, String source) -> analyzed_document
       def analyze_fragment: (String path, String source) -> analyzed_document
 
