@@ -103,6 +103,13 @@ class TextOutputTest < Minitest::Test
     assert_includes report, "State 0\n  $accept -> • sum [$eof]\n"
   end
 
+  def test_a_conflict_shows_the_display_name_of_its_token
+    named = automaton("class A\npragma extended\ntoken PLUS\ndisplay PLUS \"plus\"\nrule\ns: s PLUS s | N\nend\n")
+
+    assert_includes Ibex::Codegen::Report.render(named), '  conflict: {type: :shift_reduce, symbol: "plus", '
+    assert_match(%r{<li class="conflict"><a href="#state-4">state 4</a>: .*<code>plus</code>}, Ibex::Codegen::HTML.render(named))
+  end
+
   def test_explanation_shows_the_selection_and_both_derivations
     text = Ibex::Codegen::Explain.new(automaton, state: 8, token: "number").render_text
     assert_includes text, "State selector: 8\nToken selector: NUM (display \"number\")"

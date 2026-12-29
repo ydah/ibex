@@ -69,6 +69,22 @@ class CLIMetricsDiffTest < Minitest::Test
     end
   end
 
+  def test_diff_text_shows_the_winner_of_a_conflict_and_only_the_metrics_that_change
+    with_sources("s: s '+' s | N", "s: s '+' s | N | n\nn: N") do |old, new|
+      output = StringIO.new
+      Ibex::CLI.start(["diff", "--format=text", old, new], stdout: output, stderr: StringIO.new)
+      lines = output.string.lines(chomp: true)
+
+      assert_includes lines, "  + reduce_reduce:$eof:n->N|s->N (definition_order, s->N)"
+      assert_equal ["states: 5 -> 6", "productions: 2 -> 4", "reduce_reduce: 0 -> 2"], lines.last(3)
+      refute_includes output.string, "shift_reduce: 1"
+
+      output = StringIO.new
+      Ibex::CLI.start(["diff", "--format=text", new, old], stdout: output, stderr: StringIO.new)
+      assert_equal "reduce_reduce: 2 -> 0", output.string.lines(chomp: true).last
+    end
+  end
+
   def test_metrics_accepts_automaton_ir
     Dir.mktmpdir("ibex-metrics") do |directory|
       grammar = normalize("class P\nrule\nstart: TOKEN\nend\n")
