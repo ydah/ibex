@@ -52,6 +52,17 @@ class RuntimeSyncRecoveryValuesTest < Minitest::Test
     assert_empty parser.recoveries
   end
 
+  # No state of the stack accepts `;` before the first ITEM.
+  def test_a_sync_token_that_no_state_accepts_is_discarded
+    [[";"], [";", :ITEM, ";"], [:BAD, ";", ";"]].each do |tokens|
+      parser = parser(ITEMS)
+
+      assert_nil parser.parse_tokens(tokens.map { |token| [token, token] }), tokens.inspect
+      assert_equal tokens.first(1), parser.errors
+      assert_empty parser.recoveries
+    end
+  end
+
   def test_an_error_right_after_recovery_is_not_reported_again
     parser = parser(ITEMS)
     parser.parse_tokens(
