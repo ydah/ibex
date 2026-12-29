@@ -5,7 +5,7 @@ require_relative "../test_helper"
 # Every way to call the grammar parser gives the same answer, whatever was called before.
 class FrontendParserEntryPointsTest < Minitest::Test
   SOURCES = {
-    root: "class P\nrule\n# About s.\ns: 'x'\nend\n",
+    root: "class P\nrule\n## About s.\ns: 'x'\nend\n",
     fragment: "fragment\nrule\ns: 'x'\nend\n",
     syntax: "class P\nrule\ns: (\nt: )\nend\n",
     lexical: "class P\nrule\ns: `\nt: `\nend\n",
@@ -24,6 +24,7 @@ class FrontendParserEntryPointsTest < Minitest::Test
       end
       accepted = CALLS.select { |call| answers.fetch(call).first == :accepted }
       assert_equal ACCEPTED.fetch(name, []), accepted, name
+      assert_operator accepted.map { |call| answers.fetch(call).last(2) }.uniq.length, :<=, 1, name
     end
   end
 
@@ -38,6 +39,13 @@ class FrontendParserEntryPointsTest < Minitest::Test
                      parser(source).parse_with_diagnostics(max_diagnostics: limit).diagnostics.map(&:to_h), name
       end
     end
+  end
+
+  def test_a_fragment_is_not_a_root
+    message = "g.y:1:1: fragment input requires Parser#parse_fragment"
+
+    assert_equal [:rejected, message], answer(parser(SOURCES.fetch(:fragment)), :parse)
+    assert_equal [message], parser(SOURCES.fetch(:fragment)).parse_with_diagnostics.diagnostics.map(&:to_s)
   end
 
   def test_tokens_give_the_tree_of_their_source_without_a_document
