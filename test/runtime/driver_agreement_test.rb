@@ -37,6 +37,59 @@ class DriverAgreementTest < Minitest::Test
     assert_operator outcomes[:errors], :>, 100
   end
 
+  def test_every_driver_stops_at_the_same_stack_depth
+    random = Random.new(2)
+    outcomes = Hash.new(0)
+    40.times do
+      parsers = parsers(source(random))
+      next unless parsers
+
+      6.times do
+        tokens = Array.new(random.rand(1..6)) { |index| [TOKENS.sample(random: random), index] }
+        (2..7).each do |depth|
+          expected = run_with_depth(parsers.first, tokens, :pull, depth)
+          outcomes[expected.first] += 1
+          parsers.product(%i[pull located yyparse push], [[], [HOOKS]]).each do |parser, driver, extensions|
+            actual = run_with_depth(parser, tokens, driver, depth, *extensions)
+            assert_equal expected, actual, [driver, tokens, depth].inspect
+          end
+        end
+      end
+    end
+    assert_operator outcomes[:limit], :>, 100
+    assert_operator outcomes[:result], :>, 100
+  end
+
+  # The value of each token is its position, so an action can check the locations of the tokens that it reads.
+  def test_locations_stay_with_their_values_after_recovery
+    random = Random.new(3)
+    checked = Hash.new(0)
+    60.times do
+      parsers = parsers(located_source(random))
+      next unless parsers
+
+      20.times do
+        tokens = Array.new(random.rand(1..8)) { |index| [TOKENS.sample(random: random), index, index] }
+        parsers.product(%i[pull push]).each do |parser_class, driver|
+          recovered = false
+          parser = parser_class.new
+          parser.define_singleton_method(:on_error) { |*| recovered = true }
+          parser.define_singleton_method(:check) do |values, places|
+            checked[recovered] += 1
+            raise "#{values} #{places}" unless values == places
+          end
+          begin
+            send(driver, parser, tokens.dup)
+          rescue Ibex::Runtime::ParseError
+            next
+          end
+        end
+      end
+    end
+    assert_operator checked[false], :>, 500
+    assert_operator checked[true], :>, 500
+  end
+
   private
 
   def compare(parsers, tokens)
@@ -57,6 +110,17 @@ class DriverAgreementTest < Minitest::Test
     [:result, send(driver, parser, tokens.dup), parser.notes]
   rescue Ibex::Runtime::ParseError
     [:failed, nil, parser.notes]
+  end
+
+  def run_with_depth(parser_class, tokens, driver, depth, *extensions)
+    parser = parser_class.new
+    parser.extend(*extensions) if extensions.any?
+    parser.resource_limits = Ibex::Runtime::ResourceLimits.new(max_stack_depth: depth)
+    [:result, send(driver, parser, tokens.dup)]
+  rescue Ibex::Runtime::ResourceLimitError => e
+    [:limit, e.resource, e.limit, e.observed, e.state]
+  rescue Ibex::Runtime::ParseError
+    [:failed]
   end
 
   def pull(parser, tokens)
@@ -92,6 +156,19 @@ class DriverAgreementTest < Minitest::Test
       namespace.module_eval(Ibex::Codegen::Ruby.new(automaton, table: table).generate, "drivers.rb", 1)
       namespace.const_get(:Drivers)
     end
+  end
+
+  def located_source(random)
+    rules = %w[s x y].map do |name|
+      alternatives = Array.new(random.rand(2..3)) do
+        items = Array.new(random.rand(0..4)) { %w[A B C A B error x y].sample(random: random) }
+        slots = items.each_index.select { |index| items[index].match?(/[A-C]/) }
+        values = slots.map { |index| "val[#{index}]" }.join(", ")
+        "#{items.join(' ')} { check([#{values}], [#{slots.map { |index| "loc(#{index + 1})" }.join(', ')}]) }"
+      end
+      "#{name}: #{alternatives.uniq.join("\n | ")}\n"
+    end
+    "class Drivers\ntoken A B C\nrule\n#{rules.join}end\n---- inner\ndef on_error(*) = nil\n"
   end
 
   def source(random)
