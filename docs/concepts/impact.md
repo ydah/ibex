@@ -69,9 +69,10 @@ ibex impact --coverage=tmp/test-expression.json old-parser.y new-parser.y
 ```
 
 Reports whose `grammar_digest` does not match the analyzed Automaton IR are
-ignored and produce a warning. A merged report contains aggregate sessions and
-cannot be decomposed back into individual tests; pass separate reports for
-that use case.
+ignored and produce a warning. The digest includes the path of the grammar, so
+generate the tested parser from the path that you pass as the new grammar. A
+merged report contains aggregate sessions and cannot be decomposed back into
+individual tests; pass separate reports for that use case.
 
 ## Performance evidence
 
