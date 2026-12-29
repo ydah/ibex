@@ -13,7 +13,7 @@ class FrontendResolverTest < Minitest::Test
     assert_instance_of Ibex::Frontend::AST::Fragment, fragment
     assert_equal ["helper"], fragment.rules.map(&:lhs)
     error = assert_raises(Ibex::Error) { parser.parse }
-    assert_equal "fragment.y:1:1: fragment input requires Parser#parse_fragment", error.message
+    assert_equal "fragment.y:1:1: a fragment is not a complete grammar; use a grammar that includes it", error.message
 
     root = Ibex::Frontend::Parser.new("class P\nrule\nstart: TOKEN\nend\n", mode: :extended)
     assert_raises(Ibex::Error) { root.parse_fragment }

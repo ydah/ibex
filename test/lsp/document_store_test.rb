@@ -95,7 +95,7 @@ class LSPDocumentStoreTest < Minitest::Test
 
       assert_equal 1, diagnostic.dig("range", "start", "line")
       assert_match(/unexpected character/, diagnostic.fetch("message"))
-      refute_match(/fragment input requires/, diagnostic.fetch("message"))
+      assert_equal 1, publication.fetch(:diagnostics).length
     end
   end
 

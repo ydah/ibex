@@ -113,8 +113,14 @@ module Ibex
 
       # @rbs (String path, String source) -> analyzed_document
       def analyze_fragment(path, source)
-        document = Frontend::Parser.new(source, file: path, mode: :extended).parse_source_document
-        { source: source, document: document, diagnostics: [] }
+        parser = Frontend::Parser.new(source, file: path, mode: :extended)
+        { source: source, document: parser.parse_source_document, diagnostics: [] }
+      rescue Ibex::Error
+        raise unless parser
+
+        result = parser.parse_with_diagnostics(max_diagnostics: 20)
+        diagnostics = result.diagnostics.map { |entry| frontend_diagnostic(entry, source) }
+        { source: source, document: result.document, diagnostics: diagnostics }
       end
 
       # @rbs (String source, String path) -> bool

@@ -6,7 +6,8 @@ module Ibex
     class Parser
       DEFAULT_MAX_DIAGNOSTICS = 20 #: Integer
       STRICT_LEXICAL_DIAGNOSTIC_LIMIT = 1 #: Integer
-      private_constant :STRICT_LEXICAL_DIAGNOSTIC_LIMIT
+      FRAGMENT_MESSAGE = "a fragment is not a complete grammar; use a grammar that includes it" #: String
+      private_constant :STRICT_LEXICAL_DIAGNOSTIC_LIMIT, :FRAGMENT_MESSAGE
 
       attr_reader :implementation #: GeneratedParser
 
@@ -37,7 +38,7 @@ module Ibex
         node = parse_node
         return node if node.is_a?(AST::Root)
 
-        raise Ibex::Error, "#{node.loc}: fragment input requires Parser#parse_fragment"
+        raise Ibex::Error, "#{node.loc}: #{FRAGMENT_MESSAGE}"
       end
 
       # Parse an explicit fragment without resolving its includes.
@@ -138,12 +139,13 @@ module Ibex
       #   [AST::Root?, Array[Diagnostic]]
       def root_diagnostic_result(node, diagnostics)
         return [node, diagnostics] unless node.is_a?(AST::Fragment)
+        return [nil, diagnostics] if diagnostics.any? || @lexical_diagnostics.any?
 
         diagnostic = Diagnostic.new(
           code: "frontend.syntax_error", phase: :syntax,
-          message: "fragment input requires Parser#parse_fragment", location: node.loc
+          message: FRAGMENT_MESSAGE, location: node.loc
         )
-        [nil, diagnostics + [diagnostic]]
+        [nil, [diagnostic]]
       end
 
       # @rbs (String source, String file) -> Array[Token]

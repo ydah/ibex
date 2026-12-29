@@ -53,6 +53,15 @@ class LSPGrammarDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_every_error_of_a_fragment_is_reported
+    with_store do |store, uri|
+      source = "fragment\ntoken ;\nrule\ns: A\nt: )\nend\n"
+
+      assert_equal([[1, 6, 1], [4, 3, 1]], diagnostics(store.open(uri, 1, source), uri).map { |entry| entry.take(3) })
+      assert_empty diagnostics(store.change(uri, 2, source.sub("token ;", "").sub(")", "B")), uri)
+    end
+  end
+
   def test_unexpected_conflicts_are_reported_at_the_rules_that_lose_them
     with_store do |store, uri|
       rules = "rule\ns: e | a | b\ne: e P e | e M e | N\na: X\nb: X\nend\n"

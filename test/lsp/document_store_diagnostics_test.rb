@@ -80,7 +80,7 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
 
   def test_every_syntax_error_has_all_its_fields
     { "class P\nrule\ns: (\nend\n" => %w[one.y frontend.syntax_error],
-      "fragment\nrule\ns: (\nend\n" => %w[part.y ibex.frontend],
+      "fragment\nrule\ns: (\nend\n" => %w[part.y frontend.syntax_error],
       "class P pragma extended\ninclude \"none.y\"\nrule\ns: A\nend\n" =>
         %w[root.y ibex.frontend] }.each do |source, (name, code)|
       with_store do |store, directory|

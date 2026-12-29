@@ -8,6 +8,8 @@ module Ibex
 
       STRICT_LEXICAL_DIAGNOSTIC_LIMIT: Integer
 
+      FRAGMENT_MESSAGE: String
+
       attr_reader implementation: GeneratedParser
 
       @lexical_diagnostics: Array[Diagnostic]

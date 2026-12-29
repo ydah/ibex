@@ -49,7 +49,7 @@ class SourceDocumentTest < Minitest::Test
     assert_instance_of Ibex::Frontend::AST::Fragment, fragment_document.ast
     assert_equal source, fragment_document.render
     error = assert_raises(Ibex::Error) { fragment_parser.parse_document }
-    assert_match(/fragment input requires Parser#parse_fragment/, error.message)
+    assert_match(/a fragment is not a complete grammar/, error.message)
   end
 
   def test_cst_classifies_trivia_actions_and_duplicate_user_code

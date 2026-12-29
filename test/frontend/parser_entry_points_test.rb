@@ -42,10 +42,14 @@ class FrontendParserEntryPointsTest < Minitest::Test
   end
 
   def test_a_fragment_is_not_a_root
-    message = "g.y:1:1: fragment input requires Parser#parse_fragment"
+    message = "g.y:1:1: a fragment is not a complete grammar; use a grammar that includes it"
 
     assert_equal [:rejected, message], answer(parser(SOURCES.fetch(:fragment)), :parse)
     assert_equal [message], parser(SOURCES.fetch(:fragment)).parse_with_diagnostics.diagnostics.map(&:to_s)
+    { "token ;\nrule\ns: A\nt: )" => [2, 5], "rule\ns: A\n@" => [4] }.each do |body, lines|
+      found = parser("fragment\n#{body}\nend\n").parse_with_diagnostics.diagnostics
+      assert_equal(lines, found.map { |diagnostic| diagnostic.location.line })
+    end
   end
 
   def test_tokens_give_the_tree_of_their_source_without_a_document
