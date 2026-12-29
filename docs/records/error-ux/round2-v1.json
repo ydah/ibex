@@ -395,7 +395,7 @@
       },
       {
         "path": "lib/ibex/lalr/conflict_search.rb",
-        "sha256": "9114af24d701143158e7f759ab5f89f78cdc25184cd5de2a344f7c2bc19ab328"
+        "sha256": "961dd864e4d69e3399e96476666b7057fb30d41b0ec60103058a581e9bae9ed4"
       },
       {
         "path": "lib/ibex/lalr/conflict_search_limits.rb",
@@ -511,7 +511,7 @@
       },
       {
         "path": "lib/ibex/normalize/expander.rb",
-        "sha256": "d16324dbb6bb0b8488af040da057e876ece56b3a8f5de8497ba52cc26d0c9095"
+        "sha256": "2fe8042f36db734ce195f9b89e45c055a78faba2a2072a3f561139e92a3d1351"
       },
       {
         "path": "lib/ibex/normalize/expression.rb",
@@ -519,7 +519,7 @@
       },
       {
         "path": "lib/ibex/normalize/grammar_builder.rb",
-        "sha256": "cdec0b078d674f0e969e7c79f67e538bf93218998552030b41fb5d7e46e37500"
+        "sha256": "3b7d19e6d30fdabb8e8a954ff5754f2cf9e98e58c4b3056c9d0f635e797826fe"
       },
       {
         "path": "lib/ibex/normalize/inline_expansion.rb",
