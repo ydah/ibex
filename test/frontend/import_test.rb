@@ -15,6 +15,13 @@ class FrontendImportTest < Minitest::Test
     assert_equal "grammar.y:2:1: imports require extended mode", error.message
   end
 
+  def test_the_path_needs_double_quotes
+    { "include" => "2:9", "import" => "2:8" }.each do |keyword, place|
+      error = assert_raises(Ibex::Error) { parse("class P\n#{keyword} 'a.y'\nrule\ns: A\nend\n", mode: :extended) }
+      assert_equal "grammar.y:#{place}: #{keyword} path must use a double-quoted string", error.message
+    end
+  end
+
   def test_import_merges_token_sets_and_deduplicates_a_diamond
     Dir.mktmpdir("ibex-import") do |directory|
       paths = write_import_graph(directory)

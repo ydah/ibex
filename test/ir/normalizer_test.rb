@@ -432,7 +432,7 @@ class NormalizerTest < Minitest::Test
     source = "class P\npragma extended\nrule\nstart: A pair(A) | pair(B) | gone\npair(X): X:x X:x\nend\n"
     error = assert_raises(Ibex::Error) { normalize(source, mode: :extended) }
 
-    assert_equal ["normalize.y:4:15: duplicate named reference x", "normalize.y:4:25: duplicate named reference x",
+    assert_equal ["normalize.y:5:14: duplicate named reference x",
                   "normalize.y:4:30: undefined nonterminal gone"], error.messages
   end
 
@@ -534,6 +534,26 @@ class NormalizerTest < Minitest::Test
 
     refute_includes explicit.warnings.map { |warning| warning[:type] }, :implicit_empty
     assert_includes implicit.warnings.map { |warning| warning[:type] }, :implicit_empty
+  end
+
+  def test_a_token_cannot_be_a_rule
+    { default: 4, extended: 5 }.each do |mode, line|
+      pragma = mode == :extended ? "pragma extended\n" : ""
+      error = assert_raises(Ibex::Error) { normalize("class P\n#{pragma}token s\nrule\ns: A\nend\n", mode: mode) }
+      assert_equal "normalize.y:#{line}:1: symbol s is both terminal and nonterminal", error.message
+    end
+  end
+
+  def test_a_wrong_named_reference_of_a_parameter_is_reported_in_its_rule
+    { "(x:a B)" => "8: named references inside EBNF groups are not supported",
+      "(x:a B)?" => "8: named references inside EBNF groups are not supported",
+      "x:a B:a" => "11: duplicate named reference a", "B:a x:a" => "11: duplicate named reference a",
+      "x:val" => "7: reserved named reference val" }.each do |items, message|
+      error = assert_raises(Ibex::Error, items) do
+        normalize("class P\npragma extended\nrule\ns: w(A) | w(C)\nw(x): #{items}\nend\n", mode: :extended)
+      end
+      assert_equal "normalize.y:5:#{message}", error.message
+    end
   end
 
   def test_rejects_empty_marker_mixed_with_rhs_symbols

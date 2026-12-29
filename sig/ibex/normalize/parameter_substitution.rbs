@@ -9,6 +9,10 @@ module Ibex
     #   Frontend::AST::Alternative
     def substitute_parameter_alternative: (Frontend::AST::Alternative alternative, Hash[String, Frontend::AST::item] bindings) -> Frontend::AST::Alternative
 
+    # An item that replaces a formal has the place of the argument, so the names are checked before.
+    # @rbs (Array[Frontend::AST::item] items) -> void
+    def validate_parameter_named_references: (Array[Frontend::AST::item] items) -> void
+
     # @rbs (Frontend::AST::Alternative alternative, Hash[String, Frontend::AST::item] bindings) -> String?
     def substitute_parameter_precedence: (Frontend::AST::Alternative alternative, Hash[String, Frontend::AST::item] bindings) -> String?
 

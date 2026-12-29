@@ -9,11 +9,25 @@ module Ibex
     #   Frontend::AST::Alternative
     def substitute_parameter_alternative(alternative, bindings)
       # @type self: Normalizer
+      items = normalized_alternative_items(alternative)
+      validate_parameter_named_references(items)
       Frontend::AST::Alternative.new(
-        items: normalized_alternative_items(alternative).map { |item| substitute_parameter_item(item, bindings) },
+        items: items.map { |item| substitute_parameter_item(item, bindings) },
         action: alternative.action, precedence: substitute_parameter_precedence(alternative, bindings),
         node_annotation: alternative.node_annotation, loc: alternative.loc
       )
+    end
+
+    # An item that replaces a formal has the place of the argument, so the names are checked before.
+    # @rbs (Array[Frontend::AST::item] items) -> void
+    def validate_parameter_named_references(items)
+      # @type self: Normalizer
+      refs = [] #: Array[IR::named_ref]
+      items.each_with_index do |item, index|
+        add_named_reference(item, refs, index)
+        reference = unwrap_reference(item)
+        reject_group_named_references(reference) if reference.is_a?(Frontend::AST::Group)
+      end
     end
 
     # @rbs (Frontend::AST::Alternative alternative, Hash[String, Frontend::AST::item] bindings) -> String?
