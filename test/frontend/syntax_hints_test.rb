@@ -64,6 +64,17 @@ class SyntaxHintsTest < Minitest::Test
       end
   end
 
+  def test_a_misplaced_action_or_a_wrong_token_in_a_group_is_named
+    {
+      "{ x }\nrule\ns: A" => "2:1: expected a declaration or rule, got  x ",
+      "token { x }\nrule\ns: A" => "2:7: expected rule, got  x ",
+      "rule\ns { x }: A" => "3:3: expected :, got  x ",
+      "pragma extended\nrule\ns: (A { x })" => "4:7: actions inside EBNF groups are not supported",
+      "pragma extended\nrule\ns: (A 1) B" => "4:7: expected a grammar symbol or an action, got 1",
+      "pragma extended\nrule\ns: (A" => "4:4: unterminated EBNF group"
+    }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
+  end
+
   def test_an_unexpected_token_in_a_rule_names_what_can_follow
     assert_syntax_error "3:4: expected a grammar symbol or an action, got :", "class P\nrule\ns: : A\nend\n"
   end

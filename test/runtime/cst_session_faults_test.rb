@@ -84,7 +84,41 @@ class CSTSessionFaultsTest < Minitest::Test
     assert_equal %w[decomposition_budget lexical_error memo_budget], reasons.flatten.uniq.sort
   end
 
+  def test_each_edit_reports_what_it_reused
+    events = []
+    session = open_session("1 2 3 4")
+    session.observe { |event| events << event.data if %i[cst_reuse cst_fallback].include?(event.type) }
+    refute_predicate session, :last_full_fallback?
+    assert_same session.result, session.edit([])
+
+    [["1 2 3 4 5", 7, 0, " 5"], ["1 2 3 4 5 6", 9, 0, " 6"], ["1 ? 3 4 5 6", 2, 1, "?"], ["1 2 3 4 5 6", 2, 1, "2"]]
+      .each { |edit| assert_edit(session, *edit) }
+    kinds = events.map { |data| data.values_at("stage", "reason").compact }
+    assert_equal [%w[subtree], %w[subtree], %w[lexical_error], %w[lexical]], kinds
+    counts = events.map { |data| data.values_at("reused_tokens", "token_count") }
+    assert_equal [[5, 6], [6, 7], [nil, nil], [1, 7]], counts
+  end
+
+  def test_the_memo_budget_includes_its_limit
+    memos = open_session("1 2 3").then { |session| [session.token_memo, session.parse_memo] }
+    size = memos.sum(&:estimated_bytes)
+    { size => [], size - 1 => [["memo_budget", size - 1, size]] }.each do |limit, expected|
+      events = []
+      session = open_session("1 2", resource_limits: Ibex::Runtime::ResourceLimits.new(max_session_memo_bytes: limit))
+      session.observe { |event| events << event.data if event.type == :cst_fallback }
+      session.edit([CST::TextEdit.new(start: 3, delete_length: 0, insert_text: " 3")])
+      assert_equal(expected, events.map { |data| data.values_at("reason", "limit", "observed") })
+    end
+  end
+
   private
+
+  def assert_edit(session, text, start, delete_length, insert_text)
+    session.edit([CST::TextEdit.new(start: start, delete_length: delete_length, insert_text: insert_text)])
+    assert_equal text, session.source_text.text
+    assert_equal text.include?("?"), session.last_full_fallback?
+    assert_equal text.include?("?"), session.last_blender.nil?
+  end
 
   def random_edits(session, random)
     size = session.source_text.text.bytesize
