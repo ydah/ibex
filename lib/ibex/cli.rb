@@ -754,10 +754,11 @@ module Ibex
 
     # @rbs (String input_path, ?source_paths: Array[String]) -> void
     def validate_generation_paths!(input_path, source_paths: [input_path])
-      outputs = generation_paths(input_path).except(:input, :messages)
-      paths = outputs.filter_map do |kind, path|
-        [kind, path] if path
-      end #: Array[[Symbol, String]]
+      outputs = generation_paths(input_path).except(:input, :messages).compact #: Hash[Symbol, String]
+      empty = outputs.key("")
+      raise Ibex::Error, "(cli):1:1: #{empty} path must not be empty" if empty
+
+      paths = outputs.to_a
       source_entries = source_paths.map.with_index do |path, index|
         [index.zero? ? :input : :"include_#{index}", path]
       end
@@ -1073,15 +1074,6 @@ module Ibex
       register_artifact(:parser, output_path, source, mode: (0o755 if executable), status: true)
       write_rbs(automaton, output_path) if @options[:rbs]
       finish_artifact_generation(@generation_sources)
-    end
-
-    # @rbs (IR::Automaton automaton, String output_path, String source, String? action_source) -> Integer
-    def verify_generated_outputs(automaton, output_path, source, action_source)
-      verify_file(output_path, source, "parser")
-      verify_file(rbs_output_path(output_path), rbs_source(automaton), "RBS signature") if @options[:rbs]
-      verify_file(action_source_output_path(output_path), action_source, "action source") if action_source
-      report_status("verified #{output_path}")
-      0
     end
 
     # @rbs (String path, String source, String label) -> void

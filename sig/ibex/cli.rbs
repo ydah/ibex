@@ -277,9 +277,6 @@ module Ibex
     # @rbs (IR::Automaton automaton, String input_path) -> Integer
     def generate_ruby: (IR::Automaton automaton, String input_path) -> Integer
 
-    # @rbs (IR::Automaton automaton, String output_path, String source, String? action_source) -> Integer
-    def verify_generated_outputs: (IR::Automaton automaton, String output_path, String source, String? action_source) -> Integer
-
     # @rbs (String path, String source, String label) -> void
     def verify_file: (String path, String source, String label) -> void
 
