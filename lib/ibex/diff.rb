@@ -125,7 +125,7 @@ module Ibex
       grouped = Hash.new { |hash, key| hash[key] = [] } #: Hash[String, Array[Object?]]
       grammar.warnings.each do |warning|
         value = warning.except(:loc)
-        identity = [warning.fetch(:type), value.except(:message).inspect].join(":")
+        identity = value.except(:message).values.join(":")
         grouped[identity] << value
       end
       grouped.transform_values { |values| values.sort_by(&:inspect) }

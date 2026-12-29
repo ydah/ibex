@@ -48,6 +48,7 @@ class CLIMetricsDiffTest < Minitest::Test
       %w[symbols rules conflicts warnings].each do |section|
         assert_equal %w[added changed removed], report.fetch(section).keys.sort
       end
+      assert_equal(["unreachable_nonterminal:new"], report["warnings"]["added"].map { |entry| entry["id"] })
       assert_schema("diff-v1.schema.json", report)
     end
   end
