@@ -11,28 +11,41 @@ module Ibex
 
       DEFAULT_MAX_CONFIGURATIONS: Integer
 
-      class Configuration < Struct[Array[Integer] | Array[derivation_node]]
-        attr_accessor states(): Array[Integer]
+      # One parser stack. A stack shares the entries below its top, so its height does not make a step slower.
+      # Two stacks with the same states are equal.
+      class Configuration
+        HASH_MASK: Integer
 
-        attr_accessor nodes(): Array[derivation_node]
+        attr_reader below: Configuration?
 
-        def self.new: (?states: Array[Integer], ?nodes: Array[derivation_node]) -> instance
-                    | ({ ?states: Array[Integer], ?nodes: Array[derivation_node] }) -> instance
+        attr_reader state: Integer
+
+        attr_reader node: derivation_node?
+
+        attr_reader height: Integer
+
+        attr_reader hash: Integer
+
+        # @rbs (Integer state, ?below: Configuration?, ?node: derivation_node?) -> void
+        def initialize: (Integer state, ?below: Configuration?, ?node: derivation_node?) -> void
+
+        # @rbs (Object? other) -> bool
+        def eql?: (Object? other) -> bool
       end
 
       # Viable prefixes in breadth-first order. They do not depend on the conflict, so searches over one automaton
       # share them; `costs` records how many configurations each expansion explored.
-      class PrefixSpace < Struct[Array[[ Configuration, Array[Integer] ]] | Hash[Array[Integer], bool] | Array[Integer] | Hash[Integer, Hash[Integer, Array[IR::parser_action]]]]
+      class PrefixSpace < Struct[Array[[ Configuration, Array[Integer] ]] | Hash[Configuration, bool] | Array[Integer] | Hash[Integer, Hash[Integer, Array[IR::parser_action]]]]
         attr_accessor queue(): Array[[ Configuration, Array[Integer] ]]
 
-        attr_accessor visited(): Hash[Array[Integer], bool]
+        attr_accessor visited(): Hash[Configuration, bool]
 
         attr_accessor costs(): Array[Integer]
 
         attr_accessor actions(): Hash[Integer, Hash[Integer, Array[IR::parser_action]]]
 
-        def self.new: (?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Array[Integer], bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]) -> instance
-                    | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Array[Integer], bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]] }) -> instance
+        def self.new: (?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Configuration, bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]) -> instance
+                    | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Configuration, bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]] }) -> instance
       end
 
       @action_pairs: Array[[ IR::parser_action, IR::parser_action ]]
@@ -103,9 +116,13 @@ module Ibex
       def accept_with_eof: (Configuration left_config, Configuration right_config) -> [ search_entry, search_entry ]?
 
       # @rbs (Array[[Configuration, Configuration, Array[Integer]]] queue,
-      #   Hash[[Array[Integer], Array[Integer]], bool] visited, Configuration left_config,
+      #   Hash[[Configuration, Configuration], bool] visited, Configuration left_config,
       #   Configuration right_config, Array[Integer] suffix) -> void
-      def enqueue_suffixes: (Array[[ Configuration, Configuration, Array[Integer] ]] queue, Hash[[ Array[Integer], Array[Integer] ], bool] visited, Configuration left_config, Configuration right_config, Array[Integer] suffix) -> void
+      def enqueue_suffixes: (Array[[ Configuration, Configuration, Array[Integer] ]] queue, Hash[[ Configuration, Configuration ], bool] visited, Configuration left_config, Configuration right_config, Array[Integer] suffix) -> void
+
+      # Both sides can have thousands of results, so this does not build an array of the pairs.
+      # @rbs [T] (Array[T] left, Array[T] right) { (T, T) -> void } -> void
+      def each_pair: [T] (Array[T] left, Array[T] right) { (T, T) -> void } -> void
 
       # @rbs (Configuration current, Integer token_id) -> Array[Configuration]
       def shifted_results: (Configuration current, Integer token_id) -> Array[Configuration]
@@ -143,17 +160,11 @@ module Ibex
       # @rbs (Configuration current, Integer production_id) -> Configuration?
       def reduce: (Configuration current, Integer production_id) -> Configuration?
 
-      # @rbs (Array[Integer] states, Array[derivation_node] nodes) -> Configuration
-      def configuration: (Array[Integer] states, Array[derivation_node] nodes) -> Configuration
-
       # @rbs () -> Integer
       def required_lookahead: () -> Integer
 
       # @rbs (Integer id) -> String
       def symbol_name: (Integer id) -> String
-
-      # @rbs (Configuration left, Configuration right) -> [Array[Integer], Array[Integer]]
-      def pair_key: (Configuration left, Configuration right) -> [ Array[Integer], Array[Integer] ]
 
       # @rbs () -> Integer
       def count_configuration: () -> Integer

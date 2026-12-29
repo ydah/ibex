@@ -10,17 +10,46 @@ module Ibex
       DEFAULT_MAX_TOKENS = ConflictSearchLimits::DEFAULT_MAX_TOKENS #: Integer
       DEFAULT_MAX_CONFIGURATIONS = ConflictSearchLimits::DEFAULT_MAX_CONFIGURATIONS #: Integer
 
-      Configuration = Struct.new(
-        :states, #: Array[Integer]
-        :nodes, #: Array[derivation_node]
-        keyword_init: true
-      )
+      # One parser stack. A stack shares the entries below its top, so its height does not make a step slower.
+      # Two stacks with the same states are equal.
+      class Configuration
+        HASH_MASK = (1 << 40) - 1 #: Integer
+
+        attr_reader :below #: Configuration?
+        attr_reader :state #: Integer
+        attr_reader :node #: derivation_node?
+        attr_reader :height #: Integer
+        attr_reader :hash #: Integer
+
+        # @rbs (Integer state, ?below: Configuration?, ?node: derivation_node?) -> void
+        def initialize(state, below: nil, node: nil)
+          @state = state
+          @below = below
+          @node = node
+          @height = below ? below.height + 1 : 1
+          @hash = (((below ? below.hash : 0) * 1_000_003) + state + 1) & HASH_MASK
+          freeze
+        end
+
+        # @rbs (Object? other) -> bool
+        def eql?(other)
+          left = self #: Configuration?
+          right = other #: untyped
+          until left.equal?(right)
+            return false unless left && right && left.hash == right.hash && left.state == right.state
+
+            left = left.below
+            right = right.below
+          end
+          true
+        end
+      end
 
       # Viable prefixes in breadth-first order. They do not depend on the conflict, so searches over one automaton
       # share them; `costs` records how many configurations each expansion explored.
       PrefixSpace = Struct.new(
         :queue, #: Array[[Configuration, Array[Integer]]]
-        :visited, #: Hash[Array[Integer], bool]
+        :visited, #: Hash[Configuration, bool]
         :costs, #: Array[Integer]
         :actions, #: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]
         keyword_init: true
@@ -106,9 +135,9 @@ module Ibex
       # @rbs (Array[Integer] initial_states) -> PrefixSpace
       def initial_prefixes(initial_states)
         queue = initial_states.map do |state|
-          [configuration([state], Array.new(0)), Array.new(0)] #: [Configuration, Array[Integer]]
+          [Configuration.new(state), Array.new(0)] #: [Configuration, Array[Integer]]
         end
-        visited = initial_states.to_h { |state| [[state], true] }
+        visited = queue.to_h { |configuration, _prefix| [configuration, true] }
         PrefixSpace.new(queue: queue, visited: visited, costs: [], actions: {})
       end
 
@@ -131,9 +160,9 @@ module Ibex
         @input_tokens.each do |token_id|
           advance(current, token_id).each do |status, candidate|
             next unless status == :shifted
-            next if @prefixes.visited[candidate.states]
+            next if @prefixes.visited[candidate]
 
-            @prefixes.visited[candidate.states] = true
+            @prefixes.visited[candidate] = true
             @prefixes.queue << [candidate, prefix + [token_id]]
           end
         end
@@ -146,9 +175,11 @@ module Ibex
         @action_pairs.each do |left_action, right_action|
           left_results = advance(current, required_lookahead, forced_action: left_action)
           right_results = advance(current, required_lookahead, forced_action: right_action)
-          left_results.product(right_results).each do |left, right|
+          each_pair(left_results, right_results) do |left, right|
             result = search_common_suffix(left, right, prefix, left_action, right_action)
             return result if result
+            # Without configurations, only a pair that is already accepted can give a result.
+            break if exhausted? && !required_lookahead.zero?
           end
         end
         nil
@@ -170,7 +201,8 @@ module Ibex
         return if exhausted? || !shifted_pair?(left, right)
 
         queue = [[left.last, right.last, Array.new(0)]] #: Array[[Configuration, Configuration, Array[Integer]]]
-        visited = { pair_key(left.last, right.last) => true }
+        visited = {} #: Hash[[Configuration, Configuration], bool]
+        visited[[left.last, right.last]] = true
         until queue.empty? || exhausted?
           left_config, right_config, suffix = queue.shift
           accepted = accept_with_eof(left_config, right_config)
@@ -184,29 +216,35 @@ module Ibex
 
       # @rbs (Configuration left_config, Configuration right_config) -> [search_entry, search_entry]?
       def accept_with_eof(left_config, right_config)
-        left = advance(left_config, 0).select { |entry| entry.first == :accepted }
-        right = advance(right_config, 0).select { |entry| entry.first == :accepted }
-        left.product(right).first
+        left = advance(left_config, 0).find { |entry| entry.first == :accepted }
+        right = advance(right_config, 0).find { |entry| entry.first == :accepted }
+        [left, right] if left && right
       end
 
       # @rbs (Array[[Configuration, Configuration, Array[Integer]]] queue,
-      #   Hash[[Array[Integer], Array[Integer]], bool] visited, Configuration left_config,
+      #   Hash[[Configuration, Configuration], bool] visited, Configuration left_config,
       #   Configuration right_config, Array[Integer] suffix) -> void
       def enqueue_suffixes(queue, visited, left_config, right_config, suffix)
         @input_tokens.each do |token_id|
           left = shifted_results(left_config, token_id)
           right = shifted_results(right_config, token_id)
-          left.product(right).each do |left_candidate, right_candidate|
+          each_pair(left, right) do |left_candidate, right_candidate|
             # Each queued pair costs at least one configuration, so the budget never reaches a later pair.
             break if queue.length >= @max_configurations - @explored
 
-            key = pair_key(left_candidate, right_candidate)
+            key = [left_candidate, right_candidate] #: [Configuration, Configuration]
             next if visited[key]
 
             visited[key] = true
             queue << [left_candidate, right_candidate, suffix + [token_id]]
           end
         end
+      end
+
+      # Both sides can have thousands of results, so this does not build an array of the pairs.
+      # @rbs [T] (Array[T] left, Array[T] right) { (T, T) -> void } -> void
+      def each_pair(left, right)
+        left.each { |candidate| right.each { |other| yield candidate, other } }
       end
 
       # @rbs (Configuration current, Integer token_id) -> Array[Configuration]
@@ -230,7 +268,7 @@ module Ibex
 
       # @rbs (IR::parser_action action, Configuration current) -> IR::interpretation
       def interpretation(action, current)
-        details = { kind: action[:type], tree: current.nodes.last } #: IR::interpretation
+        details = { kind: action[:type], tree: current.node } #: IR::interpretation
         if action[:type] == :shift
           shift_action = action #: IR::shift_action
           details[:state] = shift_action[:state]
@@ -255,25 +293,26 @@ module Ibex
       #   Array[search_entry]
       def advance(initial, token_id, forced_action: nil, stop_at: nil)
         queue = [[initial, forced_action]] #: Array[[Configuration, IR::parser_action?]]
-        visited = {} #: Hash[[Array[Integer], bool], bool]
+        visited = {} #: Hash[Configuration, bool]
         results = [] #: Array[search_entry]
         # A cycle of empty reductions pushes at most every state once, and each useful repeat needs a later token.
-        height_limit = initial.states.length + (@automaton.states.length * (@max_tokens + 1))
+        height_limit = initial.height + (@automaton.states.length * (@max_tokens + 1))
         until queue.empty? || exhausted?
           current, forced = queue.shift
-          next if current.states.length > height_limit
+          next if current.height > height_limit
 
-          if stop_at == current.states.last
+          if stop_at == current.state
             results << [:conflict, current]
             next
           end
 
-          key = [current.states, !forced.nil?] #: [Array[Integer], bool]
-          next if visited[key]
+          unless forced
+            next if visited[current]
 
-          visited[key] = true
+            visited[current] = true
+          end
           count_configuration
-          actions = forced ? [forced] : actions_for(current.states.last, token_id)
+          actions = forced ? [forced] : actions_for(current.state, token_id)
           actions.each do |action|
             apply_action(results, queue, current, action, token_id)
           end
@@ -330,27 +369,27 @@ module Ibex
       # @rbs (Configuration current, Integer state_id, Integer token_id) -> Configuration
       def shift(current, state_id, token_id)
         symbol = symbol_name(token_id)
-        configuration(current.states + [state_id], current.nodes + [{ symbol: symbol, token: symbol }])
+        Configuration.new(state_id, below: current, node: { symbol: symbol, token: symbol })
       end
 
       # @rbs (Configuration current, Integer production_id) -> Configuration?
       def reduce(current, production_id)
         production = @grammar.productions.fetch(production_id)
-        length = production.rhs.length
-        return if length >= current.states.length
+        base = current
+        children = production.rhs.map do
+          below = base.below
+          node = base.node
+          return nil unless below && node
 
-        states = current.states.take(current.states.length - length)
-        children = current.nodes.last(length)
-        nodes = current.nodes.take(current.nodes.length - length)
-        target = @automaton.states.fetch(states.last).gotos[production.lhs]
+          base = below
+          node
+        end.reverse
+        target = @automaton.states.fetch(base.state).gotos[production.lhs]
         return unless target
 
-        symbol = symbol_name(production.lhs)
-        configuration(states + [target], nodes + [{ symbol: symbol, production: production_id, children: children }])
+        node = { symbol: symbol_name(production.lhs), production: production_id, children: children }
+        Configuration.new(target, below: base, node: node)
       end
-
-      # @rbs (Array[Integer] states, Array[derivation_node] nodes) -> Configuration
-      def configuration(states, nodes) = Configuration.new(states: states.freeze, nodes: nodes.freeze)
 
       # @rbs () -> Integer
       def required_lookahead
@@ -361,11 +400,6 @@ module Ibex
       def symbol_name(id)
         symbol = @grammar.symbol_by_id(id) || raise(Ibex::Error, "missing grammar symbol id #{id}")
         symbol.name
-      end
-
-      # @rbs (Configuration left, Configuration right) -> [Array[Integer], Array[Integer]]
-      def pair_key(left, right)
-        [left.states, right.states]
       end
 
       # @rbs () -> Integer

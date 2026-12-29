@@ -111,22 +111,18 @@ class CounterexampleTest < Minitest::Test
     assert_equal 50_000, Ibex::LALR::Counterexample::DEFAULT_MAX_CONFIGURATIONS
   end
 
-  def test_configuration_preserves_struct_api
-    states = [0, 1]
-    nodes = [{ symbol: "TOKEN" }]
-    configuration = Ibex::LALR::ConflictSearch::Configuration.new(states: states, nodes: nodes)
+  def test_configurations_with_the_same_states_are_equal
+    stack = lambda do |*states|
+      states.reduce(nil) { |below, state| Ibex::LALR::ConflictSearch::Configuration.new(state, below: below, node: {}) }
+    end
+    stacks = [[0], [1], [0, 1], [1, 0], [0, 0, 1], [0, 1, 1]].flat_map { |states| [states, states] }
 
-    assert_kind_of Struct, configuration
-    assert_equal configuration, configuration.dup
-    assert_equal configuration.hash, configuration.dup.hash
-    assert_equal %i[states nodes], configuration.members
-    assert_equal states, configuration[0]
-    assert_equal nodes, configuration[:nodes]
-    assert_equal [states, nodes], configuration.deconstruct
-    configuration.states = [2]
-    configuration.nodes = []
-    assert_equal [[2], []], configuration.values
-    assert_raises(ArgumentError) { Ibex::LALR::ConflictSearch::Configuration.new(states, nodes) }
+    stacks.product(stacks) do |left, right|
+      assert_equal left == right, stack.call(*left).eql?(stack.call(*right)), [left, right].inspect
+      assert_equal stack.call(*left).hash, stack.call(*right).hash if left == right
+    end
+    assert_equal([1, 2, 3], [[0], [0, 1], [0, 0, 1]].map { |states| stack.call(*states).height })
+    refute stack.call(0).eql?(nil)
   end
 
   def test_unknown_conflict_symbol_falls_back_without_initialization_error
