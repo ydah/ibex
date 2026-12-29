@@ -54,6 +54,38 @@ class GrammarTestsRunnerTest < Minitest::Test
     assert_equal %i[accept accept], run_code("def parse(_) = $stdout.puts('text')").map(&:actual)
   end
 
+  def test_output_and_messages_of_the_parser_code_do_not_hide_the_result
+    ["def parse(_) = print('text')", "def parse(_) = print(\"\\xFF\")"].each do |code|
+      assert_equal %i[accept accept], run_code(code).map(&:actual), code
+    end
+    ["def parse(_) = raise(\"bad \\xFF\")", "def parse(_) = raise(\"bad \\xFF\".b)"].each do |code|
+      assert_equal ["bad \uFFFD"] * 2, run_code(code).map(&:error_message), code
+    end
+  end
+
+  def test_a_wrong_result_of_the_process_is_explained
+    result = { actual: "accept", production_ids: [0] }
+    { "[]" => "returned an invalid result count", "{}" => "returned an invalid result count",
+      JSON.generate([result, 1]) => "returned an invalid case result",
+      JSON.generate([result, { actual: "other" }]) => "returned an invalid case result",
+      JSON.generate([result, { actual: "reject" }]) => "returned invalid production coverage",
+      JSON.generate([result, result.merge(production_ids: [1])]) => "returned invalid production coverage",
+      JSON.generate([result, result.merge(production_ids: [-1])]) => "returned invalid production coverage",
+      JSON.generate([result, result.merge(production_ids: ["0"])]) => "returned invalid production coverage" }
+      .each do |document, message|
+      code = "def parse(_) = at_exit { puts 'IBEX_GRAMMAR_TEST_RESULT=#{document}' }"
+      error = assert_raises(Ibex::Error, document) { run_code(code) }
+      assert_equal "(test):1:1: grammar test process #{message}", error.message
+    end
+  end
+
+  def test_the_timeout_is_a_positive_integer
+    [0, -1, 1.5, nil].each do |timeout|
+      error = assert_raises(ArgumentError) { Ibex::GrammarTests::Runner.new(automaton(GRAMMAR), timeout: timeout) }
+      assert_equal "timeout must be a positive Integer", error.message
+    end
+  end
+
   def test_a_process_that_does_not_finish_is_explained
     exited = "(test):1:1: grammar test process exited with status"
     { "def parse(_) = (1 +" => /\A#{Regexp.escape(exited)} 1: SyntaxError: .*grammar-tests\.y:7/,

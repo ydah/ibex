@@ -82,9 +82,10 @@ module Ibex
           rescue SystemExit, SignalException, SystemStackError, ScriptError, StandardError => error
             result = { "actual" => "error", "error_class" => error.class.name, "error_message" => error.message }
           end
-          result.merge("production_ids" => production_ids)
+          message = result["error_message"]&.dup&.force_encoding(Encoding::UTF_8)&.scrub
+          result.merge("error_message" => message, "production_ids" => production_ids)
         end
-        puts "IBEX_GRAMMAR_TEST_RESULT=#{JSON.generate(results)}"
+        puts "\nIBEX_GRAMMAR_TEST_RESULT=#{JSON.generate(results)}"
       RUBY
 
       # @rbs @automaton: IR::Automaton
