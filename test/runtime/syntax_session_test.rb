@@ -401,6 +401,13 @@ class SyntaxSessionTest < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_equal "1+2", session.source_text.text
   end
 
+  def test_an_empty_edit_list_keeps_the_revision
+    session = generate.syntax_session("1 + 2", execution_profile: PROFILE)
+
+    assert_same session.result, session.apply_edits([])
+    assert_equal 0, session.result.revision
+  end
+
   def test_result_values_are_immutable
     result = generate.syntax_session("1 2", execution_profile: PROFILE).result
 
