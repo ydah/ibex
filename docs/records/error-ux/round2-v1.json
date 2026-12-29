@@ -395,7 +395,7 @@
       },
       {
         "path": "lib/ibex/lalr/conflict_search.rb",
-        "sha256": "961dd864e4d69e3399e96476666b7057fb30d41b0ec60103058a581e9bae9ed4"
+        "sha256": "5af9e6026bf8c52d1d14ef6929b666088c9d8a1cc4a1c4fb5cbd52dcbd80241d"
       },
       {
         "path": "lib/ibex/lalr/conflict_search_limits.rb",
