@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require "tempfile"
 require_relative "../coverage"
 
 module Ibex
@@ -10,6 +9,7 @@ module Ibex
     include CLIAnalysis
 
     # @rbs!
+    #   private def atomic_write_ir: (String path, String source) -> void
     #   private def same_file_target?: (String left, String right) -> bool
     #   private def input_location_file: (IR::location, String) -> String
     #
@@ -171,30 +171,7 @@ module Ibex
       source = report.to_json
       return @stdout.write(source) unless output
 
-      atomic_write_coverage(output, source)
-    end
-
-    # @rbs (String path, String source) -> void
-    def atomic_write_coverage(path, source)
-      target_path = File.symlink?(path) ? File.realpath(path) : path
-      directory = File.dirname(File.expand_path(target_path))
-      basename = File.basename(target_path)
-      Tempfile.create([".#{basename}.", ".tmp"], directory) do |temporary|
-        temporary.binmode
-        temporary.write(source)
-        temporary.flush
-        temporary.fsync
-        temporary.chmod(coverage_file_mode(target_path))
-        temporary.close
-        File.rename(temporary.path, target_path)
-      end
-    end
-
-    # @rbs (String path) -> Integer
-    def coverage_file_mode(path)
-      return File.stat(path).mode & 0o777 if File.exist?(path)
-
-      0o666 & ~File.umask
+      atomic_write_ir(output, source)
     end
   end
 end

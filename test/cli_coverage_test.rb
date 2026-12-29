@@ -43,15 +43,25 @@ class CLICoverageTest < Minitest::Test
       assert_equal 0, run_cli(["coverage", "collect", events, "-o", report])
 
       output = StringIO.new
-      assert_equal 0, run_cli(
-        ["coverage", "check", report, "--min-states=50", "--min-productions=25"],
-        stdout: output
-      )
+      arguments = ["coverage", "check", report, "--min-states=50", "--min-productions=25"]
+      assert_equal 0, run_cli(arguments, stdout: output)
       assert_includes output.string, "coverage ok: states 60.00% (3/5), productions 25.00% (1/4)"
+    end
+  end
 
-      errors = StringIO.new
-      assert_equal 1, run_cli(["coverage", "check", report, "--min-states=61"], stderr: errors)
-      assert_includes errors.string, "coverage failed"
+  def test_a_threshold_is_reached_by_an_equal_percentage
+    Dir.mktmpdir do |directory|
+      events = File.join(directory, "events.jsonl")
+      report = File.join(directory, "report.json")
+      write_events(events)
+      run_cli(["coverage", "collect", events, "-o", report])
+
+      { %w[--min-states=60 --min-productions=25] => 0, %w[--min-states=60.1] => 1, %w[--min-productions=25.1] => 1,
+        %w[--min-states=0 --min-productions=0] => 0, %w[--min-states=100] => 1 }.each do |options, status|
+        errors = StringIO.new
+        assert_equal status, run_cli(["coverage", "check", report, *options], stderr: errors), options.inspect
+        assert_equal status.zero? ? "" : "coverage failed", errors.string[0, 15]
+      end
     end
   end
 
@@ -78,6 +88,24 @@ class CLICoverageTest < Minitest::Test
       assert_includes errors.string, "coverage was not recorded with the grammar in #{other}"
       assert_equal 1, run_cli(["coverage", "check", report, grammar, other], stderr: errors)
       assert_includes errors.string, "at most one grammar"
+    end
+  end
+
+  def test_help_names_the_operations
+    assert_equal 0, run_cli(%w[coverage --help], stdout: (output = StringIO.new))
+    assert_equal "Usage: ibex coverage collect|merge|check [options] FILE...\n", output.string
+  end
+
+  def test_a_complete_report_has_no_list
+    Dir.mktmpdir do |directory|
+      grammar = File.join(directory, "one.y")
+      report = File.join(directory, "report.json")
+      File.write(grammar, "class P\nrule\n  s: A\nend\n")
+      write_report(grammar, report, production_hits: { 0 => 1 })
+      output = StringIO.new
+
+      assert_equal 0, run_cli(["coverage", "check", report, grammar], stdout: output)
+      assert_equal "coverage ok: states 33.33% (1/3), productions 100.00% (1/1)\n", output.string
     end
   end
 

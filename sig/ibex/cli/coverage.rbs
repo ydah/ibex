@@ -5,6 +5,8 @@ module Ibex
   module CLICoverage
     include CLIAnalysis
 
+    private def atomic_write_ir: (String path, String source) -> void
+
     private def same_file_target?: (String left, String right) -> bool
 
     private def input_location_file: (IR::location, String) -> String
@@ -50,11 +52,5 @@ module Ibex
 
     # @rbs (Coverage::Report report, String? output) -> void
     def write_coverage_report: (Coverage::Report report, String? output) -> void
-
-    # @rbs (String path, String source) -> void
-    def atomic_write_coverage: (String path, String source) -> void
-
-    # @rbs (String path) -> Integer
-    def coverage_file_mode: (String path) -> Integer
   end
 end
