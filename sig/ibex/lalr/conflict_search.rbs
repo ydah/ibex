@@ -35,37 +35,35 @@ module Ibex
                     | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Array[Integer], bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]] }) -> instance
       end
 
-      @automaton: IR::Automaton
-
-      @grammar: IR::Grammar
-
-      @state: IR::AutomatonState
-
-      @conflict: IR::conflict
-
-      @lookahead: Integer?
-
-      @max_tokens: Integer
-
-      @max_configurations: Integer
-
-      @explored: Integer
-
-      @input_tokens: Array[Integer]
-
-      @initial_state: Integer
+      @action_pairs: Array[[ IR::parser_action, IR::parser_action ]]
 
       @prefixes: PrefixSpace
 
-      @action_pairs: Array[[ IR::parser_action, IR::parser_action ]]
+      @input_tokens: Array[Integer]
+
+      @explored: Integer
+
+      @max_configurations: Integer
+
+      @max_tokens: Integer
+
+      @lookahead: Integer?
+
+      @conflict: IR::conflict
+
+      @state: IR::AutomatonState
+
+      @grammar: IR::Grammar
+
+      @automaton: IR::Automaton
 
       attr_reader explored: Integer
 
       # A shift/reduce conflict names one reduction. `other_reductions` are the others of the same state and token.
       # @rbs (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict,
       #   ?max_tokens: Integer, ?max_configurations: Integer,
-      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace], ?other_reductions: Array[Integer]) -> void
-      def initialize: (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict, ?max_tokens: Integer, ?max_configurations: Integer, ?prefix_spaces: Hash[[ Integer, bool ], PrefixSpace], ?other_reductions: Array[Integer]) -> void
+      #   ?prefix_spaces: Hash[[Array[Integer], bool], PrefixSpace], ?other_reductions: Array[Integer]) -> void
+      def initialize: (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict, ?max_tokens: Integer, ?max_configurations: Integer, ?prefix_spaces: Hash[[ Array[Integer], bool ], PrefixSpace], ?other_reductions: Array[Integer]) -> void
 
       # @rbs () -> search_outcome
       def call: () -> search_outcome
@@ -81,8 +79,8 @@ module Ibex
       # @rbs (Configuration current) -> Array[Configuration]
       def conflict_configurations: (Configuration current) -> Array[Configuration]
 
-      # @rbs () -> PrefixSpace
-      def initial_prefixes: () -> PrefixSpace
+      # @rbs (Array[Integer] initial_states) -> PrefixSpace
+      def initial_prefixes: (Array[Integer] initial_states) -> PrefixSpace
 
       # An expansion runs against a whole budget. One that exhausts it ends every search that reaches it.
       # @rbs (Integer cursor, Configuration current, Array[Integer] prefix) -> void

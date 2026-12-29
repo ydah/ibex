@@ -15,7 +15,7 @@ module Ibex
         @max_tokens = max_tokens
         @max_configurations = max_configurations
         @shortest_yields = compute_shortest_yields
-        @prefix_spaces = {} #: Hash[[Integer, bool], ConflictSearch::PrefixSpace]
+        @prefix_spaces = {} #: Hash[[Array[Integer], bool], ConflictSearch::PrefixSpace]
         @conflict_paths = ConflictPaths.new(automaton, max_nodes: max_configurations)
       end
 

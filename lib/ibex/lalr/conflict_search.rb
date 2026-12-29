@@ -35,7 +35,6 @@ module Ibex
       # @rbs @max_configurations: Integer
       # @rbs @explored: Integer
       # @rbs @input_tokens: Array[Integer]
-      # @rbs @initial_state: Integer
       # @rbs @prefixes: PrefixSpace
       # @rbs @action_pairs: Array[[IR::parser_action, IR::parser_action]]
 
@@ -44,7 +43,7 @@ module Ibex
       # A shift/reduce conflict names one reduction. `other_reductions` are the others of the same state and token.
       # @rbs (IR::Automaton automaton, IR::AutomatonState state, IR::conflict conflict,
       #   ?max_tokens: Integer, ?max_configurations: Integer,
-      #   ?prefix_spaces: Hash[[Integer, bool], PrefixSpace], ?other_reductions: Array[Integer]) -> void
+      #   ?prefix_spaces: Hash[[Array[Integer], bool], PrefixSpace], ?other_reductions: Array[Integer]) -> void
       def initialize(automaton, state, conflict, max_tokens: DEFAULT_MAX_TOKENS,
                      max_configurations: DEFAULT_MAX_CONFIGURATIONS, prefix_spaces: {}, other_reductions: [])
         ConflictSearchLimits.validate!(max_tokens: max_tokens, max_configurations: max_configurations)
@@ -58,10 +57,11 @@ module Ibex
         @explored = 0
         @action_pairs = action_pairs(other_reductions)
         @input_tokens = @grammar.terminals.reject(&:reserved).sort_by(&:name).map(&:id)
-        entry = conflict[:entries]&.first || @grammar.start
-        @initial_state = automaton.entry_states.fetch(entry)
+        entries = conflict[:entries] || [@grammar.start]
+        initial_states = entries.map { |entry| automaton.entry_states.fetch(entry) }
         # An `$eof` lookahead leaves room for one more prefix token.
-        @prefixes = prefix_spaces[[@initial_state, conflict[:symbol] == "$eof"]] ||= initial_prefixes
+        @prefixes = prefix_spaces[[initial_states, conflict[:symbol] == "$eof"]] ||=
+          initial_prefixes(initial_states)
       end
 
       # @rbs () -> search_outcome
@@ -103,12 +103,13 @@ module Ibex
           .filter_map { |status, candidate| candidate if status == :conflict }
       end
 
-      # @rbs () -> PrefixSpace
-      def initial_prefixes
-        initial = configuration([@initial_state], Array.new(0))
-        PrefixSpace.new(
-          queue: [[initial, Array.new(0)]], visited: { [@initial_state] => true }, costs: [], actions: {}
-        )
+      # @rbs (Array[Integer] initial_states) -> PrefixSpace
+      def initial_prefixes(initial_states)
+        queue = initial_states.map do |state|
+          [configuration([state], Array.new(0)), Array.new(0)] #: [Configuration, Array[Integer]]
+        end
+        visited = initial_states.to_h { |state| [[state], true] }
+        PrefixSpace.new(queue: queue, visited: visited, costs: [], actions: {})
       end
 
       # An expansion runs against a whole budget. One that exhausts it ends every search that reaches it.
