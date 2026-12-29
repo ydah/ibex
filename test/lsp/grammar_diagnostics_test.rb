@@ -58,6 +58,20 @@ class LSPGrammarDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_ruby_errors_of_actions_and_reduce_expectations_are_reported
+    with_store do |store, uri|
+      found = diagnostics(store.open(uri, 1, "class P\nrule\ns: A { 1 + }\nend\n"), uri)
+      assert_equal [[2, 5, 2, "ibex.invalid_action", "the action is not valid Ruby"]], found
+
+      counts = [1, 2].to_h do |expected|
+        source = "class P\npragma extended\nexpect_rr #{expected}\nrule\ns: a | b\na: X\nb: X\nend\n"
+        messages = diagnostics(store.change(uri, expected + 1, source), uri).map(&:last)
+        [expected, messages.grep(%r{\A1 reduce/reduce conflicts?; expected})]
+      end
+      assert_equal({ 1 => [], 2 => ["1 reduce/reduce conflicts; expected 2"] }, counts)
+    end
+  end
+
   def test_a_large_grammar_is_checked_for_conflicts_when_it_is_opened_or_saved
     alternatives = Array.new(Ibex::LSP::GrammarDiagnostics::LIVE_PRODUCTIONS) { |index| "T#{index}" }.join(" | ")
     source = "class P\nrule\ns: e | #{alternatives}\ne: e P e | N\nend\n"
