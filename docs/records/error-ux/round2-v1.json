@@ -231,7 +231,7 @@
       },
       {
         "path": "lib/ibex/frontend/parser.rb",
-        "sha256": "72eb663ef8b0c4358a581fc1832e4ff1d711386b015421be8af349dc4d3b73a2"
+        "sha256": "c9e52d7e6b67e067e0db00991fb3b92702c3db15c89975303d9bfa350978d83f"
       },
       {
         "path": "lib/ibex/frontend/parser_configuration_support.rb",
