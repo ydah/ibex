@@ -2,5 +2,5 @@
 
 # Ibex generates and runs Pure Ruby LR parsers.
 module Ibex
-  VERSION = "0.5.16"
+  VERSION = "0.5.17"
 end
