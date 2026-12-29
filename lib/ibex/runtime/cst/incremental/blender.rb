@@ -79,13 +79,8 @@ module Ibex
         # Return the next token or a whole nonterminal valid in the current LR state.
         # @rbs (Integer state) -> (Array[Object?] | ReusableSubtree | false)
         def next_for_state(state)
-          candidates = @candidates[@token_index]
-          candidate = candidates&.find { |item| item.entry.left_state == state }
-          if candidate
-            @token_index += candidate.token_count
-            @reused_descendants += candidate.entry.green.descendant_count
-            return candidate.entry
-          end
+          subtree = take_subtree(@token_index, state)
+          return subtree if subtree
 
           token = @lexed.raw_tokens[@token_index]
           return false unless token
@@ -94,10 +89,24 @@ module Ibex
           token
         end
 
+        # Return a nonterminal that starts with the token returned last and is valid in the current LR state.
+        # @rbs (Integer state) -> ReusableSubtree?
+        def subtree_from_last_token(state) = take_subtree(@token_index - 1, state)
+
         # @rbs () -> Integer
         def token_count = @lexed.memo.tokens.length
 
         private
+
+        # @rbs (Integer token_index, Integer state) -> ReusableSubtree?
+        def take_subtree(token_index, state)
+          candidate = @candidates[token_index]&.find { |item| item.entry.left_state == state }
+          return unless candidate
+
+          @token_index = token_index + candidate.token_count
+          @reused_descendants += candidate.entry.green.descendant_count
+          candidate.entry
+        end
 
         # @rbs () -> bool
         def reusable_root?
@@ -175,12 +184,7 @@ module Ibex
         # @rbs (Integer start_offset, Integer finish_offset) -> bool
         def outside_damage?(start_offset, finish_offset)
           @edits.none? do |edit|
-            edit_finish = edit.start + edit.delete_length
-            if edit.delete_length.zero?
-              edit.start >= start_offset && edit.start < finish_offset
-            else
-              edit.start < finish_offset && edit_finish > start_offset
-            end
+            edit.start < finish_offset && edit.start + edit.delete_length > start_offset
           end
         end
 

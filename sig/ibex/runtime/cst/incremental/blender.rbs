@@ -69,10 +69,17 @@ module Ibex
         # @rbs (Integer state) -> (Array[Object?] | ReusableSubtree | false)
         def next_for_state: (Integer state) -> (Array[Object?] | ReusableSubtree | false)
 
+        # Return a nonterminal that starts with the token returned last and is valid in the current LR state.
+        # @rbs (Integer state) -> ReusableSubtree?
+        def subtree_from_last_token: (Integer state) -> ReusableSubtree?
+
         # @rbs () -> Integer
         def token_count: () -> Integer
 
         private
+
+        # @rbs (Integer token_index, Integer state) -> ReusableSubtree?
+        def take_subtree: (Integer token_index, Integer state) -> ReusableSubtree?
 
         # @rbs () -> bool
         def reusable_root?: () -> bool

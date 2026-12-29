@@ -744,6 +744,10 @@ module Ibex
       # @rbs (CST::ReusableSubtree subtree) -> void
       def push_reusable_green_subtree: (CST::ReusableSubtree subtree) -> void
 
+      # A subtree can start in a state that the parser enters after it read the first token of the subtree.
+      # @rbs () -> bool
+      def replace_lookahead_with_subtree?: () -> bool
+
       # @rbs (Symbol type, Hash[runtime_value, runtime_value] data) -> void
       def emit_incremental_event: (Symbol type, Hash[runtime_value, runtime_value] data) -> void
 

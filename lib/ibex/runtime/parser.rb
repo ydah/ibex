@@ -1731,6 +1731,7 @@ module Ibex
         end
         return SYNC_RECOVER_ACTION if sync_recovery_active?
         return eager if eager
+        return action_for_current_state if @syntax_only && replace_lookahead_with_subtree?
         return ERROR_ACTION unless tables.fetch(:token_names).key?(@lookahead)
 
         state = @state_stack.last
@@ -2479,6 +2480,23 @@ module Ibex
         @green_memo_stack << CST::ParseMemo::Entry.new(nil, segment: subtree.left_states)
         @green_reused_right_edge = true
         @incremental_reused_descendants += subtree.green.descendant_count
+      end
+
+      # A subtree can start in a state that the parser enters after it read the first token of the subtree.
+      # @rbs () -> bool
+      def replace_lookahead_with_subtree?
+        source = @runtime_source
+        return false unless source.respond_to?(:subtree_from_last_token) && !@recovery_shifts.positive?
+
+        subtree = source.subtree_from_last_token(@state_stack.last)
+        return false unless subtree
+
+        @lookahead = NO_LOOKAHEAD
+        @lookahead_value = nil
+        @lookahead_location = nil
+        @runtime_lookahead_token_display = nil
+        push_reusable_green_subtree(subtree)
+        true
       end
 
       # @rbs (Symbol type, Hash[runtime_value, runtime_value] data) -> void
