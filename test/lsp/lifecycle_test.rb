@@ -37,6 +37,33 @@ class LSPLifecycleTest < Minitest::Test
     assert_equal requests.sort, names.map { |name| "textDocument/#{name}" }.sort
   end
 
+  def test_an_internal_error_ends_only_its_own_message
+    failing = Class.new(Ibex::LSP::Server) do
+      def dispatch(method, params)
+        raise "broken" if %w[textDocument/documentSymbol textDocument/didOpen].include?(method)
+
+        super
+      end
+    end
+    errors = StringIO.new
+    methods = %w[initialize initialized textDocument/documentSymbol textDocument/didOpen shutdown]
+    status, replies = session(methods, server: failing, stderr: errors)
+
+    assert_equal 0, status
+    codes = replies.map { |reply| [reply["id"], reply.dig("error", "code")] }
+    assert_equal [[0, nil], [2, -32_603], [4, nil]], codes
+    assert_includes replies.fetch(1).dig("error", "message"), "internal error: broken"
+    assert_equal "(lsp):1:1: internal error: broken\n", errors.string
+  end
+
+  def test_a_notification_cannot_have_an_id
+    output = replies_to([{ "id" => 1, "method" => "initialized" }, { "id" => 1.5, "method" => "shutdown" },
+                         { "id" => 2, "method" => 3 }])
+
+    assert_equal([[1, -32_600], [nil, -32_600], [2, -32_600]],
+                 output.last.map { |reply| [reply["id"], reply.dig("error", "code")] })
+  end
+
   private
 
   def expected_codes(methods)
@@ -50,7 +77,7 @@ class LSPLifecycleTest < Minitest::Test
     [codes.compact, state]
   end
 
-  def session(methods)
+  def session(methods, **options)
     @directory ||= Dir.mktmpdir("ibex-lsp-lifecycle")
     root = "file://#{File.realpath(@directory)}"
     File.write(File.join(@directory, "grammar.y"), "class P\nrule\ns: A\nend\n")
@@ -58,10 +85,14 @@ class LSPLifecycleTest < Minitest::Test
     messages = methods.each_with_index.map do |method, id|
       { "method" => method, "params" => params }.merge(REQUESTS.include?(method) ? { "id" => id } : {})
     end
+    replies_to(messages, **options)
+  end
+
+  def replies_to(messages, server: Ibex::LSP::Server, stderr: StringIO.new)
     output = StringIO.new
     # A message after the exit has no reply.
     input = [*messages, { "method" => "exit" }, { "id" => 99, "method" => "shutdown" }].map { |message| frame(message) }
-    status = Ibex::LSP::Server.new(stdin: StringIO.new(input.join), stdout: output, stderr: StringIO.new).run
+    status = server.new(stdin: StringIO.new(input.join), stdout: output, stderr: stderr).run
     [status, output.string.split(/Content-Length: \d+\r\n\r\n/).drop(1).map { |body| JSON.parse(body) }]
   end
 
