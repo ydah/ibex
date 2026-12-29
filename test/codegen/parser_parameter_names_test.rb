@@ -32,6 +32,19 @@ class ParserParameterNamesTest < Minitest::Test
     end
   end
 
+  def test_a_parameter_does_not_replace_a_value_in_an_action_that_ignores_it
+    cases = { "[val[0], val[1]]" => [1, 2], "[val[1], other]" => [2, 3] }
+    cases.to_a.product([true, false]).each do |(code, expected), line_convert|
+      declarations = "%param v1\n%param other\n"
+      parser = parser_class("v0", declarations, "{ result = #{code} }", line_convert: line_convert)
+               .new(v0: 0, v1: 0, other: 3)
+      input = [[:A, 1], [:A, 2], nil]
+      parser.define_singleton_method(:next_token) { input.shift }
+
+      assert_equal expected, parser.do_parse, "#{code} #{line_convert}"
+    end
+  end
+
   def test_a_printer_shows_the_value_when_a_parameter_is_named_value
     parser = parser_class("value", "%printer A { \"<\#{value} \#{@value}>\" }\n").new(value: "given")
     input = [[:A, 1], [:A, 2], nil]
@@ -63,15 +76,15 @@ class ParserParameterNamesTest < Minitest::Test
     e.message
   end
 
-  def parser_class(name, declarations = "")
+  def parser_class(name, declarations = "", *action, **options)
     namespace = Module.new
-    namespace.module_eval(Ibex::Codegen::Ruby.new(Ibex::LALR::Builder.new(grammar(name, declarations)).build).generate)
+    automaton = Ibex::LALR::Builder.new(grammar(name, declarations, *action)).build
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton, **options).generate)
     namespace.const_get(:P)
   end
 
-  def grammar(name, lexer = "")
-    source = "class P\npragma extended\n%param #{name}\ntoken A\n#{lexer}rule\n" \
-             "s: A A { result = [#{name}, *val, @#{name}] }\nend\n"
+  def grammar(name, lexer = "", action = "{ result = [#{name}, *val, @#{name}] }")
+    source = "class P\npragma extended\n%param #{name}\ntoken A\n#{lexer}rule\ns: A A #{action}\nend\n"
     ast = Ibex::Frontend::Parser.new(source, file: "p.y", mode: :extended).parse
     Ibex::Normalizer.new(ast, mode: :extended).normalize
   end
