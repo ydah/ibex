@@ -116,6 +116,29 @@ class CSTEditingTest < Minitest::Test
     end
   end
 
+  def test_an_edit_inside_a_replaced_node_never_conflicts
+    root = parse("1+2")
+    first = root.first_token
+    expression = root.children.fetch(0).children.fetch(0)
+    editor = Ibex::Runtime::CST::SyntaxEditor.new(root)
+    editor.replace(first, token_like(first, "10")).replace(expression, token_like(first, "7"))
+
+    assert_same editor, editor.replace(first, token_like(first, "11"))
+    assert_equal "7", editor.apply.to_source
+  end
+
+  def test_an_editor_changes_only_its_own_root
+    root = parse("1+2")
+    first = root.first_token
+    assert_same root, Ibex::Runtime::CST::SyntaxEditor.new(root).apply
+    assert_same root, Ibex::Runtime::CST::SyntaxEditor.new(root).replace(first, first.green).apply
+
+    error = assert_raises(ArgumentError) { Ibex::Runtime::CST::SyntaxEditor.new(root).replace(parse("1+2"), first) }
+    assert_equal "edit target belongs to a different root", error.message
+    error = assert_raises(TypeError) { Ibex::Runtime::CST::SyntaxEditor.new(root).replace(root, first).apply }
+    assert_equal "a syntax root must remain a GreenNode", error.message
+  end
+
   def test_annotation_is_path_copied_without_leaking_between_shared_occurrences # rubocop:disable Metrics/AbcSize
     root = parse("1+1")
     expression = root.children.fetch(0).children.fetch(0)
@@ -150,6 +173,16 @@ class CSTEditingTest < Minitest::Test
     assert_equal new_root.to_source, old_root.source_text.apply(edits).text
     assert_equal 1, edits.length
     assert_equal [1, 0, "00"], edits.map { |edit| [edit.start, edit.delete_length, edit.insert_text] }.fetch(0)
+  end
+
+  def test_each_changed_token_has_its_own_smallest_edit
+    before = parse("12 + 34")
+    changes = Ibex::Runtime::CST::Diff.text_edits(before, parse("192 + 3")).map do |edit|
+      [edit.start, edit.delete_length, edit.insert_text]
+    end
+
+    assert_equal [[1, 0, "9"], [6, 1, ""]], changes
+    assert_empty Ibex::Runtime::CST::Diff.text_edits(before, parse("12 + 34"))
   end
 
   private

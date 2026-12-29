@@ -34,6 +34,26 @@ class VisualizationTest < Minitest::Test
     assert_match(/state_0 -->\|TOKEN\| state_\d+/, mermaid)
   end
 
+  def test_dot_has_every_state_edge_and_conflict
+    [automaton, conflicted_automaton].each do |graph|
+      header, *lines, footer = Ibex::Codegen::Dot.render(graph).lines(chomp: true)
+      assert_equal ["digraph ibex_automaton {", "}"], [header, footer]
+      nodes = captures(lines, /\A  state_(\d+) \[label="State \1"(, color=red)?\];\z/)
+      edges = captures(lines, /\A  state_(\d+) -> state_(\d+) \[label="(.+)"\];\z/)
+      assert_graph graph, nodes.map(&:first), edges.map { |from, to, name| [from, name, to] },
+                   nodes.select(&:last).map(&:first)
+    end
+  end
+
+  def test_mermaid_has_every_state_edge_and_conflict
+    [automaton, conflicted_automaton].each do |graph|
+      lines = Ibex::Codegen::Mermaid.render(graph).lines(chomp: true)
+      assert_graph graph, captures(lines, /\A  state_(\d+)\["State \1"\]\z/).flatten,
+                   captures(lines, /\A  state_(\d+) -->\|(.+)\| state_(\d+)\z/),
+                   captures(lines, /\A  class state_(\d+) conflict;\z/).flatten
+    end
+  end
+
   def test_html_is_self_contained_and_navigable
     html = Ibex::Codegen::HTML.render(automaton)
     assert_includes html, 'id="state-0"'
@@ -157,5 +177,19 @@ class VisualizationTest < Minitest::Test
       assert_includes output, "value"
       refute_includes output, "TOKEN"
     end
+  end
+
+  private
+
+  def captures(lines, pattern) = lines.filter_map { |line| line.match(pattern)&.captures }
+
+  def assert_graph(graph, states, edges, conflicts)
+    names = graph.grammar.symbols.to_h { |symbol| [symbol.id, symbol.name] }
+    expected = graph.states.flat_map do |state|
+      state.transitions.map { |symbol, target| [state.id.to_s, names[symbol], target.to_s] }
+    end
+    assert_equal graph.states.map { |state| state.id.to_s }, states
+    assert_equal expected, edges
+    assert_equal graph.states.reject { |state| state.conflicts.empty? }.map { |state| state.id.to_s }, conflicts
   end
 end
