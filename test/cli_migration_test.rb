@@ -95,6 +95,24 @@ class CLIMigrationTest < Minitest::Test
     end
   end
 
+  def test_migrate_harness_refuses_a_grammar_that_does_not_pass_the_check
+    { "class P < Racc::Parser\nrule\ns: A\nend\n" => 1, "class P\nrule\ns: ) A\nend\n" => 1,
+      "class P\nrule\ns: A { Racc::X }\nend\n" => 0 }.each do |source, expected|
+      Tempfile.create(["migration", ".y"]) do |grammar|
+        grammar.write(source)
+        grammar.flush
+        output = StringIO.new
+        errors = StringIO.new
+        status = Ibex::CLI.start(["migrate-harness", grammar.path], stdout: output, stderr: errors)
+
+        assert_equal expected, status, source
+        assert_equal expected.zero?, errors.string.empty?
+        assert_includes errors.string, "grammar must pass migrate-check before harness generation" if expected == 1
+        assert_equal expected.zero?, output.string.include?("PARSER_CLASS")
+      end
+    end
+  end
+
   def test_migrate_harness_does_not_overwrite_its_grammar
     Tempfile.create(["migration", ".y"]) do |grammar|
       source = "class Compatible\nrule\nstart: TOKEN\nend\n"

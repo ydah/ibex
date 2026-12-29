@@ -45,9 +45,12 @@ class CLIBisonImportTest < Minitest::Test
       output = File.join(directory, "imported.y")
       File.binwrite(input, SOURCE)
 
-      status = invoke(["import", "bison", "-o", output, input], output: StringIO.new)
-      assert_equal 0, status
-      assert_includes File.binread(output), "class ImportedGrammarParser"
+      assert_equal 0, invoke(["import", "bison", "-o", output, input], output: StringIO.new)
+      imported = File.binread(output)
+      assert_includes imported, "class ImportedGrammarParser"
+      File.binwrite(output, "old")
+      assert_equal 0, invoke(["import", "bison", "-o", output, input], output: StringIO.new)
+      assert_equal imported, File.binread(output)
 
       File.binwrite(output, "sentinel")
       alias_path = File.join(directory, "alias.y")
