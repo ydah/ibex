@@ -296,7 +296,7 @@ module Ibex
       # @rbs (Array[String] lines, Array[rule] rules) -> void
       def render_tokens(lines, rules)
         token_entries = @token_entries #: Array[[String, String?]]
-        token_entries.uniq.sort.each do |name, alias_name|
+        token_entries.uniq.sort_by { |name, alias_name| [name, alias_name.to_s] }.each do |name, alias_name|
           rendered = "token #{terminal_name(name)}"
           rendered = "#{rendered} #{alias_name}" if alias_name
           lines << rendered

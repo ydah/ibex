@@ -151,6 +151,15 @@ class BisonImportTokensTest < Minitest::Test
     assert_equal IMPORTED, result.source.lines.drop(3).join
   end
 
+  def test_a_later_declaration_can_add_the_alias
+    ["%token NUM\n%token NUM \"num\"\n", "%token NUM \"num\"\n%token NUM\n"].each do |declarations|
+      lines = import("#{declarations}%%\ns: NUM \"num\";\n").source.lines(chomp: true)
+
+      assert_equal ["token NUM", "token NUM \"num\""], lines.grep(/\Atoken/)
+      assert_equal "bison_nt_s: NUM NUM", lines.fetch(-2)
+    end
+  end
+
   def test_unusable_sources
     {
       "%token A\n" => "b.y:1:1: expected a Bison %% section marker",
