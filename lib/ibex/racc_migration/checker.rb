@@ -53,13 +53,34 @@ module Ibex
 
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def user_code_findings(ast)
-        ast.user_code.values.flatten.flat_map { |chunk| runtime_findings(chunk.code, chunk.loc) }
+        ast.user_code.values.flatten.flat_map do |chunk|
+          start = Frontend::Location.new(file: chunk.loc.file, line: chunk.loc.line + 1, column: 1)
+          runtime_findings(chunk.code, start)
+        end
       end
 
-      # @rbs (String code, Frontend::Location location) -> Array[Finding]
-      def runtime_findings(code, location)
+      # @rbs (IR::Action action) -> Frontend::Location
+      def code_start(action)
+        brace = Frontend::Location.new(**action.location)
+        Frontend::Location.new(file: brace.file, line: brace.line, column: brace.column + 1)
+      end
+
+      # The place of the first match in code that begins at `start`.
+      # @rbs (String code, Regexp pattern, Frontend::Location start) -> Frontend::Location?
+      def place(code, pattern, start)
+        index = code.index(pattern)
+        return unless index
+
+        before = code[0...index] || ""
+        newline = before.rindex("\n")
+        Frontend::Location.new(file: start.file, line: start.line + before.count("\n"),
+                               column: newline ? index - newline : start.column + index)
+      end
+
+      # @rbs (String code, Frontend::Location start) -> Array[Finding]
+      def runtime_findings(code, start)
         findings = [] #: Array[Finding]
-        if code.match?(RACC_REQUIRE)
+        if (location = place(code, RACC_REQUIRE, start))
           findings << Finding.new(
             code: "racc.runtime_require",
             severity: :warning,
@@ -68,7 +89,7 @@ module Ibex
             suggestion: "remove this require after switching generated parsers to the Ibex runtime"
           )
         end
-        if code.match?(RACC_CONSTANT)
+        if (location = place(code, RACC_CONSTANT, start))
           findings << Finding.new(
             code: "racc.runtime_constant",
             severity: :warning,
@@ -100,9 +121,10 @@ module Ibex
       # @rbs (IR::Grammar grammar) -> Array[Finding]
       def action_findings(grammar)
         grammar.productions.filter_map(&:action).flat_map do |action|
-          location = Frontend::Location.new(**action.location)
-          findings = runtime_findings(action.code, location)
-          next findings unless action.code.match?(/\byyaccept\b/)
+          start = code_start(action)
+          findings = runtime_findings(action.code, start)
+          location = place(action.code, /\byyaccept\b/, start)
+          next findings unless location
 
           findings << Finding.new(
             code: "racc.yyaccept_result",
@@ -122,13 +144,16 @@ module Ibex
 
         grammar.productions.filter_map do |production|
           action = production.action
-          next unless action && production.origin[:kind] == :user && action.code.match?(/\byyerror\b/)
+          next unless action && production.origin[:kind] == :user
+
+          location = place(action.code, /\byyerror\b/, code_start(action))
+          next unless location
 
           Finding.new(
             code: "racc.yyerror_recovery",
             severity: :warning,
             message: "after `yyerror` at the end of a rule, racc also discards the value before it; Ibex does not",
-            location: Frontend::Location.new(**action.location),
+            location: location,
             suggestion: "call `yyerror` in an action before the last symbol of the rule to recover in the same way"
           )
         end

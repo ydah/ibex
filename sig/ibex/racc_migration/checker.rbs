@@ -23,8 +23,15 @@ module Ibex
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def user_code_findings: (Frontend::AST::Root ast) -> Array[Finding]
 
-      # @rbs (String code, Frontend::Location location) -> Array[Finding]
-      def runtime_findings: (String code, Frontend::Location location) -> Array[Finding]
+      # @rbs (IR::Action action) -> Frontend::Location
+      def code_start: (IR::Action action) -> Frontend::Location
+
+      # The place of the first match in code that begins at `start`.
+      # @rbs (String code, Regexp pattern, Frontend::Location start) -> Frontend::Location?
+      def place: (String code, Regexp pattern, Frontend::Location start) -> Frontend::Location?
+
+      # @rbs (String code, Frontend::Location start) -> Array[Finding]
+      def runtime_findings: (String code, Frontend::Location start) -> Array[Finding]
 
       # @rbs (Frontend::AST::Root ast) -> Array[Finding]
       def normalization_findings: (Frontend::AST::Root ast) -> Array[Finding]

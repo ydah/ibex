@@ -42,7 +42,7 @@ class RaccMigrationTest < Minitest::Test
 
     assert_predicate report, :compatible?
     assert_equal ["racc.yyerror_recovery"], report.findings.map(&:code)
-    assert_equal "yy.y:4:12", report.findings.first.location.to_s
+    assert_equal "yy.y:4:14", report.findings.first.location.to_s
     assert_empty check.call("N N ';' { yyerror }").findings
   end
 
@@ -53,8 +53,8 @@ class RaccMigrationTest < Minitest::Test
 
     assert_predicate report, :compatible?
     found = report.findings.map { |finding| [finding.code, finding.location.to_s] }
-    assert_equal [["racc.runtime_constant", "act.y:3:13"], ["racc.yyaccept_result", "act.y:4:9"],
-                  ["racc.runtime_require", "act.y:4:24"]], found
+    assert_equal [["racc.runtime_constant", "act.y:3:21"], ["racc.yyaccept_result", "act.y:4:11"],
+                  ["racc.runtime_require", "act.y:4:26"]], found
   end
 
   def test_default_mode_syntax_and_normalization_errors_are_structured
@@ -80,6 +80,14 @@ class RaccMigrationTest < Minitest::Test
     assert_equal ["named.y:4:8", "undefined precedence symbol 'q:3:4: z'"], [finding.location.to_s, finding.message]
   end
 
+  def test_a_finding_in_code_of_several_lines_names_the_place_of_the_word
+    source = "class P\nrule\ns: A {\n  a = 1\n  é; Racc::X }\nend\n---- header\n\n require 'racc/parser'\n" \
+             "---- inner\ndef x\n  Racc::Y\n  Racc::Z\nend\n"
+    findings = Ibex::RaccMigration::Checker.new.check(source, file: "g.y").findings
+
+    assert_equal(%w[g.y:5:6 g.y:9:2 g.y:12:3], findings.map { |finding| finding.location.to_s })
+  end
+
   def test_findings_are_in_source_order_and_then_errors_first
     source = "class P < Racc::Parser\nrule\ns: A { Racc::X; yyaccept }\n  | error { yyerror }\nend\n" \
              "---- header\nrequire 'racc/parser'\nRacc::Y\n"
@@ -89,7 +97,7 @@ class RaccMigrationTest < Minitest::Test
     assert_equal [
       [1, "error", "racc.runtime_superclass"], [3, "warning", "racc.runtime_constant"],
       [3, "warning", "racc.yyaccept_result"], [4, "warning", "racc.yyerror_recovery"],
-      [6, "warning", "racc.runtime_constant"], [6, "warning", "racc.runtime_require"]
+      [7, "warning", "racc.runtime_require"], [8, "warning", "racc.runtime_constant"]
     ], actual
   end
 
