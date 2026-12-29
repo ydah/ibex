@@ -174,6 +174,9 @@ class CLIGenerationOptionsTest < Minitest::Test
 
   def test_information_options
     assert_equal [0, "ibex #{Ibex::VERSION}\n", ""], run_cli("--version")
+    [*Ibex::CLI::COMMANDS.keys, "import bison", "coverage collect"].each do |command|
+      assert_equal [0, "ibex #{Ibex::VERSION}\n", ""], run_cli(*command.split, "--version"), command
+    end
     assert_equal [0, "ibex #{Ibex::VERSION}\n", ""], run_cli("--runtime-version")
     status, output, errors = run_cli("--copyright")
     assert_equal [0, ""], [status, errors]

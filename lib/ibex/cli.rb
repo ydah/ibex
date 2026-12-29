@@ -446,6 +446,7 @@ module Ibex
     def dispatch_subcommand(arguments)
       command = COMMANDS[arguments.first]
       return unless command
+      return print_version if arguments.last == "--version"
 
       command.call(self, arguments.drop(1))
     end
