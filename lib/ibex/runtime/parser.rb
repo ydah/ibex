@@ -3126,7 +3126,9 @@ module Ibex
       def read_external_token
         source = @runtime_source
         return next_token unless source
-        return source.next_for_state(@state_stack.last) if source.respond_to?(:next_for_state)
+        # No subtree starts in state -1: recovery counts single tokens, and attaches discarded input to the next one.
+        return source.next_for_state(@recovery_shifts.positive? ? -1 : @state_stack.last) if
+          source.respond_to?(:next_for_state)
 
         source.call
       rescue StopIteration
