@@ -363,7 +363,7 @@
       },
       {
         "path": "lib/ibex/ir/validator/grammar.rb",
-        "sha256": "689c387b661198d6708a9ee9b451db3ce256504b889862624cd17a26102210aa"
+        "sha256": "9609e38685bf90fc9493fe716344f10ba93ac1654af9d75ed67eed59ab9bf6ce"
       },
       {
         "path": "lib/ibex/ir/validator/lexer.rb",
