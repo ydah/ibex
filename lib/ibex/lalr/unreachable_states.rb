@@ -23,7 +23,7 @@ module Ibex
           gotos = remap_edges(state.gotos, mapping)
           actions = state.actions.transform_values { |action| remap_action(action, mapping) }
           default_action = remap_action(state.default_action, mapping)
-          conflicts = state.conflicts.map { |conflict| remap_conflict(conflict, mapping) }
+          conflicts = state.conflicts.map { |conflict| remap_conflict(conflict, mapping, mapping.fetch(old_id)) }
           IR::AutomatonState.new(
             id: mapping.fetch(old_id), items: state.items, transitions: transitions,
             actions: actions, gotos: gotos, default_action: default_action, conflicts: conflicts
@@ -71,13 +71,12 @@ module Ibex
         { type: :error }
       end
 
-      # @rbs (IR::conflict, Hash[Integer, Integer]) -> IR::conflict
-      def remap_conflict(conflict, mapping)
-        result = conflict.dup
-        if result[:type] == :shift_reduce && mapping.key?(result[:shift_to])
-          result[:shift_to] = mapping.fetch(result[:shift_to])
-        end
-        result
+      # A rejected shift to a removed state has no target, so its conflict names its own state.
+      # @rbs (IR::conflict, Hash[Integer, Integer], Integer) -> IR::conflict
+      def remap_conflict(conflict, mapping, state_id)
+        return conflict unless conflict[:type] == :shift_reduce
+
+        conflict.merge(shift_to: mapping.fetch(conflict[:shift_to], state_id))
       end
     end
   end

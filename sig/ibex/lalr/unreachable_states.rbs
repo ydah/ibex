@@ -21,8 +21,9 @@ module Ibex
       # @rbs (IR::parser_action?, Hash[Integer, Integer]) -> IR::parser_action?
       def self?.remap_action: (IR::parser_action?, Hash[Integer, Integer]) -> IR::parser_action?
 
-      # @rbs (IR::conflict, Hash[Integer, Integer]) -> IR::conflict
-      def self?.remap_conflict: (IR::conflict, Hash[Integer, Integer]) -> IR::conflict
+      # A rejected shift to a removed state has no target, so its conflict names its own state.
+      # @rbs (IR::conflict, Hash[Integer, Integer], Integer) -> IR::conflict
+      def self?.remap_conflict: (IR::conflict, Hash[Integer, Integer], Integer) -> IR::conflict
     end
   end
 end

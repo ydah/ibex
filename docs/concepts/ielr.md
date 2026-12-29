@@ -32,6 +32,10 @@ count. Its benefit is bounded construction work and phase-level evidence, not
 an unconditional reduction in the final table. `--remove-unreachable` is
 available as an explicit post-resolution compaction; it is off by default so
 state numbers used by diagnostics and generated artifacts remain stable.
+Precedence can make a state unreachable by rejecting the only shift to it. The
+compacted automaton does not have that shift, so its conflict record names its
+own state as the target and `ibex verify` reports the missing transition.
+Verify the automaton without `--remove-unreachable`.
 
 ```sh
 ibex --algorithm=ielr --ielr-strategy=direct grammar.y

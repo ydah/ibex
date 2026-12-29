@@ -46,6 +46,22 @@ class LALRStateRenumberingTest < Minitest::Test
     end
   end
 
+  def test_conflicts_name_the_renumbered_states
+    source = UNREACHABLE.sub("tail: C | C tail", "tail: C | C tail | tail C")
+    complete, compact = [false, true].map { |remove| build(source, remove_unreachable: remove) }
+
+    assert_operator compact.states.length, :<, complete.states.length
+    assert_equal complete.conflict_summary, compact.conflict_summary
+    [complete, compact].each do |automaton|
+      automaton.states.each do |state|
+        state.conflicts.each do |conflict|
+          token = automaton.grammar.symbol(conflict.fetch(:symbol)).id
+          assert_equal state.transitions.fetch(token, state.id), conflict.fetch(:shift_to), conflict.inspect
+        end
+      end
+    end
+  end
+
   def test_removal_keeps_an_automaton_that_has_no_unreachable_state
     complete, compact = [false, true].map { |remove| build(ENTRIES, remove_unreachable: remove) }
 
