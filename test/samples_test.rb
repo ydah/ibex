@@ -140,6 +140,32 @@ class SamplesTest < Minitest::Test
     assert_match(/\A\(samples\):1:1: count 3 exceeds expansion limit 2\z/, error.message)
   end
 
+  def test_rejects_each_argument_outside_its_range
+    grammar = normalize("class P\nrule\nstart: A\nend\n")
+    { max_tokens: 0, max_depth: 0, max_expansions: 0, strategy: :shortest, path_length: 3 }.each do |name, value|
+      error = assert_raises(ArgumentError) { Ibex::Samples.new(grammar, **{ name => value }) }
+      assert_match(/\A#{name} must be /, error.message)
+    end
+    error = assert_raises(ArgumentError) { Ibex::Samples.new(grammar).generate(count: 0) }
+    assert_equal "count must be positive", error.message
+    assert_equal [["A"]], Ibex::Samples.new(grammar, max_tokens: 1, max_depth: 1, max_expansions: 2).generate
+  end
+
+  def test_the_count_can_reach_the_expansion_limit
+    grammar = normalize("class P\nrule\nstart:\nend\n")
+    assert_equal [[]] * 3, Ibex::Samples.new(grammar, max_expansions: 3).generate(count: 3)
+  end
+
+  def test_only_the_coverage_strategy_prefers_unused_productions
+    grammar = normalize("class P\nrule\nstart: A | B | C\nend\n")
+    samples = %i[random coverage].to_h do |strategy|
+      [strategy, Ibex::Samples.new(grammar, seed: 1, strategy: strategy).generate(count: 60)]
+    end
+
+    assert(samples.fetch(:coverage).each_slice(3).all? { |slice| slice.uniq.length == 3 })
+    refute(samples.fetch(:random).each_slice(3).all? { |slice| slice.uniq.length == 3 })
+  end
+
   private
 
   def normalize(source)
