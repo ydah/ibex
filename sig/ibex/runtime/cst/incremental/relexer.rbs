@@ -22,7 +22,7 @@ module Ibex
       end
 
       # Sound Stage-A comparison: scan from the beginning and reuse only exact
-      # token/state/boundary matches, then recognize a shifted suffix boundary.
+      # token/state/boundary matches at both ends of the edited text.
       class Relexer
         # @rbs (TokenMemo previous, TokenMemo current, Array[TextEdit] edits) -> RelexResult
         def self.reconcile: (TokenMemo previous, TokenMemo current, Array[TextEdit] edits) -> RelexResult
@@ -30,21 +30,13 @@ module Ibex
         # @rbs (Array[TextEdit] edits) -> [Integer, Integer, Integer]
         def self.edit_window: (Array[TextEdit] edits) -> [ Integer, Integer, Integer ]
 
-        # @rbs (TokenMemo memo) -> Hash[Integer, Integer]
-        def self.offset_index: (TokenMemo memo) -> Hash[Integer, Integer]
-
         # @rbs (TokenMemo previous, TokenMemo current, Array[GreenToken] tokens,
-        #   Hash[Integer, Integer] old_by_offset, Integer damage, Integer delta, Integer resync_boundary) ->
-        #   [Integer, Integer, Integer?]
-        def self.reuse_tokens: (TokenMemo previous, TokenMemo current, Array[GreenToken] tokens, Hash[Integer, Integer] old_by_offset, Integer damage, Integer delta, Integer resync_boundary) -> [ Integer, Integer, Integer? ]
+        #   Integer damage, Integer delta, Integer boundary) -> [Integer, Integer, Integer?]
+        def self.reuse_tokens: (TokenMemo previous, TokenMemo current, Array[GreenToken] tokens, Integer damage, Integer delta, Integer boundary) -> [ Integer, Integer, Integer? ]
 
-        # @rbs (TokenMemo previous, TokenMemo current, Integer index, Integer new_offset, Integer delta,
-        #   Integer boundary, Hash[Integer, Integer] old_by_offset) -> [Integer, Integer]?
-        def self.reusable_suffix: (TokenMemo previous, TokenMemo current, Integer index, Integer new_offset, Integer delta, Integer boundary, Hash[Integer, Integer] old_by_offset) -> [ Integer, Integer ]?
-
-        # @rbs (Array[GreenToken] target, Array[GreenToken] source, Integer target_index,
-        #   Integer source_index, Integer length) -> void
-        def self.copy_suffix: (Array[GreenToken] target, Array[GreenToken] source, Integer target_index, Integer source_index, Integer length) -> void
+        # An edit can change the lexer states below the current one, so each token of the suffix is compared.
+        # @rbs (TokenMemo previous, TokenMemo current, Integer delta, Integer boundary) -> Integer
+        def self.reusable_suffix_length: (TokenMemo previous, TokenMemo current, Integer delta, Integer boundary) -> Integer
 
         # @rbs (TokenMemo previous, Integer old_index, TokenMemo current, Integer new_index) -> bool
         def self.reusable_token?: (TokenMemo previous, Integer old_index, TokenMemo current, Integer new_index) -> bool

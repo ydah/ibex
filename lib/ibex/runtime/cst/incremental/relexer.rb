@@ -30,7 +30,7 @@ module Ibex
       end
 
       # Sound Stage-A comparison: scan from the beginning and reuse only exact
-      # token/state/boundary matches, then recognize a shifted suffix boundary.
+      # token/state/boundary matches at both ends of the edited text.
       class Relexer
         # @rbs (TokenMemo previous, TokenMemo current, Array[TextEdit] edits) -> RelexResult
         def self.reconcile(previous, current, edits)
@@ -39,10 +39,9 @@ module Ibex
             normalized.empty?
 
           damage, delta, resync_boundary = edit_window(normalized)
-          old_by_offset = offset_index(previous)
           tokens = current.tokens.dup
           reused, scanned, resynchronized_at = reuse_tokens(
-            previous, current, tokens, old_by_offset, damage, delta, resync_boundary
+            previous, current, tokens, damage, delta, resync_boundary
           )
           memo = TokenMemo.new(tokens: tokens, offsets: current.offsets, states: current.states)
           RelexResult.new(
@@ -63,62 +62,33 @@ module Ibex
           [edits.first.start, delta, last_edit.start + prefix_delta + last_edit.insert_text.bytesize]
         end
 
-        # @rbs (TokenMemo memo) -> Hash[Integer, Integer]
-        def self.offset_index(memo)
-          result = {} #: Hash[Integer, Integer]
-          memo.offsets.each_with_index { |offset, index| result[offset] = index }
-          result
-        end
-
         # @rbs (TokenMemo previous, TokenMemo current, Array[GreenToken] tokens,
-        #   Hash[Integer, Integer] old_by_offset, Integer damage, Integer delta, Integer resync_boundary) ->
-        #   [Integer, Integer, Integer?]
-        def self.reuse_tokens(previous, current, tokens, old_by_offset, damage, delta, resync_boundary)
-          reused = 0
-          scanned = 0
-          current.tokens.each_index do |index|
-            new_offset = current.offsets.fetch(index)
-            suffix = reusable_suffix(
-              previous, current, index, new_offset, delta, resync_boundary, old_by_offset
-            )
-            if suffix
-              old_index, length = suffix
-              copy_suffix(tokens, previous.tokens, index, old_index, length)
-              return [reused + length, scanned, index]
-            end
-
-            old_index = index if new_offset < damage
-            scanned += 1
-            next unless old_index
-            next unless reusable_token?(previous, old_index, current, index)
-
-            tokens[index] = previous.tokens.fetch(old_index)
-            reused += 1
+        #   Integer damage, Integer delta, Integer boundary) -> [Integer, Integer, Integer?]
+        def self.reuse_tokens(previous, current, tokens, damage, delta, boundary)
+          length = current.tokens.length
+          suffix = reusable_suffix_length(previous, current, delta, boundary)
+          scanned = length - suffix
+          prefix = (0...scanned).select do |index|
+            current.offsets.fetch(index) < damage && reusable_token?(previous, index, current, index)
           end
-          [reused, scanned, nil]
+          prefix.each { |index| tokens[index] = previous.tokens.fetch(index) }
+          tokens.pop(suffix)
+          tokens.concat(previous.tokens.last(suffix))
+          [prefix.length + suffix, scanned, (scanned if suffix.positive?)]
         end
 
-        # @rbs (TokenMemo previous, TokenMemo current, Integer index, Integer new_offset, Integer delta,
-        #   Integer boundary, Hash[Integer, Integer] old_by_offset) -> [Integer, Integer]?
-        def self.reusable_suffix(previous, current, index, new_offset, delta, boundary, old_by_offset)
-          return if new_offset < boundary
+        # An edit can change the lexer states below the current one, so each token of the suffix is compared.
+        # @rbs (TokenMemo previous, TokenMemo current, Integer delta, Integer boundary) -> Integer
+        def self.reusable_suffix_length(previous, current, delta, boundary)
+          shift = previous.tokens.length - current.tokens.length
+          index = current.tokens.length - 1
+          while reusable_token?(previous, index + shift, current, index)
+            offset = current.offsets.fetch(index)
+            break if offset < boundary || previous.offsets.fetch(index + shift) != offset - delta
 
-          old_index = old_by_offset[new_offset - delta]
-          return unless old_index
-
-          length = current.tokens.length - index
-          return unless length == previous.tokens.length - old_index
-          return unless previous.states.fetch(old_index) == current.states.fetch(index)
-
-          [old_index, length]
-        end
-
-        # @rbs (Array[GreenToken] target, Array[GreenToken] source, Integer target_index,
-        #   Integer source_index, Integer length) -> void
-        def self.copy_suffix(target, source, target_index, source_index, length)
-          length.times do |relative|
-            target[target_index + relative] = source.fetch(source_index + relative)
+            index -= 1
           end
+          current.tokens.length - 1 - index
         end
 
         # @rbs (TokenMemo previous, Integer old_index, TokenMemo current, Integer new_index) -> bool
@@ -129,8 +99,7 @@ module Ibex
           previous.states.fetch(old_index) == current.states.fetch(new_index) &&
             previous.tokens.fetch(old_index) == current.tokens.fetch(new_index)
         end
-        private_class_method :edit_window, :offset_index, :reuse_tokens, :reusable_suffix, :copy_suffix,
-                             :reusable_token?
+        private_class_method :edit_window, :reuse_tokens, :reusable_suffix_length, :reusable_token?
       end
     end
   end
