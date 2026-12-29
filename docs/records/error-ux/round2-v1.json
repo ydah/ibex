@@ -703,7 +703,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/validator.rb",
-        "sha256": "b7a18f1c2a910b263bec3a9b07762de23385be980be3737f0cf8236002b5df78"
+        "sha256": "411beb2e233e2d4ff1860594dd2c0d61e0a5f0ec9b389e23db0091f76d2c2fd8"
       },
       {
         "path": "lib/ibex/runtime/embedded_source.rb",
