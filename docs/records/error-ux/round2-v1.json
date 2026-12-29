@@ -639,7 +639,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/blender.rb",
-        "sha256": "9b2058aa7053c6e26660897c5e4da06f2154ed1394ba0e9b5f0160a9de553e01"
+        "sha256": "20f2bbaf440f8ebed3ba73a7105687ec0534daad0e9344d83e8970b0fe941ca4"
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/lexed_syntax.rb",
