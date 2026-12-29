@@ -34,8 +34,7 @@ module Ibex
           @resolver = resolver || ConflictResolver.new(grammar)
           @kernel_cores = states.map { |state| kernel_items(state) }
           @item_lookaheads = ItemLookaheads.new(
-            grammar, goto_follows, @kernel_cores, goto_follows.predecessors,
-            start_states: (0...grammar.starts.length).to_a
+            grammar, goto_follows, @kernel_cores, goto_follows.predecessors
           )
           @annotation_lists = Array.new(states.length) { [] }
           @keys = Array.new(states.length) { Set.new }

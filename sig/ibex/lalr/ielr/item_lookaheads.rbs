@@ -10,14 +10,11 @@ module Ibex
         @memo: Hash[Integer, Integer]
 
         # @rbs (IR::Grammar grammar, GotoFollows goto_follows, Array[Array[item_core]] kernel_cores,
-        #   Array[Array[Integer]] predecessors, ?start_states: Array[Integer]?) -> void
-        def initialize: (IR::Grammar grammar, GotoFollows goto_follows, Array[Array[item_core]] kernel_cores, Array[Array[Integer]] predecessors, ?start_states: Array[Integer]?) -> void
+        #   Array[Array[Integer]] predecessors) -> void
+        def initialize: (IR::Grammar grammar, GotoFollows goto_follows, Array[Array[item_core]] kernel_cores, Array[Array[Integer]] predecessors) -> void
 
         # @rbs (Integer state_id, Integer kernel_index) -> Integer
         def fetch: (Integer state_id, Integer kernel_index) -> Integer
-
-        # @rbs () -> Integer
-        def size: () -> Integer
 
         private
 
@@ -26,9 +23,6 @@ module Ibex
 
         # @rbs (Integer state_id, Integer production_id) -> Integer
         def goto_follows_for: (Integer state_id, Integer production_id) -> Integer
-
-        # @rbs (Integer production_id) -> Integer
-        def start_seed: (Integer production_id) -> Integer
       end
     end
   end

@@ -34,7 +34,7 @@ module Ibex
             @grammar, @sets, states, transitions, @starts.each_index.to_a, start_names: @starts
           )
           splitter = StateSplitter.new(@grammar, states, transitions, items, goto_follows)
-          _split_items, split_transitions = splitter.build
+          split_transitions = splitter.build
           split_states = splitter.states.map { |state| states.fetch(state.lalr_isocore) }
           phase4_items, = lookaheads.build([split_states, split_transitions])
           profile = {

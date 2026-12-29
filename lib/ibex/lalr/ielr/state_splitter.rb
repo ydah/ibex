@@ -27,7 +27,6 @@ module Ibex
         #   Array[packed_items] items, GotoFollows goto_follows, ?resolver: ConflictResolver?) -> void
         def initialize(grammar, states, transitions, items, goto_follows, resolver: nil)
           @grammar = grammar
-          @base_items = items
           @goto_follows = goto_follows
           @resolver = resolver || ConflictResolver.new(grammar)
           @kernel_cores = states.map { |state| kernel_items(state) }
@@ -54,7 +53,7 @@ module Ibex
           @queued = []
         end
 
-        # @rbs () -> [Array[packed_items], transitions]
+        # @rbs () -> transitions
         def build
           @states.each_index { |state_id| enqueue(state_id) }
           until @worklist.empty?
@@ -64,7 +63,7 @@ module Ibex
               transition[1] = compute_target(state_id, transition.fetch(1))
             end
           end
-          [pack_items, packed_transitions]
+          packed_transitions
         end
 
         private
@@ -177,20 +176,6 @@ module Ibex
           enqueue(state_id)
         end
 
-        # @rbs () -> Array[packed_items]
-        def pack_items
-          @states.each_with_index.map do |state, state_id|
-            packed = Hash.new { |hash, key| hash[key] = Set.new }
-            @base_items.fetch(state.lalr_isocore).each do |core, values|
-              packed[core].merge(values)
-            end
-            state.core.each_with_index do |core, index|
-              packed[core] = Set.new(Bits.each_set_bit(@lookahead_sets.fetch(state_id).fetch(index)).to_a)
-            end
-            packed
-          end
-        end
-
         # @rbs () -> transitions
         def packed_transitions
           @states.map { |state| state.transitions.to_h { |symbol, target| [symbol, target] } }
@@ -211,13 +196,6 @@ module Ibex
           return @grammar.symbol(@grammar.starts.fetch(-production_id - 1)).id if production_id.negative?
 
           @grammar.productions.fetch(production_id).lhs
-        end
-
-        # @rbs (Integer production_id) -> Array[Integer]
-        def rhs_for(production_id)
-          return [lhs_for(production_id)] if production_id.negative?
-
-          @grammar.productions.fetch(production_id).rhs
         end
       end
     end

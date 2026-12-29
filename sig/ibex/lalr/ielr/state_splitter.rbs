@@ -23,8 +23,8 @@ module Ibex
         #   Array[packed_items] items, GotoFollows goto_follows, ?resolver: ConflictResolver?) -> void
         def initialize: (IR::Grammar grammar, Array[core_set] states, transitions transitions, Array[packed_items] items, GotoFollows goto_follows, ?resolver: ConflictResolver?) -> void
 
-        # @rbs () -> [Array[packed_items], transitions]
-        def build: () -> [ Array[packed_items], transitions ]
+        # @rbs () -> transitions
+        def build: () -> transitions
 
         private
 
@@ -53,9 +53,6 @@ module Ibex
         # @rbs (Integer state_id, Array[Integer]) -> void
         def merge_lookaheads: (Integer state_id, Array[Integer]) -> void
 
-        # @rbs () -> Array[packed_items]
-        def pack_items: () -> Array[packed_items]
-
         # @rbs () -> transitions
         def packed_transitions: () -> transitions
 
@@ -67,9 +64,6 @@ module Ibex
 
         # @rbs (Integer production_id) -> Integer
         def lhs_for: (Integer production_id) -> Integer
-
-        # @rbs (Integer production_id) -> Array[Integer]
-        def rhs_for: (Integer production_id) -> Array[Integer]
       end
     end
   end
