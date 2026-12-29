@@ -14,7 +14,7 @@ future value.
 The machine record marks the decision `final_no_go`, its basis
 `repository_evidence`, and its review state `validated`.
 The reviewed evidence date is `2026-12-30` at revision
-`38c1f6988a64d00f8df795dda75a543f1722dd67`. It asserts no signer, consent, or personal
+`be92fc034e661be18a1328c5e5e0cd12de63bd39`. It asserts no signer, consent, or personal
 decision attribution.
 
 The closed machine record is
@@ -104,21 +104,21 @@ future direct IELR design must remain independent; GPL implementation source mus
 
 The machine dossier binds the evidence sources by path and SHA-256. It also binds:
 
-- H005 capture base revision `cf883d48d5e763a2f5f93d3caffc59e95cab4966`;
-- H005 bound-path digest `578676b817aebd33b0f22e4ec982ec690c144490ef7d646369c43688b5a743e2`;
+- H005 capture base revision `8340562d2a5d59a72b8c513e23c92956d54ed4bb`;
+- H005 bound-path digest `c4a91ddd38d7fad1cca8eaeae213675cc1c6cbf92061b4adaef8225edf14d8dc`;
 - H005 implementation digest `46d88e699b20aa13dcd9846d34bc5f03e67f8b2c21216624fbc00ef51ec3c570`;
 - V001 revision `f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c`.
 
 | Source ID | Path | Role | SHA-256 |
 | --- | --- | --- | --- |
 | `h005-human-report` | `docs/records/profiles/construction-profiling.md` | H005 thresholds, observations, NO-GO rationale, and reconsideration evidence | `434905c59c0ac085d23db7edca3905a0060aeb2ee7eb1009db837010b299d251` |
-| `h005-machine-evidence` | `tool/profile/evidence/construction-profile-v1.json` | machine-readable workload measurements, thresholds, decision, and capture provenance | `50b9e349d7d632acea870b1afec10a89ff7cf4d858a03ca656eec36cc12c9f0c` |
+| `h005-machine-evidence` | `tool/profile/evidence/construction-profile-v1.json` | machine-readable workload measurements, thresholds, decision, and capture provenance | `cc66fddfd57f592be7987892080ef2155b6fc2a89e7783a85f0a0bc20ff536d7` |
 | `h005-evidence-schema` | `schema/construction-profile-v1.schema.json` | closed H005 evidence contract | `0cdac1514e965800701286084c18411a190ac424527ebf9de2163cbc204b4462` |
 | `v001-trust-boundary` | `docs/policy/verifier-trust-boundary.md` | verifier reference cost, assurance boundary, and explicit IELR non-goals | `823a6fd467e47867b174e55d9b01bab492e367319d9269a5dfe54c738dd03fca` |
 | `v001-reference-collection` | `lib/ibex/verify/reference_collection.rb` | independent reference collection implementation reviewed by V001 | `a4f4deb68311f1d18dc6cac8b8ef9f185a67b14668739b82f37b771e5cbe4c08` |
 | `v001-verifier` | `lib/ibex/verify/verifier.rb` | current verifier checks reviewed by V001 | `64721ddbba189bc139b71b1f044f75c5d3d94daffa66b75612ba766584df8755` |
 
-Aggregate source-list digest: `2a78ba28820109ae50acc3179ea7967045b226b0d73ae291f53084639bc119cc`.
+Aggregate source-list digest: `58e3c165765ef8150d052d6c9cd2d54c8d0d8825428100bdf641631b131f6f51`.
 
 Exact reviewed history is part of the evidence contract. A shallow checkout
 that omits the decision or V001 revision fails closed with an unavailable
