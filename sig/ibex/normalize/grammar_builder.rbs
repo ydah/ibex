@@ -18,6 +18,10 @@ module Ibex
     # @rbs (IR::location? location, String message) -> bot
     def fail_hash: (IR::location? location, String message) -> bot
 
+    # An inline rule is not in the expanded grammar, so it cannot give a priority.
+    # @rbs (String name) -> IR::GrammarSymbol?
+    def precedence_symbol: (String name) -> IR::GrammarSymbol?
+
     # A rule can take the priority of a terminal that first appears in a later rule.
     # @rbs () -> void
     def resolve_late_precedences: () -> void

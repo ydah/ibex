@@ -449,6 +449,17 @@ class NormalizerTest < Minitest::Test
     end
   end
 
+  def test_an_inline_rule_cannot_give_a_precedence
+    { "e: A | '-' e = w | w\n%inline w: B" => ["5:8"], "%inline w: B\ne: A | w | '-' e = w" => ["6:12"],
+      "e: A | w\n%inline w: B = w" => ["6:12"], "e: p(w)\np(X): '-' A = X\n%inline w: B" => ["6:7"] }
+      .each do |rules, places|
+      error = assert_raises(Ibex::Error, rules) do
+        normalize("class P\npragma extended\nrule\ns: e\n#{rules}\nend\n", mode: :extended)
+      end
+      assert_equal(places.map { |place| "normalize.y:#{place}: undefined precedence symbol w" }, error.messages)
+    end
+  end
+
   def test_limits_the_errors_of_one_run
     rules = Array.new(30) { |index| "missing#{index}" }.join(" | ")
     error = assert_raises(Ibex::Error) { normalize("class P\nrule\nstart: #{rules}\nend\n") }

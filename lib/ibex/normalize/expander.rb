@@ -198,7 +198,7 @@ module Ibex
       location = origin[:loc] #: IR::location
       lhs = symbol(lhs_name) || intern(lhs_name, :nonterminal, location: location)
       rhs = rhs_names.map { |name| symbol(name)&.id || fail_hash(location, "undefined symbol #{name}") }
-      precedence = precedence_name && symbol(precedence_name)
+      precedence = precedence_name && precedence_symbol(precedence_name)
       @late_precedences[@productions.length] = [precedence_name, location] if precedence_name && !precedence
       @productions << IR::Production.new(id: @productions.length, lhs: lhs.id, rhs: rhs, action: action,
                                          precedence_override: precedence&.id, origin: origin,

@@ -32,6 +32,14 @@ module Ibex
       raise Ibex::Error, "#{rendered}: #{message}"
     end
 
+    # An inline rule is not in the expanded grammar, so it cannot give a priority.
+    # @rbs (String name) -> IR::GrammarSymbol?
+    def precedence_symbol(name)
+      # @type self: Normalizer
+      definition = symbol(name)
+      definition unless definition && @inline_symbol_ids.include?(definition.id)
+    end
+
     # A rule can take the priority of a terminal that first appears in a later rule.
     # @rbs () -> void
     def resolve_late_precedences
@@ -39,7 +47,7 @@ module Ibex
       late = @late_precedences #: Hash[Integer, [String, IR::location]]
       late.each do |id, (name, location)|
         collect_errors do
-          precedence = symbol(name)
+          precedence = precedence_symbol(name)
           hint = suggestion(name, @precedence.keys)
           fail_hash(location, "undefined precedence symbol #{name}#{hint}") unless precedence
           @productions[id] = copy_production(@productions.fetch(id), id, precedence_override: precedence.id)
