@@ -99,6 +99,20 @@ class CSTSessionFaultsTest < Minitest::Test
     assert_equal [[5, 6], [6, 7], [nil, nil], [1, 7]], counts
   end
 
+  def test_recovery_at_a_declared_token_keeps_the_order_of_the_source
+    source = SOURCE.sub("pragma cst\n", "pragma extended\npragma cst\n%recover sync: PLUS\n").sub(" | error", "")
+    @parser_class = generate(source)
+    random = Random.new(4)
+    20.times do
+      session = open_session("1 (2) 3+4 5 6 7")
+      12.times do
+        session.edit(random_edits(session, random))
+        assert_equal session.source_text.text, session.result.syntax_root.to_source
+        assert_like_a_new_session(session)
+      end
+    end
+  end
+
   # Repair reads tokens ahead of the parser, which does not go together with subtrees that stand for their tokens.
   def test_automatic_repair_gives_the_trees_of_new_sessions
     parser_class.class_eval do
@@ -165,13 +179,13 @@ class CSTSessionFaultsTest < Minitest::Test
   def diagnostics(result) = result.diagnostics.map { |entry| entry.is_a?(Hash) ? entry : entry.message }
   def open_session(text, **options) = parser_class.incremental_session(CST::SourceText.new(text), **options)
 
-  def parser_class
-    @parser_class ||= begin
-      ast = Ibex::Frontend::Parser.new(SOURCE, file: "faults.y").parse
-      automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
-      namespace = Module.new
-      namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "faults_parser.rb")
-      namespace.const_get(:SessionFaultsParser)
-    end
+  def parser_class = @parser_class ||= generate(SOURCE)
+
+  def generate(source)
+    ast = Ibex::Frontend::Parser.new(source, file: "faults.y").parse
+    automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
+    namespace = Module.new
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "faults_parser.rb")
+    namespace.const_get(:SessionFaultsParser)
   end
 end
