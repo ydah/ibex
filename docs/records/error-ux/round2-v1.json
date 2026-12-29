@@ -639,7 +639,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/blender.rb",
-        "sha256": "65826f7e5c1cdff9e9c757b0311b9684f6acfc73b0a576bd4237a4f54da21d84"
+        "sha256": "9b2058aa7053c6e26660897c5e4da06f2154ed1394ba0e9b5f0160a9de553e01"
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/lexed_syntax.rb",
@@ -651,7 +651,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/relexer.rb",
-        "sha256": "14157088f33f4517cfe91af7de5fc428bd0f114222b31d3c3ea7ff7ce257dfb3"
+        "sha256": "43383effc226260a6bcf1a3ca168d1e95a7514d12d8d330b7567c0829e115099"
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/session.rb",
@@ -731,7 +731,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "dc4f1e4860e08cd4346a861aae03f5281bfb279b45d408c86001ab5e14712b44"
+        "sha256": "8115609acd2e9d45632db08a4ab257a2e61e0625bd7b290cc8b86c686c944fe2"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
