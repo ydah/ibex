@@ -66,6 +66,25 @@ class LSPDocumentHistoryTest < Minitest::Test
     def sorted(values) = values.map { |value| JSON.generate(value) }.sort
   end
 
+  def test_a_closed_document_gives_its_place_back_to_the_file
+    Dir.mktmpdir("ibex-lsp-close") do |directory|
+      directory = File.realpath(directory)
+      File.write("#{directory}/f.y", FRAGMENTS.first)
+      editor = Editor.new(directory)
+      editor.apply(:open, "g.y", ROOTS.first)
+      clean = [editor.answers, editor.published.fetch("g.y")]
+
+      # The fragment misses the rule that the root uses, and then the whole rule section.
+      [FRAGMENTS[4], "fragment\n"].each do |source|
+        editor.apply(:open, "f.y", source)
+        refute_equal clean.last, editor.published.fetch("g.y"), source
+        editor.apply(:close, "f.y")
+        assert_equal clean, [editor.answers, editor.published.fetch("g.y")], source
+        assert_empty editor.published.fetch("f.y")
+      end
+    end
+  end
+
   def test_answers_do_not_depend_on_the_history
     random = Random.new(11)
     messages = []
