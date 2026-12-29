@@ -137,7 +137,9 @@ module Ibex
         source = path == "-" ? @stdin.read : File.binread(path)
         label = path == "-" ? settings[:stdin_filename] || "(stdin)" : formatting_label(path)
         formatted = Frontend::Formatter.format(source, file: label, mode: settings.fetch(:mode))
-        results << { path: path, label: label, source: source, formatted: formatted }
+        # Ruby never treats a binary string as equal to a UTF-8 one with characters outside ASCII.
+        results << { path: path, label: label, source: source.dup.force_encoding(formatted.encoding),
+                     formatted: formatted }
       rescue Ibex::Error, SystemCallError => e
         @stderr.puts(formatting_label(e.message.sub(CLIOutputs::RUBY_FUNCTION, "")))
         failed = true

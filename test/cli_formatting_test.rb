@@ -138,12 +138,14 @@ class CLIFormattingTest < Minitest::Test
   end
 
   def test_check_succeeds_when_every_file_is_formatted
-    with_file("class P\nrule\n  value : A\nend\n") do |path, _directory|
-      result = invoke(["fmt", "--check", path])
+    ["", "# é\n"].each do |comment|
+      with_file("#{comment}class P\nrule\n  value : A\nend\n") do |path, _directory|
+        inode = File.stat(path).ino
+        results = %w[--check --diff --write].map { |operation| invoke(["fmt", operation, path]) }
 
-      assert_equal 0, result.fetch(:status)
-      assert_empty result.fetch(:stdout)
-      assert_empty result.fetch(:stderr)
+        assert_equal([{ status: 0, stdout: "", stderr: "" }], results.uniq)
+        assert_equal inode, File.stat(path).ino, "the file must not be replaced"
+      end
     end
   end
 
