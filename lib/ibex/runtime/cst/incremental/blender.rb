@@ -27,12 +27,16 @@ module Ibex
       # A state-aware token source that substitutes validated old subtrees.
       class Blender
         class Candidate
-          attr_reader :entry #: ReusableSubtree
+          attr_reader :green #: GreenNode
+          attr_reader :preorder #: Integer
+          attr_reader :left_state #: Integer
           attr_reader :token_count #: Integer
 
-          # @rbs (entry: ReusableSubtree, token_count: Integer) -> void
-          def initialize(entry:, token_count:)
-            @entry = entry
+          # @rbs (green: GreenNode, preorder: Integer, left_state: Integer, token_count: Integer) -> void
+          def initialize(green:, preorder:, left_state:, token_count:)
+            @green = green
+            @preorder = preorder
+            @left_state = left_state
             @token_count = token_count
             freeze
           end
@@ -67,7 +71,7 @@ module Ibex
           @enabled = enabled
           @candidates = {} #: Hash[Integer, Array[Candidate]]
           @new_offsets = offset_index(@lexed.memo.offsets)
-          @old_tokens = @old_root.tokens.map(&:green)
+          @old_tokens = [] #: Array[GreenToken]
           @mismatches = {} #: Hash[Integer, Array[Integer]]
           @token_index = 0
           @reused_descendants = 0
@@ -100,12 +104,24 @@ module Ibex
 
         # @rbs (Integer token_index, Integer state) -> ReusableSubtree?
         def take_subtree(token_index, state)
-          candidate = @candidates[token_index]&.find { |item| item.entry.left_state == state }
+          candidate = @candidates[token_index]&.find { |item| item.left_state == state }
           return unless candidate
 
           @token_index = token_index + candidate.token_count
-          @reused_descendants += candidate.entry.green.descendant_count
-          candidate.entry
+          @reused_descendants += candidate.green.descendant_count
+          reusable_subtree(candidate, token_index)
+        end
+
+        # @rbs (Candidate candidate, Integer token_index) -> ReusableSubtree
+        def reusable_subtree(candidate, token_index)
+          node = candidate.green
+          ReusableSubtree.new(
+            green: node,
+            lhs: @old_root.kinds.nonterminal_of(node.kind),
+            left_state: candidate.left_state,
+            left_states: @parse_memo.slice(candidate.preorder, node),
+            previous_trailing: previous_trailing(token_index)
+          )
         end
 
         # @rbs () -> bool
@@ -116,13 +132,24 @@ module Ibex
 
         # @rbs () -> void
         def build_candidates
+          @old_tokens = green_tokens(@old_root.green)
           walk(@old_root.green)
           @candidates.each_value do |values|
-            values.sort_by! { |candidate| -candidate.entry.green.descendant_count }
+            values.sort_by! { |candidate| -candidate.green.descendant_count }
           end
         rescue ResourceLimitError
           @candidates.clear
           @fallback_reason = :decomposition_budget
+        end
+
+        # @rbs (GreenNode root) -> Array[GreenToken]
+        def green_tokens(root)
+          tokens = [] #: Array[GreenToken]
+          pending = [root] #: Array[GreenNode | GreenToken]
+          while (element = pending.pop)
+            element.is_a?(GreenToken) ? tokens << element : pending.concat(element.children.reverse)
+          end
+          tokens
         end
 
         # Visit nodes in postorder so that inner candidates are added first.
@@ -162,15 +189,10 @@ module Ibex
           left_state = @parse_memo.left_state(preorder)
           return unless left_state
 
-          entry = ReusableSubtree.new(
-            green: node,
-            lhs: @old_root.kinds.nonterminal_of(node.kind),
-            left_state: left_state,
-            left_states: @parse_memo.slice(preorder, node),
-            previous_trailing: previous_trailing(new_index)
-          )
           empty = [] #: Array[Candidate]
-          (@candidates[new_index] ||= empty) << Candidate.new(entry: entry, token_count: token_count)
+          (@candidates[new_index] ||= empty) << Candidate.new(
+            green: node, preorder: preorder, left_state: left_state, token_count: token_count
+          )
         end
 
         # @rbs (GreenNode node, Integer old_offset) -> bool
