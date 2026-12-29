@@ -51,7 +51,7 @@ class CLISubcommandProcessTest < Minitest::Test
         File.write(File.join(directory, "grammar.y"), source)
         _stdout, stderr, process = capture_ibex(directory, "grammar.y")
 
-        assert_equal "#{File.realpath(directory)}/grammar.y:#{message}\n", stderr
+        assert_equal "grammar.y:#{message}\n", stderr
         assert_equal 1, process.exitstatus
       end
     end

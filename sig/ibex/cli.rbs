@@ -88,6 +88,10 @@ module Ibex
 
     private
 
+    # A grammar is read by its canonical path. An error names the file as the command line does.
+    # @rbs (String message, Array[String] arguments) -> String
+    def name_operands: (String message, Array[String] arguments) -> String
+
     # @rbs (Symbol name) -> void
     def mark_configuration_option: (Symbol name) -> void
 

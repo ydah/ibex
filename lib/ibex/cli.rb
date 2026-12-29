@@ -339,11 +339,26 @@ module Ibex
         process_grammar(path)
       end
     rescue OptionParser::ParseError, Ibex::Error, SystemCallError, SystemStackError => e
-      @stderr.puts(Messages.translate("cli.error", language: @language, detail: e.message.sub(RUBY_FUNCTION, "")))
+      detail = name_operands(e.message.sub(RUBY_FUNCTION, ""), arguments)
+      @stderr.puts(Messages.translate("cli.error", language: @language, detail: detail))
       1
     end
 
     private
+
+    # A grammar is read by its canonical path. An error names the file as the command line does.
+    # @rbs (String message, Array[String] arguments) -> String
+    def name_operands(message, arguments)
+      return message unless message.valid_encoding?
+
+      arguments.reduce(message) do |text, argument|
+        next text unless argument.valid_encoding? && File.file?(argument)
+
+        text.gsub(/(?<![^\s'"])#{Regexp.escape(File.realpath(argument))}(?=:\d+:\d+)/) { argument }
+      end
+    rescue SystemCallError, ArgumentError, EncodingError
+      message
+    end
 
     # @rbs (Symbol name) -> void
     def mark_configuration_option(name)

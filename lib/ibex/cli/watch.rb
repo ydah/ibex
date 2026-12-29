@@ -9,6 +9,7 @@ module Ibex
   module CLIWatch
     # @rbs!
     #   private def process_grammar: (String) -> Integer
+    #   private def name_operands: (String, Array[String]) -> String
     #   private def generation_artifacts: () -> ArtifactSet
     #   private def report_status: (String) -> void
 
@@ -65,6 +66,8 @@ module Ibex
         attempted_paths: @last_resolver&.attempted_paths || [],
         source_records: @generation_inputs.dup
       )
+    rescue Ibex::Error => e
+      raise Ibex::Error, name_operands(e.message, [path])
     ensure
       @defer_generation_publication = false
     end

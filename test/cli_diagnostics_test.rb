@@ -101,7 +101,7 @@ class CLIDiagnosticsTest < Minitest::Test
       result = invoke(["diagnose", "--mode=extended", "--format=json", root])
       diagnostic = assert_resolution_diagnostic(result)
 
-      assert_equal File.realpath(root), diagnostic.fetch("location").fetch("file")
+      assert_equal root, diagnostic.fetch("location").fetch("file")
       assert_match(/include file does not exist/, diagnostic.fetch("message"))
 
       text = invoke(["diagnose", "--mode=extended", root])
@@ -120,7 +120,7 @@ class CLIDiagnosticsTest < Minitest::Test
       result = invoke(["diagnose", "--mode=extended", "--format=json", root])
       diagnostic = assert_resolution_diagnostic(result)
 
-      assert_equal File.realpath(root), diagnostic.fetch("location").fetch("file")
+      assert_equal root, diagnostic.fetch("location").fetch("file")
       assert_match(/parent traversal/, diagnostic.fetch("message"))
     end
   end

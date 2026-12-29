@@ -14,6 +14,7 @@ module Ibex
     #   type diagnostic_settings = Hash[Symbol, untyped]
     #
     #   private def input_path: (Array[String]) -> String
+    #   private def name_operands: (String, Array[String]) -> String
     #   private def local_configuration_value: (Hash[Symbol, Object?], String) -> Object?
     #   private def set_local_configuration_option: (Hash[Symbol, Object?], Symbol, Object?) -> void
 
@@ -67,6 +68,7 @@ module Ibex
 
     # @rbs (String rendered, String fallback_file, code: String) -> Frontend::Diagnostic
     def located_diagnostic(rendered, fallback_file, code:)
+      rendered = name_operands(rendered, [fallback_file])
       match = rendered.match(/\A(.+?):(\d+):(\d+): (.*)\z/m)
       location = if match
                    Frontend::Location.new(

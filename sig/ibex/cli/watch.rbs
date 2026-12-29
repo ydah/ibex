@@ -5,6 +5,8 @@ module Ibex
   module CLIWatch
     private def process_grammar: (String) -> Integer
 
+    private def name_operands: (String, Array[String]) -> String
+
     private def generation_artifacts: () -> ArtifactSet
 
     private def report_status: (String) -> void
