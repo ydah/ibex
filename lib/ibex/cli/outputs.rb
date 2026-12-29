@@ -34,7 +34,8 @@ module Ibex
       categories = value.split(",").map(&:strip).reject(&:empty?).map(&:to_sym)
       unknown = categories - %i[all error none]
       raise InvalidOptionValue, "unknown warning category #{unknown.first}" if unknown.any?
-      if categories.empty? || (categories.include?(:none) && categories.length > 1)
+      raise InvalidOptionValue, "a warning category is required" if categories.empty?
+      if categories.include?(:none) && categories.length > 1
         raise InvalidOptionValue, "warning category none cannot be combined"
       end
 
