@@ -28,9 +28,13 @@ module Ibex
         def initialize: (Integer id, Integer state, ?below: Configuration?, ?node: derivation_node?) -> void
       end
 
+      # Only this many prefixes keep their `reached` states, so that a long search does not fill the memory.
+      REACHED_PREFIXES: Integer
+
       # Viable prefixes in breadth-first order. They do not depend on the conflict, so searches over one automaton
-      # share them; `costs` records how many configurations each expansion explored.
-      class PrefixSpace < Struct[Array[[ Configuration, Array[Integer] ]] | Hash[Integer, bool] | Array[Integer] | Hash[Integer, Hash[Integer, Array[IR::parser_action]]] | Hash[Integer, Integer] | Integer]
+      # share them; `costs` records how many configurations each expansion explored. `reached` records the same number
+      # and the states that each prefix reaches before it shifts a token, for each token.
+      class PrefixSpace < Struct[Array[[ Configuration, Array[Integer] ]] | Hash[Integer, bool] | Array[Integer] | Hash[Integer, Hash[Integer, Array[IR::parser_action]]] | Hash[Integer, Integer] | Integer | Hash[Integer, Hash[Integer, [ Integer, Array[Integer] ]]]]
         attr_accessor queue(): Array[[ Configuration, Array[Integer] ]]
 
         attr_accessor visited(): Hash[Integer, bool]
@@ -43,8 +47,12 @@ module Ibex
 
         attr_accessor last_stack_id(): Integer
 
-        def self.new: (?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Integer, bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]], ?stack_ids: Hash[Integer, Integer], ?last_stack_id: Integer) -> instance
-                    | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Integer, bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]], ?stack_ids: Hash[Integer, Integer], ?last_stack_id: Integer }) -> instance
+        attr_accessor input_tokens(): Array[Integer]
+
+        attr_accessor reached(): Hash[Integer, Hash[Integer, [ Integer, Array[Integer] ]]]
+
+        def self.new: (?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Integer, bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]], ?stack_ids: Hash[Integer, Integer], ?last_stack_id: Integer, ?input_tokens: Array[Integer], ?reached: Hash[Integer, Hash[Integer, [ Integer, Array[Integer] ]]]) -> instance
+                    | ({ ?queue: Array[[ Configuration, Array[Integer] ]], ?visited: Hash[Integer, bool], ?costs: Array[Integer], ?actions: Hash[Integer, Hash[Integer, Array[IR::parser_action]]], ?stack_ids: Hash[Integer, Integer], ?last_stack_id: Integer, ?input_tokens: Array[Integer], ?reached: Hash[Integer, Hash[Integer, [ Integer, Array[Integer] ]]] }) -> instance
       end
 
       @automaton: IR::Automaton
@@ -90,8 +98,8 @@ module Ibex
       # @rbs (:found | :not_found | :exhausted status, ?search_result? result) -> search_outcome
       def outcome: (:found | :not_found | :exhausted status, ?search_result? result) -> search_outcome
 
-      # @rbs (Configuration current) -> Array[Configuration]
-      def conflict_configurations: (Configuration current) -> Array[Configuration]
+      # @rbs (Integer cursor, Configuration current) -> Array[Configuration]
+      def conflict_configurations: (Integer cursor, Configuration current) -> Array[Configuration]
 
       # @rbs (Array[Integer] initial_states) -> PrefixSpace
       def initial_prefixes: (Array[Integer] initial_states) -> PrefixSpace
@@ -141,9 +149,10 @@ module Ibex
       # @rbs (search_entry left, search_entry right) -> bool
       def shifted_pair?: (search_entry left, search_entry right) -> bool
 
-      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) ->
-      #   Array[search_entry]
-      def advance: (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) -> Array[search_entry]
+      # `visited` receives the state of each stack by its number.
+      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?,
+      #   ?visited: Hash[Integer, Integer]) -> Array[search_entry]
+      def advance: (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?, ?visited: Hash[Integer, Integer]) -> Array[search_entry]
 
       # @rbs (Integer state_id, Integer token_id) -> Array[IR::parser_action]
       def actions_for: (Integer state_id, Integer token_id) -> Array[IR::parser_action]

@@ -30,8 +30,12 @@ module Ibex
         end
       end
 
+      # Only this many prefixes keep their `reached` states, so that a long search does not fill the memory.
+      REACHED_PREFIXES = 1_000 #: Integer
+
       # Viable prefixes in breadth-first order. They do not depend on the conflict, so searches over one automaton
-      # share them; `costs` records how many configurations each expansion explored.
+      # share them; `costs` records how many configurations each expansion explored. `reached` records the same number
+      # and the states that each prefix reaches before it shifts a token, for each token.
       PrefixSpace = Struct.new(
         :queue, #: Array[[Configuration, Array[Integer]]]
         :visited, #: Hash[Integer, bool]
@@ -39,6 +43,8 @@ module Ibex
         :actions, #: Hash[Integer, Hash[Integer, Array[IR::parser_action]]]
         :stack_ids, #: Hash[Integer, Integer]
         :last_stack_id, #: Integer
+        :input_tokens, #: Array[Integer]
+        :reached, #: Hash[Integer, Hash[Integer, [Integer, Array[Integer]]]]
         keyword_init: true
       )
 
@@ -74,12 +80,12 @@ module Ibex
         @explored = 0
         @stack_ids = {} #: Hash[Integer, Integer]
         @action_pairs = action_pairs(other_reductions)
-        @input_tokens = @grammar.terminals.reject(&:reserved).sort_by(&:name).map(&:id)
         entries = conflict[:entries] || [@grammar.start]
         initial_states = entries.map { |entry| automaton.entry_states.fetch(entry) }
         # An `$eof` lookahead leaves room for one more prefix token.
         @prefixes = prefix_spaces[[initial_states, conflict[:symbol] == "$eof"]] ||=
           initial_prefixes(initial_states)
+        @input_tokens = @prefixes.input_tokens
       end
 
       # @rbs () -> search_outcome
@@ -89,7 +95,7 @@ module Ibex
         cursor = 0
         until cursor == @prefixes.queue.length || exhausted?
           current, prefix = @prefixes.queue.fetch(cursor)
-          conflict_configurations(current).each do |candidate|
+          conflict_configurations(cursor, current).each do |candidate|
             result = unify_from(candidate, prefix)
             return outcome(:found, result) if result
           end
@@ -115,10 +121,23 @@ module Ibex
         }
       end
 
-      # @rbs (Configuration current) -> Array[Configuration]
-      def conflict_configurations(current)
-        advance(current, required_lookahead, stop_at: @state.id)
-          .filter_map { |status, candidate| candidate if status == :conflict }
+      # @rbs (Integer cursor, Configuration current) -> Array[Configuration]
+      def conflict_configurations(cursor, current)
+        reached = @prefixes.reached[required_lookahead] ||= {}
+        cost, states = reached[cursor]
+        if cost && states && !states.include?(@state.id)
+          @explored = [@explored + cost, @max_configurations].min
+          return []
+        end
+
+        explored = @explored
+        visited = {} #: Hash[Integer, Integer]
+        candidates = advance(current, required_lookahead, stop_at: @state.id, visited: visited)
+                     .filter_map { |status, candidate| candidate if status == :conflict }
+        if candidates.empty? && !exhausted? && cursor < REACHED_PREFIXES
+          reached[cursor] = [@explored - explored, visited.values.uniq]
+        end
+        candidates
       end
 
       # @rbs (Array[Integer] initial_states) -> PrefixSpace
@@ -129,7 +148,8 @@ module Ibex
         end
         visited = stack_ids.values.to_h { |id| [id, true] }
         PrefixSpace.new(queue: queue, visited: visited, costs: [], actions: {}, stack_ids: stack_ids,
-                        last_stack_id: stack_ids.length)
+                        last_stack_id: stack_ids.length, reached: {},
+                        input_tokens: @grammar.terminals.reject(&:reserved).sort_by(&:name).map(&:id))
       end
 
       # An expansion runs against a whole budget. One that exhausts it ends every search that reaches it.
@@ -241,6 +261,11 @@ module Ibex
 
       # @rbs (Configuration current, Integer token_id) -> Array[Configuration]
       def shifted_results(current, token_id)
+        if actions_for(current.state, token_id).empty?
+          count_configuration unless exhausted?
+          return []
+        end
+
         advance(current, token_id)
           .filter_map { |status, candidate| candidate if status == :shifted }
       end
@@ -281,11 +306,11 @@ module Ibex
         left.first == :shifted && right.first == :shifted
       end
 
-      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?) ->
-      #   Array[search_entry]
-      def advance(initial, token_id, forced_action: nil, stop_at: nil)
+      # `visited` receives the state of each stack by its number.
+      # @rbs (Configuration initial, Integer token_id, ?forced_action: IR::parser_action?, ?stop_at: Integer?,
+      #   ?visited: Hash[Integer, Integer]) -> Array[search_entry]
+      def advance(initial, token_id, forced_action: nil, stop_at: nil, visited: {})
         queue = [[initial, forced_action]] #: Array[[Configuration, IR::parser_action?]]
-        visited = {} #: Hash[Integer, bool]
         results = [] #: Array[search_entry]
         # A cycle of empty reductions pushes at most every state once, and each useful repeat needs a later token.
         height_limit = initial.height + (@automaton.states.length * (@max_tokens + 1))
@@ -301,7 +326,7 @@ module Ibex
           unless forced
             next if visited[current.id]
 
-            visited[current.id] = true
+            visited[current.id] = current.state
           end
           count_configuration
           actions = forced ? [forced] : actions_for(current.state, token_id)
