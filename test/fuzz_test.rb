@@ -107,6 +107,12 @@ class FuzzTest < Minitest::Test
     assert_equal [3, 3, "random"], report.values_at(:generated_sentences, :mutated_sentences, :strategy)
   end
 
+  def test_a_grammar_without_tokens_has_no_mutations
+    report = Ibex::Fuzz.new(normalize("class P\nrule\ns: t t\nt:\nend\n"), count: 3).run
+
+    assert_equal [3, 0], report.values_at(:generated_sentences, :mutated_sentences)
+  end
+
   def test_minimized_generated_mismatches_stay_sentences_of_the_grammar
     grammar = normalize(<<~GRAMMAR)
       class Lost

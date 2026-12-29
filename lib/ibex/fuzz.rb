@@ -196,6 +196,8 @@ module Ibex
     # @rbs (Array[String] tokens) -> Array[Array[String]]
     def mutations(tokens)
       terminals = @grammar.terminals.reject(&:reserved).map(&:name)
+      return [] if terminals.empty?
+
       replacement = terminals.fetch(@random.rand(terminals.length))
       index = tokens.empty? ? 0 : @random.rand(tokens.length)
       inserted = tokens.dup.insert(index, replacement)
