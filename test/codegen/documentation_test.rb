@@ -32,6 +32,21 @@ class CodegenDocumentationTest < Minitest::Test
     refute_match(/<(?:script|link)\b|(?:src|href)="https?:/i, html)
   end
 
+  def test_html_closes_each_element_and_describes_each_alternative
+    html = Ibex::Codegen::Documentation.render(documented_grammar, format: :html)
+    open = []
+    html.scan(%r{<(/?)([a-z][a-z0-9]*)[^>]*>}) do |slash, name|
+      next if %w[meta br].include?(name)
+
+      slash.empty? ? open.push(name) : assert_equal(open.pop, name)
+    end
+
+    assert_empty open
+    assert_equal html.scan(/<section aria-labelledby="([^"]+)">/), html.scan(/<h2 id="([^"]+)">/)
+    assert_equal ["<code>&lt;token&amp;&gt;</code>", "<span aria-label=\"empty\">ε</span>"],
+                 html.scan(%r{<li>(.*)</li>}).flatten
+  end
+
   def test_markdown_code_spans_outgrow_backtick_runs_and_preserve_boundary_spaces
     markdown = Ibex::Codegen::Documentation.render(backtick_grammar, format: :markdown)
 

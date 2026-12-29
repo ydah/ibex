@@ -11,6 +11,34 @@ class CLIIRToolsTest < Minitest::Test
     assert_equal "valid current grammar IR\n", output.string
   end
 
+  def test_validate_ir_names_each_kind_of_document
+    lexer = "class P\npragma extended\ntoken A\nlexer\nA /a/\nend\nrule\ns: A\nend\n"
+    grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(lexer, file: "g.y").parse).normalize
+    automaton = Ibex::LALR::Builder.new(grammar).build
+    Dir.mktmpdir do |directory|
+      { "grammar" => grammar, "lexer" => grammar.lexer, "automaton" => automaton }.each do |kind, value|
+        path = File.join(directory, "#{kind}.json")
+        File.write(path, Ibex::IR::Serialize.dump(value))
+        output = StringIO.new
+
+        assert_equal 0, run_cli(["validate-ir", path], stdout: output)
+        assert_equal "valid current #{kind} IR\n", output.string
+      end
+    end
+  end
+
+  def test_validate_ir_takes_one_file
+    output = StringIO.new
+    assert_equal 0, run_cli(["validate-ir", "--help"], stdout: output)
+    assert_equal "Usage: ibex validate-ir FILE\n", output.string
+
+    [[], %w[a b], %w[--help a]].each do |files|
+      errors = StringIO.new
+      assert_equal 1, run_cli(["validate-ir", *files], stderr: errors)
+      assert_equal "(cli):1:1: validate-ir requires exactly one IR file\n", errors.string
+    end
+  end
+
   def test_validate_ir_normalizes_invalid_input_to_a_positioned_error
     Dir.mktmpdir do |directory|
       path = File.join(directory, "broken.json")
