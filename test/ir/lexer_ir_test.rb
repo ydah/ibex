@@ -49,6 +49,20 @@ class LexerIRTest < Minitest::Test
     end
   end
 
+  def test_validation_rejects_rules_that_no_lexer_can_run
+    document = JSON.parse(Ibex::IR::Serialize.dump(normalize(lexer_source("on /x/ { emit(:NUM) }")).lexer))
+    assert_instance_of Ibex::IR::Lexer, Ibex::IR::Validator.validate(JSON.generate(document))
+    {
+      { "pattern" => "(" } => /rules\[0\]\.pattern is not a valid regular expression/,
+      { "pattern" => "a*" } => /rules\[0\]\.pattern must not match an empty string/,
+      { "action" => nil } => /rules\[0\]\.action is required for on rules/
+    }.each do |change, message|
+      changed = document.merge("rules" => [document.fetch("rules").fetch(0).merge(change)])
+      error = assert_raises(Ibex::Error, change.inspect) { Ibex::IR::Validator.validate(JSON.generate(changed)) }
+      assert_match message, error.message
+    end
+  end
+
   def test_emits_a_structured_redos_warning
     value = normalize(lexer_source("NUM /(a+)+/"))
 

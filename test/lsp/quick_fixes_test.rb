@@ -21,7 +21,8 @@ class LSPQuickFixesTest < Minitest::Test
       action = code_actions(source).fetch(0)
       change = action.dig("edit", "documentChanges").fetch(0)
 
-      assert_equal "quickfix", action["kind"]
+      assert_equal ["quickfix", true], action.values_at("kind", "isPreferred")
+      assert_equal "Change to `#{change.dig('edits', 0, 'newText')}`", action["title"]
       assert_equal 1, change.dig("textDocument", "version")
       assert_equal "class P\n#{fixed}\nend\n", apply(source, change["edits"]), body
     end

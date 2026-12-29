@@ -28,8 +28,8 @@ class LSPPositionCodecTest < Minitest::Test
   end
 
   def test_every_offset_of_every_short_document
-    (0..4).flat_map { |length| ["a", "\u00E9", "\uFFFF", "\u{10000}", "\r", "\n"].repeated_permutation(length).to_a }
-          .each do |characters|
+    alphabet = ["a", "\u00C0", "\u00BF", "\uFFFF", "\u{10000}", "\r", "\n"]
+    (0..4).flat_map { |length| alphabet.repeated_permutation(length).to_a }.each do |characters|
       source = characters.join
       codec = Ibex::LSP::PositionCodec.new(source)
       positions = expected_positions(source)
