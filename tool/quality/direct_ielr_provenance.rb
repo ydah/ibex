@@ -12,8 +12,8 @@ module Ibex
     class DirectIELRProvenance
       DOSSIER_REVISION = "4491e7c5e7688c83d34c414f6cb6611f09a5f7a6"
       DOSSIER_PATH = "tool/quality/evidence/direct-ielr-decision-v1.json"
-      DOSSIER_DIGEST = "0cc2d67eb527e3abea93c36d1a0e2f2937fd4e04f6f163db09450f863e2931b5"
-      DECISION_REVISION = "8d72546408c2e42cf964553ebb38b63c69b81c3c"
+      DOSSIER_DIGEST = "25daaf5e2a56bf58030b56059d50232e66950a81ba7920972d8efb3ddb1e8b55"
+      DECISION_REVISION = "362a53575e19fc5fc7a477e28cbbb4c20650378c"
       DECISION_DATE = "2026-12-29"
       DECISION_REVISION_ROLE = "reviewed repository evidence immediately before dossier publication"
       V001_REVISION = "f9d2c54eb4b27fc5ffe798bb0b29d038d97ee35c"
