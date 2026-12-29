@@ -55,6 +55,9 @@ module Ibex
           parser_key: "a parser setting or end", parser_value: "a parser setting value"
         }.freeze #: Hash[Symbol, String]
 
+        # The names of these declarations can end at any place.
+        OPEN_LISTS = %i[start_symbols recovery_symbols on_error_reduce_symbols].freeze #: Array[Symbol]
+
         attr_reader :conversion_name #: Token?
         attr_reader :declaration #: Symbol?
         attr_reader :precedence_closer #: String?
@@ -112,9 +115,7 @@ module Ibex
 
         # @rbs (Token? token) -> String?
         def expectation(token)
-          return "identifier" if @state == :pragma_value && token&.type != :identifier
-
-          expected = EXPECTATIONS[@state]
+          expected = state_expectation(token)
           return expected if expected
 
           if @declaration == :precedence
@@ -127,6 +128,14 @@ module Ibex
         end
 
         private
+
+        # @rbs (Token? token) -> String?
+        def state_expectation(token)
+          return "identifier" if @state == :pragma_value && token&.type != :identifier
+          return "rule" if OPEN_LISTS.include?(@state) && token&.type == :eof
+
+          EXPECTATIONS[@state]
+        end
 
         # @rbs (Token token, Array[Token] remaining) -> external_token
         def classify_identifier(token, remaining)

@@ -77,7 +77,25 @@ class SyntaxHintsTest < Minitest::Test
     assert_includes diagnostic.message, "did you mean `rule`?"
   end
 
+  # A declaration does not change the hint for the text after it.
+  def test_the_hint_after_each_complete_declaration
+    lists = ["token A B", "options no_result_var", "start s t", "%recover sync: A", "%on_error_reduce s"]
+    others = ["pragma cst", "expect 1", "expect_rr 1", "error_on_expect_mismatch", "prechigh\n left A\npreclow",
+              "preclow\n left A\nprechigh", "convert\n A 'x'\nend", "display A \"a\"", "type A \"X\"",
+              "%param a \"X\"", "%printer A { 1 }", "%test accept \"a\"", "include \"a.y\"", "import \"a.y\"",
+              "parser\n algorithm lalr\nend", "lexer\n A /a/\nend"]
+    (lists + others).each { |declaration| assert_hint "expected rule, got eof", declaration, "" }
+    others.each { |declaration| assert_hint "expected a declaration or rule, got )", declaration, ")" }
+  end
+
   private
+
+  def assert_hint(message, declaration, following)
+    error = assert_raises(Ibex::Error, declaration) do
+      Ibex::Frontend::Parser.new("class P\npragma extended\n#{declaration}\n#{following}", file: "hint.y").parse
+    end
+    assert_equal message, error.message.sub(/\Ahint.y:\d+:\d+: /, ""), declaration
+  end
 
   def assert_syntax_error(message, source)
     error = assert_raises(Ibex::Error, source) { Ibex::Frontend::Parser.new(source, file: "p.y").parse }

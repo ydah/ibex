@@ -19,6 +19,9 @@ module Ibex
 
         EXPECTATIONS: Hash[Symbol, String]
 
+        # The names of these declarations can end at any place.
+        OPEN_LISTS: Array[Symbol]
+
         attr_reader conversion_name: Token?
 
         attr_reader declaration: Symbol?
@@ -63,6 +66,9 @@ module Ibex
         def expectation: (Token? token) -> String?
 
         private
+
+        # @rbs (Token? token) -> String?
+        def state_expectation: (Token? token) -> String?
 
         # @rbs (Token token, Array[Token] remaining) -> external_token
         def classify_identifier: (Token token, Array[Token] remaining) -> external_token
