@@ -334,20 +334,9 @@ module Ibex
 
       # @rbs (formatter_element previous, formatter_element current, Array[Segment] gap) -> String
       def comment_separator(previous, current, gap)
-        previous_segment = previous.fetch(:segment)
-        current_segment = current.fetch(:segment)
-        if text_ends_with_newline?(previous_segment.text)
-          newlines = gap.select { |segment| segment.kind == :newline }.map(&:text)
-          return newlines.join + (" " * indentation(current))
-        end
         # A rule start is told from a named reference by its column.
-        if previous_segment.kind == :line_comment || newline_in?(gap) || current.fetch(:role) == :rule_start
-          return render_separator(:line, gap, indentation(current))
-        end
-        return " " if current_segment.kind == :line_comment || previous_segment.kind == :block_comment ||
-                      current_segment.kind == :block_comment
-
-        render_separator(:space, gap, indentation(current))
+        line = previous.fetch(:segment).kind == :line_comment || newline_in?(gap) || current.fetch(:role) == :rule_start
+        render_separator(line ? :line : :space, gap, indentation(current))
       end
 
       # @rbs (formatter_element previous, formatter_element current) -> Symbol
@@ -413,11 +402,6 @@ module Ibex
       # @rbs (Array[Segment] gap) -> bool
       def newline_in?(gap)
         gap.any? { |segment| segment.kind == :newline }
-      end
-
-      # @rbs (String text) -> bool
-      def text_ends_with_newline?(text)
-        text.end_with?("\n")
       end
 
       # @rbs (Object? left, Object? right) -> bool

@@ -128,9 +128,6 @@ module Ibex
       # @rbs (Array[Segment] gap) -> bool
       def newline_in?: (Array[Segment] gap) -> bool
 
-      # @rbs (String text) -> bool
-      def text_ends_with_newline?: (String text) -> bool
-
       # @rbs (Object? left, Object? right) -> bool
       def same_semantic_projection?: (Object? left, Object? right) -> bool
 
