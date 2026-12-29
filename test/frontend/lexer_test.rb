@@ -80,6 +80,15 @@ class LexerTest < Minitest::Test
     assert_equal({ file: "fixture.y", line: 2, column: 6 }, regexp.location.to_h)
   end
 
+  def test_a_block_comment_does_not_end_at_its_own_star
+    assert_equal [:eof], tokenize("/*/ token */").map(&:type)
+    assert_equal %i[identifier eof], tokenize("/**/token").map(&:type)
+  end
+
+  def test_a_number_with_a_leading_zero_is_decimal
+    assert_equal [10, 9], tokenize("010 09").map(&:value).compact
+  end
+
   def test_reports_unterminated_lexer_regular_expression
     error = assert_raises(Ibex::Error) { tokenize("lexer\nWORD /[abc/\n") }
 
