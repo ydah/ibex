@@ -55,10 +55,17 @@ class LSPDocumentErrorsTest < Minitest::Test
       { uri.sub("grammar", "%FF") => /: file URI path must be valid UTF-8\z/,
         uri.sub("grammar", "%00") => /: file URI must not percent-encode a path separator or NUL\z/,
         uri.sub("grammar", "../grammar") => /: file URI path must not contain parent traversal\z/,
-        "file:///grammar.y" => %r{\Adocument is outside initialized workspace roots: file:///grammar\.y\z},
-        uri.sub("grammar", "a" * 300) => /\Acannot resolve file URI / }.each do |wrong, message|
-        assert_rejected(message) { store.workspace.path(wrong) }
+        "file:///grammar.y" => %r{\Adocument is outside initialized workspace roots: file:///grammar\.y\z} }.each do |wrong, message|
+        assert_rejected(message, wrong) { store.workspace.path(wrong) }
       end
+    end
+  end
+
+  def test_an_error_of_the_file_system_names_the_uri
+    skip "JRuby does not report a long name" if RUBY_ENGINE == "jruby"
+
+    in_workspace do |store, uri|
+      assert_rejected(/\Acannot resolve file URI /) { store.workspace.path(uri.sub("grammar", "a" * 300)) }
     end
   end
 
@@ -73,8 +80,8 @@ class LSPDocumentErrorsTest < Minitest::Test
     end
   end
 
-  def assert_rejected(message, &block)
-    error = assert_raises(Ibex::LSP::ProtocolError, &block)
+  def assert_rejected(message, subject = message, &block)
+    error = assert_raises(Ibex::LSP::ProtocolError, subject.inspect, &block)
     assert_equal(-32_602, error.code)
     text = error.message.delete_prefix("(lsp):1:1: ")
     message.is_a?(Regexp) ? assert_match(message, text) : assert_equal(message, text)
