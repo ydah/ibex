@@ -54,6 +54,18 @@ class SerializeRoundTripTest < Minitest::Test
     end
   end
 
+  def test_a_document_that_ibex_writes_is_valid
+    { "a precedence from a nonterminal" => "s: A A = t | t\nt: B\n",
+      "a warning about a missing value" => "s: { result = val[0] } A\n" }.each do |name, rules|
+      grammar = normalize("class P\nrule\n#{rules}end\n")
+
+      [grammar, Ibex::LALR::Builder.new(grammar).build].each do |value|
+        document = Ibex::IR::Serialize.dump(value)
+        assert_equal value.to_h, Ibex::IR::Validator.validate(document).to_h, name
+      end
+    end
+  end
+
   def test_a_warning_of_an_unknown_type_is_shown_by_its_name
     Dir.mktmpdir("ibex-round-trip") do |directory|
       path = File.join(directory, "g.json")

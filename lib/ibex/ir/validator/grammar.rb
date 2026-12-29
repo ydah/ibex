@@ -391,9 +391,7 @@ module Ibex
           return if value.nil?
 
           id = nonnegative_integer(value, path)
-          symbol = @symbols_by_id[id]
-          invalid(path, "references missing symbol id #{id}") unless symbol
-          invalid(path, "must reference a terminal") unless symbol["kind"] == "terminal"
+          invalid(path, "references missing symbol id #{id}") unless @symbols_by_id.key?(id)
         end
 
         # @rbs (json_value value, String path) -> void
@@ -435,6 +433,8 @@ module Ibex
         # @rbs (json_object warning, String path) -> void
         def validate_warning_symbol(warning, path)
           name = nonempty_string(warning["symbol"], "#{path}.symbol")
+          return if warning["type"] == "missing_value" # The name is what the action reads, such as `val[0]`.
+
           invalid("#{path}.symbol", "references missing symbol #{name.inspect}") unless @symbols_by_name.key?(name)
         end
 
