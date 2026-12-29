@@ -75,10 +75,11 @@ class CSTSubtreeReuseTest < Minitest::Test
 
   # Swapping nodes of one kind keeps the input valid, so every edit can reuse subtrees.
   def test_random_valid_edits_give_the_tree_of_a_new_session
-    parser_class = build(BLOCKS)
+    parser_classes = %i[leading balanced].map { |policy| build(BLOCKS, cst_trivia: policy) }
     random = Random.new(1)
     reused = Hash.new(0)
-    30.times do
+    30.times do |index|
+      parser_class = parser_classes.fetch(index % 2)
       session = open_session(parser_class, BLOCK_SOURCE)
       15.times do
         edit(session, *swap(session, random))
@@ -109,17 +110,20 @@ class CSTSubtreeReuseTest < Minitest::Test
     assert_empty fresh.result.diagnostics, text
     assert_empty session.result.diagnostics, text
     assert_equal fresh.parse_memo.left_states, session.parse_memo.left_states, text
+    %i[tokens offsets states].each do |name|
+      assert_equal fresh.token_memo.public_send(name), session.token_memo.public_send(name), text
+    end
   end
 
   def open_session(parser_class, text)
     CST::IncrementalParseSession.new(parser_class, CST::SourceText.new(text))
   end
 
-  def build(source)
+  def build(source, **options)
     ast = Ibex::Frontend::Parser.new(source, file: "reuse.y").parse
     automaton = Ibex::LALR::Builder.new(Ibex::Normalizer.new(ast).normalize).build
     namespace = Module.new
-    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton).generate, "reuse.rb", 1)
+    namespace.module_eval(Ibex::Codegen::Ruby.new(automaton, **options).generate, "reuse.rb", 1)
     namespace.const_get(:ReuseParser)
   end
 end
