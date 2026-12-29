@@ -44,6 +44,14 @@ class LSPPositionCodecTest < Minitest::Test
     end
   end
 
+  def test_rejects_negative_positions
+    codec = Ibex::LSP::PositionCodec.new("ab\ncd")
+    [[-1, 0], [0, -1]].each do |line, character|
+      error = assert_raises(ArgumentError) { codec.byte_offset("line" => line, "character" => character) }
+      assert_equal "line and character must be non-negative", error.message
+    end
+  end
+
   def test_builds_lsp_ranges_from_frontend_spans
     source = "# 😀\n"
     document = Ibex::Frontend::Lexer.new(source, file: "emoji.y").tokenize_document

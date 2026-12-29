@@ -78,6 +78,35 @@ class FuzzTest < Minitest::Test
     end
   end
 
+  def test_a_sentence_that_only_one_table_accepts_is_found_by_a_mutation
+    grammar = normalize("class Pair\nrule\nstart: A B\nend\n")
+    wider = normalize("class Pair\nrule\nstart: A B | A A\nend\n")
+    automata = { lalr: Ibex::LALR::Builder.new(grammar).build, slr: Ibex::LALR::Builder.new(wider).build }
+    error = assert_raises(Ibex::Fuzz::Mismatch) do
+      Ibex::Fuzz.new(grammar, count: 50, algorithms: %i[lalr slr], automata: automata).run
+    end
+
+    assert_equal [:mutation, %w[A A]], error.details.values_at(:kind, :tokens)
+    assert_equal({ lalr: :error, slr: :accepted }, error.details.fetch(:outcomes))
+  end
+
+  def test_each_wrong_argument_is_rejected
+    grammar = normalize("class Pair\nrule\nstart: A B\nend\n")
+    { { count: 0 } => "count must be positive", { algorithms: [] } => "algorithms must not be empty",
+      { ielr_strategy: :other } => "unknown IELR construction strategy :other" }.each do |options, message|
+      assert_equal message, assert_raises(ArgumentError) { Ibex::Fuzz.new(grammar, **options) }.message
+    end
+    error = assert_raises(Ibex::Error) { Ibex::Fuzz.new(grammar, start: "A") }
+    assert_equal "(fuzz):1:1: unknown start symbol A", error.message
+  end
+
+  def test_an_empty_sentence_has_one_mutation
+    grammar = normalize("class None\nrule\nstart: | A A A\nend\n")
+    report = Ibex::Fuzz.new(grammar, count: 3, max_tokens: 1).run
+
+    assert_equal [3, 3, "random"], report.values_at(:generated_sentences, :mutated_sentences, :strategy)
+  end
+
   def test_minimized_generated_mismatches_stay_sentences_of_the_grammar
     grammar = normalize(<<~GRAMMAR)
       class Lost
