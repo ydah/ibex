@@ -147,11 +147,13 @@ module Ibex
 
       # A cell can have a reduce/reduce and a shift/reduce resolver. The first then supplies the reduction of the
       # second, which chooses the ACTION.
-      # @rbs (IR::AutomatonState state, Array[IR::conflict] conflicts) -> void
-      def verify_conflict_resolution: (IR::AutomatonState state, Array[IR::conflict] conflicts) -> void
+      # @rbs (IR::AutomatonState state, Array[IR::conflict] conflicts,
+      #   Hash[Integer, Array[IR::parser_action]] candidates) -> void
+      def verify_conflict_resolution: (IR::AutomatonState state, Array[IR::conflict] conflicts, Hash[Integer, Array[IR::parser_action]] candidates) -> void
 
-      # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts) -> void
-      def verify_named_actions: (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts) -> void
+      # @rbs (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts,
+      #   Array[IR::parser_action] candidates) -> void
+      def verify_named_actions: (IR::AutomatonState state, IR::GrammarSymbol terminal, Array[IR::conflict] conflicts, Array[IR::parser_action] candidates) -> void
 
       # @rbs (IR::AutomatonState state, IR::conflict conflict) -> Array[IR::parser_action]
       def conflict_candidates: (IR::AutomatonState state, IR::conflict conflict) -> Array[IR::parser_action]
