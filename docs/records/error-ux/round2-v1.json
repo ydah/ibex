@@ -655,7 +655,7 @@
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/session.rb",
-        "sha256": "8092f39b1a57d29d89188ec0189923a78063ec9d05cceff300b7158b87afe806"
+        "sha256": "5ac7009acb138a88ceae15d7758230542b6ab6b93066a641b14983968d8c29e5"
       },
       {
         "path": "lib/ibex/runtime/cst/incremental/token_memo.rb",
@@ -731,7 +731,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "2ff9ff55e3a68958e53e9428a8b5edcfe77f8ab68a58dcc89f7505d4499fda8f"
+        "sha256": "dc4f1e4860e08cd4346a861aae03f5281bfb279b45d408c86001ab5e14712b44"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
