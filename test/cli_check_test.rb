@@ -22,6 +22,18 @@ class CLICheckTest < Minitest::Test
     end
   end
 
+  def test_accepts_generated_files_with_text_outside_ascii
+    Dir.mktmpdir do |directory|
+      grammar = File.join(directory, "parser.y")
+      parser = File.join(directory, "parser.rb")
+      File.write(grammar, "class P\npragma extended\nrule\nstart: \"é\" { '数' }\nend\n")
+      arguments = ["--rbs", "--action-source", "-o", parser, grammar]
+
+      assert_equal 0, run_cli(arguments)
+      assert_equal "", StringIO.new.tap { |errors| run_cli(["--check", *arguments], stderr: errors) }.string
+    end
+  end
+
   def test_reports_a_missing_generated_parser
     Dir.mktmpdir do |directory|
       grammar = File.join(directory, "parser.y")

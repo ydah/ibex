@@ -1080,7 +1080,7 @@ module Ibex
     # @rbs (String path, String source, String label) -> void
     def verify_file(path, source, label)
       raise Ibex::Error, "#{path}:1:1: generated #{label} is missing" unless File.exist?(path)
-      return if File.binread(path) == source
+      return if File.binread(path) == source.b
 
       raise Ibex::Error, "#{path}:1:1: generated #{label} is stale; regenerate it with the same options"
     end
