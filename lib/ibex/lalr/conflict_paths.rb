@@ -137,7 +137,7 @@ module Ibex
         starts = Hash.new { |hash, lhs| hash[lhs] = [] } #: Hash[Integer, Array[Integer]]
         indexes.each { |(id, dot), index| starts[production(id).lhs] << index if dot.zero? && id >= 0 }
         indexes.filter_map do |(id, dot), index|
-          rhs = right_side(id)
+          rhs = right_side(id, state_id)
           children = starts.fetch(rhs[dot], nil) if dot < rhs.length
           next unless children
 
@@ -159,12 +159,13 @@ module Ibex
       # @rbs (Integer id) -> IR::Production
       def production(id) = @grammar.productions.fetch(id)
 
-      # A negative production derives an entry symbol.
-      # @rbs (Integer id) -> Array[Integer]
-      def right_side(id)
+      # The negative production has the same number for every entry, and derives the symbol of its entry state.
+      # @rbs (Integer id, Integer state_id) -> Array[Integer]
+      def right_side(id, state_id)
         return production(id).rhs unless id.negative?
 
-        [@grammar.symbol(@grammar.starts.fetch(-1 - id))&.id].compact
+        name = @automaton.entry_states.key(state_id)
+        [name && @grammar.symbol(name)&.id].compact
       end
 
       # @rbs (Node node) -> Array[Integer]

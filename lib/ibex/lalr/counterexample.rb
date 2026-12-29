@@ -74,11 +74,12 @@ module Ibex
 
       # @rbs (Integer target, IR::conflict conflict) -> Array[Integer]
       def shortest_state_path(target, conflict)
-        entry = conflict[:entries]&.first || @grammar.start
-        initial = @automaton.entry_states.fetch(entry)
-        conflict_path = @conflict_paths.find(initial, target, conflict)
+        entries = conflict[:entries] || [@grammar.start]
+        initials = entries.map { |entry| @automaton.entry_states.fetch(entry) }
+        conflict_path = initials.lazy.filter_map { |initial| @conflict_paths.find(initial, target, conflict) }.first
         return conflict_path if conflict_path
 
+        initial = initials.fetch(0)
         queue = [[initial, Array.new(0)]] #: Array[[Integer, Array[Integer]]]
         visited = { initial => true }
         until queue.empty?

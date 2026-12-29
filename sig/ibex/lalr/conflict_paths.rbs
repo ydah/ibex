@@ -84,9 +84,9 @@ module Ibex
       # @rbs (Integer id) -> IR::Production
       def production: (Integer id) -> IR::Production
 
-      # A negative production derives an entry symbol.
-      # @rbs (Integer id) -> Array[Integer]
-      def right_side: (Integer id) -> Array[Integer]
+      # The negative production has the same number for every entry, and derives the symbol of its entry state.
+      # @rbs (Integer id, Integer state_id) -> Array[Integer]
+      def right_side: (Integer id, Integer state_id) -> Array[Integer]
 
       # @rbs (Node node) -> Array[Integer]
       def path_to: (Node node) -> Array[Integer]
