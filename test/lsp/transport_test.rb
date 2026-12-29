@@ -83,7 +83,30 @@ class LSPTransportTest < Minitest::Test
       Ibex::LSP::Transport.new(StringIO.new(oversized), StringIO.new).read_message
     end
     assert error.fatal
-    assert_match(/exceeds/, error.message)
+    assert_equal(-32_700, error.code)
+    assert_match(/message exceeds/, error.message)
+
+    endless = "a" * (Ibex::LSP::Limits::MAX_HEADER_BYTES * 2)
+    error = assert_raises(Ibex::LSP::ProtocolError) do
+      Ibex::LSP::Transport.new(StringIO.new(endless), StringIO.new).read_message
+    end
+    assert_match(/header exceeds/, error.message)
+  end
+
+  def test_the_largest_message_passes_and_the_next_one_does_not
+    limit = Ibex::LSP::Limits::MAX_MESSAGE_BYTES
+    body = JSON.generate("x" => "").then { |empty| JSON.generate("x" => "a" * (limit - empty.bytesize)) }
+    output = StringIO.new
+    transport = Ibex::LSP::Transport.new(StringIO.new("Content-Length: #{limit}\r\n\r\n#{body}"), output)
+
+    message = transport.read_message
+    transport.write_message(message)
+    assert_equal "Content-Length: #{limit}\r\n\r\n#{body}", output.string
+
+    error = assert_raises(Ibex::LSP::ProtocolError) { transport.write_message(message.merge("x" => "#{message['x']}a")) }
+    assert_equal(-32_603, error.code)
+    refute error.fatal
+    assert_equal limit, body.bytesize
   end
 
   def test_writes_byte_counted_json_and_enforces_output_limit

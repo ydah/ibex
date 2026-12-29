@@ -25,18 +25,54 @@ class CLIFuzzStartTest < Minitest::Test
     end
   end
 
+  def test_a_regression_never_replaces_a_link
+    Dir.mktmpdir("ibex-fuzz-link") do |directory|
+      _, report = fuzz(directory, "--start=second")
+      path = report.dig("mismatch", "regression", "path")
+      content = File.binread(path)
+      assert_match(/\Afuzz-seed-0-\h{16}\.json\z/, File.basename(path))
+      assert_equal 0, JSON.parse(content).fetch("seed")
+      assert_equal 1, fuzz(directory, "--start=second").first
+
+      File.link(path, "#{directory}/other.json")
+      assert_includes refused(directory), "refuses symlinks and files with multiple hard links"
+      File.delete(path)
+      File.symlink("#{directory}/missing.json", path)
+      assert_includes refused(directory), "refuses symlinks and files with multiple hard links"
+      assert_equal [content, false], [File.binread("#{directory}/other.json"), File.exist?("#{directory}/missing.json")]
+    end
+  end
+
+  def test_the_text_report_names_the_start_symbol
+    Dir.mktmpdir("ibex-fuzz-text") do |directory|
+      assert_includes run_fuzz(directory, "--format=text", "--start=second")[1].lines, "start=second\n"
+    end
+  end
+
   private
 
   def fuzz(directory, *options)
+    status, output, = run_fuzz(directory, *options)
+    [status, JSON.parse(output)]
+  end
+
+  def refused(directory)
+    status, output, errors = run_fuzz(directory, "--start=second")
+    assert_equal [1, ""], [status, output]
+    errors
+  end
+
+  def run_fuzz(directory, *options)
     path = File.join(directory, "grammar.y")
     File.write(path, GRAMMAR)
     output = StringIO.new
+    errors = StringIO.new
     status = Ibex::CLI.start(
       ["fuzz", "--count=1", *options, "--against=#{TARGET}", "--against-runtime=test",
        "--regression-dir=#{File.join(directory, 'regressions')}", path],
-      stdout: output, stderr: StringIO.new
+      stdout: output, stderr: errors
     )
-    [status, JSON.parse(output.string)]
+    [status, output.string, errors.string]
   end
 
   def assert_schema(name, document)

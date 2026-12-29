@@ -80,6 +80,26 @@ class RaccMigrationTest < Minitest::Test
     assert_equal ["named.y:4:8", "undefined precedence symbol 'q:3:4: z'"], [finding.location.to_s, finding.message]
   end
 
+  def test_findings_are_in_source_order_and_then_errors_first
+    source = "class P < Racc::Parser\nrule\ns: A { Racc::X; yyaccept }\n  | error { yyerror }\nend\n" \
+             "---- header\nrequire 'racc/parser'\nRacc::Y\n"
+    findings = Ibex::RaccMigration::Checker.new.check(source, file: "g.y").findings
+    actual = findings.map { |finding| [finding.location.line, finding.severity.to_s, finding.code] }
+
+    assert_equal [
+      [1, "error", "racc.runtime_superclass"], [3, "warning", "racc.runtime_constant"],
+      [3, "warning", "racc.yyaccept_result"], [4, "warning", "racc.yyerror_recovery"],
+      [6, "warning", "racc.runtime_constant"], [6, "warning", "racc.runtime_require"]
+    ], actual
+  end
+
+  def test_a_normalization_error_keeps_a_position_with_two_digits
+    source = "class P\nrule\n#{"\n" * 9}s:          A = NONE\nend\n"
+    finding = Ibex::RaccMigration::Checker.new.check(source, file: "g.y").findings.first
+
+    assert_equal ["racc.normalization", 12, 13], [finding.code, finding.location.line, finding.location.column]
+  end
+
   def test_generated_harness_is_valid_and_runs_both_parsers_in_children
     Dir.mktmpdir("ibex-migration-test-") do |directory|
       grammar = File.join(directory, "grammar.y")
