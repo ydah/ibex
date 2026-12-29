@@ -5,7 +5,7 @@ require_relative "../test_helper"
 # Counts every coordinate again from the text before it.
 class FrontendSourceCoordinatesTest < Minitest::Test
   SOURCES = ["", "\n", "ab\ncd", "a\r\nb\n\n", "é\nあい\n😀x\n", "aé", "あ\r\n#",
-             "\u0800\u{10000}\u07ff\u0080\u007f"].freeze
+             "\u0800\u{10000}\u07ff\u0080\u007f\uffff!"].freeze
 
   def test_a_cursor_reads_the_character_at_every_offset
     SOURCES.each do |source|

@@ -76,6 +76,15 @@ class IRParameterizedRuleValidationTest < Minitest::Test
     end
   end
 
+  def test_the_specialization_limit_counts_different_arguments
+    rules = "list(X): X | list(X) X\nstart: list(A) list(B) list(A)"
+    limited = ->(limit) { normalize(rules, declarations: "token A B\n", max_parameter_specializations: limit) }
+
+    assert_equal 5, limited.call(2).productions.length
+    error = assert_raises(Ibex::Error) { limited.call(1) }
+    assert_equal "parameter.y:6:16: parameter specialization limit of 1 exceeded", error.message
+  end
+
   def test_argument_growing_recursion_is_rejected_structurally
     error = assert_raises(Ibex::Error) do
       normalize(

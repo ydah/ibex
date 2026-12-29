@@ -55,10 +55,10 @@ class GeneratedLexerInputTest < Minitest::Test
 
   def test_utf8_io_gives_the_same_tokens_as_a_string_for_every_chunk_size
     parser_class = build(GRAMMAR)
-    source = "猫 1\n\"日本語\"\n終é"
+    source = "猫 1\n\"日本😀語\"\n終é"
     expected = tokens(parser_class, source)
 
-    assert_equal(["猫", "1", "\"日本語\"", "終é"], expected.filter_map { |token| token.fetch(1) })
+    assert_equal(["猫", "1", "\"日本😀語\"", "終é"], expected.filter_map { |token| token.fetch(1) })
     (1..(source.bytesize + 1)).each do |size|
       assert_equal expected, tokens(parser_class, chunked_io(source, size)), "chunk size #{size}"
     end
@@ -93,6 +93,20 @@ class GeneratedLexerInputTest < Minitest::Test
 
       assert_equal ["a", "\"猫\"".b, "\"\xFF\"".b, "b"], values.map(&:b), "chunk size #{size}"
     end
+  end
+
+  def test_a_binary_io_stays_bytes
+    source = "a \"猫\" b".b
+    values = tokens(build(BYTES_GRAMMAR), StringIO.new(source)).filter_map { |token| token.fetch(1) }
+
+    assert_equal ["a", "\"猫\"".b, "b"], values
+  end
+
+  def test_only_lines_of_the_input_have_text
+    input = Ibex::Runtime::LexerInput.new("one\r\ntwo")
+
+    assert_equal(["one", "two", ""], [1, 2, 3].map { |line| input.source_line(line) })
+    [0, -1].each { |line| assert_raises(ArgumentError) { input.source_line(line) } }
   end
 
   private
