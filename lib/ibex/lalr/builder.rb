@@ -75,13 +75,14 @@ module Ibex
         states = DefaultReductions.apply(states, terminal_ids: @grammar.terminals.map(&:id))
         entry_states = entry_states_for(merged_items)
         if @remove_unreachable
+          complete = states.length
           states, mapping = UnreachableStates.remove(states, entry_states.values.uniq)
           entry_states = entry_states.transform_values { |state_id| mapping.fetch(state_id) }
-          collection[:ielr_unreachable_removed] = mapping.length - states.length if collection.respond_to?(:[]=)
+          collection[:ielr_unreachable_removed] = complete - states.length if collection.respond_to?(:[]=)
         end
         states = attribute_entry_conflicts(states, entry_states) if @attribute_entries && @start_names.length > 1
         summary = conflict_summary(states)
-        final_items, final_lookahead_items = profiled_final_item_counts(merged_items)
+        final_items, final_lookahead_items = profiled_final_item_counts(states)
         @metrics = build_metrics(collection, states.length, final_items, final_lookahead_items)
         build_output_automaton(states: states, conflict_summary: summary, entry_states: entry_states)
       end
@@ -192,11 +193,12 @@ module Ibex
         }
       end
 
-      # @rbs (Array[packed_items] items) -> [Integer?, Integer?]
-      def profiled_final_item_counts(items)
+      # @rbs (Array[IR::AutomatonState] states) -> [Integer?, Integer?]
+      def profiled_final_item_counts(states)
         return [nil, nil] unless @profile
 
-        [items.sum(&:length), items.sum { |state| state.values.sum(&:length) }]
+        [states.sum { |state| state.items.length },
+         states.sum { |state| state.items.sum { |item| item.lookaheads.length } }]
       end
 
       # @rbs (build_collection collection, Integer final_states, Integer? final_items,

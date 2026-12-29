@@ -88,7 +88,7 @@ class LALRBuilderTest < Minitest::Test
     assert_equal :canonical_merge, metrics.strategy
   end
 
-  def test_rejects_unknown_lalr_strategy
+  def test_rejects_unknown_settings
     grammar = build(<<~GRAMMAR).grammar
       class P
       rule
@@ -96,8 +96,14 @@ class LALRBuilderTest < Minitest::Test
       end
     GRAMMAR
 
-    error = assert_raises(ArgumentError) { Ibex::LALR::Builder.new(grammar, lalr_strategy: :mystery) }
-    assert_includes error.message, "unknown LALR construction strategy"
+    { { algorithm: :mystery } => "unknown parser algorithm :mystery",
+      { lalr_strategy: :mystery } => "unknown LALR construction strategy :mystery",
+      { ielr_strategy: :mystery } => "unknown IELR construction strategy :mystery",
+      { starts: [] } => "starts must be a nonempty subset of grammar starts",
+      { starts: %w[start other] } => "starts must be a nonempty subset of grammar starts" }.each do |options, message|
+      error = assert_raises(ArgumentError) { Ibex::LALR::Builder.new(grammar, **options) }
+      assert_equal message, error.message
+    end
   end
 
   def test_dangling_else_records_default_shift_and_expectation

@@ -78,8 +78,8 @@ module Ibex
       # @rbs (CanonicalCollection states, strategy: Symbol) -> build_collection
       def canonical_profile: (CanonicalCollection states, strategy: Symbol) -> build_collection
 
-      # @rbs (Array[packed_items] items) -> [Integer?, Integer?]
-      def profiled_final_item_counts: (Array[packed_items] items) -> [ Integer?, Integer? ]
+      # @rbs (Array[IR::AutomatonState] states) -> [Integer?, Integer?]
+      def profiled_final_item_counts: (Array[IR::AutomatonState] states) -> [ Integer?, Integer? ]
 
       # @rbs (build_collection collection, Integer final_states, Integer? final_items,
       #   Integer? final_lookahead_items) -> BuildMetrics
