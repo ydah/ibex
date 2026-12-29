@@ -75,6 +75,22 @@ class CLIFixTest < Minitest::Test
     end
   end
 
+  def test_fix_applies_only_the_proposal_with_the_given_identifier
+    with_grammar do |path|
+      errors = StringIO.new
+      arguments = ["fix", "--apply=FX999", *bounded_options, path]
+      assert_equal 1, Ibex::CLI.start(arguments, stdout: StringIO.new, stderr: errors)
+      assert_equal ["(fix):1:1: no matching applyable safe proposal\n", SOURCE], [errors.string, File.binread(path)]
+
+      output = StringIO.new
+      assert_equal 0, invoke(["fix", *bounded_options, path], output: output)
+      id = JSON.parse(output.string).dig("proposals", 0, "id")
+      assert_equal SOURCE, File.binread(path)
+      assert_equal 0, invoke(["fix", "--apply=#{id}", *bounded_options, path], output: StringIO.new)
+      refute_equal SOURCE, File.binread(path)
+    end
+  end
+
   def test_fix_apply_rejects_multiple_hard_links
     Dir.mktmpdir("ibex-fix-hardlink") do |directory|
       path = File.join(directory, "grammar.y")
