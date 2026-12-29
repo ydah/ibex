@@ -325,7 +325,8 @@ module Ibex
         until keyword?("end") || current.type == :eof
           name_token = current
           name = parse_symbol_name
-          expression = decode_conversion(tokens_on_line(name_token.location.line), name_token.location)
+          expression = decode_conversion(current, name_token.location)
+          advance
           pairs << AST::Conversion.new(name: name, expression: expression, loc: name_token.location)
         end
         expect_keyword("end")
@@ -353,22 +354,12 @@ module Ibex
         fail_expected("a quoted string")
       end
 
-      # @rbs (Integer line) -> Array[Token]
-      def tokens_on_line(line)
+      # @rbs (Token token, Location location) -> String
+      def decode_conversion(token, location)
         # @type self: BootstrapParser
-        tokens = [] #: Array[Token]
-        tokens << advance while current.type != :eof && current.location.line == line && !keyword?("end")
-        tokens
-      end
+        fail_at(location, "expected a quoted Ruby conversion expression") unless token.type == :literal
 
-      # @rbs (Array[Token] tokens, Location location) -> String
-      def decode_conversion(tokens, location)
-        # @type self: BootstrapParser
-        unless tokens.length == 1 && tokens.first.type == :literal
-          fail_at(location, "expected a quoted Ruby conversion expression")
-        end
-
-        StringLiteral.decode(token_string(tokens.first))
+        StringLiteral.decode(token_string(token))
       rescue RuntimeError => e
         fail_at(location, "invalid conversion expression: #{e.message}")
       end

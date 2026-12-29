@@ -94,11 +94,8 @@ module Ibex
       # @rbs () -> Token
       def expect_metadata_value: () -> Token
 
-      # @rbs (Integer line) -> Array[Token]
-      def tokens_on_line: (Integer line) -> Array[Token]
-
-      # @rbs (Array[Token] tokens, Location location) -> String
-      def decode_conversion: (Array[Token] tokens, Location location) -> String
+      # @rbs (Token token, Location location) -> String
+      def decode_conversion: (Token token, Location location) -> String
 
       # @rbs (Token keyword, Token name, Token value, String feature) -> void
       def validate_metadata_line: (Token keyword, Token name, Token value, String feature) -> void

@@ -82,7 +82,8 @@ module Ibex
         return unless @adapter.declaration == :convert
         return unless conversion_name
 
-        fail_at(conversion_name.location, "expected a quoted Ruby conversion expression")
+        fail_at(conversion_name.location, "expected a quoted Ruby conversion expression" \
+                                          "#{SyntaxHints.for_conversion(conversion_name)}")
       end
 
       # @rbs (Token? token) -> String
@@ -244,10 +245,6 @@ module Ibex
 
       # @rbs (Token name_token, Token literal_token) -> AST::Conversion
       def build_conversion(name_token, literal_token)
-        unless name_token.location.line == literal_token.location.line
-          fail_at(name_token.location, "expected a quoted Ruby conversion expression")
-        end
-
         expression = StringLiteral.decode(token_string(literal_token))
         AST::Conversion.new(name: token_string(name_token), expression: expression, loc: name_token.location)
       rescue RuntimeError => e

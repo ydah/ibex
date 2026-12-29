@@ -78,7 +78,7 @@ module Ibex
         # @rbs (Token token, Array[Token] remaining) -> external_token
         def classify(token, remaining)
           return classify_identifier(token, remaining) if token.type == :identifier
-          return classify_scalar(token, remaining) if SCALAR_TYPES.key?(token.type)
+          return classify_scalar(token) if SCALAR_TYPES.key?(token.type)
 
           classify_punctuation(token)
         end
@@ -161,7 +161,7 @@ module Ibex
           when :on_error_reduce_first_symbol then continue_on_error_reduce_symbols(:IDENTIFIER)
           when :test_expectation then begin_test_source(token)
           when :pragma_value then finish_pragma(token)
-          when :convert_name then begin_conversion(token, :IDENTIFIER, remaining)
+          when :convert_name then begin_conversion(token, :IDENTIFIER)
           when :parser_key then begin_parser_setting(token)
           when :parser_value then finish_parser_setting
           else :IDENTIFIER
@@ -287,27 +287,26 @@ module Ibex
           string_value(token) == "prechigh" ? :PRECHIGH : :PRECLOW
         end
 
-        # @rbs (Token token, external_token type, Array[Token] remaining) -> external_token
-        def begin_conversion(token, type, remaining)
+        # @rbs (Token token, external_token type) -> external_token
+        def begin_conversion(token, type)
           if token.type == :identifier && token.value == "end"
             @state = :declaration
             @declaration = nil
             return :END
           end
 
-          validate_conversion_line(token, remaining)
           @conversion_name = token
           @state = :convert_expression
           type
         end
 
-        # @rbs (Token token, Array[Token] remaining) -> external_token
-        def classify_scalar(token, remaining)
+        # @rbs (Token token) -> external_token
+        def classify_scalar(token)
           type = SCALAR_TYPES.fetch(token.type)
           classified = classify_lexer_scalar(type) ||
                        classify_token_alias(token, type) || classify_include(type) || classify_single_symbol(type) ||
                        classify_metadata(type) || classify_printer(type) || classify_grammar_test(type) ||
-                       classify_conversion(token, type, remaining)
+                       classify_conversion(token, type)
 
           classified || type
         end
@@ -370,10 +369,10 @@ module Ibex
           type
         end
 
-        # @rbs (Token token, external_token type, Array[Token] remaining) -> external_token?
-        def classify_conversion(token, type, remaining)
+        # @rbs (Token token, external_token type) -> external_token?
+        def classify_conversion(token, type)
           return unless type == :LITERAL
-          return begin_conversion(token, type, remaining) if @state == :convert_name
+          return begin_conversion(token, type) if @state == :convert_name
 
           finish_conversion(type) if @state == :convert_expression
         end
@@ -459,18 +458,6 @@ module Ibex
           @state = :superclass_name if @state == :superclass_marker && token.type == :<
           @state = :recovery_first_symbol if @state == :recovery_colon && token.type == :":"
           string_value(token)
-        end
-
-        # @rbs (Token name, Array[Token] remaining) -> void
-        def validate_conversion_line(name, remaining)
-          line = name.location.line
-          rest = remaining.take_while do |token|
-            token.type != :eof && token.location.line == line && !(token.type == :identifier && token.value == "end")
-          end
-          return if rest.length == 1 && rest.first.type == :literal
-
-          raise Ibex::Error, "#{name.location}: expected a quoted Ruby conversion expression" \
-                             "#{SyntaxHints.for_conversion(name)}"
         end
 
         # @rbs (Token? token) -> String?

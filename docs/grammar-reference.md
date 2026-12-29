@@ -188,7 +188,8 @@ no user-code sections; the current generated parser API is not that profile.
 - `Parser#expected_tokens_exact` simulates reductions and gotos on a private stack to report only viable lookaheads. Extended
   grammars use this LAC result for `expected_tokens`; compatible grammars keep the historical current-state result.
 - `convert ... end` changes external token objects. The second column is a quoted string containing Ruby source, not the value
-  itself: `NUM ':number'` uses `:number`, while `NUM '"number"'` uses the String `"number"`.
+  itself: `NUM ':number'` uses `:number`, while `NUM '"number"'` uses the String `"number"`. Line breaks do not matter, as in
+  racc.
 - Extended mode accepts `display SYMBOL "human name"` to give a terminal or nonterminal a human-facing label without changing
   its identity. Runtime errors, `expected_tokens`, and text, graph, and HTML reports prefer that label.
 - Extended mode accepts `type SYMBOL "RBS type"` to describe the symbol's semantic value. Display labels and type spellings

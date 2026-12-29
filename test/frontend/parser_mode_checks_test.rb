@@ -36,7 +36,9 @@ class ParserModeChecksTest < Minitest::Test
     "%test maybe \"NUM\"" => "2:7: expected accept or reject, got maybe",
     "%test accept 'NUM'" => "2:14: %test source must use a double-quoted string",
     "%test accept \"\\xZ\"" => "2:14: invalid %test source: unsupported escape \\xZ",
-    "convert\nNUM\n'1'\nend" => "3:1: expected a quoted Ruby conversion expression",
+    "convert\nNUM\nend" => "3:1: expected a quoted Ruby conversion expression",
+    "convert\nNUM '1' ID end" => "3:9: expected a quoted Ruby conversion expression",
+    "convert\nNUM '1' '2'\nend" => "3:9: expected a quoted Ruby conversion expression",
     "prechigh\nleft\npreclow" => "3:1: expected at least one precedence symbol",
     "expect NUM" => "2:8: expected integer, got NUM",
     "type NUM Integer" => "2:10: expected a quoted string, got Integer"
@@ -62,6 +64,15 @@ class ParserModeChecksTest < Minitest::Test
 
     assert_equal [["NUM", "\"number\""], ["NUM"]], tokens.map(&:names)
     assert_equal [nil, { "NUM" => "number" }], tokens.map(&:aliases)
+  end
+
+  def test_line_breaks_do_not_separate_conversions
+    expected = [%w[NUM 1], ["'+'", ":plus"]]
+    ["convert\nNUM '1'\n'+' ':plus'\nend", "convert NUM '1' '+' ':plus' end",
+     "convert\nNUM\n'1' '+'\n':plus'\nend"].each do |text|
+      pairs = parse(declaration(text), :default).declarations.fetch(0).pairs
+      assert_equal(expected, pairs.map { |pair| [pair.name, pair.expression] })
+    end
   end
 
   def test_an_unknown_mode_is_rejected

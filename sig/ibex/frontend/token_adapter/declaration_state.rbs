@@ -106,11 +106,11 @@ module Ibex
         # @rbs (Token token) -> external_token
         def finish_precedence: (Token token) -> external_token
 
-        # @rbs (Token token, external_token type, Array[Token] remaining) -> external_token
-        def begin_conversion: (Token token, external_token type, Array[Token] remaining) -> external_token
+        # @rbs (Token token, external_token type) -> external_token
+        def begin_conversion: (Token token, external_token type) -> external_token
 
-        # @rbs (Token token, Array[Token] remaining) -> external_token
-        def classify_scalar: (Token token, Array[Token] remaining) -> external_token
+        # @rbs (Token token) -> external_token
+        def classify_scalar: (Token token) -> external_token
 
         # @rbs (external_token type) -> external_token?
         def classify_single_symbol: (external_token type) -> external_token?
@@ -130,8 +130,8 @@ module Ibex
         # @rbs (external_token type) -> external_token?
         def classify_grammar_test: (external_token type) -> external_token?
 
-        # @rbs (Token token, external_token type, Array[Token] remaining) -> external_token?
-        def classify_conversion: (Token token, external_token type, Array[Token] remaining) -> external_token?
+        # @rbs (Token token, external_token type) -> external_token?
+        def classify_conversion: (Token token, external_token type) -> external_token?
 
         # @rbs (external_token type) -> external_token
         def finish_single_symbol: (external_token type) -> external_token
@@ -171,9 +171,6 @@ module Ibex
 
         # @rbs (Token token) -> external_token
         def classify_punctuation: (Token token) -> external_token
-
-        # @rbs (Token name, Array[Token] remaining) -> void
-        def validate_conversion_line: (Token name, Array[Token] remaining) -> void
 
         # @rbs (Token? token) -> String?
         def precedence_expectation: (Token? token) -> String?
