@@ -115,6 +115,25 @@ class CLIAmbiguityTest < Minitest::Test
     end
   end
 
+  def test_construction_options_choose_the_conflicts_to_check
+    with_grammar("class P\nrule\ns: A x D | B y D | A y E | B x E\nx: C\ny: C\nend\n") do |path|
+      assert_equal 0, conflicts(path, "--algorithm=lr1")
+      assert_operator conflicts(path, "--algorithm=lalr"), :positive?
+    end
+    with_grammar("class P\nstart s t\nrule\ns: e\nt: e\ne: e e | N\nend\n") do |path|
+      assert_equal 1, conflicts(path, "--mode=extended")
+      assert_equal 2, conflicts(path, "--mode=extended", "--entry-isolation")
+      assert_includes invoke(["check", "--ambiguity", path]).fetch(:stderr), "require extended mode"
+    end
+  end
+
+  def test_help
+    result = invoke(["check", "--help"])
+
+    assert_equal 0, result.fetch(:status)
+    assert result.fetch(:stdout).start_with?("Usage: ibex check --ambiguity [options] grammarfile\n")
+  end
+
   def test_requires_the_mode_and_positive_budgets
     missing = invoke(["check"])
     assert_equal 1, missing.fetch(:status)
@@ -128,6 +147,11 @@ class CLIAmbiguityTest < Minitest::Test
   end
 
   private
+
+  def conflicts(path, *options)
+    output = invoke(["check", "--ambiguity", "--format=json", *options, path]).fetch(:stdout)
+    JSON.parse(output).dig("summary", "conflicts")
+  end
 
   def with_grammar(source)
     Dir.mktmpdir("ibex-ambiguity") do |directory|
