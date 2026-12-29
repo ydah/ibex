@@ -55,7 +55,8 @@ class LSPDocumentErrorsTest < Minitest::Test
       { uri.sub("grammar", "%FF") => /: file URI path must be valid UTF-8\z/,
         uri.sub("grammar", "%00") => /: file URI must not percent-encode a path separator or NUL\z/,
         uri.sub("grammar", "../grammar") => /: file URI path must not contain parent traversal\z/,
-        "file:///grammar.y" => %r{\Adocument is outside initialized workspace roots: file:///grammar\.y\z} }.each do |wrong, message|
+        "file:///grammar.y" => %r{\Adocument is outside initialized workspace roots: file:///grammar\.y\z} }
+        .each do |wrong, message|
         assert_rejected(message, wrong) { store.workspace.path(wrong) }
       end
     end
