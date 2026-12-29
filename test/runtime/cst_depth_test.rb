@@ -60,6 +60,26 @@ class CSTDepthTest < Minitest::Test
     assert_equal "CST nesting exceeds 10000 JSON levels", error.message
   end
 
+  def test_the_deepest_tree_that_is_written_can_be_read
+    longest = 4_997
+    root = parse(" #{'word ' * longest}")
+    json = dump(root)
+    bytes = json.sub(/("l":\[\[\d+,)" "/, '\1{"b64":"/w=="}')
+
+    assert_equal root.green, Ibex::Runtime::CST::Serialize.load(json).green_root
+    assert_equal bytes, Ibex::Runtime::CST::Serialize.dump(Ibex::Runtime::CST::Serialize.load(bytes))
+    refute_equal json, bytes
+    assert_raises(Ibex::Runtime::CST::SerializationError) { dump(parse("word " * (longest + 1))) }
+  end
+
+  def test_the_depth_does_not_count_the_nodes_beside_each_other
+    json = dump(parse("word " * 3_000))
+    kind = json[/"k":(\d+),"f":0,"c"/, 1]
+    wrapped = json.gsub(/\{"k":\d+,"f":\d+,"e"[^{}]*\}/) { |token| "{\"k\":#{kind},\"f\":0,\"c\":[#{token}]}" }
+
+    assert_equal wrapped, Ibex::Runtime::CST::Serialize.dump(Ibex::Runtime::CST::Serialize.load(wrapped))
+  end
+
   def test_walk_enters_and_leaves_every_element_in_source_order
     events = []
     parse("a b").walk { |event, element| events << [event, element.kind_name] }

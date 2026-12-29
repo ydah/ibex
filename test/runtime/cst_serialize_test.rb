@@ -99,6 +99,15 @@ class CSTSerializeTest < Minitest::Test
     assert shareable unless shareable.nil?
   end
 
+  def test_a_syntax_node_needs_the_metadata_of_its_parser
+    root = Ibex::Runtime::CST::Serialize.load(documents.fetch("invalid-utf8-v1.json")).syntax_root
+    { {} => "grammar_digest, table_format, state_count, production_count",
+      { grammar_digest: grammar_digest, state_count: 1 } => "table_format, production_count" }.each do |given, names|
+      error = assert_raises(ArgumentError) { Ibex::Runtime::CST::Serialize.dump(root, **given) }
+      assert_equal "missing CST serialization metadata: #{names}", error.message
+    end
+  end
+
   def test_annotated_trees_are_rejected_instead_of_silently_losing_annotations
     annotation = Ibex::Runtime::CST::SyntaxAnnotation.new
     annotated = syntax_root.annotate(annotation)

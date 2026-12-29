@@ -43,7 +43,8 @@ module Ibex
         # @rbs (String source, ?grammar_digest: String?, ?state_count: Integer?,
         #   ?production_count: Integer?) -> SerializedTree
         def validate(source, grammar_digest: nil, state_count: nil, production_count: nil) # rubocop:disable Metrics/MethodLength
-          document = JSON.parse(source, max_nesting: Serialize::MAX_NESTING) #: json_value
+          # The limit counts the nodes, and a token below the last node has up to four more levels.
+          document = JSON.parse(source, max_nesting: Serialize::MAX_NESTING + 4) #: json_value
           document = object!(document, "$")
           exact_keys!(document, TOP_KEYS, "$")
           value!(document, "ibex_ir", "cst", "$.ibex_ir")

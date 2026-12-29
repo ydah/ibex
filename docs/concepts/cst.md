@@ -211,8 +211,9 @@ and cannot be serialized.
 
 A document nested more than 100 JSON levels deep, such as a list of more than
 about 45 items built by left recursion, is written without indentation. `dump`
-raises `SerializationError` and `load` raises `ValidationError` beyond 10,000
-JSON levels.
+raises `SerializationError` when the nodes need more than 10,000 JSON levels.
+`load` reads every document that `dump` writes and raises `ValidationError` for
+deeper ones.
 
 ## Invariants and test coverage
 
