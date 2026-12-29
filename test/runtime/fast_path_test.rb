@@ -343,8 +343,6 @@ class RuntimeFastPathTest < Minitest::Test
     assert_equal "second", second.do_parse
     assert_equal [1, 1], [first.action_calls, second.action_calls]
     assert_equal [0, 0], [first.generic_reductions, second.generic_reductions]
-    assert_empty first.action_semantic_locations
-    assert first.action_semantic_locations.frozen?
     assert_same first.action_semantic_locations, second.action_semantic_locations
   end
 

@@ -188,7 +188,7 @@ module Ibex
 
       @repair_selected: bool
 
-      @semantic_locations: Array[runtime_value]?
+      @semantic_locations: (Array[runtime_value] | Integer)?
 
       @semantic_error: bool
 
@@ -633,8 +633,8 @@ module Ibex
       def reduction_value: (Integer production_id, Hash[Symbol, runtime_value] production, Array[runtime_value] values, Array[runtime_value] locations, LocationSpan? location) -> runtime_value
 
       # @rbs (Hash[Symbol, runtime_value] production, Symbol action, Array[runtime_value] values,
-      #   Array[runtime_value] locations, LocationSpan? location) -> runtime_value
-      def values_reduction_value: (Hash[Symbol, runtime_value] production, Symbol action, Array[runtime_value] values, Array[runtime_value] locations, LocationSpan? location) -> runtime_value
+      #   Array[runtime_value] | Integer locations, LocationSpan? location) -> runtime_value
+      def values_reduction_value: (Hash[Symbol, runtime_value] production, Symbol action, Array[runtime_value] values, Array[runtime_value] | Integer locations, LocationSpan? location) -> runtime_value
 
       # @rbs (Integer production_id, Hash[Symbol, runtime_value] production, Array[runtime_value] values,
       #   Array[runtime_value] locations, LocationSpan? location) -> runtime_value

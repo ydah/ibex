@@ -328,7 +328,8 @@ module Ibex
       # @rbs @repair_policy: RepairPolicy?
       # @rbs @repair_input_buffer: Array[RepairInput]?
       # @rbs @repair_selected: bool
-      # @rbs @semantic_locations: Array[runtime_value]?
+      # The id of a production stands for its values when the parser has no locations.
+      # @rbs @semantic_locations: (Array[runtime_value] | Integer)?
       # @rbs @semantic_location_names: Hash[Symbol, Integer]?
       # @rbs @semantic_result_location: LocationSpan?
       # @rbs @trace_value_printer: (^(runtime_value) -> runtime_value)?
@@ -739,13 +740,18 @@ module Ibex
         locations = @semantic_locations
         raise ParseError, "(runtime):1:1: loc is only available inside a semantic action" unless locations
 
+        names = @semantic_location_names
+        if locations.is_a?(Integer)
+          production = parser_tables.fetch(:productions).fetch(locations)
+          locations = Array.new(production.fetch(:length))
+          names = production[:location_names]
+        end
         index = if reference.is_a?(Integer)
                   raise ArgumentError, "location index must be positive" unless reference.positive?
 
                   reference - 1
                 else
-                  names = @semantic_location_names || EMPTY_LOCATION_NAMES
-                  names.fetch(reference.to_sym) do
+                  (names || EMPTY_LOCATION_NAMES).fetch(reference.to_sym) do
                     raise ArgumentError, "unknown named location #{reference.inspect}"
                   end
                 end
@@ -1234,7 +1240,7 @@ module Ibex
             end
 
             if semantic_action
-              @semantic_locations = EMPTY_LOCATIONS
+              @semantic_locations = production_id
               begin
                 result = if positional_action
                            case length
@@ -1814,7 +1820,7 @@ module Ibex
           @value_stack.pop
           remaining -= 1
         end
-        result = values_reduction_value(production, action, values, EMPTY_LOCATIONS, nil)
+        result = values_reduction_value(production, action, values, production_id, nil)
         refresh_runtime_fast_path_after_user_code!
         next_state = table_lookup(parser_tables.fetch(:gotos), @state_stack.last, production.fetch(:lhs))
         raise ParseError, "(tables):1:1: missing goto for production #{production_id}" if next_state.nil?
@@ -2018,7 +2024,7 @@ module Ibex
       end
 
       # @rbs (Hash[Symbol, runtime_value] production, Symbol action, Array[runtime_value] values,
-      #   Array[runtime_value] locations, LocationSpan? location) -> runtime_value
+      #   Array[runtime_value] | Integer locations, LocationSpan? location) -> runtime_value
       def values_reduction_value(production, action, values, locations, location)
         previous_locations = @semantic_locations
         previous_names = @semantic_location_names
