@@ -41,6 +41,30 @@ class CSTTriviaTest < Minitest::Test
     end
   end
 
+  def test_the_span_of_a_token_covers_its_text
+    %i[leading balanced].each do |policy|
+      build(policy).new.parse_with_syntax(SOURCE).syntax_root.tokens.each do |token|
+        assert_equal [token.text, token.full_text],
+                     [token.span, token.full_span].map { |span| SOURCE.byteslice(span) }, policy
+      end
+    end
+  end
+
+  def test_each_kind_belongs_to_one_group
+    tree = build(:leading).new.parse_with_syntax(SOURCE).syntax_root
+    kinds = tree.kinds
+    groups = %i[terminal? nonterminal? trivia? error?].to_h do |group|
+      [group, (0...kinds.to_h.fetch(:names).length).select { |kind| kinds.public_send(group, kind) }
+                                                   .map { |kind| kinds.name(kind) }]
+    end
+
+    assert_equal %w[$eof error NUM], groups.fetch(:terminal?)
+    assert_equal %w[s], groups.fetch(:nonterminal?)
+    assert_equal %w[error_node lexical_error_token], groups.fetch(:error?).sort
+    assert_empty(groups.values.combination(2).flat_map { |left, right| left & right })
+    assert_includes groups.fetch(:trivia?), "whitespace"
+  end
+
   private
 
   def trivia(tree, token)
