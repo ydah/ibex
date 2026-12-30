@@ -35,6 +35,10 @@ module Ibex
       # @rbs () -> Array[String]
       def rule_names: () -> Array[String]
 
+      # The terminals that lexer rules name.
+      # @rbs () -> Array[Frontend::Token]
+      def lexer_names: () -> Array[Frontend::Token]
+
       # The LSP token type of each token, and whether the token declares the name.
       # @rbs (Array[String] rules) -> Array[token_kind?]
       def kinds: (Array[String] rules) -> Array[token_kind?]
