@@ -243,7 +243,7 @@
       },
       {
         "path": "lib/ibex/frontend/resolver.rb",
-        "sha256": "6bfb216cefc5c95879ddf4668606c903c4f05e6beec5e729eeb0bd094e77eb7c"
+        "sha256": "30bc7e7cdd574749d84ceeade9594df6d7c8aa8c99f768621129b21551e7538f"
       },
       {
         "path": "lib/ibex/frontend/rule_boundary.rb",
