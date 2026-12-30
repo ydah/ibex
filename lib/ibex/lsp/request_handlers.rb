@@ -26,6 +26,7 @@ module Ibex
         "textDocument/completion" => :completion,
         "textDocument/documentHighlight" => :document_highlight,
         "textDocument/documentSymbol" => :document_symbol,
+        "textDocument/foldingRange" => :folding_range,
         "textDocument/formatting" => :formatting,
         "textDocument/codeAction" => :code_action,
         "$/cancelRequest" => :cancel_request

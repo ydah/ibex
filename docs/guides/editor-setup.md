@@ -25,7 +25,8 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - completion of rule and terminal names, also in an unfinished grammar;
 - a quick fix for a misspelled name when the error suggests a similar one;
 - a note, with a quick fix that adds `pragma extended`, when only the extended mode accepts the grammar;
-- highlights for the symbol under the cursor and an outline of terminals and rules; and
+- highlights for the symbol under the cursor and an outline of terminals and rules;
+- folding of rules, actions, block comments, and user code; and
 - whole-document formatting with the same result as `ibex fmt`.
 
 Formatting returns no edits while the grammar has a syntax error.

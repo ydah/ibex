@@ -40,6 +40,49 @@ class LSPDocumentFeaturesTest < Minitest::Test
     assert_empty request("textDocument/documentHighlight", SOURCE, "position" => { "line" => 11, "character" => 2 })
   end
 
+  def test_folding_ranges_cover_rules_actions_comments_and_user_code
+    source = <<~GRAMMAR
+      class P
+      /* first
+         last */
+      token A B
+      rule
+      # about start
+      start: A { result = 1 }
+           | B {
+               result = [
+                 2
+               ]
+             }
+           | item A { result =
+               3 }
+           ;
+      item: A {
+        4
+      }
+      other: B
+      end
+
+      ---- header
+      require "x"
+
+      ---- inner
+      def one = 1
+
+      ---- footer
+
+    GRAMMAR
+    ranges = request("textDocument/foldingRange", source).map do |range|
+      range.values_at("startLine", "endLine", "kind")
+    end
+
+    assert_equal [[1, 2, "comment"], [6, 14, nil], [7, 10, nil], [15, 17, nil], [21, 22, nil], [24, 25, nil]], ranges
+  end
+
+  def test_folding_ranges_are_empty_for_a_broken_grammar
+    assert_empty request("textDocument/foldingRange", "class P\nrule\nstart: (\nend\n")
+  end
+
   def test_formatting_matches_the_formatter
     source = "class  P\nrule\nstart: A # 😀\nend"
     edits = request("textDocument/formatting", source, "options" => { "tabSize" => 2, "insertSpaces" => true })

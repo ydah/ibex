@@ -2,7 +2,7 @@
 
 module Ibex
   module LSP
-    # Lists the terminals and rules of one document for the symbol index.
+    # Lists the terminals, rules, and foldable lines of one document for the symbol index.
     module DocumentOutline
       # LSP `SymbolKind` values for a function and a constant.
       SYMBOL_KINDS = { rule: 12, terminal: 14 }.freeze #: Hash[Symbol, Integer]
@@ -13,9 +13,7 @@ module Ibex
         document = @documents[path]
         return [] unless document
 
-        definitions = @occurrences.select do |entry|
-          entry.path == path && entry.role == :definition && SYMBOL_KINDS.key?(entry.kind)
-        end
+        definitions = outline_definitions(path, SYMBOL_KINDS.keys)
         spans = rule_spans(document, definitions)
         codec = PositionCodec.new(document.source)
         definitions.sort_by { |entry| entry.span.start_byte }.map do |entry|
@@ -23,7 +21,44 @@ module Ibex
         end
       end
 
+      # The rules, actions, block comments, and user code of several lines. The last line of an action stays visible.
+      # @rbs (String path) -> Array[lsp_object]
+      def folding_ranges(path)
+        # @type self: SymbolIndex
+        document = @documents[path]
+        return [] unless document
+
+        rules = outline_definitions(path, [:rule])
+        spans = rule_spans(document, rules).slice(*rules.map { |entry| entry.span.start_byte }).values
+        ranges = spans.map { |span| folding_range(span.start.line, span.finish.line) }
+        ranges += document.cst.segments.filter_map { |segment| segment_folding_range(segment) }
+        ranges.select { |range| range["startLine"] < range["endLine"] }
+              .uniq { |range| range["startLine"] }.sort_by { |range| range["startLine"] }
+      end
+
       private
+
+      # @rbs (String path, Array[Symbol] kinds) -> Array[SymbolOccurrence]
+      def outline_definitions(path, kinds)
+        # @type self: SymbolIndex
+        @occurrences.select { |entry| entry.path == path && entry.role == :definition && kinds.include?(entry.kind) }
+      end
+
+      # @rbs (Frontend::Segment segment) -> lsp_object?
+      def segment_folding_range(segment)
+        first = segment.span.start.line
+        last = first + segment.text.rstrip.count("\n")
+        case segment.kind
+        when :action then folding_range(first, last - 1)
+        when :user_code_body then folding_range(first - 1, last) unless segment.text.strip.empty?
+        when :block_comment then folding_range(first, last).merge("kind" => "comment")
+        end
+      end
+
+      # @rbs (Integer first, Integer last) -> lsp_object
+      def folding_range(first, last)
+        { "startLine" => first - 1, "endLine" => last - 1 }
+      end
 
       # @rbs (SymbolOccurrence entry, PositionCodec codec, Frontend::SourceSpan span) -> lsp_object
       def outline_symbol(entry, codec, span)

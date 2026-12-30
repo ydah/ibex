@@ -54,6 +54,7 @@ module Ibex
           "hoverProvider" => true,
           "documentHighlightProvider" => true,
           "documentSymbolProvider" => true,
+          "foldingRangeProvider" => true,
           "documentFormattingProvider" => true,
           "codeActionProvider" => { "codeActionKinds" => ["quickfix"] },
           "completionProvider" => { "resolveProvider" => false },

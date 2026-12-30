@@ -2,7 +2,7 @@
 
 module Ibex
   module LSP
-    # Lists the terminals and rules of one document for the symbol index.
+    # Lists the terminals, rules, and foldable lines of one document for the symbol index.
     module DocumentOutline
       # LSP `SymbolKind` values for a function and a constant.
       SYMBOL_KINDS: Hash[Symbol, Integer]
@@ -10,7 +10,20 @@ module Ibex
       # @rbs (String path) -> Array[lsp_object]
       def document_symbols: (String path) -> Array[lsp_object]
 
+      # The rules, actions, block comments, and user code of several lines. The last line of an action stays visible.
+      # @rbs (String path) -> Array[lsp_object]
+      def folding_ranges: (String path) -> Array[lsp_object]
+
       private
+
+      # @rbs (String path, Array[Symbol] kinds) -> Array[SymbolOccurrence]
+      def outline_definitions: (String path, Array[Symbol] kinds) -> Array[SymbolOccurrence]
+
+      # @rbs (Frontend::Segment segment) -> lsp_object?
+      def segment_folding_range: (Frontend::Segment segment) -> lsp_object?
+
+      # @rbs (Integer first, Integer last) -> lsp_object
+      def folding_range: (Integer first, Integer last) -> lsp_object
 
       # @rbs (SymbolOccurrence entry, PositionCodec codec, Frontend::SourceSpan span) -> lsp_object
       def outline_symbol: (SymbolOccurrence entry, PositionCodec codec, Frontend::SourceSpan span) -> lsp_object
