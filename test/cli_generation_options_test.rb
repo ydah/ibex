@@ -203,6 +203,20 @@ class CLIGenerationOptionsTest < Minitest::Test
     commands = Ibex::CLI::COMMANDS.keys
     listed = output.lines.drop_while { |line| line != "Subcommands:\n" }.drop(1).map { |line| line.split.first }
     assert_empty commands - listed
+    [["help"], ["-h"]].each { |arguments| assert_equal [0, output, ""], run_cli(*arguments), arguments.inspect }
+    # The help of `debug` comes from OptionParser, which ends the process.
+    (commands - ["debug"]).each do |command|
+      help = run_cli(command, "--help")
+      assert_equal [0, ""], help.values_at(0, 2), command
+      assert_equal [help, help], [run_cli("help", command), run_cli(command, "-h")], command
+    end
+  end
+
+  def test_a_grammar_named_help_is_still_a_grammar
+    in_directory("help" => "class P\nrule\ns: A\nend\n") do
+      assert_equal [0, "", ""], run_cli("help", "-o", "parser.rb")
+      assert_path_exists "parser.rb"
+    end
   end
 end
 

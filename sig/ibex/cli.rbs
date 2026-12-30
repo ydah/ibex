@@ -128,9 +128,15 @@ module Ibex
     # @rbs (Array[String] arguments) -> Integer?
     def dispatch_subcommand: (Array[String] arguments) -> Integer?
 
+    # @rbs (Array[String] arguments) -> Array[String]
+    def expand_help: (Array[String] arguments) -> Array[String]
+
     # A name without a file is a command that does not exist.
-    # @rbs (String? name) -> nil
-    def reject_misspelled_command: (String? name) -> nil
+    # @rbs (Array[String] arguments) -> nil
+    def reject_unknown_command: (Array[String] arguments) -> nil
+
+    # @rbs (String name) -> String?
+    def similar_command: (String name) -> String?
 
     # @rbs (Symbol feature) -> void
     def activate_cli_feature: (Symbol feature) -> void

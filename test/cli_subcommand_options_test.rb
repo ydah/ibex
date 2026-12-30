@@ -95,7 +95,11 @@ class CLISubcommandOptionsTest < Minitest::Test
     [%w[explian g.y], %w[explian g.y --format=json], %w[explian]].each do |arguments|
       assert_rejected "(cli):1:1: unknown command explian; did you mean explain?", *arguments
     end
-    assert_rejected "(cli):1:1: only one grammar file may be specified", "unlike", "g.y"
+    [%w[unlike g.y], %w[unlike --help], %w[help unlike]].each do |arguments|
+      assert_rejected "(cli):1:1: unknown command unlike; run ibex help for the list", *arguments
+    end
+    assert_rejected "(cli):1:1: only one grammar file may be specified", "g.y", "g.y"
+    assert_match(/\Aunlike:1:1: cannot read root grammar/, invoke("unlike", "-C")[2])
     assert_match(/\Atest.y:1:1: cannot read root grammar/, invoke("test.y")[2])
     Dir.mktmpdir do |directory|
       Dir.chdir(directory) do

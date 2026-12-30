@@ -317,7 +317,7 @@ module Ibex
 
     # @rbs (Array[String] arguments) -> Integer
     def run(arguments)
-      arguments = extract_language(arguments)
+      arguments = expand_help(extract_language(arguments))
       @generation_grammar = nil
       @generation_automaton = @analysis_configuration = nil
       subcommand = dispatch_subcommand(arguments)
@@ -445,19 +445,37 @@ module Ibex
     # @rbs (Array[String] arguments) -> Integer?
     def dispatch_subcommand(arguments)
       command = COMMANDS[arguments.first]
-      return reject_misspelled_command(arguments.first) unless command
+      return reject_unknown_command(arguments) unless command
       return print_version if arguments.last == "--version"
 
       command.call(self, arguments.drop(1))
     end
 
-    # A name without a file is a command that does not exist.
-    # @rbs (String? name) -> nil
-    def reject_misspelled_command(name)
-      return if !name&.match?(/\A[a-z][a-z-]*\z/) || File.exist?(name) || !Object.const_defined?(:DidYouMean)
+    # @rbs (Array[String] arguments) -> Array[String]
+    def expand_help(arguments)
+      return arguments.drop(1).take(1) + ["--help"] if arguments.first == "help" && !File.exist?("help")
 
-      similar = Object.const_get(:DidYouMean)::SpellChecker.new(dictionary: COMMANDS.keys).correct(name).first
+      arguments.last == "-h" ? arguments[0...-1].to_a + ["--help"] : arguments
+    end
+
+    # A name without a file is a command that does not exist.
+    # @rbs (Array[String] arguments) -> nil
+    def reject_unknown_command(arguments)
+      name, operand = arguments
+      return if !name&.match?(/\A[a-z][a-z-]*\z/) || File.exist?(name)
+
+      similar = similar_command(name)
       raise Ibex::Error, "(cli):1:1: unknown command #{name}; did you mean #{similar}?" if similar
+      return if operand.nil? || (operand.start_with?("-") && operand != "--help")
+
+      raise Ibex::Error, "(cli):1:1: unknown command #{name}; run ibex help for the list"
+    end
+
+    # @rbs (String name) -> String?
+    def similar_command(name)
+      return unless Object.const_defined?(:DidYouMean)
+
+      Object.const_get(:DidYouMean)::SpellChecker.new(dictionary: COMMANDS.keys).correct(name).first
     end
 
     # @rbs (Symbol feature) -> void
@@ -486,6 +504,8 @@ module Ibex
 
     # @rbs (OptionParser options) -> void
     def add_subcommand_help(options)
+      options.separator("")
+      options.separator("Run ibex help NAME for the options of a subcommand.")
       options.separator("")
       options.separator("Subcommands:")
       options.separator("    check --ambiguity         search for ambiguity within explicit budgets")
