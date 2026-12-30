@@ -43,7 +43,7 @@
       },
       {
         "path": "lib/ibex/codegen/action_syntax.rb",
-        "sha256": "b1d56ee1386b420bc561d86cd77b2eaeeb6d8ecb2b93407b705f38ad1d0f21dd"
+        "sha256": "396d6e10fc183075325bbb3a7ac0ef9aeb8c90c06f838d640d2bff3c6d5f48cd"
       },
       {
         "path": "lib/ibex/codegen/ambiguity.rb",
@@ -72,6 +72,10 @@
       {
         "path": "lib/ibex/codegen/html.rb",
         "sha256": "1e667a6458fbdae16197137e9974171a33a61e1ab61aa9bd5c98e798296733b3"
+      },
+      {
+        "path": "lib/ibex/codegen/lexer_checks.rb",
+        "sha256": "16e9e1d045218879fadd466a4f21d83961e8c1384438ac57a1a8bb86a4b14368"
       },
       {
         "path": "lib/ibex/codegen/mermaid.rb",
