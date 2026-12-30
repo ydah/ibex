@@ -279,7 +279,7 @@
       },
       {
         "path": "lib/ibex/frontend/syntax_hints.rb",
-        "sha256": "d17efa8f7f8a6dc3abb6db7b06ce42887f5b7148d6a98aded3511bd99e45ba49"
+        "sha256": "70bd41c7eb1c521a7dc701d861fed7d1df665b4f4332f63a7419019d79168c26"
       },
       {
         "path": "lib/ibex/frontend/token_adapter.rb",
