@@ -20,6 +20,8 @@
     "warning.invalid_action": "the action is not valid Ruby",
     "warning.invalid_user_code": "the code of the %{symbol} block is not valid Ruby",
     "warning.undeclared_emission": "the lexer action emits undeclared terminal %{symbol}",
+    "warning.unknown_lexer_state": "the action selects unknown lexer state %{symbol}",
+    "warning.unselected_lexer_rule": "the lexer never selects this rule; %{symbol} matches the same text first",
     "warning.missing_value": "%{symbol} is always nil; no symbol before the action has that position",
     "warning.empty_language": "start symbol %{symbol} derives no terminal sentence",
     "warning.unreduced_production": "the parser never reduces this rule of %{symbol}; the resolution of conflicts always selects another action",

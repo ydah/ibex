@@ -1,0 +1,52 @@
+# Generated from lib/ibex/codegen/lexer_checks.rb with RBS::Inline
+
+module Ibex
+  module Codegen
+    # Finds lexer rules that are never selected, and actions that name an unknown terminal or lexer state.
+    module LexerChecks
+      type source = [ String, IR::location, Array[String] ]
+
+      PARAMETER: Regexp
+
+      NAME: Regexp
+
+      EMISSION: Regexp
+
+      STATE: Regexp
+
+      FIXED_TEXT: Regexp
+
+      ESCAPES: Hash[String, String]
+
+      CONTEXT: Regexp
+
+      # @rbs (IR::Grammar grammar) -> Array[source]
+      def self.sources: (IR::Grammar grammar) -> Array[source]
+
+      # @rbs (IR::Grammar grammar, Array[source] actions) -> Array[IR::grammar_warning]
+      def self.warnings: (IR::Grammar grammar, Array[source] actions) -> Array[IR::grammar_warning]
+
+      # An earlier rule that matches the whole text of a later one is at least as long on every input.
+      # @rbs (IR::Lexer lexer) -> Array[IR::grammar_warning]
+      def self.unselected_rules: (IR::Lexer lexer) -> Array[IR::grammar_warning]
+
+      # The only text that a rule matches, if there is one.
+      # @rbs (IR::LexerRule rule) -> String?
+      def self.fixed_text: (IR::LexerRule rule) -> String?
+
+      # @rbs (IR::Lexer lexer, Array[source] actions) -> Array[IR::grammar_warning]
+      def self.unknown_states: (IR::Lexer lexer, Array[source] actions) -> Array[IR::grammar_warning]
+
+      # An action can emit an unknown token to cause a syntax error, so only a name like a terminal is a mistake.
+      # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
+      def self.undeclared_emissions: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # @rbs (String name, Array[String] candidates) -> String
+      def self.similar: (String name, Array[String] candidates) -> String
+
+      # The names that the pattern finds outside comments and strings.
+      # @rbs (String code, Regexp pattern) -> Array[String]
+      def self.names: (String code, Regexp pattern) -> Array[String]
+    end
+  end
+end

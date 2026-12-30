@@ -76,20 +76,16 @@ class ActionSyntaxTest < Minitest::Test
     GRAMMAR
   end
 
-  def test_reports_an_emitted_name_that_is_similar_to_a_terminal
-    actions = {
-      "emit :NUMBR" => ["NUMBR; did you mean NUMBER?"], "|s| emit(:NUMBR, s)" => ["NUMBR; did you mean NUMBER?"],
-      "emit :NUMBER # emit :NUMBR" => [], "log.emit :NUMBR; skip" => [], "p 'emit :NUMBR'; skip" => [],
-      "emit :INVALID" => [], "emit NUMBR" => []
-    }
-    actions.each do |action, expected|
-      source = "class P\npragma extended\ntoken NUMBER\nlexer\n on /a/ { #{action}\n }\nend\nrule\ns: NUMBER\nend\n"
-      warnings = syntax_warnings(source)
-
-      assert_equal(expected, warnings.map { |warning| warning[:symbol] }, action)
-      assert(warnings.all? { |warning| warning[:type] == :undeclared_emission && warning[:loc][:line] == 5 })
-      assert_empty syntax_warnings(source.sub("lexer", "convert\n NUMBER ':NUMBR'\nend\nlexer"))
-    end
+  def test_reports_a_value_printer_that_ruby_cannot_parse
+    assert_equal [[4, 1]], invalid_actions(<<~GRAMMAR)
+      class P
+      pragma extended
+      printer A { value.to_s }
+      printer B { value.( }
+      rule
+      start: A B
+      end
+    GRAMMAR
   end
 
   private
