@@ -1,0 +1,43 @@
+# Generated from lib/ibex/lsp/action_value_hover.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Shows which symbol of the rule fills `val[N]` in an action.
+    class ActionValueHover
+      READ: Regexp
+
+      # @rbs (DocumentStore store, String path) -> void
+      def initialize: (DocumentStore store, String path) -> void
+
+      # @rbs (lsp_object position) -> lsp_object?
+      def hover: (lsp_object position) -> lsp_object?
+
+      private
+
+      # @rbs (Frontend::SourceDocument document, Frontend::AST::Root | Frontend::AST::Fragment ast,
+      #   Frontend::Location location, Integer index) -> String?
+      def value_text: (Frontend::SourceDocument document, Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location, Integer index) -> String?
+
+      # @rbs (Frontend::SourceSpan? span, Integer offset) -> bool
+      def covers?: (Frontend::SourceSpan? span, Integer offset) -> bool
+
+      # The read of `val` at the offset, the location of its action, and the index that it reads.
+      # @rbs (Frontend::SourceDocument document, Integer offset) ->
+      #   [Frontend::SourceSpan, Frontend::Location, Integer]?
+      def read_at: (Frontend::SourceDocument document, Integer offset) -> [ Frontend::SourceSpan, Frontend::Location, Integer ]?
+
+      # The rule of an action and the items that fill `val` before it.
+      # @rbs (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) ->
+      #   [Frontend::AST::Rule?, Array[Frontend::AST::item]]
+      def values_before: (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) -> [ Frontend::AST::Rule?, Array[Frontend::AST::item] ]
+
+      # The item as the grammar writes it.
+      # @rbs (Frontend::SourceDocument document, Frontend::AST::item item, Frontend::AST::item? following) -> String
+      def item_text: (Frontend::SourceDocument document, Frontend::AST::item item, Frontend::AST::item? following) -> String
+
+      # The location of `?`, `*`, and `+` is the location of the sign after the item.
+      # @rbs (Frontend::AST::item item) -> Frontend::Location
+      def start_location: (Frontend::AST::item item) -> Frontend::Location
+    end
+  end
+end

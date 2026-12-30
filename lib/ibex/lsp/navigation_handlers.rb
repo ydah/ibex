@@ -38,7 +38,8 @@ module Ibex
       # @rbs (lsp_object? raw_params) -> lsp_object?
       def hover(raw_params)
         with_index(raw_params) do |index, path, position|
-          index.hover(path, position) || ParserConfigurationAssistance.new(store, path).hover(position)
+          index.hover(path, position) || ActionValueHover.new(store, path).hover(position) ||
+            ParserConfigurationAssistance.new(store, path).hover(position)
         end #: lsp_object?
       end
 

@@ -21,7 +21,8 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - grammar errors, the warnings of `--warnings=all`, and conflicts that `expect` does not cover;
 - definition and references for rules, formal parameters, terminals, and include targets;
 - guarded cross-file prepare-rename and rename;
-- hover for rule signatures/documentation, terminal metadata/precedence, and include targets;
+- hover for rule signatures/documentation, terminal metadata/precedence, include targets, and the symbol that fills `val[N]`
+  in an action;
 - completion of rule and terminal names, also in an unfinished grammar;
 - a quick fix for a misspelled name when the error suggests a similar one;
 - a note, with a quick fix that adds `pragma extended`, when only the extended mode accepts the grammar;
