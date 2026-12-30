@@ -75,7 +75,7 @@
       },
       {
         "path": "lib/ibex/codegen/lexer_checks.rb",
-        "sha256": "16e9e1d045218879fadd466a4f21d83961e8c1384438ac57a1a8bb86a4b14368"
+        "sha256": "f4255d733d6e7dc004613645ccdde9f0a76e7667347b4582c5e41b1506ed042b"
       },
       {
         "path": "lib/ibex/codegen/mermaid.rb",
@@ -583,7 +583,7 @@
       },
       {
         "path": "lib/ibex/normalize/parser_parameters.rb",
-        "sha256": "f4768fd3b9e874d7f4025a69245e742ad40a8f4d51fe9d349f375231fff916fc"
+        "sha256": "0f81a90d23a78d78345ff99a4dc80e84893c24f8be4e0d13622937db62a377d0"
       },
       {
         "path": "lib/ibex/normalize/phase_guard.rb",
