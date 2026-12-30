@@ -55,6 +55,10 @@ module Ibex
           "documentHighlightProvider" => true,
           "documentSymbolProvider" => true,
           "foldingRangeProvider" => true,
+          "semanticTokensProvider" => {
+            "legend" => { "tokenTypes" => SemanticTokens::TYPES, "tokenModifiers" => SemanticTokens::MODIFIERS },
+            "full" => true
+          },
           "workspaceSymbolProvider" => true,
           "documentFormattingProvider" => true,
           "codeActionProvider" => { "codeActionKinds" => ["quickfix"] },

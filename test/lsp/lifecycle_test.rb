@@ -34,7 +34,8 @@ class LSPLifecycleTest < Minitest::Test
     names << "prepareRename" if capabilities.dig("renameProvider", "prepareProvider")
 
     requests = Ibex::LSP::Server::REQUEST_METHODS.grep(%r{/})
-    methods = names.map { |name| name == "workspaceSymbol" ? "workspace/symbol" : "textDocument/#{name}" }
+    special = { "workspaceSymbol" => "workspace/symbol", "semanticTokens" => "textDocument/semanticTokens/full" }
+    methods = names.map { |name| special.fetch(name, "textDocument/#{name}") }
     assert_equal requests.sort, methods.sort
   end
 

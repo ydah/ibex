@@ -59,6 +59,11 @@ module Ibex
         SymbolIndex.new(store, path).folding_ranges(path)
       end
 
+      # @rbs (lsp_object? raw_params) -> lsp_object
+      def semantic_tokens(raw_params)
+        { "data" => SemanticTokens.new(store, document_path(raw_params)).data }
+      end
+
       # @rbs (lsp_object? raw_params) -> Array[lsp_object]
       def workspace_symbol(raw_params)
         require_running!

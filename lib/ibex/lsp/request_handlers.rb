@@ -27,6 +27,7 @@ module Ibex
         "textDocument/documentHighlight" => :document_highlight,
         "textDocument/documentSymbol" => :document_symbol,
         "textDocument/foldingRange" => :folding_range,
+        "textDocument/semanticTokens/full" => :semantic_tokens,
         "textDocument/formatting" => :formatting,
         "textDocument/codeAction" => :code_action,
         "workspace/symbol" => :workspace_symbol,

@@ -27,10 +27,12 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - a note, with a quick fix that adds `pragma extended`, when only the extended mode accepts the grammar;
 - highlights for the symbol under the cursor and an outline of terminals and rules;
 - a search for terminals and rules by name in the open grammars and their included files;
-- folding of rules, actions, block comments, and user code; and
+- folding of rules, actions, block comments, and user code;
+- semantic tokens that color keywords, rules, terminals, parameters, and literals, also in an unfinished grammar; and
 - whole-document formatting with the same result as `ibex fmt`.
 
-Formatting returns no edits while the grammar has a syntax error.
+Formatting returns no edits while the grammar has a syntax error. Until you correct the error, semantic tokens show the rules
+of included files as terminals.
 
 A conflict appears at each rule that the parser does not reduce, with the tokens of the conflict. A grammar with more than 500
 productions is checked for conflicts when you open or save it, not on every edit.

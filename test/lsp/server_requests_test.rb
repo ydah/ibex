@@ -17,7 +17,7 @@ class LSPServerRequestsTest < Minitest::Test
 
   def test_requests
     %w[definition references prepareRename rename hover completion documentHighlight documentSymbol foldingRange
-       formatting codeAction].each do |name|
+       semanticTokens/full formatting codeAction].each do |name|
       params = { "textDocument" => { "uri" => :uri }, "position" => POSITION, "newName" => "other",
                  "context" => CONTEXTS[name] }.compact
       check("textDocument/#{name}", params) do |method, value|
