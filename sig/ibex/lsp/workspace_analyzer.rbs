@@ -33,6 +33,10 @@ module Ibex
 
       private
 
+      # The syntax trees of a closure. A file with a diagnostic is parsed again, so that resolution reports it.
+      # @rbs (String root) -> Hash[String, Frontend::AST::Root | Frontend::AST::Fragment]
+      def parsed_nodes: (String root) -> Hash[String, Frontend::AST::Root | Frontend::AST::Fragment]
+
       # Read a grammar like the command line does, and in extended mode only when that explains it better.
       # @rbs (String path, String source) -> analyzed_document
       def analyze_root: (String path, String source) -> analyzed_document
@@ -46,6 +50,9 @@ module Ibex
 
       # @rbs (String source, String path) -> bool
       def fragment_source?: (String source, String path) -> bool
+
+      # @rbs (String source, String path) -> Frontend::Token?
+      def first_token: (String source, String path) -> Frontend::Token?
 
       # @rbs (Frontend::SourceDocument? document) -> Array[String]
       def dependencies: (Frontend::SourceDocument? document) -> Array[String]

@@ -13,6 +13,7 @@ module Ibex
       # @rbs @input_path: String
       # @rbs @mode: Symbol
       # @rbs @loader: SourceLoader
+      # @rbs @nodes: Hash[String, AST::Root | AST::Fragment]
       # @rbs @root_path: String
       # @rbs @root_directory: String
       # @rbs @files: Array[String]
@@ -23,13 +24,16 @@ module Ibex
 
       attr_reader :attempted_paths #: Array[String]
 
-      # @rbs (String path, ?mode: Symbol, ?loader: SourceLoader) -> void
-      def initialize(path, mode: :default, loader: SourceLoader.new)
+      # `nodes` has the syntax trees of files that the caller already parsed in the same mode.
+      # @rbs (String path, ?mode: Symbol, ?loader: SourceLoader,
+      #   ?nodes: Hash[String, AST::Root | AST::Fragment]) -> void
+      def initialize(path, mode: :default, loader: SourceLoader.new, nodes: {})
         raise ArgumentError, "mode must be :default or :extended" unless %i[default extended].include?(mode)
 
         @input_path = path
         @mode = mode
         @loader = loader
+        @nodes = nodes
         @attempted_paths = [File.expand_path(path)]
       end
 
@@ -92,14 +96,16 @@ module Ibex
 
       # @rbs (String path) -> AST::Root
       def parse_root(path)
-        Parser.new(@loader.read(path), file: path, mode: @mode).parse
+        node = @nodes[path]
+        node.is_a?(AST::Root) ? node : Parser.new(@loader.read(path), file: path, mode: @mode).parse
       rescue SystemCallError => e
         raise ResolutionIOError, "#{path}:1:1: cannot read grammar: #{e.message}"
       end
 
       # @rbs (String path) -> AST::Fragment
       def parse_fragment(path)
-        Parser.new(@loader.read(path), file: path, mode: :extended).parse_fragment
+        node = @nodes[path]
+        node.is_a?(AST::Fragment) ? node : Parser.new(@loader.read(path), file: path, mode: :extended).parse_fragment
       rescue SystemCallError => e
         raise ResolutionIOError, "#{path}:1:1: cannot read fragment: #{e.message}"
       end

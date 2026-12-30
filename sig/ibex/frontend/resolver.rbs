@@ -26,6 +26,8 @@ module Ibex
 
       @root_path: String
 
+      @nodes: Hash[String, AST::Root | AST::Fragment]
+
       @loader: SourceLoader
 
       @mode: Symbol
@@ -34,8 +36,10 @@ module Ibex
 
       attr_reader attempted_paths: Array[String]
 
-      # @rbs (String path, ?mode: Symbol, ?loader: SourceLoader) -> void
-      def initialize: (String path, ?mode: Symbol, ?loader: SourceLoader) -> void
+      # `nodes` has the syntax trees of files that the caller already parsed in the same mode.
+      # @rbs (String path, ?mode: Symbol, ?loader: SourceLoader,
+      #   ?nodes: Hash[String, AST::Root | AST::Fragment]) -> void
+      def initialize: (String path, ?mode: Symbol, ?loader: SourceLoader, ?nodes: Hash[String, AST::Root | AST::Fragment]) -> void
 
       # @rbs () -> Resolution
       def resolve: () -> Resolution

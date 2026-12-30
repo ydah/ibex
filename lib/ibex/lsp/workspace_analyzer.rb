@@ -65,7 +65,7 @@ module Ibex
 
       # @rbs (String root, ?mode: Symbol) -> [Frontend::Resolution?, Array[lsp_diagnostic]]
       def resolve(root, mode: :extended)
-        resolution = Frontend::Resolver.new(root, mode: mode, loader: @loader).resolve
+        resolution = Frontend::Resolver.new(root, mode: mode, loader: @loader, nodes: parsed_nodes(root)).resolve
         [resolution, []]
       rescue Ibex::Error, SystemCallError => e
         [nil, [diagnostic(e.message, source_for_error(e.message, root), file_for_error(e.message, root))]]
@@ -85,6 +85,18 @@ module Ibex
       end
 
       private
+
+      # The syntax trees of a closure. A file with a diagnostic is parsed again, so that resolution reports it.
+      # @rbs (String root) -> Hash[String, Frontend::AST::Root | Frontend::AST::Fragment]
+      def parsed_nodes(root)
+        _, analyzed = closure(root)
+        nodes = {} #: Hash[String, Frontend::AST::Root | Frontend::AST::Fragment]
+        analyzed.each do |path, result|
+          ast = result.fetch(:document)&.ast
+          nodes[path] = ast if ast && result.fetch(:diagnostics).empty?
+        end
+        nodes
+      end
 
       # Read a grammar like the command line does, and in extended mode only when that explains it better.
       # @rbs (String path, String source) -> analyzed_document
@@ -127,11 +139,17 @@ module Ibex
       def fragment_source?(source, path)
         return false unless source.include?("fragment")
 
-        document, = Frontend::Lexer.new(source, file: path).tokenize_document_recovering(max_diagnostics: 1)
-        first = document.tokens.find { |token| token.type != :eof }
-        first&.value == "fragment"
+        first_token(source, path)&.value == "fragment"
       rescue Ibex::Error
         false
+      end
+
+      # @rbs (String source, String path) -> Frontend::Token?
+      def first_token(source, path)
+        Frontend::Lexer.new(source, file: path).next_token
+      rescue Ibex::Error
+        document, = Frontend::Lexer.new(source, file: path).tokenize_document_recovering(max_diagnostics: 1)
+        document.tokens.first
       end
 
       # @rbs (Frontend::SourceDocument? document) -> Array[String]

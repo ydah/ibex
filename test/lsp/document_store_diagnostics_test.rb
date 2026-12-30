@@ -36,6 +36,17 @@ class LSPDocumentStoreDiagnosticsTest < Minitest::Test
     end
   end
 
+  def test_fragment_detection_survives_an_earlier_lexical_error
+    with_store do |store, directory|
+      path = File.join(directory, "part.y")
+      publications = store.open(file_uri(path), 1, "@fragment\nhelper: TOKEN\nend\n")
+
+      messages = publications.flat_map { |entry| entry.fetch(:diagnostics) }.map { |entry| entry.fetch("message") }
+      assert_equal ['unexpected character "@"', "expected a declaration or rule, got helper; " \
+                                                "write `rule` before the first rule"], messages
+    end
+  end
+
   def test_a_missing_include_is_reported_once_and_at_the_include
     with_store do |store, directory|
       ["missing.y", "x:7:8: missing.y"].each do |name|
