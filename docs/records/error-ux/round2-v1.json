@@ -531,7 +531,7 @@
       },
       {
         "path": "lib/ibex/normalize/lexer.rb",
-        "sha256": "8e2a1bc8849989aac71cc6e404c3f48f6f35e0d8cc93a9235dc4b50c8481ed71"
+        "sha256": "d7717d1f7016d34a2d1cc435bfc3be1ff38edac79694f1775e1eb1aac2c18f0e"
       },
       {
         "path": "lib/ibex/normalize/list_lowering.rb",
