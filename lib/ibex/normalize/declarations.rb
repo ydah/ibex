@@ -138,6 +138,16 @@ module Ibex
       declaration.pairs.each { |pair| @conversions[pair.name] = pair.expression }
     end
 
+    # @rbs () -> void
+    def warn_unused_conversions
+      # @type self: Normalizer
+      pairs = @ast.declarations.grep(Frontend::AST::Convert).flat_map(&:pairs)
+      pairs.reject { |pair| symbol(pair.name)&.terminal? }.each do |pair|
+        name = "#{pair.name}#{symbol_suggestion(pair.name, :terminal)}"
+        @warnings << { type: :unused_conversion, symbol: name, loc: source_location(pair.loc) }
+      end
+    end
+
     # @rbs (Frontend::AST::symbol_metadata declaration) -> void
     def read_symbol_metadata_declaration(declaration)
       # @type self: Normalizer

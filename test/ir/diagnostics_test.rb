@@ -86,6 +86,31 @@ class DiagnosticsTest < Minitest::Test
     refute(grammar.warnings.any? { |warning| warning[:type] == :missing_value })
   end
 
+  def test_warns_about_a_conversion_that_names_no_terminal
+    grammar = normalize(<<~GRAMMAR)
+      class P
+      token NUMBER OTHER
+      convert
+        NUMBER ':n'
+        NUMBR ':x'
+        '+' ':plus'
+        "-" ':minus'
+        '*' ':times'
+        start ':y'
+        OTHER ':z'
+      end
+      rule
+      start: NUMBER '+' '-'
+      end
+    GRAMMAR
+    warnings = grammar.warnings.select { |warning| warning[:type] == :unused_conversion }
+
+    assert_equal([[5, "NUMBR; did you mean NUMBER?"], [8, "'*'"], [9, "start"]],
+                 warnings.map { |warning| [warning[:loc][:line], warning[:symbol]] })
+    assert_equal grammar.to_h, Ibex::IR::Serialize.load(Ibex::IR::Serialize.dump(grammar)).to_h
+    assert_instance_of Ibex::IR::Grammar, Ibex::IR::Validator.validate(Ibex::IR::Serialize.dump(grammar))
+  end
+
   private
 
   def normalize(source)

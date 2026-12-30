@@ -36,6 +36,9 @@ module Ibex
     # @rbs (Frontend::AST::Convert declaration) -> void
     def read_conversions: (Frontend::AST::Convert declaration) -> void
 
+    # @rbs () -> void
+    def warn_unused_conversions: () -> void
+
     # @rbs (Frontend::AST::symbol_metadata declaration) -> void
     def read_symbol_metadata_declaration: (Frontend::AST::symbol_metadata declaration) -> void
 

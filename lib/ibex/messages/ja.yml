@@ -19,6 +19,7 @@
     "warning.implicit_empty": "暗黙の空選択肢です。意図を示すには %%empty を記述してください",
     "warning.invalid_action": "アクションが Ruby の構文として正しくありません",
     "warning.invalid_user_code": "%{symbol} ブロックのコードが Ruby の構文として正しくありません",
+    "warning.unused_conversion": "この変換には効果がありません。この名前の終端記号はありません: %{symbol}",
     "warning.undeclared_emission": "字句規則のアクションが未宣言の終端記号を emit します: %{symbol}",
     "warning.unknown_lexer_state": "アクションが未定義の字句状態を選びます: %{symbol}",
     "warning.unselected_lexer_rule": "この字句規則は選ばれません。%{symbol} が同じ文字列に先に一致します",

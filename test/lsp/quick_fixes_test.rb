@@ -13,6 +13,8 @@ class LSPQuickFixesTest < Minitest::Test
     "pragma extnded\nrule\ns: A" => "pragma extended\nrule\ns: A",
     "options no_result_vr\nrule\ns: A" => "options no_result_var\nrule\ns: A",
     "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINS" => "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINUS",
+    "token NUMBER\nconvert\nNUMBR ':n'\nend\nrule\ns: NUMBER" =>
+      "token NUMBER\nconvert\nNUMBER ':n'\nend\nrule\ns: NUMBER",
     "pragma extended\nrecover sync: SEMI SEMMI\nrule\ns: SEMI" =>
       "pragma extended\nrecover sync: SEMI SEMI\nrule\ns: SEMI",
     "pragma extended\ndisplay NUMBR \"NUMBR\"\nrule\ns: NUMBER" =>

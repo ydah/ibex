@@ -19,6 +19,7 @@
     "warning.implicit_empty": "implicit empty alternative; write %%empty to document intent",
     "warning.invalid_action": "the action is not valid Ruby",
     "warning.invalid_user_code": "the code of the %{symbol} block is not valid Ruby",
+    "warning.unused_conversion": "this conversion has no effect; no terminal has the name %{symbol}",
     "warning.undeclared_emission": "the lexer action emits undeclared terminal %{symbol}",
     "warning.unknown_lexer_state": "the action selects unknown lexer state %{symbol}",
     "warning.unselected_lexer_rule": "the lexer never selects this rule; %{symbol} matches the same text first",

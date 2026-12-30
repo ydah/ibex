@@ -433,7 +433,8 @@ module Ibex
         # @rbs (json_object warning, String path) -> void
         def validate_warning_symbol(warning, path)
           name = nonempty_string(warning["symbol"], "#{path}.symbol")
-          return if warning["type"] == "missing_value" # The name is what the action reads, such as `val[0]`.
+          # The name is what the action reads, such as `val[0]`, or what `convert` names.
+          return if %w[missing_value unused_conversion].include?(warning["type"])
 
           invalid("#{path}.symbol", "references missing symbol #{name.inspect}") unless @symbols_by_name.key?(name)
         end

@@ -11,6 +11,7 @@ module Ibex
     def validate_grammar
       # @type self: Normalizer
       validate_symbol_metadata
+      warn_unused_conversions
       warn_duplicate_productions
       warn_missing_values
       warn_unreachable_nonterminals

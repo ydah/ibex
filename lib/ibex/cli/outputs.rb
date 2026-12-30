@@ -21,6 +21,7 @@ module Ibex
       implicit_empty: "warning.implicit_empty",
       invalid_action: "warning.invalid_action",
       invalid_user_code: "warning.invalid_user_code",
+      unused_conversion: "warning.unused_conversion",
       undeclared_emission: "warning.undeclared_emission",
       unknown_lexer_state: "warning.unknown_lexer_state",
       unselected_lexer_rule: "warning.unselected_lexer_rule",
