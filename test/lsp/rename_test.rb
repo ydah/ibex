@@ -39,7 +39,7 @@ class LSPRenameTest < Minitest::Test
     start program list
     rule
     program: stmts
-    stmts: stmt SEMI | stmts stmt SEMI
+    stmts: stmt SEMI | stmts stmt SEMI | =UMINUS
     stmt: expr:e { result = e } | ID { val[0] } ID?:opt | "é" pair(NUM, expr)
     expr: expr '*' expr | UMINUS expr =UMINUS | NUM | wrapped
     %inline wrapped: '(' ID:inner ')' { inner }
@@ -47,7 +47,7 @@ class LSPRenameTest < Minitest::Test
     pair(X, Y): X Y X =NUM
     end
   GRAMMAR
-  NAMES = { "NUM" => 10, "SEMI" => 8, "ID" => 10, "UMINUS" => 5, "program" => 2, "stmts" => 3, "stmt" => 4, "expr" => 6,
+  NAMES = { "NUM" => 10, "SEMI" => 8, "ID" => 10, "UMINUS" => 6, "program" => 2, "stmts" => 3, "stmt" => 4, "expr" => 6,
             "list" => 3, "wrapped" => 2, "pair" => 3, "X" => 3, "Y" => 2 }.freeze
 
   def test_a_new_name_leaves_the_rest_of_the_grammar_unchanged

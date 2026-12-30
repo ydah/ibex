@@ -13,11 +13,12 @@ module Ibex
         name = alternative.precedence
         return unless name
 
+        # The location of an empty alternative is the location of its precedence name, after the equals sign.
         tokens = tokens_between(document, alternative.loc, following)
-        index = (0...(tokens.length - 1)).to_a.reverse.find do |candidate|
-          tokens.fetch(candidate).value == "=" && tokens.fetch(candidate + 1).value == name
+        index = tokens.each_index.to_a.reverse.find do |candidate|
+          tokens.fetch(candidate).value == name && (candidate.zero? || tokens.fetch(candidate - 1).value == "=")
         end
-        token = index && tokens[index + 1]
+        token = index && tokens[index]
         add_rule_reference(path, token, name, rule, rule_id) if token
       end
 
