@@ -42,6 +42,10 @@ module Ibex
       # @rbs (String path) -> Array[String]
       def files_for: (String path) -> Array[String]
 
+      # The open documents and every file of their include closures.
+      # @rbs () -> Array[String]
+      def active_files: () -> Array[String]
+
       # @rbs (String path) -> Array[String]
       def roots_for: (String path) -> Array[String]
 

@@ -29,6 +29,7 @@ module Ibex
         "textDocument/foldingRange" => :folding_range,
         "textDocument/formatting" => :formatting,
         "textDocument/codeAction" => :code_action,
+        "workspace/symbol" => :workspace_symbol,
         "$/cancelRequest" => :cancel_request
       }.freeze #: Hash[String, Symbol]
 

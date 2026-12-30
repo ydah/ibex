@@ -59,6 +59,12 @@ module Ibex
         SymbolIndex.new(store, path).folding_ranges(path)
       end
 
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def workspace_symbol(raw_params)
+        require_running!
+        WorkspaceSymbols.new(store).matching(string_member(params_hash(raw_params), "query"))
+      end
+
       # @rbs (lsp_object? raw_params) -> lsp_object
       def completion(raw_params)
         require_running!

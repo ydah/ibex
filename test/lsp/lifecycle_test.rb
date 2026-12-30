@@ -33,8 +33,9 @@ class LSPLifecycleTest < Minitest::Test
     names = providers.map { |name| name.delete_suffix("Provider").sub("documentFormatting", "formatting") }
     names << "prepareRename" if capabilities.dig("renameProvider", "prepareProvider")
 
-    requests = Ibex::LSP::Server::REQUEST_METHODS.grep(%r{\AtextDocument/})
-    assert_equal requests.sort, names.map { |name| "textDocument/#{name}" }.sort
+    requests = Ibex::LSP::Server::REQUEST_METHODS.grep(%r{/})
+    methods = names.map { |name| name == "workspaceSymbol" ? "workspace/symbol" : "textDocument/#{name}" }
+    assert_equal requests.sort, methods.sort
   end
 
   def test_an_internal_error_ends_only_its_own_message

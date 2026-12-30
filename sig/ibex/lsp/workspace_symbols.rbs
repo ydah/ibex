@@ -1,0 +1,20 @@
+# Generated from lib/ibex/lsp/workspace_symbols.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Finds terminals and rules by name in the open grammars and the files that they include.
+    class WorkspaceSymbols
+      # @rbs (DocumentStore store) -> void
+      def initialize: (DocumentStore store) -> void
+
+      # @rbs (String query) -> Array[lsp_object]
+      def matching: (String query) -> Array[lsp_object]
+
+      private
+
+      # Whether the characters of the query occur in the name in the same order.
+      # @rbs (String name, String query) -> bool
+      def match?: (String name, String query) -> bool
+    end
+  end
+end

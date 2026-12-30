@@ -10,6 +10,7 @@ module Ibex
         initialize shutdown textDocument/definition textDocument/references textDocument/prepareRename
         textDocument/rename textDocument/hover textDocument/completion textDocument/documentHighlight
         textDocument/documentSymbol textDocument/foldingRange textDocument/formatting textDocument/codeAction
+        workspace/symbol
       ].freeze #: Array[String]
       NOTIFICATION_METHODS = %w[
         initialized exit textDocument/didOpen textDocument/didChange textDocument/didSave textDocument/didClose

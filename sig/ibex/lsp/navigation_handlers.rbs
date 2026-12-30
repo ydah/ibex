@@ -32,6 +32,9 @@ module Ibex
       # @rbs (lsp_object? raw_params) -> Array[lsp_object]
       def folding_range: (lsp_object? raw_params) -> Array[lsp_object]
 
+      # @rbs (lsp_object? raw_params) -> Array[lsp_object]
+      def workspace_symbol: (lsp_object? raw_params) -> Array[lsp_object]
+
       # @rbs (lsp_object? raw_params) -> lsp_object
       def completion: (lsp_object? raw_params) -> lsp_object
 

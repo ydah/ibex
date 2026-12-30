@@ -30,6 +30,17 @@ class LSPServerRequestsTest < Minitest::Test
     end
   end
 
+  def test_a_workspace_symbol_request_needs_a_query
+    request = { "id" => 2, "method" => "workspace/symbol" }
+    replies, = session([open_message, request.merge("params" => { "query" => "T" }),
+                        *[{}, { "query" => 1 }, []].map { |params| request.merge("params" => params) }])
+    replies = replies.select { |reply| reply["id"] == 2 }
+
+    assert_equal([["t"]], replies.filter_map { |reply| reply["result"]&.map { |symbol| symbol["name"] } })
+    assert_equal(["query must be a string", "query must be a string", "params must be an object"],
+                 replies.filter_map { |reply| reply.dig("error", "message")&.delete_prefix("(lsp):1:1: ") })
+  end
+
   def test_notifications
     document = { "uri" => :uri, "version" => 2, "text" => SOURCE }
     changed = { "textDocument" => document.slice("uri", "version"), "contentChanges" => [{ "text" => SOURCE }] }

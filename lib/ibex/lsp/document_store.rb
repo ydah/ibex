@@ -121,6 +121,12 @@ module Ibex
         (files + [path]).uniq
       end
 
+      # The open documents and every file of their include closures.
+      # @rbs () -> Array[String]
+      def active_files
+        @snapshots.values.select { |entry| entry.fetch(:open) }.flat_map { |entry| files_for(entry.fetch(:path)) }.uniq
+      end
+
       # @rbs (String path) -> Array[String]
       def roots_for(path)
         affected_roots(path)
