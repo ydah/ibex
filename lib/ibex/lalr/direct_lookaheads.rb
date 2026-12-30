@@ -219,28 +219,47 @@ module Ibex
         edges[node_id(state_id, production_id, dot)] << target if nullable
       end
 
+      # Sources come before their targets except in a cycle, so few passes reach every node.
       # @rbs (Hash[Integer, Integer] lookahead_bits, Hash[Integer, Array[Integer]] edges) -> void
       def propagate(lookahead_bits, edges)
-        queue = lookahead_bits.filter_map { |node, bits| node unless bits.zero? }
-        queued = queue.to_h { |node| [node, true] }
-        cursor = 0
-        while cursor < queue.length
-          source = queue.fetch(cursor)
-          cursor += 1
-          queued.delete(source)
-          source_bits = lookahead_bits[source]
-          edges.fetch(source, EMPTY_NODES).each do |target|
-            previous = lookahead_bits[target]
-            merged = previous | source_bits
-            next if merged == previous
+        order = propagation_order(edges)
+        changed = true
+        while changed
+          changed = false
+          order.each do |source|
+            source_bits = lookahead_bits[source]
+            next if source_bits.zero?
 
-            lookahead_bits[target] = merged
-            next if queued[target]
+            edges.fetch(source).each do |target|
+              previous = lookahead_bits[target]
+              merged = previous | source_bits
+              next if merged == previous
 
-            queue << target
-            queued[target] = true
+              lookahead_bits[target] = merged
+              changed = true
+            end
           end
         end
+      end
+
+      # The nodes with edges in reverse postorder of a depth-first search.
+      # @rbs (Hash[Integer, Array[Integer]] edges) -> Array[Integer]
+      def propagation_order(edges)
+        order = [] #: Array[Integer]
+        visited = {} #: Hash[Integer, bool]
+        edges.each_key do |root|
+          stack = [root]
+          while (node = stack.pop)
+            if node.negative?
+              order << ~node
+            elsif !visited[node] && edges.key?(node)
+              visited[node] = true
+              stack << ~node
+              stack.concat(edges.fetch(node))
+            end
+          end
+        end
+        order.reverse!
       end
 
       # @rbs (Integer state_id, Integer production_id, Integer dot) -> Integer
