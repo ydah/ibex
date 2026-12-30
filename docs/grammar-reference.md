@@ -528,17 +528,45 @@ Move the action or binding to a separately named ordinary rule and reference tha
 
 ## Strict diagnostics
 
-Grammar IR retains structured diagnostics for undeclared or unused terminals, unreachable nonterminals, duplicate productions,
-unused precedence declarations, explicitly declared terminals used only by unreachable rules, actions that read a literal
-`val[N]` with no symbol at that position before the action, and a start symbol that cannot derive any terminal sentence.
-They remain silent by default for compatibility. `--warnings=all` prints them, and also reports each action, and each
-`header`, `inner`, or `footer` block, that is not valid Ruby, and each lexer action that emits a misspelled terminal.
-They also report a `convert` entry that names no terminal, a terminal in the rules that the lexer never emits, an action that selects an unknown lexer state, and a lexer rule for a fixed text, such as `IF "if"` after
-`ID /[a-z]+/`, that is never selected because an earlier rule matches the same text.
-`--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
+`--warnings=all` prints the warnings in this section, and the language server shows them in the editor. They are silent by
+default for compatibility with racc. `--warnings=error` prints them and makes the command fail, and `--warnings=none`
 suppresses them.
-When a parser is generated, `--warnings=all` also names each rule that the parser never reduces, because the resolution of
-conflicts always selects another action. This warning never becomes an error, because `expect` can declare such a conflict.
+
+Warnings about the grammar:
+
+| Message | Cause and correction |
+| --- | --- |
+| `undeclared terminal NAME` | The grammar declares its tokens, but not this one. Correct the name, or add it to `token`. |
+| `unused terminal NAME` | `token` declares the terminal, but no rule uses it. |
+| `declared terminal NAME is unreachable` | Only rules that the start symbol cannot reach use the terminal. |
+| `unreachable nonterminal NAME` | No rule that the start symbol can reach uses this rule. Remove it, or add another start symbol. |
+| `duplicate production N (first defined as M)` | Two alternatives of a rule have the same symbols, so they conflict. Remove one of them. |
+| `unused precedence NAME` | No rule contains the symbol, and no `= NAME` refers to it. |
+| `duplicate precedence for NAME; the highest one applies` | A precedence block contains the symbol two times. Remove one of them. |
+| `implicit empty alternative; write %empty to document intent` | An alternative has no symbols. Extended mode reports it, because a `\|` too many has the same effect. |
+| `start symbol NAME derives no terminal sentence` | Each alternative needs the rule itself, so no input is complete. Add an alternative that ends the recursion. |
+| `this conversion has no effect; no terminal has the name NAME` | `convert` names a symbol that the rules do not use and `token` does not declare. racc can reject this grammar. |
+
+Warnings about Ruby code:
+
+| Message | Cause and correction |
+| --- | --- |
+| `the action is not valid Ruby` | Ruby cannot parse an action, a lexer action, or a `%printer`. |
+| `the code of the NAME block is not valid Ruby` | Ruby cannot parse the `header`, `inner`, or `footer` block. |
+| `val[N] is always nil; no symbol before the action has that position` | The rule has fewer symbols before the action. The first symbol is `val[0]`. |
+
+Warnings about the generated lexer:
+
+| Message | Cause and correction |
+| --- | --- |
+| `the lexer never selects this rule; NAME (line N) matches the same text first` | An example is `IF "if"` after `ID /[a-z]+/`. For the same length, the earlier rule wins. Move the rule before the other one. |
+| `the lexer never emits terminal NAME` | A rule of the grammar uses the terminal, but no lexer rule has the name and no code mentions it. |
+| `the lexer action emits undeclared terminal NAME; did you mean OTHER?` | `emit` has a name that is similar to a terminal. An `emit` of a name that is not similar to one is accepted. |
+| `the action selects unknown lexer state NAME` | `push_state` or `lexer_state=` names a state that the `lexer` section does not have. The parser would raise `ArgumentError`. |
+| `lexer pattern for NAME may exhibit excessive backtracking`, or `lexer pattern may exhibit excessive backtracking` for a rule without a name | A repeated group contains a repetition, as in `/(a+)+/`. Some inputs can take a very long time. |
+
+When a parser is generated, `--warnings=all` also reports `the parser never reduces this rule of NAME; the resolution of
+conflicts always selects another action`. This warning never becomes an error, because `expect` can declare such a conflict.
 The `--verbose` report lists the numbers of these rules.
 An unexpected LALR conflict also gets an advisory `--algorithm=ielr` note when IELR removes at least one unresolved
 conflict; this note does not change generation or exit status.
