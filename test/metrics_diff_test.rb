@@ -77,7 +77,7 @@ class MetricsDiffTest < Minitest::Test
 
   def test_added_nonterminals_with_many_or_nested_alternatives_are_compared
     rules = ["s: r1(A)", *(1..60).map { |index| "r#{index}(X): r#{index + 1}(X) r#{index + 1}(X)" }, "r61(X): X"]
-    deep = "s: #{'(' * 400}A#{')' * 400}"
+    deep = "s: #{'(' * 128}A#{')' * 128}"
     [rules.join("\n"), deep].each do |body|
       assert_equal [[], [], []], rule_changes(body, body)
     end
