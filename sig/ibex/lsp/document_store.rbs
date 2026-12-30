@@ -69,6 +69,7 @@ module Ibex
       # @rbs (String path, WorkspaceAnalyzer::analyzed_document analyzed, ?own_diagnostics: bool) -> void
       def update_snapshot: (String path, WorkspaceAnalyzer::analyzed_document analyzed, ?own_diagnostics: bool) -> void
 
+      # A root with a syntax error has no AST, but it keeps its includes.
       # @rbs (String path, Frontend::SourceDocument? document) -> void
       def update_root_membership: (String path, Frontend::SourceDocument? document) -> void
 

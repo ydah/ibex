@@ -154,14 +154,30 @@ module Ibex
 
       # @rbs (Frontend::SourceDocument? document) -> Array[String]
       def dependencies(document)
-        ast = document&.ast
-        return [] unless ast
+        return [] unless document
 
-        ast.declarations.filter_map do |declaration|
+        declarations = document.ast&.declarations || written_includes(document.tokens)
+        declarations.filter_map do |declaration|
           next unless declaration.is_a?(Frontend::AST::Include)
 
           canonical_include(declaration)
         rescue Ibex::Error, SystemCallError
+          nil
+        end
+      end
+
+      # The includes of a grammar with a syntax error, which has no AST.
+      # @rbs (Array[Frontend::Token] tokens) -> Array[Frontend::AST::Include]
+      def written_includes(tokens)
+        declarations = tokens.take_while { |token| token.value != "rule" }
+        declarations.each_cons(2).filter_map do |keyword, literal|
+          next unless keyword && literal && %w[include import].include?(keyword.value) && literal.type == :literal
+
+          path = literal.value.to_s
+          next unless path.start_with?('"')
+
+          Frontend::AST::Include.new(path: Frontend::StringLiteral.decode(path), loc: keyword.location)
+        rescue RuntimeError
           nil
         end
       end

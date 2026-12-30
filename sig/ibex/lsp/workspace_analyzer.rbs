@@ -57,6 +57,10 @@ module Ibex
       # @rbs (Frontend::SourceDocument? document) -> Array[String]
       def dependencies: (Frontend::SourceDocument? document) -> Array[String]
 
+      # The includes of a grammar with a syntax error, which has no AST.
+      # @rbs (Array[Frontend::Token] tokens) -> Array[Frontend::AST::Include]
+      def written_includes: (Array[Frontend::Token] tokens) -> Array[Frontend::AST::Include]
+
       # @rbs (Frontend::AST::Include include_node) -> String
       def canonical_include: (Frontend::AST::Include include_node) -> String
 

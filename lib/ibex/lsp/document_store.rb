@@ -194,9 +194,10 @@ module Ibex
         @document_diagnostics[path] = analyzed.fetch(:diagnostics) if own_diagnostics
       end
 
+      # A root with a syntax error has no AST, but it keeps its includes.
       # @rbs (String path, Frontend::SourceDocument? document) -> void
       def update_root_membership(path, document)
-        if document&.ast.is_a?(Frontend::AST::Root)
+        if document && document.tokens.first&.value == "class"
           @roots[path] = true
         else
           @roots.delete(path)

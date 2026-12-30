@@ -72,8 +72,7 @@ class LSPSemanticTokensTest < Minitest::Test
   end
 
   def test_a_syntax_error_keeps_the_other_tokens
-    # The server follows no include in a grammar with a syntax error.
-    expected = EXPECTED_HEADER + EXPECTED_RULES.sub("shared:function", "shared:enumMember")
+    expected = EXPECTED_HEADER + EXPECTED_RULES
 
     assert_equal expected, highlighted(HEADER + RULES.sub("= UMINUS", "= ) UMINUS"))
     assert_equal expected, highlighted(HEADER.sub("token NUM", "token NUM = $") + RULES)
