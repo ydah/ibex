@@ -148,7 +148,7 @@ module Ibex
       def renameable_occurrence(path, position)
         occurrence = occurrence_at(path, position)
         unless occurrence && %i[rule terminal parameter].include?(occurrence.kind) &&
-               occurrence.name.match?(IDENTIFIER) && !RESERVED.include?(occurrence.name)
+               occurrence.name.match?(IDENTIFIER)
           raise ProtocolError.new("symbol at position cannot be renamed", code: -32_602)
         end
         unless matching(occurrence.key, role: :definition).any?

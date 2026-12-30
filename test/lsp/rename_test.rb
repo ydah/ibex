@@ -36,8 +36,10 @@ class LSPRenameTest < Minitest::Test
         SEMI "!"
       end
     end
-    start program list
+    start start program list
     rule
+    start: left:right NUM | left
+    left: ID
     program: stmts
     stmts: stmt SEMI | stmts stmt SEMI | =UMINUS
     stmt: expr:e { result = e } | ID { val[0] } ID?:opt | "é" pair(NUM, expr)
@@ -47,8 +49,9 @@ class LSPRenameTest < Minitest::Test
     pair(X, Y): X Y X =NUM
     end
   GRAMMAR
-  NAMES = { "NUM" => 10, "SEMI" => 8, "ID" => 10, "UMINUS" => 6, "program" => 2, "stmts" => 3, "stmt" => 4, "expr" => 6,
-            "list" => 3, "wrapped" => 2, "pair" => 3, "X" => 3, "Y" => 2 }.freeze
+  NAMES = { "NUM" => 11, "SEMI" => 8, "ID" => 11, "UMINUS" => 6, "program" => 2, "stmts" => 3, "stmt" => 4, "expr" => 6,
+            "list" => 3, "wrapped" => 2, "pair" => 3, "X" => 3, "Y" => 2,
+            "start" => 2, "left" => 3 }.freeze
 
   def test_a_new_name_leaves_the_rest_of_the_grammar_unchanged
     names = identifiers.map do |name, position|
