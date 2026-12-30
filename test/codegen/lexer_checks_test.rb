@@ -39,14 +39,32 @@ class LexerChecksTest < Minitest::Test
     }.each { |rules, expected| assert_equal expected, symbols(grammar(rules), :unselected_lexer_rule), rules }
   end
 
+  def test_reports_a_terminal_that_the_lexer_never_emits
+    rules = "NUMBER /1/\nID /[a-z]/"
+    {
+      rules => ["IF"], "#{rules}\nIF '('" => [], "#{rules}\non /2/ { emit :IF }" => [],
+      "#{rules}\non /2/ { emit name }" => [], "#{rules}\non /2/ { emit \"\#{name}\" }" => [],
+      "#{rules}\non /2/ { emit('+') }" => ["IF"]
+    }.each { |lexer, expected| assert_equal expected, terminals(grammar(lexer)), lexer }
+
+    assert_empty terminals("#{grammar(rules)}---- inner\ndef keyword = emit(:IF)\n")
+    assert_equal ["IF", "'+'"], terminals(grammar(rules).sub("ID IF ", "ID IF '+' error"))
+    assert_empty terminals("class P\nrule\ns: NUMBER\nend\n")
+    assert_empty terminals(grammar(rules).sub("lexer", "convert\n NUMBER '1'\nend\nlexer"))
+  end
+
   private
+
+  def terminals(source)
+    warnings(source).filter_map { |warning| warning[:symbol] if warning[:type] == :unemitted_terminal }
+  end
 
   def grammar(rules, action = "")
     "class P\npragma extended\ntoken NUMBER ID IF\nlexer\n#{rules}\nend\nrule\ns: NUMBER ID IF #{action}\nend\n"
   end
 
   def symbols(source, type)
-    found = warnings(source)
+    found = warnings(source).reject { |warning| warning[:type] == :unemitted_terminal }
     assert(found.all? { |warning| warning[:type] == type })
     found.map { |warning| warning[:symbol] }
   end

@@ -13,6 +13,7 @@ module Ibex
       PARAMETER = /\A\s*\|([a-z_][a-zA-Z0-9_]*)\|/ #: Regexp
       NAME = /\A[A-Za-z_]\w*\z/ #: Regexp
       EMISSION = /(?<![.\w])emit(?: *\( *| +):([A-Za-z_]\w*)/ #: Regexp
+      COMPUTED_EMISSION = /\bemit\b(?! *\(? *(?::[A-Za-z_]|'[^']*'|"[^"#]*"))/ #: Regexp
       STATE = /(?<![.\w])(?:push_state(?: *\( *| +)|self\.lexer_state *= *):([A-Za-z_]\w*)/ #: Regexp
       FIXED_TEXT = /\A((?:\\[nrtfv\W]|[^\\\[\](){}.*+?|^$])+)(?:\\b)?\z/ #: Regexp
       ESCAPES = { '\n' => "\n", '\r' => "\r", '\t' => "\t", '\f' => "\f", '\v' => "\v" }.freeze #: Hash[String, String]
@@ -31,7 +32,8 @@ module Ibex
         lexer = grammar.lexer
         return [] unless lexer
 
-        unselected_rules(lexer) + unknown_states(lexer, actions) + undeclared_emissions(grammar)
+        unselected_rules(lexer) + unknown_states(lexer, actions) + undeclared_emissions(grammar) +
+          unemitted_terminals(grammar, lexer, actions)
       end
 
       # An earlier rule that matches the whole text of a later one is at least as long on every input.
@@ -86,6 +88,30 @@ module Ibex
         end
       end
       private_class_method :undeclared_emissions
+
+      # The terminals of the rules that no lexer rule has and no code mentions.
+      # @rbs (IR::Grammar grammar, IR::Lexer lexer, Array[source] actions) -> Array[IR::grammar_warning]
+      def self.unemitted_terminals(grammar, lexer, actions)
+        code = (actions.map(&:first) + grammar.user_code.values).join("\n")
+        return [] if !grammar.conversions.empty? || code.match?(COMPUTED_EMISSION)
+
+        emitted = lexer.rules.map(&:token)
+        missing = rule_terminals(grammar).reject do |symbol|
+          emitted.include?(symbol.name) || code.include?(symbol.name.delete(%('")))
+        end
+        missing.map { |symbol| { type: :unemitted_terminal, symbol: symbol.name, loc: symbol.location } }
+      end
+      private_class_method :unemitted_terminals
+
+      # The declared terminals and the literals of the rules. Another warning reports an undeclared terminal.
+      # @rbs (IR::Grammar grammar) -> Array[IR::GrammarSymbol]
+      def self.rule_terminals(grammar)
+        used = grammar.productions.flat_map(&:rhs).uniq.filter_map { |id| grammar.symbol_by_id(id) }
+        undeclared = grammar.warnings.select { |warning| warning[:type] == :undeclared_terminal }
+        ignored = undeclared.map { |warning| warning[:symbol] } + ["error"]
+        used.select { |symbol| symbol.terminal? && !ignored.include?(symbol.name) }
+      end
+      private_class_method :rule_terminals
 
       # @rbs (String name, Array[String] candidates) -> String
       def self.similar(name, candidates)

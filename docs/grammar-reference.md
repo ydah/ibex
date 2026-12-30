@@ -533,7 +533,7 @@ unused precedence declarations, explicitly declared terminals used only by unrea
 `val[N]` with no symbol at that position before the action, and a start symbol that cannot derive any terminal sentence.
 They remain silent by default for compatibility. `--warnings=all` prints them, and also reports each action, and each
 `header`, `inner`, or `footer` block, that is not valid Ruby, and each lexer action that emits a misspelled terminal.
-They also report a `convert` entry that names no terminal, an action that selects an unknown lexer state, and a lexer rule for a fixed text, such as `IF "if"` after
+They also report a `convert` entry that names no terminal, a terminal in the rules that the lexer never emits, an action that selects an unknown lexer state, and a lexer rule for a fixed text, such as `IF "if"` after
 `ID /[a-z]+/`, that is never selected because an earlier rule matches the same text.
 `--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
 suppresses them.

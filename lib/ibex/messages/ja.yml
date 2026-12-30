@@ -21,6 +21,7 @@
     "warning.invalid_user_code": "%{symbol} ブロックのコードが Ruby の構文として正しくありません",
     "warning.unused_conversion": "この変換には効果がありません。この名前の終端記号はありません: %{symbol}",
     "warning.undeclared_emission": "字句規則のアクションが未宣言の終端記号を emit します: %{symbol}",
+    "warning.unemitted_terminal": "字句規則は終端記号 %{symbol} を一度も出しません",
     "warning.unknown_lexer_state": "アクションが未定義の字句状態を選びます: %{symbol}",
     "warning.unselected_lexer_rule": "この字句規則は選ばれません。%{symbol} が同じ文字列に先に一致します",
     "warning.missing_value": "%{symbol} は常に nil です。アクションより前に、その位置の記号はありません",

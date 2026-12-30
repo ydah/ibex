@@ -23,6 +23,7 @@ module Ibex
       invalid_user_code: "warning.invalid_user_code",
       unused_conversion: "warning.unused_conversion",
       undeclared_emission: "warning.undeclared_emission",
+      unemitted_terminal: "warning.unemitted_terminal",
       unknown_lexer_state: "warning.unknown_lexer_state",
       unselected_lexer_rule: "warning.unselected_lexer_rule",
       missing_value: "warning.missing_value",

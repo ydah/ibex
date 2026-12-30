@@ -12,6 +12,8 @@ module Ibex
 
       EMISSION: Regexp
 
+      COMPUTED_EMISSION: Regexp
+
       STATE: Regexp
 
       FIXED_TEXT: Regexp
@@ -40,6 +42,14 @@ module Ibex
       # An action can emit an unknown token to cause a syntax error, so only a name like a terminal is a mistake.
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
       def self.undeclared_emissions: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # The terminals of the rules that no lexer rule has and no code mentions.
+      # @rbs (IR::Grammar grammar, IR::Lexer lexer, Array[source] actions) -> Array[IR::grammar_warning]
+      def self.unemitted_terminals: (IR::Grammar grammar, IR::Lexer lexer, Array[source] actions) -> Array[IR::grammar_warning]
+
+      # The declared terminals and the literals of the rules. Another warning reports an undeclared terminal.
+      # @rbs (IR::Grammar grammar) -> Array[IR::GrammarSymbol]
+      def self.rule_terminals: (IR::Grammar grammar) -> Array[IR::GrammarSymbol]
 
       # @rbs (String name, Array[String] candidates) -> String
       def self.similar: (String name, Array[String] candidates) -> String
