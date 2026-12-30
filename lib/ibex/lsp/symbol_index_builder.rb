@@ -16,7 +16,6 @@ module Ibex
         @occurrences = [] #: Array[SymbolOccurrence]
         @documents = {} #: Hash[String, Frontend::SourceDocument]
         @global_kinds = {} #: Hash[String, Symbol]
-        @lexer_definitions = {} #: Hash[[String, Integer], bool]
         @rule_data = {} #: Hash[String, symbol_data]
         @terminal_data = Hash.new { |hash, key| hash[key] = {} } #: Hash[String, symbol_data]
       end
@@ -27,7 +26,6 @@ module Ibex
         # Definitions from every closure file must exist before references are classified.
         # rubocop:disable Style/CombinableLoops
         @documents.each { |path, document| collect_definitions(path, document) }
-        @documents.each { |path, document| collect_lexer_definitions(path, document) }
         @documents.each { |path, document| collect_references(path, document) }
         # rubocop:enable Style/CombinableLoops
         [@occurrences.freeze, @documents.freeze]
@@ -245,8 +243,6 @@ module Ibex
       # @rbs (name: String, kind: Symbol, role: Symbol, key: symbol_key, path: String,
       #   span: Frontend::SourceSpan, data: symbol_data) -> void
       def add_occurrence(name:, kind:, role:, key:, path:, span:, data:)
-        return if role == :reference && @lexer_definitions.key?([path, span.start_byte])
-
         @occurrences << SymbolOccurrence.new(
           name: name, kind: kind, role: role, key: key, path: path, span: span, data: data
         )

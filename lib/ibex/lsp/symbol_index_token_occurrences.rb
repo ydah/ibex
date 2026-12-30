@@ -15,8 +15,6 @@ module Ibex
         names = TokenClassifier.new(document).rule_names
         names.each { |name| @global_kinds[name] ||= :rule }
         collect_token_occurrences(path, document, names, :definition)
-        terminals = @occurrences.select { |entry| entry.path == path && entry.kind == :terminal }
-        terminals.each { |entry| @global_kinds[entry.name] ||= :terminal }
       end
 
       # @rbs (String path, Frontend::SourceDocument document) -> void

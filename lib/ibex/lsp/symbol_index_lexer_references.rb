@@ -8,22 +8,6 @@ module Ibex
 
       private
 
-      # The first lexer rule of a terminal defines it, unless a token declaration does.
-      # @rbs (String path, Frontend::SourceDocument document) -> void
-      def collect_lexer_definitions(path, document)
-        # @type self: SymbolIndexBuilder
-        return unless document.tokens.any? { |token| token.value == "lexer" }
-
-        TokenClassifier.new(document).lexer_names.each do |token|
-          name = token.value.to_s
-          span = token.span
-          next if span.nil? || @global_kinds.key?(name)
-
-          add_named_tokens(path, [token], [name], :terminal, :definition)
-          @lexer_definitions[[path, span.start_byte]] = true
-        end
-      end
-
       # @rbs (String path, Frontend::SourceDocument document, Frontend::AST::declaration lexer,
       #   Frontend::Location? following) -> void
       def collect_lexer_references(path, document, lexer, following)

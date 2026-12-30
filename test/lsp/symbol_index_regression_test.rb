@@ -97,40 +97,6 @@ class LSPSymbolIndexRegressionTest < Minitest::Test
     end
   end
 
-  def test_the_first_lexer_rule_defines_a_terminal_without_a_token_declaration
-    source = <<~GRAMMAR
-      class P
-      pragma extended
-      token OPEN
-      lexer
-        state DIGITS do
-          NUM /\\d+/ { emit :NUM }
-        end
-        NUM /x/
-        OPEN "("
-      end
-      rule
-      start: OPEN NUM
-      end
-    GRAMMAR
-    Dir.mktmpdir("ibex-lsp-symbol") do |directory|
-      root = write(directory, "root.y", source)
-      store = open_store(directory, root, source)
-      uri = file_uri(root)
-      root = store.workspace.path(uri)
-      [source, source.sub("OPEN NUM", "OPEN NUM (")].each_with_index do |text, version|
-        store.change(uri, version + 10, text)
-        outline = Ibex::LSP::SymbolIndex.new(store, root).document_symbols(root)
-
-        starts = outline.map { |symbol| [symbol["name"], symbol.dig("selectionRange", "start", "line")] }
-        assert_equal [["OPEN", 2], ["NUM", 5], ["start", 11]], starts
-      end
-      store.change(uri, 12, source)
-      edits = Ibex::LSP::SymbolIndex.new(store, root).rename(root, position(store, root, "NUM", 0), "INT")
-      assert_equal source.gsub("NUM", "INT"), apply(source, edits.dig("documentChanges", 0, "edits"))
-    end
-  end
-
   private
 
   def apply(source, edits)

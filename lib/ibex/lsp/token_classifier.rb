@@ -36,17 +36,6 @@ module Ibex
         @tokens.filter_map { |external, token| token.value.to_s if external == :LHS }
       end
 
-      # The terminals that lexer rules name.
-      # @rbs () -> Array[Frontend::Token]
-      def lexer_names
-        inside = false
-        @tokens.each_cons(2).filter_map do |(previous, _), (external, token)|
-          section = external.is_a?(Symbol) && !(NAMES + LEXER_WORDS + SCALARS.keys).include?(external)
-          inside = external == :LEXER if section
-          token if inside && external == :IDENTIFIER && previous != :STATE
-        end
-      end
-
       # The LSP token type of each token, and whether the token declares the name.
       # @rbs (Array[String] rules) -> Array[token_kind?]
       def kinds(rules)
