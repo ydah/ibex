@@ -104,10 +104,11 @@ module Ibex
         return unless span
 
         code = document.source.byteslice(span.start_byte...span.end_byte).to_s
-        found = code.to_enum(:scan, pattern).filter_map { Regexp.last_match }.find { |match| match[1] == name }
-        return unless found
+        index = nil #: Integer?
+        code.scan(pattern) { index ||= Regexp.last_match&.begin(1) if Regexp.last_match(1) == name }
+        return unless index
 
-        start = span.start_byte + code[0...found.begin(1)].to_s.bytesize
+        start = span.start_byte + code[0...index].to_s.bytesize
         { "start" => codec.position(start), "end" => codec.position(start + name.bytesize) }
       end
 
