@@ -410,7 +410,19 @@ class NormalizerTest < Minitest::Test
       "pragma extended\nrule\nstart: separated_lst(',', X)" =>
         "4:8: undefined parameterized rule separated_lst; did you mean separated_list?",
       "pragma extended\n%on_error_reduce exp\nrule\nstart: expr\nexpr: X" =>
-        "3:1: %on_error_reduce references terminal or missing nonterminal exp; did you mean expr?"
+        "3:1: %on_error_reduce references terminal or missing nonterminal exp; did you mean expr?",
+      "pragma extended\ntoken SEMI\nrecover sync: SEMMI\nrule\nstart: SEMI" =>
+        "4:1: %recover sync references nonterminal or missing token SEMMI; did you mean SEMI?",
+      "pragma extended\nrecover sync: expr\nrule\nstart: expr\nexpr: EXPR" =>
+        "3:1: %recover sync references nonterminal or missing token expr",
+      "pragma extended\nrecover sync: eror\nrule\nstart: error X" =>
+        "3:1: %recover sync references nonterminal or missing token eror",
+      "pragma extended\ndisplay NUMBR \"n\"\nrule\nstart: NUMBER" =>
+        "3:1: display declaration references undefined symbol NUMBR; did you mean NUMBER?",
+      "pragma extended\ntype exprs \"Integer\"\nrule\nstart: expr\nexpr: X" =>
+        "3:1: type declaration references undefined symbol exprs; did you mean expr?",
+      "pragma extended\nprinter NUMBR { 1 }\nrule\nstart: NUMBER?" =>
+        "3:1: %printer references missing symbol NUMBR; did you mean NUMBER?"
     }.each do |body, message|
       error = assert_raises(Ibex::Error, body) { normalize("class P\n#{body}\nend\n") }
       assert_equal "normalize.y:#{message}", error.message

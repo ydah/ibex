@@ -77,12 +77,7 @@ module Ibex
     # @rbs () -> void
     def validate_recovery_declarations
       # @type self: Normalizer
-      @recovery_sync_tokens.each do |name|
-        definition = @symbols_by_name[name]
-        unless definition&.terminal? && definition.name != "error"
-          fail_at(@recovery_sync_location || @ast.loc, "%recover sync references nonterminal or missing token #{name}")
-        end
-      end
+      validate_recovery_sync_tokens
       @on_error_reduce_groups.flatten.each do |name|
         definition = @symbols_by_name[name]
         next if definition&.nonterminal?
@@ -91,6 +86,26 @@ module Ibex
         hint = suggestion(name) unless definition
         fail_at(location, "%on_error_reduce references terminal or missing nonterminal #{name}#{hint}")
       end
+    end
+
+    # @rbs () -> void
+    def validate_recovery_sync_tokens
+      # @type self: Normalizer
+      @recovery_sync_tokens.each do |name|
+        next if name != "error" && @symbols_by_name[name]&.terminal?
+
+        fail_at(@recovery_sync_location || @ast.loc,
+                "%recover sync references nonterminal or missing token #{name}#{symbol_suggestion(name, :terminal)}")
+      end
+    end
+
+    # @rbs (String name, ?Symbol? kind) -> String
+    def symbol_suggestion(name, kind = nil)
+      # @type self: Normalizer
+      return "" if @symbols_by_name.key?(name)
+
+      symbols = @symbols_by_name.values.select { |symbol| kind.nil? || symbol.kind == kind }
+      suggestion(name, symbols.map(&:name).grep(/\A[A-Za-z_]\w*\z/) - ["error"])
     end
   end
 end

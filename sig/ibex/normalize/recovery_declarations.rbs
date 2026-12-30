@@ -23,5 +23,11 @@ module Ibex
 
     # @rbs () -> void
     def validate_recovery_declarations: () -> void
+
+    # @rbs () -> void
+    def validate_recovery_sync_tokens: () -> void
+
+    # @rbs (String name, ?Symbol? kind) -> String
+    def symbol_suggestion: (String name, ?Symbol? kind) -> String
   end
 end

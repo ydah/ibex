@@ -12,7 +12,11 @@ class LSPQuickFixesTest < Minitest::Test
     "tokens A\nrule\ns: A" => "token A\nrule\ns: A",
     "pragma extnded\nrule\ns: A" => "pragma extended\nrule\ns: A",
     "options no_result_vr\nrule\ns: A" => "options no_result_var\nrule\ns: A",
-    "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINS" => "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINUS"
+    "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINS" => "prechigh\nleft UMINUS\npreclow\nrule\ns: X = UMINUS",
+    "pragma extended\nrecover sync: SEMI SEMMI\nrule\ns: SEMI" =>
+      "pragma extended\nrecover sync: SEMI SEMI\nrule\ns: SEMI",
+    "pragma extended\ndisplay NUMBR \"NUMBR\"\nrule\ns: NUMBER" =>
+      "pragma extended\ndisplay NUMBER \"NUMBR\"\nrule\ns: NUMBER"
   }.freeze
 
   def test_replaces_a_misspelled_name_with_the_suggested_one

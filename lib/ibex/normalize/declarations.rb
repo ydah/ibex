@@ -104,13 +104,14 @@ module Ibex
 
     # @rbs () -> void
     def validate_value_printers
+      # @type self: Normalizer
       @value_printers.each_value do |printer|
         next if @symbols_by_name.key?(printer[:symbol])
 
         location = printer[:loc]
         raise Ibex::Error,
               "#{location[:file]}:#{location[:line]}:#{location[:column]}: " \
-              "%printer references missing symbol #{printer[:symbol]}"
+              "%printer references missing symbol #{printer[:symbol]}#{symbol_suggestion(printer[:symbol])}"
       end
     end
 

@@ -28,7 +28,8 @@ module Ibex
       inline_rule_names = @inline_rule_names #: Set[String]
       { display: display_locations, type: semantic_locations }.each do |label, locations|
         locations.each do |name, location|
-          fail_hash(location, "#{label} declaration references undefined symbol #{name}") unless
+          hint = symbol_suggestion(name)
+          fail_hash(location, "#{label} declaration references undefined symbol #{name}#{hint}") unless
             symbol(name) || parameter_template?(name) || (label == :type && inline_rule_names.include?(name))
         end
       end
