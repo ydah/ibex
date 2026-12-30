@@ -367,7 +367,7 @@
       },
       {
         "path": "lib/ibex/ir/validator/grammar.rb",
-        "sha256": "9609e38685bf90fc9493fe716344f10ba93ac1654af9d75ed67eed59ab9bf6ce"
+        "sha256": "2476cc3e70746ed6ba1f00ba4ecb536387b4ce173faa29abb1d4bf3d1f2987a8"
       },
       {
         "path": "lib/ibex/ir/validator/lexer.rb",
@@ -503,11 +503,11 @@
       },
       {
         "path": "lib/ibex/normalize/declarations.rb",
-        "sha256": "c2b082ee5561ca9dfaf3c0300d0e22284528e1f33a7d8193178f05d296fff77e"
+        "sha256": "5e212d4c35666259e1de7df974d59d15f5989ae78d961abaf9f71dd69fa56ba3"
       },
       {
         "path": "lib/ibex/normalize/diagnostics.rb",
-        "sha256": "bb2462aa026bbf5177fe82e71c49be056c29c2e1f7c1a26cc05df3731456f55e"
+        "sha256": "94c36bf65229149c90b7a9a67999ad0c07bf92f76f182db24ed530a37a09023b"
       },
       {
         "path": "lib/ibex/normalize/errors.rb",
