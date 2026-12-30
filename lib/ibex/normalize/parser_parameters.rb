@@ -18,9 +18,9 @@ module Ibex
       unknown_token_name value_stack vstack yydebug yydebug_output
     ].freeze #: Array[String]
     LEXER_STATE_NAMES = %w[
-      lexer_byte_column lexer_byte_offset lexer_column lexer_cst_trivia_kinds lexer_cst_trivia_policy lexer_emission
-      lexer_file lexer_has_token lexer_input lexer_lexeme lexer_line lexer_pending_green_trivia lexer_skip_requested
-      lexer_states
+      lexer_byte_column lexer_byte_offset lexer_candidates lexer_column lexer_cst_trivia_kinds lexer_cst_trivia_policy
+      lexer_emission lexer_file lexer_first_bytes lexer_has_token lexer_input lexer_lexeme lexer_line
+      lexer_pending_green_trivia lexer_skip_requested lexer_states
     ].freeze #: Array[String]
 
     private

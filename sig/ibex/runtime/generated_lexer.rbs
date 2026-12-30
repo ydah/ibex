@@ -11,33 +11,37 @@ module Ibex
       # @type var empty_green_trivia: Array[CST::GreenTrivia]
       EMPTY_GREEN_TRIVIA: Array[CST::GreenTrivia]
 
-      @lexer_has_token: bool
-
-      @lexer_cst_trivia_kinds: Hash[String, Integer]?
-
-      @lexer_cst_trivia_policy: Symbol
-
-      @lexer_pending_green_trivia: Array[CST::GreenTrivia]
-
-      @lexer_skip_requested: bool
-
-      @lexer_emission: Object | Array[Object?]
-
-      @lexer_lexeme: String?
-
-      @lexer_byte_offset: Integer
-
-      @lexer_byte_column: Integer
-
-      @lexer_column: Integer
-
-      @lexer_line: Integer
-
-      @lexer_states: Array[String]
+      @lexer_input: LexerInput?
 
       @lexer_file: String
 
-      @lexer_input: LexerInput?
+      @lexer_states: Array[String]
+
+      @lexer_line: Integer
+
+      @lexer_column: Integer
+
+      @lexer_byte_column: Integer
+
+      @lexer_byte_offset: Integer
+
+      @lexer_first_bytes: Hash[Symbol, Array[Integer?]]
+
+      @lexer_candidates: Hash[Symbol, Hash[Integer?, Array[Hash[Symbol, untyped]]]]
+
+      @lexer_lexeme: String?
+
+      @lexer_emission: Object | Array[Object?]
+
+      @lexer_skip_requested: bool
+
+      @lexer_pending_green_trivia: Array[CST::GreenTrivia]
+
+      @lexer_cst_trivia_policy: Symbol
+
+      @lexer_cst_trivia_kinds: Hash[String, Integer]?
+
+      @lexer_has_token: bool
 
       # Reset the generated lexer to the beginning of an input.
       # @rbs (String | IO | Fiber source, ?file: String) -> self
@@ -102,6 +106,15 @@ module Ibex
 
       # @rbs (LexerInput input) -> [Hash[Symbol, untyped]?, String?]
       def select_lexer_match: (LexerInput input) -> [ Hash[Symbol, untyped]?, String? ]
+
+      # The rules that can match at the current position, judged by its first byte.
+      # A short input or a short list of rules does not repay the preparation.
+      # @rbs (LexerInput input) -> Array[Hash[Symbol, untyped]]
+      def lexer_candidates: (LexerInput input) -> Array[Hash[Symbol, untyped]]
+
+      # The byte that starts every match of the pattern, if its first character is fixed.
+      # @rbs (Regexp pattern) -> Integer?
+      def lexer_first_byte: (Regexp pattern) -> Integer?
 
       # Skipping no text without an action changes nothing, so the lexer would repeat it forever.
       # @rbs (Hash[Symbol, untyped] rule) -> bool

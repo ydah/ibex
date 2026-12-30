@@ -21,6 +21,8 @@ module Ibex
       # @rbs @lexer_column: Integer
       # @rbs @lexer_byte_column: Integer
       # @rbs @lexer_byte_offset: Integer
+      # @rbs @lexer_first_bytes: Hash[Symbol, Array[Integer?]]
+      # @rbs @lexer_candidates: Hash[Symbol, Hash[Integer?, Array[Hash[Symbol, untyped]]]]
       # @rbs @lexer_lexeme: String?
       # @rbs @lexer_emission: Object | Array[Object?]
       # @rbs @lexer_skip_requested: bool
@@ -43,6 +45,8 @@ module Ibex
         @lexer_emission = NO_EMISSION
         @lexer_skip_requested = false
         @lexer_pending_green_trivia = []
+        @lexer_first_bytes = {}
+        @lexer_candidates = {}
         configure_lexer_cst
         @lexer_has_token = false
         self
@@ -240,7 +244,7 @@ module Ibex
         loop do
           selected = nil #: Hash[Symbol, untyped]?
           longest = -1
-          lexer_rules.each do |rule|
+          lexer_candidates(input).each do |rule|
             length = input.match_bytesize(rule.fetch(:regexp))
             next unless length && length > longest
             next if length.zero? && endless_skip?(rule)
@@ -254,6 +258,33 @@ module Ibex
 
           input.read_more?
         end
+      end
+
+      # The rules that can match at the current position, judged by its first byte.
+      # A short input or a short list of rules does not repay the preparation.
+      # @rbs (LexerInput input) -> Array[Hash[Symbol, untyped]]
+      def lexer_candidates(input)
+        rules = lexer_rules
+        return rules if rules.length < 8 || @lexer_byte_offset < 64
+
+        state = lexer_state
+        byte = input.peek(1).getbyte(0)
+        candidates = @lexer_candidates.fetch(state) { @lexer_candidates[state] = {} }
+        candidates[byte] ||= begin
+          firsts = @lexer_first_bytes[state] ||= rules.map { |rule| lexer_first_byte(rule.fetch(:regexp)) }
+          possible = rules.select.with_index { |_rule, index| firsts[index].nil? || firsts[index] == byte }
+          possible.empty? ? rules : possible
+        end
+      end
+
+      # The byte that starts every match of the pattern, if its first character is fixed.
+      # @rbs (Regexp pattern) -> Integer?
+      def lexer_first_byte(pattern)
+        source = pattern.source
+        return if pattern.options.anybits?(Regexp::IGNORECASE | Regexp::EXTENDED) || !source.ascii_only?
+        return if source.gsub(/\\./m, "").include?("|")
+
+        source[/\A\\A\(\?:(?:\\(?=\W))?((?<=\\).|[^\\\[\](){}.*+?|^$])(?![?*{])/m, 1]&.ord
       end
 
       # Skipping no text without an action changes nothing, so the lexer would repeat it forever.
