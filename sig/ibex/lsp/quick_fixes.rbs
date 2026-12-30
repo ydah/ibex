@@ -9,6 +9,8 @@ module Ibex
 
       DECLARATION: Regexp
 
+      ACTION_NAMES: Hash[String, Regexp]
+
       EXTENDED_MODE: String
 
       # @rbs (DocumentStore store, String path) -> void
@@ -33,6 +35,11 @@ module Ibex
       # @rbs (Hash[untyped, untyped] diagnostic, Integer? version, String title, lsp_object range, String? text) ->
       #   lsp_object
       def action: (Hash[untyped, untyped] diagnostic, Integer? version, String title, lsp_object range, String? text) -> lsp_object
+
+      # The name after `emit` or `push_state` in the first action from the offset.
+      # @rbs (Frontend::SourceDocument document, PositionCodec codec, Integer offset, Regexp pattern, String name) ->
+      #   lsp_object?
+      def range_in_action: (Frontend::SourceDocument document, PositionCodec codec, Integer offset, Regexp pattern, String name) -> lsp_object?
 
       # Some errors start at the declaration or the alternative that has the name.
       # @rbs (Frontend::SourceDocument document, Integer offset, String? name) -> Frontend::SourceSpan?

@@ -65,6 +65,16 @@ class LSPQuickFixesTest < Minitest::Test
     end
   end
 
+  def test_replaces_a_misspelled_name_in_an_action
+    ["NUM /é/ { 'é'; emit(:NUM); emit(:STRNG_END) }", "on /x/ { |s|\n  emit :STRNG_END, s\n }",
+     "state S do\non /y/ { pop_state; emit :STRNG_END }\nend"].each do |rule|
+      assert_action_fix(rule, "", "STRNG_END", "STRING_END")
+    end
+    states = "NUM /x/\nstate STRING do\nNUM /y/ { pop_state }\nend"
+    assert_action_fix("on /é/ { skip; push_state :STRNG }\n#{states}", "", "STRNG", "STRING")
+    assert_action_fix(states, "{ push_state :STRING; self.lexer_state = :STRNG }", "STRNG", "STRING")
+  end
+
   def test_offers_nothing_without_a_suggestion_or_for_another_kind_or_an_old_diagnostic
     typo = "class P\nrule\ns: exprs\nexpr: X\nend\n"
 
@@ -76,6 +86,16 @@ class LSPQuickFixesTest < Minitest::Test
   end
 
   private
+
+  def assert_action_fix(rules, action, name, replacement)
+    source = "class P\npragma extended\ntoken NUM STRING_END\nlexer\n#{rules}\nend\n" \
+             "rule\ns: NUM STRING_END #{action}\nend\n"
+    titles = code_actions(source).map { |item| item["title"] }
+
+    assert_equal ["Change to `#{replacement}`"], titles, source
+    assert_equal source.sub(/#{name}\b/, replacement),
+                 apply(source, code_actions(source).fetch(0).dig("edit", "documentChanges", 0, "edits"))
+  end
 
   # Ask for the actions of the diagnostics that the server reports, after an optional edit of the document.
   def code_actions(source, context = {})

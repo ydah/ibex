@@ -7,6 +7,10 @@ module Ibex
     class QuickFixes
       SUGGESTION = /([A-Za-z_]\w*); did you mean `?([A-Za-z_]\w*)`?\?\z/ #: Regexp
       DECLARATION = /; declare it with `(token [A-Za-z_]\w*)`\z/ #: Regexp
+      ACTION_NAMES = {
+        "ibex.undeclared_emission" => Codegen::LexerChecks::EMISSION,
+        "ibex.unknown_lexer_state" => Codegen::LexerChecks::STATE
+      }.freeze #: Hash[String, Regexp]
       EXTENDED_MODE = "ibex.extended_mode" #: String
 
       # @rbs (DocumentStore store, String path) -> void
@@ -39,10 +43,14 @@ module Ibex
         match = message.match(SUGGESTION)
         return unless match
 
-        span = misspelled(document, codec.byte_offset(diagnostic.dig("range", "start")), match[1])
-        return unless span
+        start = codec.byte_offset(diagnostic.dig("range", "start"))
+        pattern = ACTION_NAMES[diagnostic["code"]]
+        range = if pattern then range_in_action(document, codec, start, pattern, match[1].to_s)
+                else misspelled(document, start, match[1])&.then { |span| codec.range(span) }
+                end
+        return unless range
 
-        action(diagnostic, version, "Change to `#{match[2]}`", codec.range(span), match[2])
+        action(diagnostic, version, "Change to `#{match[2]}`", range, match[2])
       rescue ArgumentError
         nil # The document changed after the diagnostic.
       end
@@ -85,6 +93,22 @@ module Ibex
             { "textDocument" => { "uri" => @store.uri_for(@path), "version" => version }, "edits" => [edit] }
           ] }
         }
+      end
+
+      # The name after `emit` or `push_state` in the first action from the offset.
+      # @rbs (Frontend::SourceDocument document, PositionCodec codec, Integer offset, Regexp pattern, String name) ->
+      #   lsp_object?
+      def range_in_action(document, codec, offset, pattern, name)
+        span = document.tokens.select { |token| token.type == :action }.filter_map(&:span)
+                       .find { |candidate| candidate.start_byte >= offset }
+        return unless span
+
+        code = document.source.byteslice(span.start_byte...span.end_byte).to_s
+        found = code.to_enum(:scan, pattern).filter_map { Regexp.last_match }.find { |match| match[1] == name }
+        return unless found
+
+        start = span.start_byte + code[0...found.begin(1)].to_s.bytesize
+        { "start" => codec.position(start), "end" => codec.position(start + name.bytesize) }
       end
 
       # Some errors start at the declaration or the alternative that has the name.
