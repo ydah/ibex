@@ -24,10 +24,13 @@ module Ibex
         @line_starts = [0]
         @current_line = [0, ""]
         @eof = false
+        @broken_utf8 = false
         @partial_character = "".b
         open_ended = {} #: Hash[Array[Hash[Symbol, untyped]], Regexp?]
         @open_ended = open_ended.compare_by_identity
         @utf8_io = utf8_io?(source)
+        @reads_to_end = reads_to_end?(source)
+        read_whole_file(source) if @utf8_io && @reads_to_end && source.is_a?(File) && source.stat.file?
         return unless source.is_a?(String)
 
         append(source)
@@ -36,6 +39,10 @@ module Ibex
 
       # @rbs () -> bool
       def eof? = @eof
+
+      # Whether the buffer starts with a byte that is not ASCII and has text that made the input stay bytes.
+      # @rbs () -> bool
+      def broken_utf8? = @broken_utf8 && !peek(1).ascii_only? && !buffer.force_encoding(Encoding::UTF_8).valid_encoding?
 
       # Return every source byte read so far, including the unconsumed buffer.
       # @rbs () -> String
@@ -110,6 +117,18 @@ module Ibex
         @scanner.string = buffer
       end
 
+      # With the whole text, no match has to be checked against text that was not read yet.
+      # @rbs (File file) -> void
+      def read_whole_file(file)
+        start = file.pos
+        limit = file.size + 1
+        text = file.read(limit).to_s.dup.force_encoding(Encoding::UTF_8)
+        return file.seek(start) unless text.valid_encoding?
+
+        @eof = text.bytesize < limit
+        append(text)
+      end
+
       # @rbs () -> void
       def read_chunk
         source = @source
@@ -125,8 +144,22 @@ module Ibex
         end
         raise TypeError, "lexer input chunks must be Strings" unless chunk.is_a?(String)
 
-        text = chunk #: String
+        append_chunk(chunk)
+      end
+
+      # @rbs (String text) -> void
+      def append_chunk(text)
         append(@utf8_io && text.encoding == Encoding::BINARY ? decode_utf8(text) : text)
+        @eof = true if last_chunk?(text)
+      end
+
+      # @rbs (String chunk) -> bool
+      def last_chunk?(chunk) = @reads_to_end && chunk.bytesize < @chunk_size && @partial_character.empty?
+
+      # Whether `read` is a built-in method, which returns less text than requested only at the end.
+      # @rbs (String | IO | Fiber source) -> bool
+      def reads_to_end?(source)
+        source.respond_to?(:read) && %w[IO StringIO].include?(source.method(:read).owner.name)
       end
 
       # @rbs (String | IO | Fiber source) -> bool
@@ -156,6 +189,7 @@ module Ibex
       # @rbs (String text) -> String
       def read_as_bytes(text)
         @utf8_io = false
+        @broken_utf8 = true
         @partial_character = "".b
         @scanner.string = buffer.b
         @archive.force_encoding(Encoding::BINARY)

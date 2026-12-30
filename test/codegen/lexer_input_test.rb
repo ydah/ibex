@@ -2,6 +2,7 @@
 
 require_relative "../test_helper"
 require "stringio"
+require "tempfile"
 
 class GeneratedLexerInputTest < Minitest::Test
   GRAMMAR = <<~'IBEX'
@@ -93,6 +94,50 @@ class GeneratedLexerInputTest < Minitest::Test
 
       assert_equal ["a", "\"猫\"".b, "\"\xFF\"".b, "b"], values.map(&:b), "chunk size #{size}"
     end
+  end
+
+  def test_a_file_gives_the_same_tokens_as_its_text
+    parser_class = build(BYTES_GRAMMAR)
+    long = "a \"猫\"\n" * 4000
+    Tempfile.create("ibex-lexer") do |file|
+      ["", "a", "a \"猫\" b", long, "#{long}\"\xFF\" b"].each do |source|
+        File.binwrite(file.path, source)
+        [0, source.byteslice(0, 2).bytesize].each do |start|
+          actual = File.open(file.path, "r:UTF-8") do |io|
+            io.seek(start)
+            tokens(parser_class, io).map { |token| token.fetch(1)&.b }
+          end
+          rest = source.byteslice(start..)
+          expected = tokens(parser_class, chunked_io(rest, 5000)).map { |token| token.fetch(1)&.b }
+
+          assert_equal expected, actual, "#{source.bytesize} bytes from #{start}"
+        end
+      end
+    end
+  end
+
+  def test_the_end_of_an_io_is_found_without_another_read
+    reader, writer = IO.pipe
+    writer.write("a b")
+    writer.close
+    [reader, StringIO.new("a b")].each do |source|
+      input = Ibex::Runtime::LexerInput.new(source)
+
+      assert_equal [true, true, "a b"], [input.read_more?, input.eof?, input.buffer]
+    end
+  ensure
+    reader&.close
+  end
+
+  def test_text_that_is_not_valid_utf8_is_reported_where_it_is
+    parser_class = build(BYTES_GRAMMAR.sub("[a-z]+", "[[:alpha:]]+"))
+    ["a é \"b\" \xFF c", "a é \"b\" \xC3"].each do |source|
+      error = assert_raises(Ibex::Runtime::ParseError) { tokens(parser_class, StringIO.new(source)) }
+
+      assert_match(/\Ainput:1:9: input is not valid UTF-8: /, error.message)
+    end
+    error = assert_raises(Ibex::Runtime::ParseError) { tokens(parser_class, StringIO.new("é".b)) }
+    assert_match(/no lexer rule matches/, error.message)
   end
 
   def test_a_binary_io_stays_bytes

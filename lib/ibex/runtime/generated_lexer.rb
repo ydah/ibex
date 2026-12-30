@@ -309,6 +309,8 @@ module Ibex
 
       # @rbs (LexerInput input) -> bot
       def raise_lexer_no_match(input)
+        raise_lexer_encoding_error(input) if input.broken_utf8?
+
         location = lexer_zero_width_location
         location[:ibex_cst_unmatched_text] = input.buffer.dup.freeze
         location.freeze

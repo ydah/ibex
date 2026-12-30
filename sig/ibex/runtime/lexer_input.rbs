@@ -12,6 +12,10 @@ module Ibex
       # @rbs () -> bool
       def eof?: () -> bool
 
+      # Whether the buffer starts with a byte that is not ASCII and has text that made the input stay bytes.
+      # @rbs () -> bool
+      def broken_utf8?: () -> bool
+
       # Return every source byte read so far, including the unconsumed buffer.
       # @rbs () -> String
       def source_bytes: () -> String
@@ -54,8 +58,22 @@ module Ibex
       # @rbs () -> void
       def discard_consumed_text: () -> void
 
+      # With the whole text, no match has to be checked against text that was not read yet.
+      # @rbs (File file) -> void
+      def read_whole_file: (File file) -> void
+
       # @rbs () -> void
       def read_chunk: () -> void
+
+      # @rbs (String text) -> void
+      def append_chunk: (String text) -> void
+
+      # @rbs (String chunk) -> bool
+      def last_chunk?: (String chunk) -> bool
+
+      # Whether `read` is a built-in method, which returns less text than requested only at the end.
+      # @rbs (String | IO | Fiber source) -> bool
+      def reads_to_end?: (String | IO | Fiber source) -> bool
 
       # @rbs (String | IO | Fiber source) -> bool
       def utf8_io?: (String | IO | Fiber source) -> bool
