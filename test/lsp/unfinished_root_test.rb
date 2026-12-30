@@ -33,6 +33,24 @@ class LSPUnfinishedRootTest < Minitest::Test
     assert_equal %w[start first second TOKEN], labels
   end
 
+  def test_the_names_of_the_grammar_stay_in_the_index
+    rules = "token NUM\nrule\nstart: list(NUM)\n  | first = NUM (\n%inline list(x): x\n  | second x\nend\n"
+    @store.change("file://#{@root}", 2, HEADER + rules)
+    index = Ibex::LSP::SymbolIndex.new(@store, @root)
+
+    outline = index.document_symbols(@root).map { |symbol| symbol.values_at("name", "detail") }
+    assert_equal [["NUM", nil], ["start", nil], ["list", "%inline list(x)"]], outline
+    assert_equal([[6, 7], [8, 9]], index.folding_ranges(@root).map(&:values))
+    found = [[4, 6], [6, 7], [7, 4], [8, 17]].map do |line, character|
+      position = { "line" => line, "character" => character }
+      [index.definition(@root, position).map { |place| place.dig("range", "start").values },
+       index.references(@root, position).length]
+    end
+    assert_equal [[[[4, 6]], 2], [[[8, 8]], 1], [[[2, 0]], 1], [[[8, 13]], 2]], found
+    assert_equal({ "start" => 12, "list" => 12, "first" => 12, "second" => 12, "NUM" => 14 },
+                 Ibex::LSP::WorkspaceSymbols.new(@store).matching("").to_h { |entry| entry.values_at("name", "kind") })
+  end
+
   def test_an_invalid_include_is_ignored
     invalid = "include 'x.y'\ninclude \"../x.y\"\ninclude \"\\u{\"\ninclude\n"
     @store.change("file://#{@root}", 2, HEADER + invalid + RULES)

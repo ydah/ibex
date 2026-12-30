@@ -43,6 +43,12 @@ module Ibex
         tail.take_while { |token| token.type != :")" }.select { |token| token.type == :identifier }
       end
 
+      # @rbs (String name, Array[String] parameters, bool inline) -> String
+      def rule_signature(name, parameters, inline)
+        formals = "(#{parameters.join(', ')})" unless parameters.empty?
+        "#{'%inline ' if inline}#{name}#{formals}"
+      end
+
       # @rbs (Frontend::AST::declaration declaration) -> Array[String]
       def declaration_reference_names(declaration)
         case declaration

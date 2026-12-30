@@ -47,7 +47,7 @@ class LSPSemanticTokensTest < Minitest::Test
     preclow:keyword
     lexer:keyword
     state:keyword do:keyword
-    ID:enumMember! /a/:regexp
+    ID:enumMember /a/:regexp
     end:keyword
     end:keyword
     options:keyword

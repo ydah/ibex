@@ -10,6 +10,8 @@ module Ibex
 
       include SymbolIndexLexerReferences
 
+      include SymbolIndexTokenOccurrences
+
       # @rbs (DocumentStore store, Array[String] files) -> void
       def initialize: (DocumentStore store, Array[String] files) -> void
 
@@ -79,9 +81,6 @@ module Ibex
 
       # @rbs (String path, Integer rule_id, String name) -> symbol_key
       def parameter_key: (String path, Integer rule_id, String name) -> symbol_key
-
-      # @rbs (Array[String] parameters) -> String
-      def parameter_signature: (Array[String] parameters) -> String
 
       # @rbs (Frontend::AST::Include declaration) -> String?
       def canonical_include_target: (Frontend::AST::Include declaration) -> String?

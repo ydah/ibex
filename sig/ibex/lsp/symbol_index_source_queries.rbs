@@ -19,6 +19,9 @@ module Ibex
       # @rbs (Frontend::SourceDocument document, Frontend::Token lhs_token) -> Array[Frontend::Token]
       def parameter_tokens: (Frontend::SourceDocument document, Frontend::Token lhs_token) -> Array[Frontend::Token]
 
+      # @rbs (String name, Array[String] parameters, bool inline) -> String
+      def rule_signature: (String name, Array[String] parameters, bool inline) -> String
+
       # @rbs (Frontend::AST::declaration declaration) -> Array[String]
       def declaration_reference_names: (Frontend::AST::declaration declaration) -> Array[String]
 

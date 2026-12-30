@@ -11,32 +11,6 @@ module Ibex
 
       SEGMENTS: Hash[Symbol, String]
 
-      SCALARS: Hash[Symbol, String?]
-
-      NAMES: Array[Symbol]
-
-      LEXER_WORDS: Array[Symbol]
-
-      SYMBOL_DECLARATIONS: Array[Symbol]
-
-      type external_token = Frontend::external_token
-
-      type token_kind = [ String?, bool ]
-
-      @context: Symbol?
-
-      @previous: external_token?
-
-      @declaration: Symbol?
-
-      @parameters: Array[String]
-
-      @rules: Hash[String, bool]
-
-      @path: String
-
-      @store: DocumentStore
-
       # @rbs (DocumentStore store, String path) -> void
       def initialize: (DocumentStore store, String path) -> void
 
@@ -49,40 +23,12 @@ module Ibex
       # @rbs (String path) -> Frontend::SourceDocument?
       def document_at: (String path) -> Frontend::SourceDocument?
 
-      # @rbs (Array[[external_token?, Frontend::Token]] tokens) -> void
-      def collect_rules: (Array[[ external_token?, Frontend::Token ]] tokens) -> void
-
-      # The parser's own classification. A token that the parser cannot classify has no color.
-      # @rbs (Frontend::SourceDocument document) ->
-      #   Array[[external_token?, Frontend::Token]]
-      def classified_tokens: (Frontend::SourceDocument document) -> Array[[ external_token?, Frontend::Token ]]
-
-      # The type and whether the token declares the name.
-      # @rbs (external_token? external, Frontend::Token token) -> token_kind?
-      def token_kind: (external_token? external, Frontend::Token token) -> token_kind?
-
-      # @rbs (Symbol external) -> token_kind
-      def observe_keyword: (Symbol external) -> token_kind
-
-      # The first colon after the name of a rule starts its body. Another colon precedes the name of a value.
-      # @rbs (String external) -> nil
-      def observe_punctuation: (String external) -> nil
-
-      # @rbs (Symbol external, String name) -> token_kind?
-      def name_kind: (Symbol external, String name) -> token_kind?
-
-      # @rbs () -> token_kind
-      def start_rule: () -> token_kind
-
-      # @rbs (String name) -> token_kind?
-      def declaration_name_kind: (String name) -> token_kind?
-
-      # @rbs (String name, bool declared) -> token_kind
-      def symbol_kind: (String name, bool declared) -> token_kind
+      # @rbs () -> Array[String]
+      def other_rule_names: () -> Array[String]
 
       # The segments cover the whole source, so their texts give the position of each token.
-      # @rbs (Array[Frontend::Segment] segments, Array[token_kind?] kinds) -> Array[Integer]
-      def encode: (Array[Frontend::Segment] segments, Array[token_kind?] kinds) -> Array[Integer]
+      # @rbs (Array[Frontend::Segment] segments, Array[TokenClassifier::token_kind?] kinds) -> Array[Integer]
+      def encode: (Array[Frontend::Segment] segments, Array[TokenClassifier::token_kind?] kinds) -> Array[Integer]
 
       # @rbs (String text) -> Integer
       def utf16_length: (String text) -> Integer

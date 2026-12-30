@@ -7,6 +7,7 @@ module Ibex
       include SymbolIndexSourceQueries
       include SymbolIndexPrecedenceReferences
       include SymbolIndexLexerReferences
+      include SymbolIndexTokenOccurrences
 
       # @rbs (DocumentStore store, Array[String] files) -> void
       def initialize(store, files)
@@ -44,7 +45,7 @@ module Ibex
       # @rbs (String path, Frontend::SourceDocument document) -> void
       def collect_definitions(path, document)
         ast = document.ast
-        return unless ast
+        return collect_token_definitions(path, document) unless ast
 
         declarations = ast.declarations
         declarations.each_with_index do |declaration, index|
@@ -107,10 +108,8 @@ module Ibex
         lhs_token = token #: Frontend::Token
 
         @global_kinds[rule.lhs] ||= :rule
-        signature = "#{rule.lhs}#{parameter_signature(rule.parameters)}"
-        signature = "%inline #{signature}" if rule.inline
         data = {
-          signature: signature,
+          signature: rule_signature(rule.lhs, rule.parameters, rule.inline),
           documentation: rule.documentation,
           inline: rule.inline,
           parameters: rule.parameters
@@ -144,7 +143,7 @@ module Ibex
       # @rbs (String path, Frontend::SourceDocument document) -> void
       def collect_references(path, document)
         ast = document.ast
-        return unless ast
+        return collect_token_references(path, document) unless ast
 
         ast.declarations.each_with_index do |declaration, index|
           following = ast.declarations[index + 1]&.loc || ast.rules.first&.loc
@@ -257,11 +256,6 @@ module Ibex
       # @rbs (String path, Integer rule_id, String name) -> symbol_key
       def parameter_key(path, rule_id, name)
         [:parameter, path, rule_id, name]
-      end
-
-      # @rbs (Array[String] parameters) -> String
-      def parameter_signature(parameters)
-        parameters.empty? ? "" : "(#{parameters.join(', ')})"
       end
 
       # @rbs (Frontend::AST::Include declaration) -> String?

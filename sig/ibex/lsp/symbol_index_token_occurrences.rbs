@@ -1,0 +1,24 @@
+# Generated from lib/ibex/lsp/symbol_index_token_occurrences.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Adds the names of a document with a syntax error, which has no AST, to the symbol index.
+    module SymbolIndexTokenOccurrences
+      KINDS: Hash[String?, Symbol]
+
+      private
+
+      # @rbs (String path, Frontend::SourceDocument document) -> void
+      def collect_token_definitions: (String path, Frontend::SourceDocument document) -> void
+
+      # @rbs (String path, Frontend::SourceDocument document) -> void
+      def collect_token_references: (String path, Frontend::SourceDocument document) -> void
+
+      # @rbs (String path, Frontend::SourceDocument document, Array[String] rules, Symbol role) -> void
+      def collect_token_occurrences: (String path, Frontend::SourceDocument document, Array[String] rules, Symbol role) -> void
+
+      # @rbs (Array[Frontend::Token] tokens, Integer index) -> symbol_data
+      def token_rule_data: (Array[Frontend::Token] tokens, Integer index) -> symbol_data
+    end
+  end
+end
