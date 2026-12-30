@@ -130,7 +130,7 @@ class GeneratedLexerInputTest < Minitest::Test
   end
 
   def test_text_that_is_not_valid_utf8_is_reported_where_it_is
-    parser_class = build(BYTES_GRAMMAR.sub("[a-z]+", "[[:alpha:]]+"))
+    parser_class = build(BYTES_GRAMMAR)
     ["a é \"b\" \xFF c", "a é \"b\" \xC3"].each do |source|
       error = assert_raises(Ibex::Runtime::ParseError) { tokens(parser_class, StringIO.new(source)) }
 
