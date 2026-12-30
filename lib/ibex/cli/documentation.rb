@@ -54,7 +54,7 @@ module Ibex
 
     # @rbs (documentation_settings settings) -> OptionParser
     def documentation_option_parser(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex doc [options] grammarfile"
         options.on("--format=FORMAT", Codegen::Documentation::FORMATS, "markdown, html, or railroad") do |value|
           settings[:format] = value

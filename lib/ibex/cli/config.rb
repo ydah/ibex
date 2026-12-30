@@ -58,7 +58,7 @@ module Ibex
         format: "text", mode: Configuration::Registry.fetch("grammar.mode").default,
         configuration_explicit: []
       } #: config_options
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex config [options] grammarfile"
         add_config_options(options, settings)
       end

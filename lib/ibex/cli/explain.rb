@@ -42,7 +42,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def explain_option_parser
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex explain [options] grammarfile"
         options.on("--state=N", Integer, "select one automaton state") { |value| @options[:explain_state] = value }
         options.on("--token=NAME", "select a grammar token name or exact display name") do |value|

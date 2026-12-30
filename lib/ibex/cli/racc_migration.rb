@@ -84,7 +84,7 @@ module Ibex
 
     # @rbs (migration_check_settings settings) -> OptionParser
     def migrate_check_options(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex migrate-check [--format=text|json] grammarfile"
         options.on("--format=FORMAT", %w[text json], "text or json") { |value| settings[:format] = value }
         options.on("--help", "show help") { settings[:help] = true }
@@ -93,7 +93,7 @@ module Ibex
 
     # @rbs (migration_harness_settings settings) -> OptionParser
     def migrate_harness_options(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex migrate-harness [-o FILE] [--samples=N] [--invalid=N] grammarfile"
         options.on("-o FILE", "--output=FILE", "write the harness atomically") { |value| settings[:output] = value }
         options.on("--samples=N", Integer, "add up to N different sentences of the grammar as cases") do |value|

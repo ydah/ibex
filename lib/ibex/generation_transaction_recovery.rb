@@ -33,7 +33,7 @@ module Ibex
     # rubocop:disable Layout/LineLength
     # @rbs (Exception cause, Array[String] rollback, Array[String] cleanup, Array[String] sync, Array[String] recovery) -> Array[String]
     def failure_details(cause, rollback, cleanup, sync, recovery)
-      details = [cause.message]
+      details = [cause.message.delete_prefix("(generation):1:1: ")]
       details << "rollback failed: #{rollback.join('; ')}" unless rollback.empty?
       details << "cleanup failed: #{cleanup.join('; ')}" unless cleanup.empty?
       details << "directory sync failed: #{sync.join('; ')}" unless sync.empty?

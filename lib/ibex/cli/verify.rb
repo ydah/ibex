@@ -57,7 +57,7 @@ module Ibex
         algorithm: Configuration::Registry.fetch("parser.algorithm").default,
         mode: Configuration::Registry.fetch("grammar.mode").default, configuration_explicit: []
       } #: verify_options
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex verify [options] AUTOMATON.json|GRAMMAR"
         add_verify_grammar_options(options, settings)
         options.on("--strict", "include completeness and table-bisimulation checks") { settings[:strict] = true }

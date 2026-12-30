@@ -82,6 +82,34 @@ class CLISubcommandOptionsTest < Minitest::Test
     OPERANDS.each { |arguments, message| assert_rejected message, *arguments }
   end
 
+  def test_a_value_outside_a_fixed_list_is_rejected_with_the_list
+    {
+      %w[--algorithm=lalrr g.y] => "--algorithm=lalrr (use slr, lalr, ielr, lr1)",
+      %w[g.y --table fast] => "--table fast (use plain, compact)",
+      %w[explain g.y --format=yaml] => "--format=yaml (use text, json)",
+      %w[samples g.y --count=x] => "--count=x"
+    }.each { |arguments, detail| assert_rejected "invalid argument: #{detail}", *arguments }
+  end
+
+  def test_a_misspelled_command_is_rejected_with_a_similar_one
+    [%w[explian g.y], %w[explian g.y --format=json], %w[explian]].each do |arguments|
+      assert_rejected "(cli):1:1: unknown command explian; did you mean explain?", *arguments
+    end
+    assert_rejected "(cli):1:1: only one grammar file may be specified", "unlike", "g.y"
+    assert_match(/\Atest.y:1:1: cannot read root grammar/, invoke("test.y")[2])
+    Dir.mktmpdir do |directory|
+      Dir.chdir(directory) do
+        File.write("explian", "class A\nrule\ns: N\nend\n")
+
+        assert_equal 0, Ibex::CLI.start(%w[explian], stdout: StringIO.new, stderr: StringIO.new)
+      end
+    end
+  end
+
+  def test_a_failed_generation_names_its_stage_once
+    assert_match(/^\(generation\):1:1: output target is not a regular file: /, invoke("g.y", "-o", ".")[2])
+  end
+
   def test_limits_reach_the_search
     bounds = { max_tokens: 9, max_depth: 5, max_expansions: 600, max_actions: 900, max_stack: 80 }
     options = bounds.map { |name, value| "--#{name.to_s.tr('_', '-')}=#{value}" }

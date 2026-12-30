@@ -59,7 +59,7 @@ module Ibex
 
     # @rbs (Hash[Symbol, untyped] settings) -> OptionParser
     def grammar_test_option_parser(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex test [options] grammarfile"
         options.on("--mode=MODE", %w[default extended], "grammar mode") do |value|
           settings[:mode] = value.to_sym

@@ -97,7 +97,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def reduce_option_parser
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex reduce --command=COMMAND [options] input"
         options.on("--command=COMMAND", "nonzero exit means the failure persists") do |value|
           @options[:reduce_command] = value

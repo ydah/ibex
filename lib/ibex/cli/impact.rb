@@ -48,7 +48,7 @@ module Ibex
         mode: Configuration::Registry.fetch("grammar.mode").default
       } #: Hash[Symbol, untyped]
       # rubocop:disable Metrics/BlockLength
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex impact [options] GRAMMAR or OLD NEW"
         options.on("--symbol=NAME[,NAME]", "seed nonterminals for a one-version analysis") do |value|
           settings[:symbols].concat(value.split(",").map(&:strip))

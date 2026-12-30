@@ -42,7 +42,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def ambiguity_option_parser
-      OptionParser.new do |options| # rubocop:disable Metrics/BlockLength
+      CommandOptionParser.new do |options| # rubocop:disable Metrics/BlockLength
         options.banner = "Usage: ibex check --ambiguity [options] grammarfile"
         options.on("--ambiguity", "search parser conflicts for ambiguous sentences") do
           @options[:check_ambiguity] = true

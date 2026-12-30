@@ -113,7 +113,7 @@ module Ibex
     # @rbs (Array[String] arguments, String command, String operands) -> coverage_output_options
     def coverage_output_options(arguments, command, operands)
       settings = { paths: [] } #: coverage_output_options
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex coverage #{command} #{operands} [-o FILE]"
         options.on("-o FILE", "--output=FILE", "write atomically to FILE") { |value| settings[:output] = value }
       end
@@ -124,7 +124,7 @@ module Ibex
     # @rbs (Array[String] arguments) -> coverage_check_options
     def coverage_check_options(arguments)
       settings = { paths: [], min_states: 0.0, min_productions: 0.0 } #: coverage_check_options
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex coverage check REPORT [GRAMMAR] [thresholds]"
         options.on("--min-states=PERCENT", Float, "minimum visited states") do |value|
           settings[:min_states] = coverage_threshold(value, "min-states")

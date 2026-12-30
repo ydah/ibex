@@ -52,7 +52,7 @@ module Ibex
         max_stack: TableSimulation::Simulator::DEFAULT_MAX_STACK,
         start: nil
       } #: debug_options
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex debug GRAMMAR [TOKEN...]"
         options.on("--format=FORMAT", %w[text json], "text or json") { |value| settings[:format] = value }
         options.on("--start=NAME", "start symbol (default: the first one)") { |value| settings[:start] = value }

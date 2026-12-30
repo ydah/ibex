@@ -66,7 +66,7 @@ module Ibex
 
     # @rbs (bison_import_options settings) -> OptionParser
     def bison_import_option_parser(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex import bison [options] grammar.y"
         options.on("--format=FORMAT", %w[source json], "converted source or JSON report") do |value|
           settings[:format] = value

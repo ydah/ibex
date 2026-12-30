@@ -77,7 +77,7 @@ module Ibex
 
     # @rbs (formatting_settings settings) -> OptionParser
     def formatting_option_parser(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex fmt [--check | --write | --diff] [options] grammar.y [...]"
         options.on("--check", "report files that need formatting") { settings[:check] = true }
         options.on("--diff", "print a unified diff of the formatting changes") { settings[:diff] = true }

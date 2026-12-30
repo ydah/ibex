@@ -87,7 +87,7 @@ module Ibex
         equiv_max_tokens: 8, equiv_max_configurations: 50_000,
         verify_max_states: 100_000, verify_max_items: 1_000_000, configuration_explicit: []
       } #: Hash[Symbol, untyped]
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex fix [options] GRAMMAR"
         add_fix_target_options(options, settings)
         add_fix_budget_options(options, settings)

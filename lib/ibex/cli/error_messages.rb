@@ -48,7 +48,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def error_messages_option_parser
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex errors (--list | --update[=FILE]) [options] grammarfile"
         options.on("--list", "list shortest error sentences on stdout") { @options[:messages_list] = true }
         options.on("--update[=FILE]", "update messages (defaults to grammar.messages)") do |value|

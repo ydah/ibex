@@ -63,7 +63,7 @@ module Ibex
     # @rbs (Array[String] arguments) -> equiv_options
     def equiv_options(arguments)
       settings = default_equiv_options
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex equiv [options] LEFT RIGHT"
         add_equiv_search_options(options, settings)
         add_equiv_algorithm_options(options, settings)

@@ -23,7 +23,7 @@ module Ibex
 
     # @rbs (Hash[Symbol, bool] settings) -> OptionParser
     def lsp_option_parser(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex lsp [--stdio]"
         options.on("--stdio", "use Content-Length framed JSON-RPC on standard IO") { settings[:stdio] = true }
         options.on("--help", "show help") { settings[:help] = true }

@@ -85,7 +85,7 @@ module Ibex
 
     # @rbs (diagnostic_settings settings) -> OptionParser
     def diagnostics_option_parser(settings)
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex diagnose [options] grammarfile"
         options.on("--format=FORMAT", %w[text json], "text or json") { |value| settings[:format] = value }
         options.on("--max-diagnostics=N", "positive diagnostic limit") do |value|

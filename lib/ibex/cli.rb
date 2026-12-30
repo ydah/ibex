@@ -29,7 +29,7 @@ require_relative "lalr/builder"
 require_relative "lalr/unreachable_states"
 # CLIImpact loads its analysis dependencies when the subcommand is selected.
 require_relative "codegen/ruby"
-require_relative "cli/invalid_option_value"
+require_relative "cli/command_option_parser"
 require_relative "cli/counterexample_options"
 require_relative "cli/generation_error_messages"
 require_relative "cli/generation_artifacts"
@@ -445,10 +445,19 @@ module Ibex
     # @rbs (Array[String] arguments) -> Integer?
     def dispatch_subcommand(arguments)
       command = COMMANDS[arguments.first]
-      return unless command
+      return reject_misspelled_command(arguments.first) unless command
       return print_version if arguments.last == "--version"
 
       command.call(self, arguments.drop(1))
+    end
+
+    # A name without a file is a command that does not exist.
+    # @rbs (String? name) -> nil
+    def reject_misspelled_command(name)
+      return if !name&.match?(/\A[a-z][a-z-]*\z/) || File.exist?(name) || !Object.const_defined?(:DidYouMean)
+
+      similar = Object.const_get(:DidYouMean)::SpellChecker.new(dictionary: COMMANDS.keys).correct(name).first
+      raise Ibex::Error, "(cli):1:1: unknown command #{name}; did you mean #{similar}?" if similar
     end
 
     # @rbs (Symbol feature) -> void
@@ -464,7 +473,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def option_parser
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex [options] grammarfile"
         add_pipeline_options(options)
         add_output_options(options)

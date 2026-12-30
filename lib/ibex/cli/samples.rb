@@ -43,7 +43,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def samples_option_parser
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex samples [options] grammarfile"
         add_sample_generation_options(options)
         add_sample_input_options(options)

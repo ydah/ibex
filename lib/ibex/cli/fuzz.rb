@@ -60,7 +60,7 @@ module Ibex
 
     # @rbs () -> OptionParser
     def fuzz_option_parser
-      OptionParser.new do |options|
+      CommandOptionParser.new do |options|
         options.banner = "Usage: ibex fuzz [options] grammarfile"
         add_fuzz_generation_options(options)
         add_fuzz_execution_options(options)

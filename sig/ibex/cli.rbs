@@ -128,6 +128,10 @@ module Ibex
     # @rbs (Array[String] arguments) -> Integer?
     def dispatch_subcommand: (Array[String] arguments) -> Integer?
 
+    # A name without a file is a command that does not exist.
+    # @rbs (String? name) -> nil
+    def reject_misspelled_command: (String? name) -> nil
+
     # @rbs (Symbol feature) -> void
     def activate_cli_feature: (Symbol feature) -> void
 

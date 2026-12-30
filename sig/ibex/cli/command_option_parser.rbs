@@ -1,0 +1,14 @@
+# Generated from lib/ibex/cli/command_option_parser.rb with RBS::Inline
+
+module Ibex
+  # Adds the accepted values to the error for a value outside a fixed list.
+  class CommandOptionParser < OptionParser
+    # @rbs (Array[String] arguments) -> Array[String]
+    def parse: (Array[String] arguments) -> Array[String]
+
+    private
+
+    # @rbs (String option) -> Array[String]?
+    def accepted_values: (String option) -> Array[String]?
+  end
+end

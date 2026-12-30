@@ -61,7 +61,7 @@ module Ibex
         paths: [], algorithm: Configuration::Registry.fetch("parser.algorithm").default,
         mode: Configuration::Registry.fetch("grammar.mode").default, format: "json", configuration_explicit: []
       } #: Hash[Symbol, untyped]
-      parser = OptionParser.new do |options|
+      parser = CommandOptionParser.new do |options|
         options.banner = "Usage: ibex #{command} [options] #{operands}"
         options.on(
           "--algorithm=NAME", Configuration::Registry::CLI_ALGORITHM_VALUES, "algorithm for grammar inputs"
