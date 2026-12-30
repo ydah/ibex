@@ -15,6 +15,10 @@ module Ibex
       # @rbs (String rest, ?first: bool) -> String
       def self.for_notation: (String rest, ?first: bool) -> String
 
+      # Some characters are invisible or look like an ASCII character, such as a full-width colon.
+      # @rbs (String character) -> String
+      def self.for_character: (String character) -> String
+
       # @rbs (String expected, Token? token) -> String
       def self.for_token: (String expected, Token? token) -> String
 

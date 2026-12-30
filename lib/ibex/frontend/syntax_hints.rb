@@ -23,9 +23,18 @@ module Ibex
       # @rbs (String rest, ?first: bool) -> String
       def self.for_notation(rest, first: false)
         return "; run `ibex import bison` to convert a Bison grammar" if first && rest.start_with?("%")
+        return for_character(rest[0].to_s) unless rest[0].to_s.ascii_only?
 
         advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|%\{|->|//)}].to_s]
         advice ? "; #{advice}" : ""
+      end
+
+      # Some characters are invisible or look like an ASCII character, such as a full-width colon.
+      # @rbs (String character) -> String
+      def self.for_character(character)
+        plain = character.unicode_normalize(:nfkc)
+        code = format(" (U+%04X)", character.ord)
+        plain.ascii_only? ? "#{code}; did you mean #{plain.inspect}?" : code
       end
 
       # @rbs (String expected, Token? token) -> String

@@ -22,6 +22,15 @@ class SyntaxHintsTest < Minitest::Test
                         "%token A\n%%\ns: A;\n"
   end
 
+  def test_a_character_that_is_not_ascii_gets_its_code_and_the_similar_ascii_character
+    {
+      "rule\ns\uFF1A A" => "3:2: unexpected character \"\uFF1A\" (U+FF1A); did you mean \":\"?",
+      "rule\ns:\u3000A" => "3:3: unexpected character \"\u3000\" (U+3000); did you mean \" \"?",
+      "rule\ns: \u{1F600}" => "3:4: unexpected character \"\u{1F600}\" (U+1F600)"
+    }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
+    assert_syntax_error "1:1: unexpected character \"\uFEFF\" (U+FEFF)", "\uFEFFclass P\nrule\ns: A\nend\n"
+  end
+
   def test_a_misspelled_or_misplaced_declaration_gets_a_suggestion
     {
       "tokens A\nrule\ns: A" => "2:1: expected a declaration or rule, got tokens; did you mean `token`?",
