@@ -58,18 +58,55 @@ class ActionSyntaxTest < Minitest::Test
     assert_equal [{ type: :invalid_user_code, symbol: "inner", line: 10 }], user_code_warnings(wrapped + broken)
   end
 
+  def test_reports_a_lexer_action_that_ruby_cannot_parse
+    assert_equal [[5, 2], [8, 4]], invalid_actions(<<~GRAMMAR)
+      class P
+      pragma extended
+      token A B
+      lexer
+       A /a/ { Integer(lexeme }
+       B /b/ { |text| text /2 }
+       state S do
+         on /c/ { |text| emit(:A, text }
+       end
+      end
+      rule
+      start: A B
+      end
+    GRAMMAR
+  end
+
+  def test_reports_an_emitted_name_that_is_similar_to_a_terminal
+    actions = {
+      "emit :NUMBR" => ["NUMBR; did you mean NUMBER?"], "|s| emit(:NUMBR, s)" => ["NUMBR; did you mean NUMBER?"],
+      "emit :NUMBER # emit :NUMBR" => [], "log.emit :NUMBR; skip" => [], "p 'emit :NUMBR'; skip" => [],
+      "emit :INVALID" => [], "emit NUMBR" => []
+    }
+    actions.each do |action, expected|
+      source = "class P\npragma extended\ntoken NUMBER\nlexer\n on /a/ { #{action}\n }\nend\nrule\ns: NUMBER\nend\n"
+      warnings = syntax_warnings(source)
+
+      assert_equal(expected, warnings.map { |warning| warning[:symbol] }, action)
+      assert(warnings.all? { |warning| warning[:type] == :undeclared_emission && warning[:loc][:line] == 5 })
+      assert_empty syntax_warnings(source.sub("lexer", "convert\n NUMBER ':NUMBR'\nend\nlexer"))
+    end
+  end
+
   private
 
-  def user_code_warnings(source)
+  def syntax_warnings(source)
     grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "p.y").parse).normalize
-    Ibex::Codegen::ActionSyntax.warnings(grammar).map do |warning|
+    Ibex::Codegen::ActionSyntax.warnings(grammar)
+  end
+
+  def user_code_warnings(source)
+    syntax_warnings(source).map do |warning|
       { type: warning[:type], symbol: warning[:symbol], line: warning[:loc][:line] }
     end
   end
 
   def invalid_actions(source)
-    grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "p.y").parse).normalize
-    warnings = Ibex::Codegen::ActionSyntax.warnings(grammar)
+    warnings = syntax_warnings(source)
     assert(warnings.all? { |warning| warning[:type] == :invalid_action })
     warnings.map { |warning| warning[:loc].values_at(:line, :column) }.sort
   end

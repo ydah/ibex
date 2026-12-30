@@ -21,6 +21,7 @@ module Ibex
       implicit_empty: "warning.implicit_empty",
       invalid_action: "warning.invalid_action",
       invalid_user_code: "warning.invalid_user_code",
+      undeclared_emission: "warning.undeclared_emission",
       missing_value: "warning.missing_value",
       empty_language: "warning.empty_language",
       unreduced_production: "warning.unreduced_production",

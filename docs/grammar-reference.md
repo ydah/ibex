@@ -532,7 +532,8 @@ Grammar IR retains structured diagnostics for undeclared or unused terminals, un
 unused precedence declarations, explicitly declared terminals used only by unreachable rules, actions that read a literal
 `val[N]` with no symbol at that position before the action, and a start symbol that cannot derive any terminal sentence.
 They remain silent by default for compatibility. `--warnings=all` prints them, and also reports each action, and each
-`header`, `inner`, or `footer` block, that is not valid Ruby. `--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
+`header`, `inner`, or `footer` block, that is not valid Ruby, and each lexer action that emits a misspelled terminal.
+`--warnings=all,error` or `--warnings=error` promotes all of these to command failures, and `--warnings=none` explicitly
 suppresses them.
 When a parser is generated, `--warnings=all` also names each rule that the parser never reduces, because the resolution of
 conflicts always selects another action. This warning never becomes an error, because `expect` can declare such a conflict.

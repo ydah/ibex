@@ -4,8 +4,22 @@ module Ibex
   module Codegen
     # Finds semantic actions and user code that Ruby cannot parse, before the generated file is loaded.
     module ActionSyntax
+      LEXER_PARAMETER: Regexp
+
+      EMISSION: Regexp
+
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
       def self.warnings: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # An action can emit an unknown token to cause a syntax error, so only a name like a terminal is a mistake.
+      # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
+      def self.emission_warnings: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # @rbs (String code) -> Array[String]
+      def self.emitted_names: (String code) -> Array[String]
+
+      # @rbs (IR::Grammar grammar) -> Array[[String, IR::location, Array[String]]]
+      def self.lexer_sources: (IR::Grammar grammar) -> Array[[ String, IR::location, Array[String] ]]
 
       # The header can open a module that the footer closes, so only the whole code decides.
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
