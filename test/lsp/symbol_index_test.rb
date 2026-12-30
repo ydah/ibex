@@ -81,6 +81,22 @@ class LSPSymbolIndexTest < Minitest::Test
     end
   end
 
+  def test_hover_describes_terminals_without_a_declaration
+    Dir.mktmpdir do |directory|
+      loader = Ibex::Frontend::SourceLoader.new
+      root = File.join(File.realpath(directory), "root.y")
+      store = Ibex::LSP::DocumentStore.new(
+        Ibex::LSP::Workspace.new(["file://#{File.dirname(root)}"], loader), loader
+      )
+      store.open("file://#{root}", 1, "class P\nprechigh\n  left LOW\npreclow\nrule\ns: A = LOW\nend\n")
+      index = Ibex::LSP::SymbolIndex.new(store, root)
+      texts = [3, 7].map { |character| index.hover(root, { "line" => 5, "character" => character }) }
+                    .map { |hover| hover.dig("contents", "value") }
+
+      assert_equal ["`A` — terminal", "`LOW` — terminal\n\nPrecedence: left level 0"], texts
+    end
+  end
+
   def test_indexes_terminal_metadata_precedence_convert_and_start_occurrences_without_opaque_text
     with_index do |index, store, paths|
       root = paths.fetch(:root)

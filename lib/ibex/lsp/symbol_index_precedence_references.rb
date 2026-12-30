@@ -33,7 +33,7 @@ module Ibex
           data = { rule: rule.lhs }
         else
           key = global_key(name)
-          kind = @global_kinds[name] || :rule
+          kind = @global_kinds[name] || :terminal
           data = symbol_data(kind, name)
         end
         add_occurrence(name: name, kind: kind, role: :reference, key: key,
