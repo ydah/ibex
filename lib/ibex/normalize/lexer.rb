@@ -66,10 +66,12 @@ module Ibex
     # @rbs (Frontend::AST::LexerRule definition) -> void
     def validate_lexer_token(definition)
       # @type self: Normalizer
-      return unless definition.kind == :token
-      return if definition.token && @declared_tokens.key?(definition.token)
+      name = definition.token
+      return if name.nil? || definition.kind != :token || @declared_tokens.key?(name)
 
-      fail_at(definition.loc, "lexer rule references undeclared terminal #{definition.token}")
+      hint = suggestion(name, @declared_tokens.keys)
+      hint = "; declare it with `token #{name}`" if hint.empty?
+      fail_at(definition.loc, "lexer rule references undeclared terminal #{name}#{hint}")
     end
 
     # @rbs (Frontend::AST::LexerRule definition) -> void

@@ -3,9 +3,11 @@
 module Ibex
   module LSP
     # Offers to replace a misspelled name when the message of a diagnostic suggests a similar one,
-    # and to select the extended mode in a grammar that needs it.
+    # to declare the terminal of a lexer rule, and to select the extended mode in a grammar that needs it.
     class QuickFixes
       SUGGESTION: Regexp
+
+      DECLARATION: Regexp
 
       EXTENDED_MODE: String
 
@@ -19,6 +21,11 @@ module Ibex
 
       # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
       def fix: (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
+
+      # Add the declaration before the lexer section that has the diagnostic.
+      # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, PositionCodec codec,
+      #   Integer? version, String declaration) -> lsp_object?
+      def declaration_fix: (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, PositionCodec codec, Integer? version, String declaration) -> lsp_object?
 
       # @rbs (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?
       def extended_mode_fix: (Hash[untyped, untyped] diagnostic, Frontend::SourceDocument document, Integer? version) -> lsp_object?

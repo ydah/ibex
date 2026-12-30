@@ -10,7 +10,8 @@ class LexerDeclarationErrorTest < Minitest::Test
     "A ''" => "5:1: lexer pattern must not be empty",
     'A "\\C-a"' => '5:1: invalid lexer literal: unsupported escape \\C-',
     "A /a*/" => "5:1: lexer pattern must not match an empty string",
-    "B /b/" => "5:1: lexer rule references undeclared terminal B",
+    "B /b/" => "5:1: lexer rule references undeclared terminal B; declare it with `token B`",
+    "NUMBR /b/" => "5:1: lexer rule references undeclared terminal NUMBR; did you mean NUMBER?",
     "on /a/ { |a, b| emit A }" => "5:1: lexer action accepts exactly one local identifier",
     "on /a/ { |self| emit A }" => '5:1: lexer action parameter "self" is a Ruby keyword'
   }.freeze
@@ -32,7 +33,7 @@ class LexerDeclarationErrorTest < Minitest::Test
   private
 
   def normalize(rules)
-    source = "class P\npragma extended\ntoken A\nlexer\n#{rules}\nend\nrule\ns: A\nend\n"
+    source = "class P\npragma extended\ntoken A NUMBER\nlexer\n#{rules}\nend\nrule\ns: A\nend\n"
     Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "lexer.y").parse).normalize
   end
 end

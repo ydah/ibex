@@ -42,6 +42,23 @@ class LSPQuickFixesTest < Minitest::Test
     end
   end
 
+  def test_declares_the_terminal_of_a_lexer_rule
+    fixes = {
+      "class P\npragma extended\n  lexer\n    NUM /é/\n  end\nrule\ns: NUM\nend\n" =>
+        "class P\npragma extended\n  token NUM\n  lexer\n    NUM /é/\n  end\nrule\ns: NUM\nend\n",
+      "class P pragma extended lexer state S do NUM /a/ end end rule s: NUM end\n" =>
+        "class P pragma extended token NUM\nlexer state S do NUM /a/ end end rule s: NUM end\n"
+    }
+    fixes.each do |source, fixed|
+      actions = code_actions(source)
+      titles = actions.map { |action| action["title"] }
+
+      assert_equal ["Add `token NUM`"], titles
+      assert_equal fixed, apply(source, actions.fetch(0).dig("edit", "documentChanges", 0, "edits"))
+      assert_empty code_actions(fixed), fixed
+    end
+  end
+
   def test_offers_nothing_without_a_suggestion_or_for_another_kind_or_an_old_diagnostic
     typo = "class P\nrule\ns: exprs\nexpr: X\nend\n"
 
