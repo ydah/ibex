@@ -82,6 +82,7 @@ module Ibex
       @algorithms = algorithms.map(&:to_sym).freeze
       @ielr_strategy = ielr_strategy.to_sym
       @automata = automata || build_automata
+      @simulators = {} #: Hash[Symbol, TableSimulation::Simulator]
       @against = against
       @against_description = against_description
     end
@@ -171,9 +172,8 @@ module Ibex
     # @rbs (Array[String] tokens, kind: Symbol, sentence: Integer) -> void
     def compare!(tokens, kind:, sentence:)
       outcomes = @algorithms.to_h do |algorithm|
-        automaton = @automata.fetch(algorithm)
-        simulator = TableSimulation::Simulator.new(
-          automaton, max_steps: @max_actions, max_stack: @max_stack, entry: @start
+        simulator = @simulators[algorithm] ||= TableSimulation::Simulator.new(
+          @automata.fetch(algorithm), max_steps: @max_actions, max_stack: @max_stack, entry: @start
         )
         [algorithm, simulator.simulate(tokens).status]
       rescue Ibex::Error => e
