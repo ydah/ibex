@@ -31,7 +31,7 @@ class VisualizationTest < Minitest::Test
     mermaid = Ibex::Codegen::Mermaid.render(automaton)
     assert mermaid.start_with?("flowchart LR\n")
     assert_includes mermaid, "state_0"
-    assert_match(/state_0 -->\|TOKEN\| state_\d+/, mermaid)
+    assert_match(/state_0 -->\|"TOKEN"\| state_\d+/, mermaid)
   end
 
   def test_dot_has_every_state_edge_and_conflict
@@ -49,9 +49,20 @@ class VisualizationTest < Minitest::Test
     [automaton, conflicted_automaton].each do |graph|
       lines = Ibex::Codegen::Mermaid.render(graph).lines(chomp: true)
       assert_graph graph, captures(lines, /\A  state_(\d+)\["State \1"\]\z/).flatten,
-                   captures(lines, /\A  state_(\d+) -->\|(.+)\| state_(\d+)\z/),
+                   captures(lines, /\A  state_(\d+) -->\|"(.+)"\| state_(\d+)\z/),
                    captures(lines, /\A  class state_(\d+) conflict;\z/).flatten
     end
+  end
+
+  # Mermaid reads brackets, a bar, and a backquote in a label as syntax, unless the label is quoted or they are escaped.
+  def test_mermaid_quotes_and_escapes_each_label
+    source = "class P\nrule\ns: '(' '[' '{' '|' '#' '<' '&' '`' '\\\\' '\"'\nend\n"
+    grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "labels.y").parse).normalize
+    mermaid = Ibex::Codegen::Mermaid.render(Ibex::LALR::Builder.new(grammar).build)
+    labels = mermaid.scan(/-->\|"([^"]+)"\| state/).flatten
+
+    expected = "'(' '[' '{' '|' '#35;' '#lt;' '#amp;' '#96;' '#92;#92;' '#quot;'"
+    assert_equal expected, (labels.uniq - %w[s $eof]).join(" ")
   end
 
   def test_html_is_self_contained_and_navigable

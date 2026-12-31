@@ -4,6 +4,9 @@ module Ibex
   module Codegen
     # Renders an Automaton IR graph as a GitHub-compatible Mermaid flowchart.
     module Mermaid
+      # Mermaid writes a character reference with `#` and not with `&`.
+      ESCAPES: Hash[String, String]
+
       # @rbs (IR::Automaton automaton) -> String
       def self?.render: (IR::Automaton automaton) -> String
 

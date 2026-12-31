@@ -6,6 +6,11 @@ module Ibex
   module Codegen
     # Renders an Automaton IR graph as a GitHub-compatible Mermaid flowchart.
     module Mermaid
+      # Mermaid writes a character reference with `#` and not with `&`.
+      ESCAPES = {
+        "#" => "#35;", "&" => "#amp;", "<" => "#lt;", ">" => "#gt;", '"' => "#quot;", "`" => "#96;", "\\" => "#92;"
+      }.freeze #: Hash[String, String]
+
       # @rbs (IR::Automaton automaton) -> String
       def render(automaton)
         labels = SymbolLabels.build(automaton.grammar)
@@ -14,7 +19,7 @@ module Ibex
           lines << %(  state_#{state.id}["State #{state.id}"])
           state.transitions.each do |symbol_id, target|
             label = escape(labels.fetch(symbol_id) { raise Ibex::Error, "missing grammar symbol id #{symbol_id}" })
-            lines << "  state_#{state.id} -->|#{label}| state_#{target}"
+            lines << "  state_#{state.id} -->|\"#{label}\"| state_#{target}"
           end
         end
         conflicting = automaton.states.reject { |state| state.conflicts.empty? }
@@ -30,8 +35,7 @@ module Ibex
 
       # @rbs (String value) -> String
       def escape(value)
-        value.to_s.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub("|", "&#124;")
-             .gsub('"', "&quot;").gsub(/\s+/, " ")
+        value.gsub(/[#&<>"`\\]/, ESCAPES).gsub(/\s+/, " ")
       end
       module_function :escape
 
