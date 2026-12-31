@@ -54,10 +54,16 @@ module Ibex
         location = token&.location || Location.new(file: "(grammar)", line: 1, column: 1)
         expected = expected_description(token)
         raise Ibex::Error, "#{location}: expected #{expected}, got #{received}" \
-                           "#{SyntaxHints.for_token(expected, token)}"
+                           "#{hint(expected, token)}"
       end
 
       private
+
+      # @rbs (String expected, Token? token) -> String
+      def hint(expected, token)
+        name = @adapter.indented_name
+        name ? SyntaxHints.for_indented_name(name.value.to_s, name.location) : SyntaxHints.for_token(expected, token)
+      end
 
       # @rbs (Token? token) -> void
       def raise_contextual_error(token)

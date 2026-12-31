@@ -13,7 +13,6 @@ module Ibex
     # @rbs (Frontend::AST::item item) -> nameable_item?
     def named_reference_in: (Frontend::AST::item item) -> nameable_item?
 
-    # In extended mode, NAME: at the start of an indented line names a value and does not start a rule.
     # @rbs (String name) -> String
     def undefined_nonterminal_hint: (String name) -> String
 

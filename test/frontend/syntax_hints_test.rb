@@ -11,6 +11,7 @@ class SyntaxHintsTest < Minitest::Test
         "2:1: unexpected character \"%\"; write the code after `---- header` at the end of the file",
       "rule\ns: '-' A %prec U" => "3:10: unexpected character \"%\"; write `= NAME`",
       "rule\ns -> A" => "3:3: unexpected character \"-\"; write `:` after the name of a rule",
+      "rule\ns: A\n ---- inner" => "4:2: unexpected character \"-\"; write `----` at the start of the line",
       "// note\nrule\ns: A" =>
         "2:1: expected a declaration or rule, got //; start a comment with `#`",
       "%unknown A\nrule\ns: A" => "2:1: unexpected character \"%\""
@@ -86,6 +87,18 @@ class SyntaxHintsTest < Minitest::Test
 
   def test_an_unexpected_token_in_a_rule_names_what_can_follow
     assert_syntax_error "3:4: expected a grammar symbol or an action, got :", "class P\nrule\ns: : A\nend\n"
+  end
+
+  def test_an_indented_rule_of_the_extended_mode_is_explained
+    grammar = ->(rules) { "class P\npragma extended\nrule\n#{rules}\nend\n" }
+    { "'x'" => "'x'", "(B)" => "(", "{ 1 }" => " 1 ", "| B" => "|" }.each do |rest, received|
+      message = "5:8: expected a grammar symbol or an action, got #{received}; t: on line 5 does not start a rule, " \
+                "because it is indented more than the rule before it"
+      assert_syntax_error message, grammar.call("s: t\n   t : #{rest}")
+    end
+    { "s: A\nt: : B" => "5:4", "s: A:t : B" => "4:8", "s: (A\n    B:t : B)" => "5:9" }.each do |rules, place|
+      assert_syntax_error "#{place}: expected a grammar symbol or an action, got :", grammar.call(rules)
+    end
   end
 
   def test_a_diagnostic_keeps_the_hint_out_of_the_received_text

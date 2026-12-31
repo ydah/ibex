@@ -26,7 +26,6 @@ module Ibex
       reference.alternatives.flatten.filter_map { |child| named_reference_in(child) }.first
     end
 
-    # In extended mode, NAME: at the start of an indented line names a value and does not start a rule.
     # @rbs (String name) -> String
     def undefined_nonterminal_hint(name)
       # @type self: Normalizer
@@ -37,7 +36,7 @@ module Ibex
       end
       return suggestion(name) unless item
 
-      "; #{name}: on line #{item.loc.line} does not start a rule, because it is indented more than the rule before it"
+      Frontend::SyntaxHints.for_indented_name(name, item.loc)
     end
 
     # @rbs (Frontend::AST::item item, Array[IR::named_ref] refs, Integer index) -> void

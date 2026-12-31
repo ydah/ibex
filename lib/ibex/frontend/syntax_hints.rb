@@ -12,7 +12,8 @@ module Ibex
         "%nonassoc" => "write `nonassoc NAME` between `prechigh` and `preclow`",
         "%prec" => "write `= NAME`", "%%" => "write `rule` before the rules and `end` after them",
         "%{" => "write the code after `---- header` at the end of the file",
-        "->" => "write `:` after the name of a rule", "//" => "start a comment with `#`"
+        "->" => "write `:` after the name of a rule", "//" => "start a comment with `#`",
+        "----" => "write `----` at the start of the line"
       }.freeze #: Hash[String, String]
       DECLARATIONS = %w[
         token prechigh preclow options expect start convert rule pragma include import lexer display type parser
@@ -25,7 +26,7 @@ module Ibex
         return "; run `ibex import bison` to convert a Bison grammar" if first && rest.start_with?("%")
         return for_character(rest[0].to_s) unless rest[0].to_s.ascii_only?
 
-        advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|%\{|->|//)}].to_s]
+        advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|%\{|->|//|----)}].to_s]
         advice ? "; #{advice}" : ""
       end
 
@@ -48,6 +49,12 @@ module Ibex
           name == ":" ? "; write `#{expected.split.last}` before `rule`" : ""
         else ""
         end
+      end
+
+      # In extended mode, NAME: at the start of an indented line names a value and does not start a rule.
+      # @rbs (String name, Location location) -> String
+      def self.for_indented_name(name, location)
+        "; #{name}: on line #{location.line} does not start a rule, because it is indented more than the rule before it"
       end
 
       # @rbs (Token name) -> String

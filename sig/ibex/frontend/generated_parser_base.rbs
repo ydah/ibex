@@ -33,6 +33,9 @@ module Ibex
 
       private
 
+      # @rbs (String expected, Token? token) -> String
+      def hint: (String expected, Token? token) -> String
+
       # @rbs (Token? token) -> void
       def raise_contextual_error: (Token? token) -> void
 

@@ -94,6 +94,9 @@ module Ibex
         @rules&.open_delimiter_kind
       end
 
+      # @rbs () -> Token?
+      def indented_name = @rules&.indented_name(@tokens.take(@index))
+
       # @rbs (Token? token) -> String?
       def expectation(token)
         @classifier.expectation(token)

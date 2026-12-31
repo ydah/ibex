@@ -22,6 +22,10 @@ module Ibex
       # @rbs (String expected, Token? token) -> String
       def self.for_token: (String expected, Token? token) -> String
 
+      # In extended mode, NAME: at the start of an indented line names a value and does not start a rule.
+      # @rbs (String name, Location location) -> String
+      def self.for_indented_name: (String name, Location location) -> String
+
       # @rbs (Token name) -> String
       def self.for_conversion: (Token name) -> String
 

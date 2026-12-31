@@ -62,6 +62,18 @@ module Ibex
           @delimiters.open_kind
         end
 
+        # The name before the last colon, if it looks like a new rule but names a value.
+        # @rbs (Array[Token] tokens) -> Token?
+        def indented_name(tokens)
+          lhs_column = @lhs_column
+          return if lhs_column.nil? || tokens.length < 4 || tokens.fetch(-2).type != :":"
+          return if @delimiters.open_kind && tokens.fetch(-1).type != :"("
+
+          name = tokens.fetch(-3)
+          name if name.type == :identifier && name.location.column > lhs_column &&
+                  name.location.line > tokens.fetch(-4).location.line
+        end
+
         # @rbs (Token? token) -> String?
         def expectation(token)
           return user_code_expectation(token) if @section == :user_code

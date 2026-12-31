@@ -37,6 +37,10 @@ module Ibex
         # @rbs () -> delimiter_kind?
         def open_delimiter_kind: () -> delimiter_kind?
 
+        # The name before the last colon, if it looks like a new rule but names a value.
+        # @rbs (Array[Token] tokens) -> Token?
+        def indented_name: (Array[Token] tokens) -> Token?
+
         # @rbs (Token? token) -> String?
         def expectation: (Token? token) -> String?
 

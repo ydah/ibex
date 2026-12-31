@@ -59,6 +59,9 @@ module Ibex
       # @rbs () -> delimiter_kind?
       def open_delimiter_kind: () -> delimiter_kind?
 
+      # @rbs () -> Token?
+      def indented_name: () -> Token?
+
       # @rbs (Token? token) -> String?
       def expectation: (Token? token) -> String?
 
