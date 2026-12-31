@@ -1,0 +1,33 @@
+# Generated from lib/ibex/lsp/action_completion.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Completes the names that the grammar gives to an action: terminals, lexer states, and values.
+    class ActionCompletion
+      TERMINAL: Regexp
+
+      STATE: Regexp
+
+      # @rbs (Frontend::SourceDocument document, Integer offset) -> void
+      def initialize: (Frontend::SourceDocument document, Integer offset) -> void
+
+      # @rbs () -> bool
+      def action?: () -> bool
+
+      # @rbs () -> bool
+      def terminal?: () -> bool
+
+      # @rbs (Array[Frontend::SourceDocument] documents) -> Array[String]
+      def states: (Array[Frontend::SourceDocument] documents) -> Array[String]
+
+      # The names of the values that the action can read, if the cursor follows the start of a local variable.
+      # @rbs () -> Array[String]
+      def values: () -> Array[String]
+
+      private
+
+      # @rbs () -> bool
+      def variable?: () -> bool
+    end
+  end
+end

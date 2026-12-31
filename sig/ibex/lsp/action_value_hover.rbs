@@ -6,6 +6,11 @@ module Ibex
     class ActionValueHover
       READ: Regexp
 
+      # The rule of an action and the items that fill `val` before it.
+      # @rbs (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) ->
+      #   [Frontend::AST::Rule?, Array[Frontend::AST::item]]
+      def self.values_before: (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) -> [ Frontend::AST::Rule?, Array[Frontend::AST::item] ]
+
       # @rbs (DocumentStore store, String path) -> void
       def initialize: (DocumentStore store, String path) -> void
 
@@ -25,11 +30,6 @@ module Ibex
       # @rbs (Frontend::SourceDocument document, Integer offset) ->
       #   [Frontend::SourceSpan, Frontend::Location, Integer]?
       def read_at: (Frontend::SourceDocument document, Integer offset) -> [ Frontend::SourceSpan, Frontend::Location, Integer ]?
-
-      # The rule of an action and the items that fill `val` before it.
-      # @rbs (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) ->
-      #   [Frontend::AST::Rule?, Array[Frontend::AST::item]]
-      def values_before: (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) -> [ Frontend::AST::Rule?, Array[Frontend::AST::item] ]
 
       # The item as the grammar writes it.
       # @rbs (Frontend::SourceDocument document, Frontend::AST::item item, Frontend::AST::item? following) -> String

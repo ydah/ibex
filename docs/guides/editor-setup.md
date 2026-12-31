@@ -24,7 +24,8 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 - guarded cross-file prepare-rename and rename. A lexer state is renamed only if every `:NAME` in the code is understood;
 - hover for rule signatures/documentation, terminal metadata/precedence, include targets, and the symbol that fills `val[N]`
   in an action;
-- completion of rule and terminal names, also in an unfinished grammar;
+- completion of rule and terminal names, also in an unfinished grammar. In an action, completion offers the terminals after
+  `emit :`, the states after `push_state :`, and the names of values;
 - a quick fix for a misspelled name when the error suggests a similar one;
 - a quick fix that adds the missing `token` declaration of a lexer rule;
 - a note, with a quick fix that adds `pragma extended`, when only the extended mode accepts the grammar;

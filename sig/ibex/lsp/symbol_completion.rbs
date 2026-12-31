@@ -8,6 +8,8 @@ module Ibex
 
       FUNCTION: Integer
 
+      VARIABLE: Integer
+
       CONSTANT: Integer
 
       # @rbs (DocumentStore store, String path) -> void
@@ -18,8 +20,18 @@ module Ibex
 
       private
 
+      # @rbs (ActionCompletion action, Frontend::SourceDocument document) -> Array[lsp_object]
+      def action_items: (ActionCompletion action, Frontend::SourceDocument document) -> Array[lsp_object]
+
+      # The rules and terminals of the grammar without the name under the cursor.
+      # @rbs (Frontend::SourceDocument document, Integer? offset) -> [Array[String], Array[String]]
+      def names: (Frontend::SourceDocument document, Integer? offset) -> [ Array[String], Array[String] ]
+
       # @rbs (Frontend::SourceDocument document, Integer? cursor, Array[String] rules, Array[String] terminals) -> void
       def collect_names: (Frontend::SourceDocument document, Integer? cursor, Array[String] rules, Array[String] terminals) -> void
+
+      # @rbs (Array[Frontend::Token] tokens, Integer index) -> bool
+      def lexer_state?: (Array[Frontend::Token] tokens, Integer index) -> bool
 
       # @rbs (Array[Frontend::Token] tokens, Integer index) -> bool
       def rule_name?: (Array[Frontend::Token] tokens, Integer index) -> bool

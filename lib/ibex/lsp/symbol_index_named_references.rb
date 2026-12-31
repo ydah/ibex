@@ -51,6 +51,16 @@ module Ibex
         raise ProtocolError.new(message, code: -32_602) if message
       end
 
+      # @rbs (Frontend::AST::item item) -> String?
+      def self.value_name(item)
+        case item
+        when Frontend::AST::Optional, Frontend::AST::Star, Frontend::AST::Plus then value_name(item.item)
+        when Frontend::AST::SymbolReference, Frontend::AST::ParameterizedReference, Frontend::AST::Group,
+             Frontend::AST::SeparatedList
+          item.named_reference
+        end
+      end
+
       private
 
       # @rbs (String path, Frontend::SourceDocument document, Frontend::AST::Alternative alternative,
@@ -86,20 +96,10 @@ module Ibex
       def named_items(alternative)
         names = {} #: Hash[String, String]
         alternative.items.grep_v(Frontend::AST::Empty).each_with_index do |item, index|
-          name = value_name(item)
+          name = SymbolIndexNamedReferences.value_name(item)
           names[name] = "val[#{index}]" if name
         end
         names
-      end
-
-      # @rbs (Frontend::AST::item item) -> String?
-      def value_name(item)
-        case item
-        when Frontend::AST::Optional, Frontend::AST::Star, Frontend::AST::Plus then value_name(item.item)
-        when Frontend::AST::SymbolReference, Frontend::AST::ParameterizedReference, Frontend::AST::Group,
-             Frontend::AST::SeparatedList
-          item.named_reference
-        end
       end
 
       # @rbs (Frontend::SourceDocument document, Frontend::Token token, Array[String] names) ->

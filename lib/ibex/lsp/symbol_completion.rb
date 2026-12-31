@@ -8,6 +8,7 @@ module Ibex
         start left right nonassoc precedence convert display on_error_reduce type
       ].freeze #: Array[String]
       FUNCTION = 3 #: Integer
+      VARIABLE = 6 #: Integer
       CONSTANT = 21 #: Integer
 
       # @rbs (DocumentStore store, String path) -> void
@@ -22,18 +23,39 @@ module Ibex
         return [] unless document
 
         offset = PositionCodec.new(document.source).byte_offset(position)
+        action = ActionCompletion.new(document, offset)
+        return action_items(action, document) if action.action?
         return [] unless symbol_position?(document, offset)
 
+        rules, terminals = names(document, offset)
+        completion_items(rules, FUNCTION, "rule") + completion_items(terminals - rules, CONSTANT, "terminal")
+      end
+
+      private
+
+      # @rbs (ActionCompletion action, Frontend::SourceDocument document) -> Array[lsp_object]
+      def action_items(action, document)
+        if action.terminal?
+          rules, terminals = names(document, nil)
+          return completion_items(terminals - rules, CONSTANT, "terminal")
+        end
+
+        documents = @store.files_for(@path).filter_map { |file| @store.snapshot_for(file)&.fetch(:document) }
+        completion_items(action.states(documents), CONSTANT, "lexer state") +
+          completion_items(action.values, VARIABLE, "value")
+      end
+
+      # The rules and terminals of the grammar without the name under the cursor.
+      # @rbs (Frontend::SourceDocument document, Integer? offset) -> [Array[String], Array[String]]
+      def names(document, offset)
         rules = [] #: Array[String]
         terminals = [] #: Array[String]
         @store.files_for(@path).each do |file|
           entry = file == @path ? document : @store.snapshot_for(file)&.fetch(:document)
           collect_names(entry, file == @path ? offset : nil, rules, terminals) if entry
         end
-        completion_items(rules, FUNCTION, "rule") + completion_items(terminals - rules, CONSTANT, "terminal")
+        [rules, terminals]
       end
-
-      private
 
       # @rbs (Frontend::SourceDocument document, Integer? cursor, Array[String] rules, Array[String] terminals) -> void
       def collect_names(document, cursor, rules, terminals)
@@ -44,10 +66,15 @@ module Ibex
           name = token.value.to_s
           if rule_name?(tokens, index)
             rules << name
-          elsif name.match?(/\A[A-Z]/)
+          elsif name.match?(/\A[A-Z]/) && !lexer_state?(tokens, index)
             terminals << name
           end
         end
+      end
+
+      # @rbs (Array[Frontend::Token] tokens, Integer index) -> bool
+      def lexer_state?(tokens, index)
+        index.positive? && tokens.fetch(index - 1).value == "state" && tokens[index + 1]&.value == "do"
       end
 
       # @rbs (Array[Frontend::Token] tokens, Integer index) -> bool

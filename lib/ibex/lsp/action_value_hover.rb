@@ -6,6 +6,22 @@ module Ibex
     class ActionValueHover
       READ = /(?<![\w.@$])val\[\s*(-?\d+)\s*\]/ #: Regexp
 
+      # The rule of an action and the items that fill `val` before it.
+      # @rbs (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) ->
+      #   [Frontend::AST::Rule?, Array[Frontend::AST::item]]
+      def self.values_before(ast, location)
+        ast.rules.each do |rule|
+          rule.alternatives.each do |alternative|
+            items = alternative.items.grep_v(Frontend::AST::Empty)
+            return [rule, items] if alternative.action&.loc == location
+
+            index = items.index { |item| item.is_a?(Frontend::AST::InlineAction) && item.loc == location }
+            return [rule, items.take(index)] if index
+          end
+        end
+        [nil, []]
+      end
+
       # @rbs (DocumentStore store, String path) -> void
       def initialize(store, path)
         @store = store
@@ -34,7 +50,7 @@ module Ibex
       # @rbs (Frontend::SourceDocument document, Frontend::AST::Root | Frontend::AST::Fragment ast,
       #   Frontend::Location location, Integer index) -> String?
       def value_text(document, ast, location, index)
-        rule, values = values_before(ast, location)
+        rule, values = ActionValueHover.values_before(ast, location)
         item = values[index]
         return unless rule && item
 
@@ -63,22 +79,6 @@ module Ibex
           return [read, token.location, match[1].to_i] if covers?(read, offset)
         end
         nil
-      end
-
-      # The rule of an action and the items that fill `val` before it.
-      # @rbs (Frontend::AST::Root | Frontend::AST::Fragment ast, Frontend::Location location) ->
-      #   [Frontend::AST::Rule?, Array[Frontend::AST::item]]
-      def values_before(ast, location)
-        ast.rules.each do |rule|
-          rule.alternatives.each do |alternative|
-            items = alternative.items.grep_v(Frontend::AST::Empty)
-            return [rule, items] if alternative.action&.loc == location
-
-            index = items.index { |item| item.is_a?(Frontend::AST::InlineAction) && item.loc == location }
-            return [rule, items.take(index)] if index
-          end
-        end
-        [nil, []]
       end
 
       # The item as the grammar writes it.

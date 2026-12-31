@@ -14,6 +14,9 @@ module Ibex
       # @rbs (Array[SymbolOccurrence] occurrences, SymbolOccurrence occurrence, String new_name) -> void
       def self.validate_rename: (Array[SymbolOccurrence] occurrences, SymbolOccurrence occurrence, String new_name) -> void
 
+      # @rbs (Frontend::AST::item item) -> String?
+      def self.value_name: (Frontend::AST::item item) -> String?
+
       private
 
       # @rbs (String path, Frontend::SourceDocument document, Frontend::AST::Alternative alternative,
@@ -27,9 +30,6 @@ module Ibex
       # The names of an alternative and the expressions that read their values.
       # @rbs (Frontend::AST::Alternative alternative) -> Hash[String, String]
       def named_items: (Frontend::AST::Alternative alternative) -> Hash[String, String]
-
-      # @rbs (Frontend::AST::item item) -> String?
-      def value_name: (Frontend::AST::item item) -> String?
 
       # @rbs (Frontend::SourceDocument document, Frontend::Token token, Array[String] names) ->
       #   Array[[String, Frontend::SourceSpan]]

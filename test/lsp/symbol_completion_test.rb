@@ -50,6 +50,36 @@ class LSPSymbolCompletionTest < Minitest::Test
     end
   end
 
+  def test_completes_the_names_that_an_action_can_use
+    source = <<~'GRAMMAR'
+      class P
+      pragma extended
+      token NUM Q
+      lexer
+        on '"' { push_state :S^; emit(:); "push_state :" }
+        state STR do
+          NUM /./ { self.lexer_state = :; x == :N }
+        end
+      end
+      rule
+      s: NUM?:left { f } '+' NUM:right { le + x.le + :le + "le #{ri}" } # le
+       | Q:other { o; val[0] }
+      end
+    GRAMMAR
+    plain = source.delete("^")
+    names = ->(place) { labels(plain.sub(place.delete("^")) { place }) }
+
+    ["push_state :S^", "lexer_state = :^"].each { |place| assert_equal %w[INITIAL STR], names.call(place), place }
+    assert_equal %w[NUM Q], names.call("emit(:^)")
+    assert_equal %w[s NUM Q], names.call("s: ^NUM")
+    ["{ le^ +", '#{ri^}'].each { |place| assert_equal %w[left right], names.call(place), place }
+    assert_equal %w[left], names.call("{ f^ }")
+    assert_equal %w[other], names.call("{ o^;")
+    ["x.le^", "+ :le^", '"le^ #', "# le^", "x == :N^", "val[0^]", "{^ o;"].each do |place|
+      assert_empty names.call(place), place
+    end
+  end
+
   def test_completes_the_rules_of_an_included_fragment
     source = "class P\npragma extended\ninclude \"part.y\"\nstart s\nrule\ns: ^\nend\n"
 
