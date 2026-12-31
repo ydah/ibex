@@ -14,6 +14,8 @@ module Ibex
       # After a name and a space, Ruby decides by whether the name is a local variable.
       OPERATOR_POSITION: Regexp
 
+      @literal_end: Integer?
+
       @pending_heredocs: Array[heredoc]
 
       @start: Integer

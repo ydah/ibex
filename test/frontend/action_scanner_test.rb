@@ -39,6 +39,11 @@ class ActionScannerTest < Minitest::Test
     x = [:/, :*]; y = '/}'
     x = { op: :/ }; y = '/}'
     val.inject :/; y = '/}'
+    result = val[0] / ?}
+    result = val[0] ? ?} : ?{
+    result = "a" ..?}
+    result = 1 / /}/.match(val[0]).size
+    def quote(x) ?} end
   RUBY
   OPERATORS = <<~RUBY.lines(chomp: true).freeze
     result = val[0]<<val[1]
@@ -57,6 +62,10 @@ class ActionScannerTest < Minitest::Test
     result = val[0]<<A
     result = x ? val[0]:/}/
     result = x ? y :%w[}].size
+    result = %w[}]<<val
+    result = ?{ / x + '}/'.size
+    result = %Q<}>%?}
+    result = [:%, :/ / 2, '/}']
   RUBY
   UNTERMINATED = {
     "'a" => "2:12: unterminated ' string in action", "\"\#{{" => "2:13: unterminated string interpolation",
@@ -65,7 +74,8 @@ class ActionScannerTest < Minitest::Test
   }.freeze
 
   def test_a_brace_inside_a_literal_does_not_close_the_action
-    multiline = ["x = 1\n/}/ =~ y", "a # }\nb", "a <<'b\nc'\n'}'", "result = <<A + <<~'B C'\n}\nA\n  {\n  B C\n"]
+    multiline = ["x = 1\n/}/ =~ y", "a # }\nb", "a <<'b\nc'\n'}'", "result = <<A + <<~'B C'\n}\nA\n  {\n  B C\n",
+                 "a\n=begin }\n }\n=end }\nb", "a =begin\n1\nend"]
     [*LITERALS, *multiline].each do |code|
       assert_equal " #{code} ", scan(code), code
     end

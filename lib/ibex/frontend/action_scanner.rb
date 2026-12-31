@@ -15,9 +15,10 @@ module Ibex
       PAIRED_DELIMITERS = { "(" => ")", "[" => "]", "{" => "}", "<" => ">" }.freeze #: Hash[String, String]
       # Ruby reads `/`, `%`, `?`, `<<`, and `:` as the start of a literal where it expects a value.
       VALUE_POSITION = /
-        (?:\A | \n | [=(\[{,:;&|+\-*%^~<>] | (?<!\w)[?!] |
+        (?:\A | \n | [=(\[{,:;&|+\-*\/%^~<>] | \.\. | (?<!\w)[?!] |
         (?<![\w.@$:])(?:and|begin|case|do|else|elsif|ensure|if|in|not|or|rescue|return|then|unless|until|when|while|
-                       yield))
+                       yield) |
+        (?<![\w.@$:])def\s+[\w.]+[?!]?\([^()]*\))
         \s*\z
       /x #: Regexp
       # After a name and a space, Ruby decides by whether the name is a local variable.
@@ -26,6 +27,7 @@ module Ibex
       # @rbs @cursor: SourceCursor
       # @rbs @start: Integer
       # @rbs @pending_heredocs: Array[heredoc]
+      # @rbs @literal_end: Integer?
 
       # @rbs (SourceCursor cursor) -> void
       def initialize(cursor)
@@ -63,7 +65,7 @@ module Ibex
 
           index = @cursor.index
           scan_special_character
-          next if @cursor.index != index
+          next @literal_end = @cursor.byte_offset if @cursor.index != index
 
           depth += 1 if @cursor.peek == "{"
           depth -= 1 if @cursor.peek == "}"
@@ -81,7 +83,7 @@ module Ibex
         when "'", '"', "`" then scan_quoted(character)
         when "%" then scan_percent_literal
         when "/" then scan_regexp if regexp_start?
-        when "#" then scan_comment
+        when "#", "=" then scan_comment
         when "?" then scan_character_literal
         when "$" then @cursor.advance(2)
         when ":" then scan_symbol
@@ -91,6 +93,10 @@ module Ibex
 
       # @rbs () -> (:value | :operator | :either)
       def position
+        # The last character of a literal, such as `%w<a>` or `?+`, can look like an operator.
+        gap = @cursor.source.byteslice(@literal_end...@cursor.byte_offset) if @literal_end
+        return :operator if gap&.match?(/\A[^\S\n]*\z/)
+
         code = recent_code
         return :value if code.match?(VALUE_POSITION)
 
@@ -198,12 +204,14 @@ module Ibex
 
       # @rbs () -> void
       def scan_comment
-        @cursor.advance until @cursor.eof? || @cursor.peek == "\n"
+        return if @cursor.peek == "=" && @cursor.column != 1
+
+        @cursor.advance(@cursor.rest[/\A(?:#[^\n]*|=begin\s.*?^=end\b[^\n]*)/m].to_s.length)
       end
 
       # @rbs () -> void
       def scan_character_literal
-        return if position == :operator
+        return if position == :operator || @cursor.peek(1)&.match?(/\s/)
 
         @cursor.advance(@cursor.rest[/\A\?(?:\\(?:(?:[CM]-|c)\\?)*)?.?/m].to_s.length)
       end
