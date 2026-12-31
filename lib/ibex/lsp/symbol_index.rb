@@ -26,6 +26,7 @@ module Ibex
           snapshot = store.snapshot_for(file)
           [file, snapshot && [snapshot.fetch(:version), snapshot.fetch(:source)]]
         end #: Hash[String, [Integer?, String]?]
+        @codecs = {} #: Hash[String, PositionCodec]
       end
 
       # @rbs (String path, lsp_object position) -> Array[lsp_object]
@@ -111,10 +112,9 @@ module Ibex
 
       # @rbs (String path, lsp_object position) -> SymbolOccurrence?
       def occurrence_at(path, position)
-        document = @documents[path]
-        return unless document
+        return unless @documents[path]
 
-        offset = PositionCodec.new(document.source).byte_offset(position)
+        offset = codec(path).byte_offset(position)
         candidates = @occurrences.select do |entry|
           entry.path == path && entry.span.start_byte <= offset && offset < entry.span.end_byte
         end
@@ -140,9 +140,11 @@ module Ibex
 
       # @rbs (SymbolOccurrence occurrence) -> Hash[String, Hash[String, Integer]]
       def range(occurrence)
-        document = @documents.fetch(occurrence.path)
-        PositionCodec.new(document.source).range(occurrence.span)
+        codec(occurrence.path).range(occurrence.span)
       end
+
+      # @rbs (String path) -> PositionCodec
+      def codec(path) = @codecs[path] ||= PositionCodec.new(@documents.fetch(path).source)
 
       # @rbs (String path, lsp_object position) -> SymbolOccurrence
       def renameable_occurrence(path, position)

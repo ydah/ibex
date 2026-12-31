@@ -54,9 +54,9 @@ module Ibex
       def build_line_starts
         starts = [0]
         offset = 0
-        @source.each_char do |character|
-          offset += character.bytesize
-          starts << offset if character == "\n"
+        @source.each_line("\n") do |line|
+          offset += line.bytesize
+          starts << offset if line.end_with?("\n")
         end
         starts
       end

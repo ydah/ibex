@@ -52,6 +52,9 @@ module Ibex
       # @rbs (SymbolOccurrence occurrence) -> Hash[String, Hash[String, Integer]]
       def range: (SymbolOccurrence occurrence) -> Hash[String, Hash[String, Integer]]
 
+      # @rbs (String path) -> PositionCodec
+      def codec: (String path) -> PositionCodec
+
       # @rbs (String path, lsp_object position) -> SymbolOccurrence
       def renameable_occurrence: (String path, lsp_object position) -> SymbolOccurrence
 
