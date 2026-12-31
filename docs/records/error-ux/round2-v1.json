@@ -183,7 +183,7 @@
       },
       {
         "path": "lib/ibex/frontend/action_scanner.rb",
-        "sha256": "e0983c7e886e05453cd0fb696b27406084f6ef624f97f7480bdcfa1afe9990e6"
+        "sha256": "a279f918d8bf22c4168d3c1106de49aaa834a88760a0fc912818571318d215ef"
       },
       {
         "path": "lib/ibex/frontend/ast.rb",
