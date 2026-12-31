@@ -61,6 +61,9 @@ module Ibex
       # @rbs (SymbolOccurrence occurrence, String new_name) -> void
       def validate_new_name: (SymbolOccurrence occurrence, String new_name) -> void
 
+      # @rbs (SymbolOccurrence occurrence, String new_name) -> bool
+      def collision?: (SymbolOccurrence occurrence, String new_name) -> bool
+
       # @rbs (SymbolOccurrence candidate, SymbolOccurrence occurrence) -> bool
       def collision_scope?: (SymbolOccurrence candidate, SymbolOccurrence occurrence) -> bool
 

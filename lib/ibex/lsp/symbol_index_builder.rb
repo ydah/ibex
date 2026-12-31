@@ -7,6 +7,7 @@ module Ibex
       include SymbolIndexSourceQueries
       include SymbolIndexPrecedenceReferences
       include SymbolIndexLexerReferences
+      include SymbolIndexLexerStates
       include SymbolIndexTokenOccurrences
 
       # @rbs (DocumentStore store, Array[String] files) -> void
@@ -28,6 +29,7 @@ module Ibex
         @documents.each { |path, document| collect_definitions(path, document) }
         @documents.each { |path, document| collect_references(path, document) }
         # rubocop:enable Style/CombinableLoops
+        collect_state_references
         [@occurrences.freeze, @documents.freeze]
       end
 
@@ -70,6 +72,8 @@ module Ibex
           collect_precedence(declaration)
         when Frontend::AST::Include
           collect_include(path, tokens, declaration)
+        when Frontend::AST::Lexer
+          collect_state_definitions(path, document, declaration.definitions)
         end
       end
 

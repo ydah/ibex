@@ -10,6 +10,8 @@ module Ibex
 
       include SymbolIndexLexerReferences
 
+      include SymbolIndexLexerStates
+
       include SymbolIndexTokenOccurrences
 
       # @rbs (DocumentStore store, Array[String] files) -> void
