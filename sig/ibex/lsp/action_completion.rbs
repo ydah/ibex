@@ -26,8 +26,8 @@ module Ibex
 
       private
 
-      # @rbs () -> bool
-      def variable?: () -> bool
+      # @rbs (Frontend::SourceSpan span) -> bool
+      def variable?: (Frontend::SourceSpan span) -> bool
     end
   end
 end

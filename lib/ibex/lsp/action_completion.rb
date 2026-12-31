@@ -40,7 +40,8 @@ module Ibex
       def values
         ast = @document.ast
         token = @token
-        return [] unless ast && token && variable?
+        span = token&.span
+        return [] unless ast && token && span && variable?(span)
 
         _rule, items = ActionValueHover.values_before(ast, token.location)
         items.filter_map { |item| SymbolIndexNamedReferences.value_name(item) }
@@ -48,11 +49,12 @@ module Ibex
 
       private
 
-      # @rbs () -> bool
-      def variable?
-        require "ripper"
-        tokens = Object.const_get(:Ripper).__send__(:lex, "nil;#{@code}")
-        tokens[-1][1] == :on_ident && !%w[. &. :: :].include?(tokens[-2][2])
+      # @rbs (Frontend::SourceSpan span) -> bool
+      def variable?(span)
+        code = @document.slice(span)[1..].to_s.delete_suffix("}")
+        SymbolIndexNamedReferences.identifiers(code, []).any? do |name, offset|
+          offset < @code.bytesize && @code.bytesize <= offset + name.bytesize
+        end
       end
     end
   end
