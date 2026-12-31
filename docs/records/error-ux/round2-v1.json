@@ -415,7 +415,7 @@
       },
       {
         "path": "lib/ibex/lalr/direct_lookaheads.rb",
-        "sha256": "c8704e7d889949ad2baf803a70a6aaf0e346e346275b402b13ac06c7f82b42b2"
+        "sha256": "1aead11ca78db11bbec12870d6660426876f1f0403ae94a8418e2a97b4ef97bd"
       },
       {
         "path": "lib/ibex/lalr/eager_reductions.rb",
