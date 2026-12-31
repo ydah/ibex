@@ -63,7 +63,7 @@
       },
       {
         "path": "lib/ibex/codegen/explain.rb",
-        "sha256": "16a3614cb51c2b13fdd64db08e8cf071c12c5fa72075f0d85a0e8e1219460ce5"
+        "sha256": "a315fdd8d4fc7c76d1eefa8ed02831f5fe4425912ab05758e21b6ebefb88bffd"
       },
       {
         "path": "lib/ibex/codegen/generated_action_abi.rb",
@@ -359,7 +359,7 @@
       },
       {
         "path": "lib/ibex/ir/validator/automaton.rb",
-        "sha256": "0bcd9c01f796e0eebbede23442e87a8c2d737801c3d4d932a0a55353aa5d7a12"
+        "sha256": "e31cb566a04dfefa0144e72c86a1fd90ec3e91164fec004f151442a7e1390133"
       },
       {
         "path": "lib/ibex/ir/validator/base.rb",
@@ -764,6 +764,10 @@
       {
         "path": "lib/ibex/tables/compact_productions.rb",
         "sha256": "69dacb2962b30c11c3cdd53a5391307a3e41712f1dc93b07d4dd3af8dcaca92c"
+      },
+      {
+        "path": "lib/ibex/terminal_spelling.rb",
+        "sha256": "bb50ae7836108f3e556f5ab4fff72d4ce762c4a14f170adee45b43fa8ebf438f"
       },
       {
         "path": "lib/ibex/watch.rb",
