@@ -62,7 +62,11 @@ module Ibex
                    against: nil, against_description: nil, start: grammar.start)
       raise ArgumentError, "count must be positive" unless count.positive?
       raise ArgumentError, "algorithms must not be empty" if algorithms.empty?
-      raise Ibex::Error, "(fuzz):1:1: unknown start symbol #{start}" unless grammar.starts.include?(start)
+
+      unless grammar.starts.include?(start)
+        hint = Frontend::SyntaxHints.similar_name(start, grammar.starts)
+        raise Ibex::Error, "(fuzz):1:1: unknown start symbol #{start}#{hint}"
+      end
       unless LALR::Builder::IELR_STRATEGIES.include?(ielr_strategy.to_sym)
         raise ArgumentError, "unknown IELR construction strategy #{ielr_strategy.inspect}"
       end

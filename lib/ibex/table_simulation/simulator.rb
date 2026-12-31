@@ -3,6 +3,7 @@
 
 require_relative "../error"
 require_relative "../lalr/eager_reductions"
+require_relative "../terminal_spelling"
 
 module Ibex
   module TableSimulation
@@ -28,7 +29,10 @@ module Ibex
         raise ArgumentError, "max_stack must be positive" unless max_stack.positive?
 
         @automaton = automaton
-        @entry_state = automaton.entry_states[entry] || raise(ArgumentError, "unknown start symbol #{entry}")
+        @entry_state = automaton.entry_states[entry] || raise(
+          ArgumentError,
+          "unknown start symbol #{entry}#{Frontend::SyntaxHints.similar_name(entry, automaton.entry_states.keys)}"
+        )
         @max_steps = max_steps
         @max_stack = max_stack
         @eager_reductions = LALR::EagerReductions.select(automaton).freeze
@@ -70,7 +74,10 @@ module Ibex
           raise Ibex::Error, "(debug):1:1: terminal display name #{spelling.inspect} is ambiguous: #{names}"
         end
 
-        raise Ibex::Error, "(debug):1:1: unknown terminal #{spelling.inspect}"
+        terminals = @terminals.values
+        TerminalSpelling.literal(terminals, spelling) || raise(
+          Ibex::Error, "(debug):1:1: unknown terminal #{spelling.inspect}#{TerminalSpelling.hint(terminals, spelling)}"
+        )
       end
 
       private

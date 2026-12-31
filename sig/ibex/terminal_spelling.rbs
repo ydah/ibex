@@ -1,0 +1,15 @@
+# Generated from lib/ibex/terminal_spelling.rb with RBS::Inline
+
+module Ibex
+  # Resolves the name of a terminal that a user writes on the command line.
+  module TerminalSpelling
+    LITERAL: Regexp
+
+    # A shell removes quotes, so a literal is also found with other quotes or without them.
+    # @rbs (Array[IR::GrammarSymbol] terminals, String spelling) -> IR::GrammarSymbol?
+    def self.literal: (Array[IR::GrammarSymbol] terminals, String spelling) -> IR::GrammarSymbol?
+
+    # @rbs (Array[IR::GrammarSymbol] terminals, String spelling) -> String
+    def self.hint: (Array[IR::GrammarSymbol] terminals, String spelling) -> String
+  end
+end

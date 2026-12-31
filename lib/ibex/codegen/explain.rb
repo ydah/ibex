@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../lalr"
+require_relative "../terminal_spelling"
 require_relative "symbol_labels"
 
 module Ibex
@@ -121,8 +122,12 @@ module Ibex
           raise Ibex::Error, "(cli):1:1: token display name #{query.inspect} is ambiguous; use one of: #{names}"
         end
 
-        raise Ibex::Error,
-              "(cli):1:1: unknown token #{query.inspect}; use a grammar token name or an exact display name"
+        literal = TerminalSpelling.literal(grammar.terminals, query)
+        return literal if literal
+
+        hint = TerminalSpelling.hint(grammar.terminals, query)
+        hint = "; use a grammar token name or an exact display name" if hint.empty?
+        raise Ibex::Error, "(cli):1:1: unknown token #{query.inspect}#{hint}"
       end
 
       # @rbs () -> void

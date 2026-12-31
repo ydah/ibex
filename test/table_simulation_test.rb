@@ -99,7 +99,7 @@ class TableSimulationTest < Minitest::Test
     result = simulator.simulate(["+"])
     assert_equal [%w[PLUS], :accepted], [result.tokens, result.status]
     { "minus" => 'terminal display name "minus" is ambiguous: LONG, SHORT',
-      "plus" => 'unknown terminal "plus"' }.each do |name, message|
+      "plus" => 'unknown terminal "plus"; did you mean `PLUS`?' }.each do |name, message|
       error = assert_raises(Ibex::Error) { simulator.simulate([name]) }
       assert_equal "(debug):1:1: #{message}", error.message
     end

@@ -37,7 +37,10 @@ module Ibex
       # @rbs (String name, String origin) -> Array[Hash[Symbol, Object?]]
       def resolve(name, origin)
         definition = @grammar.symbol(name)
-        raise Ibex::Error, "(impact):1:1: unknown symbol #{name}" unless definition
+        unless definition
+          hint = Frontend::SyntaxHints.similar_name(name, @grammar.nonterminals.map(&:name))
+          raise Ibex::Error, "(impact):1:1: unknown symbol #{name}#{hint}"
+        end
         raise Ibex::Error, "(impact):1:1: impact seed #{name} is not a nonterminal" unless definition.nonterminal?
 
         [{ symbol: definition.name, id: definition.id, origin: origin,
