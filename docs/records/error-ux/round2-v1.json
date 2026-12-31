@@ -79,7 +79,7 @@
       },
       {
         "path": "lib/ibex/codegen/mermaid.rb",
-        "sha256": "423dc0ec00b80e31f828a1470bf925d9d6d6ca22e6a5e919558a1cb342bfbcf3"
+        "sha256": "e71e088f48d8807b8dbca04ce11e260c9445dfb26986a3b33dc573d49d693be2"
       },
       {
         "path": "lib/ibex/codegen/railroad.rb",
