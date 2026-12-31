@@ -100,8 +100,26 @@ class LSPGrammarDiagnosticsTest < Minitest::Test
     source = "class P\nrule\ns: e | #{alternatives}\ne: e P e | N\nend\n"
     with_store do |store, uri|
       assert_equal 1, diagnostics(store.open(uri, 1, source), uri).length
-      assert_empty diagnostics(store.change(uri, 2, "#{source}\n"), uri)
+      assert_empty diagnostics(store.change(uri, 2, source.sub("| N", "| N N")), uri)
       assert_equal 1, diagnostics(store.save(uri), uri).length
+      moved = source.sub("| N", "| N N { 1 }").sub("rule", "\nrule")
+      assert_equal([4], diagnostics(store.change(uri, 3, moved), uri).map(&:first))
+    end
+  end
+
+  def test_conflicts_follow_each_edit
+    source = "class P\nprechigh\nleft A\npreclow\nexpect 0\nrule\ns: s A s | s B s | N { 1 }\nend\n"
+    edits = [source, source.sub("1", "2"), "\n#{source}", source.sub("left A", "left A B"),
+             source.sub("left A", "nonassoc A"), source.sub("expect 0", "expect 3"),
+             source.sub("s B s", "s B N"), source]
+    with_store do |store, uri|
+      store.open(uri, 1, source)
+      edits.each_with_index do |edit, index|
+        with_store do |fresh, other|
+          assert_equal diagnostics(fresh.open(other, 1, edit), other),
+                       diagnostics(store.change(uri, index + 2, edit), uri), edit
+        end
+      end
     end
   end
 

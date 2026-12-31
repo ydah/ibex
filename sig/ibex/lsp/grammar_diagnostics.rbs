@@ -4,7 +4,7 @@ module Ibex
   module LSP
     # Reports what the command line reports after parsing: grammar errors, warnings, and unexpected conflicts.
     class GrammarDiagnostics
-      # A larger grammar is checked for conflicts when it is opened or saved, not on every edit.
+      # The tables of a larger grammar are built when it is opened or saved, not on every edit.
       LIVE_PRODUCTIONS: Integer
 
       TOKENS_PER_CONFLICT: Integer
@@ -28,6 +28,14 @@ module Ibex
 
       # @rbs (IR::Grammar grammar) -> IR::Automaton
       def build: (IR::Grammar grammar) -> IR::Automaton
+
+      # The last automaton with the locations of this grammar, if only code, comments, or whitespace changed.
+      # @rbs (IR::Grammar grammar) -> IR::Automaton?
+      def rebuild: (IR::Grammar grammar) -> IR::Automaton?
+
+      # Everything that the automaton of a grammar depends on.
+      # @rbs (IR::Grammar grammar) -> Array[untyped]
+      def structure: (IR::Grammar grammar) -> Array[untyped]
 
       # @rbs (Array[IR::grammar_warning] found, Frontend::Resolution resolution) ->
       #   Array[WorkspaceAnalyzer::lsp_diagnostic]

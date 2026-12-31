@@ -37,7 +37,7 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 Formatting returns no edits while the grammar has a syntax error.
 
 A conflict appears at each rule that the parser does not reduce, with the tokens of the conflict. A grammar with more than 500
-productions is checked for conflicts when you open or save it, not on every edit.
+productions is checked for conflicts when you open or save it. After that, the conflicts stay until you change a rule.
 
 Only local `file:` URIs below the initialized workspace roots are accepted. Symlink escapes, traversal, remote authorities,
 query/fragment URI components, and ambiguous encoded separators are rejected. Open buffers override disk until `didClose`;

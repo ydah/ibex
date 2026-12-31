@@ -12,7 +12,7 @@ module Ibex
   module LSP
     # Reports what the command line reports after parsing: grammar errors, warnings, and unexpected conflicts.
     class GrammarDiagnostics
-      # A larger grammar is checked for conflicts when it is opened or saved, not on every edit.
+      # The tables of a larger grammar are built when it is opened or saved, not on every edit.
       LIVE_PRODUCTIONS = 500 #: Integer
       TOKENS_PER_CONFLICT = 8 #: Integer
       ERROR = 1 #: Integer
@@ -22,15 +22,18 @@ module Ibex
       # @rbs (WorkspaceAnalyzer analyzer) -> void
       def initialize(analyzer)
         @analyzer = analyzer
+        @structure = nil #: Array[untyped]?
+        @automaton = nil #: IR::Automaton?
       end
 
       # @rbs (Frontend::Resolution resolution, mode: Symbol, editing: bool) -> Array[WorkspaceAnalyzer::lsp_diagnostic]
       def call(resolution, mode:, editing:)
         grammar = Normalizer.new(resolution, mode: mode).normalize
         found = warnings(grammar.warnings + Codegen::ActionSyntax.warnings(grammar), resolution)
-        return found if editing && grammar.productions.length > LIVE_PRODUCTIONS
+        automaton = rebuild(grammar)
+        return found if automaton.nil? && editing && grammar.productions.length > LIVE_PRODUCTIONS
 
-        automaton = build(grammar)
+        automaton ||= build(grammar)
         found + warnings(LALR::UnreducedProductions.warnings(automaton), resolution) + conflicts(automaton, resolution)
       rescue Ibex::Error => e
         e.messages.map { |message| grammar_error(message, resolution) }
@@ -50,10 +53,32 @@ module Ibex
       # @rbs (IR::Grammar grammar) -> IR::Automaton
       def build(grammar)
         values = grammar.parser_contract.configuration_values
-        LALR::Builder.new(
+        @structure = structure(grammar)
+        @automaton = LALR::Builder.new(
           grammar, algorithm: values.fetch("parser.algorithm", :lalr),
                    entry_isolation: values["parser.entries"] == :isolated
         ).build
+      end
+
+      # The last automaton with the locations of this grammar, if only code, comments, or whitespace changed.
+      # @rbs (IR::Grammar grammar) -> IR::Automaton?
+      def rebuild(grammar)
+        last = @automaton
+        return unless last && @structure == structure(grammar)
+
+        IR::Automaton.new(
+          grammar: grammar, states: last.states, conflict_summary: last.conflict_summary, algorithm: last.algorithm,
+          entry_states: last.entry_states, entry_construction: last.entry_construction
+        )
+      end
+
+      # Everything that the automaton of a grammar depends on.
+      # @rbs (IR::Grammar grammar) -> Array[untyped]
+      def structure(grammar)
+        [grammar.symbols.map { |symbol| [symbol.name, symbol.kind, symbol.precedence] },
+         grammar.productions.map { |production| [production.lhs, production.rhs, production.precedence_override] },
+         grammar.starts, grammar.expect, grammar.expect_rr, grammar.recovery,
+         grammar.parser_contract.configuration_values.slice("parser.algorithm", "parser.entries")]
       end
 
       # @rbs (Array[IR::grammar_warning] found, Frontend::Resolution resolution) ->
