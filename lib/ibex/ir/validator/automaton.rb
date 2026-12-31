@@ -146,6 +146,8 @@ module Ibex
         # @rbs (json_value value, String path) -> void
         def validate_lookaheads(value, path)
           array(value, path).each_with_index do |name, index|
+            next if name.is_a?(String) && @grammar.symbols_by_name.dig(name, "kind") == "terminal"
+
             name = string(name, "#{path}[#{index}]")
             symbol = @grammar.symbols_by_name[name]
             invalid("#{path}[#{index}]", "references missing symbol #{name.inspect}") unless symbol
