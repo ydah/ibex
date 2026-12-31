@@ -61,9 +61,7 @@ module Ibex
         validate_new_name(occurrence, new_name)
         entries = matching(occurrence.key)
         validate_unshared(entries)
-        if occurrence.kind == :lexer_state
-          SymbolIndexLexerStates.validate_rename(@documents, @occurrences, occurrence.name)
-        end
+        SymbolIndexLexerStates.validate_rename(@documents, @occurrences, occurrence)
         validate_nonoverlapping(entries)
         changes = entries.group_by(&:path).transform_values do |path_entries|
           path_entries.sort_by { |entry| entry.span.start_byte }.map do |entry|
@@ -152,7 +150,7 @@ module Ibex
       # @rbs (String path, lsp_object position) -> SymbolOccurrence
       def renameable_occurrence(path, position)
         occurrence = occurrence_at(path, position)
-        unless occurrence && %i[rule terminal parameter lexer_state].include?(occurrence.kind) &&
+        unless occurrence && %i[rule terminal parameter lexer_state label].include?(occurrence.kind) &&
                occurrence.name.match?(IDENTIFIER)
           raise ProtocolError.new("symbol at position cannot be renamed", code: -32_602)
         end
@@ -169,6 +167,7 @@ module Ibex
           raise ProtocolError.new("new name must be a non-reserved grammar identifier", code: -32_602)
         end
 
+        SymbolIndexNamedReferences.validate_rename(@occurrences, occurrence, new_name)
         return unless collision?(occurrence, new_name)
 
         raise ProtocolError.new("rename collides with existing symbol #{new_name}", code: -32_602)
@@ -186,9 +185,10 @@ module Ibex
 
       # @rbs (SymbolOccurrence candidate, SymbolOccurrence occurrence) -> bool
       def collision_scope?(candidate, occurrence)
-        return candidate.key.take(3) == occurrence.key.take(3) if occurrence.kind == :parameter
+        return candidate.key.take(3) == occurrence.key.take(3) if %i[parameter label].include?(occurrence.kind)
 
-        candidate.kind != :parameter && (candidate.kind == :lexer_state) == (occurrence.kind == :lexer_state)
+        !%i[parameter label].include?(candidate.kind) &&
+          (candidate.kind == :lexer_state) == (occurrence.kind == :lexer_state)
       end
 
       # @rbs (Array[SymbolOccurrence] entries) -> void
@@ -239,6 +239,7 @@ module Ibex
         when :rule then rule_hover(occurrence)
         when :terminal then terminal_hover(occurrence)
         when :parameter then "`#{occurrence.name}` — formal parameter of `#{occurrence.data[:rule]}`"
+        when :label then "`#{occurrence.name}` — `#{occurrence.data[:value]}` in the actions of this alternative"
         when :lexer_state then "`#{occurrence.name}` — lexer state"
         when :include then "Includes `#{occurrence.data[:target]}`"
         end

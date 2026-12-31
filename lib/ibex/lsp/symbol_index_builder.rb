@@ -8,6 +8,7 @@ module Ibex
       include SymbolIndexPrecedenceReferences
       include SymbolIndexLexerReferences
       include SymbolIndexLexerStates
+      include SymbolIndexNamedReferences
       include SymbolIndexTokenOccurrences
 
       # @rbs (DocumentStore store, Array[String] files) -> void
@@ -182,6 +183,7 @@ module Ibex
           alternative.items.each { |item| collect_item(path, document, item, rule, rule_id) }
           following = rule.alternatives[index + 1]&.loc || following_rule
           collect_alternative_precedence(path, document, alternative, following, rule, rule_id)
+          collect_named_references(path, document, alternative, following)
         end
       end
 
@@ -220,13 +222,6 @@ module Ibex
         kind = @global_kinds[name] || :terminal
         add_occurrence(name: name, kind: kind, role: :reference, key: global_key(name),
                        path: path, span: span, data: symbol_data(kind, name))
-      end
-
-      # @rbs (Symbol kind, String name) -> symbol_data
-      def symbol_data(kind, name)
-        data = kind == :rule ? @rule_data[name] : @terminal_data[name]
-        empty = {} #: symbol_data
-        data || empty
       end
 
       # @rbs (String path, Array[Frontend::Token] tokens, Array[String] names, Symbol kind, Symbol role) -> void

@@ -40,6 +40,14 @@ module Ibex
         add_occurrence(name: name, kind: kind, role: :reference, key: key,
                        path: path, span: token.span, data: data)
       end
+
+      # @rbs (Symbol kind, String name) -> symbol_data
+      def symbol_data(kind, name)
+        # @type self: SymbolIndexBuilder
+        data = kind == :rule ? @rule_data[name] : @terminal_data[name]
+        empty = {} #: symbol_data
+        data || empty
+      end
     end
   end
 end

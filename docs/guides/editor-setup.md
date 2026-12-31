@@ -19,7 +19,8 @@ The server negotiates UTF-16 positions and full-document text synchronization. I
 
 - bounded parse and include diagnostics, including unsaved included fragments;
 - grammar errors, the warnings of `--warnings=all`, and conflicts that `expect` does not cover;
-- definition and references for rules, formal parameters, terminals, lexer states, and include targets;
+- definition and references for rules, formal parameters, terminals, lexer states, include targets, and names of values such
+  as `a` in `NUM:a`;
 - guarded cross-file prepare-rename and rename. A lexer state is renamed only if every `:NAME` in the code is understood;
 - hover for rule signatures/documentation, terminal metadata/precedence, include targets, and the symbol that fills `val[N]`
   in an action;

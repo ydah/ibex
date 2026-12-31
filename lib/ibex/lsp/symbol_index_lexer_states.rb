@@ -27,8 +27,11 @@ module Ibex
 
       # Code can use the name of a state in ways that the index does not know, such as in a `case`.
       # @rbs (Hash[String, Frontend::SourceDocument] documents, Array[SymbolOccurrence] occurrences,
-      #   String name) -> void
-      def self.validate_rename(documents, occurrences, name)
+      #   SymbolOccurrence occurrence) -> void
+      def self.validate_rename(documents, occurrences, occurrence)
+        return unless occurrence.kind == :lexer_state
+
+        name = occurrence.name
         known = occurrences.map { |entry| [entry.path, entry.span.start_byte] }
         documents.each do |path, document|
           references(document, /(?<![:\w]):(#{name})(?!\w)/).map(&:last).each do |span|

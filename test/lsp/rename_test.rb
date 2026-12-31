@@ -51,7 +51,7 @@ class LSPRenameTest < Minitest::Test
   GRAMMAR
   NAMES = { "NUM" => 11, "SEMI" => 8, "ID" => 11, "UMINUS" => 6, "program" => 2, "stmts" => 3, "stmt" => 4, "expr" => 6,
             "list" => 3, "wrapped" => 2, "pair" => 3, "X" => 3, "Y" => 2, "STR" => 1,
-            "start" => 2, "left" => 3 }.freeze
+            "start" => 2, "left" => 3, "right" => 1, "inner" => 2, "e" => 2, "opt" => 1 }.freeze
 
   def test_a_new_name_leaves_the_rest_of_the_grammar_unchanged
     names = identifiers.map do |name, position|

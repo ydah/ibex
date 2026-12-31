@@ -12,6 +12,8 @@ module Ibex
 
       include SymbolIndexLexerStates
 
+      include SymbolIndexNamedReferences
+
       include SymbolIndexTokenOccurrences
 
       # @rbs (DocumentStore store, Array[String] files) -> void
@@ -67,9 +69,6 @@ module Ibex
 
       # @rbs (String path, Frontend::SourceSpan? span, String name) -> void
       def add_global_reference: (String path, Frontend::SourceSpan? span, String name) -> void
-
-      # @rbs (Symbol kind, String name) -> symbol_data
-      def symbol_data: (Symbol kind, String name) -> symbol_data
 
       # @rbs (String path, Array[Frontend::Token] tokens, Array[String] names, Symbol kind, Symbol role) -> void
       def add_named_tokens: (String path, Array[Frontend::Token] tokens, Array[String] names, Symbol kind, Symbol role) -> void

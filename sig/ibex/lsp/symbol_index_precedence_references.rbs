@@ -13,6 +13,9 @@ module Ibex
       # @rbs (String path, Frontend::Token token, String name, Frontend::AST::Rule rule,
       #   Integer rule_id) -> void
       def add_rule_reference: (String path, Frontend::Token token, String name, Frontend::AST::Rule rule, Integer rule_id) -> void
+
+      # @rbs (Symbol kind, String name) -> symbol_data
+      def symbol_data: (Symbol kind, String name) -> symbol_data
     end
   end
 end

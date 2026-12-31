@@ -1,0 +1,39 @@
+# Generated from lib/ibex/lsp/symbol_index_named_references.rb with RBS::Inline
+
+module Ibex
+  module LSP
+    # Indexes the names of right-hand-side values and the action code that reads them.
+    module SymbolIndexNamedReferences
+      # The local variables of an action, and the labels that end with a colon, with their byte offsets.
+      # @rbs (String code, Array[String] names) -> Array[[String, Integer]]
+      def self.identifiers: (String code, Array[String] names) -> Array[[ String, Integer ]]
+
+      # @rbs (Array[untyped] tokens, Integer index) -> bool
+      def self.variable?: (Array[untyped] tokens, Integer index) -> bool
+
+      # @rbs (Array[SymbolOccurrence] occurrences, SymbolOccurrence occurrence, String new_name) -> void
+      def self.validate_rename: (Array[SymbolOccurrence] occurrences, SymbolOccurrence occurrence, String new_name) -> void
+
+      private
+
+      # @rbs (String path, Frontend::SourceDocument document, Frontend::AST::Alternative alternative,
+      #   Frontend::Location? following) -> void
+      def collect_named_references: (String path, Frontend::SourceDocument document, Frontend::AST::Alternative alternative, Frontend::Location? following) -> void
+
+      # The identifiers after a colon.
+      # @rbs (Array[Frontend::Token] tokens) -> Array[[String, Frontend::SourceSpan]]
+      def name_definitions: (Array[Frontend::Token] tokens) -> Array[[ String, Frontend::SourceSpan ]]
+
+      # The names of an alternative and the expressions that read their values.
+      # @rbs (Frontend::AST::Alternative alternative) -> Hash[String, String]
+      def named_items: (Frontend::AST::Alternative alternative) -> Hash[String, String]
+
+      # @rbs (Frontend::AST::item item) -> String?
+      def value_name: (Frontend::AST::item item) -> String?
+
+      # @rbs (Frontend::SourceDocument document, Frontend::Token token, Array[String] names) ->
+      #   Array[[String, Frontend::SourceSpan]]
+      def action_reads: (Frontend::SourceDocument document, Frontend::Token token, Array[String] names) -> Array[[ String, Frontend::SourceSpan ]]
+    end
+  end
+end
