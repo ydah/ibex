@@ -666,8 +666,11 @@ ibex test --coverage=100 lists.y
 ```
 
 ```text
+ok 1 - accept lists.y:9
+ok 2 - accept lists.y:10
+ok 3 - reject lists.y:11
 3 tests, 0 failures
-production coverage: 4/4 (100.0%), required 100%
+production coverage: 5/5 (100.0%), required 100%
 ```
 
 `--coverage=100` fails if a rule was never used, and lists those rules with their positions. This command runs your actions in a separate process. The process is not a sandbox.

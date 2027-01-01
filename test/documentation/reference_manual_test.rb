@@ -3,6 +3,7 @@
 require_relative "../test_helper"
 require "open3"
 require "rbconfig"
+require "tmpdir"
 
 class ReferenceManualTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
@@ -16,6 +17,22 @@ class ReferenceManualTest < Minitest::Test
       grammar = Ibex::Normalizer.new(Ibex::Frontend::Parser.new(source, file: "manual.y").parse).normalize
       automaton = Ibex::LALR::Builder.new(grammar).build
       Module.new.module_eval(Ibex::Codegen::Ruby.new(automaton).generate)
+    end
+  end
+
+  def test_the_documented_output_of_commands_is_current
+    Dir.mktmpdir("ibex-manual") do |directory|
+      {
+        %w[test --coverage=100 lists.y] => ["Lists", "ok 1 - accept"],
+        %w[explain if.y] => ["Statements", "Conflict 1: state 6"],
+        %w[-C --warnings=error options.y] => ["Options", "options.y:4:15: "]
+      }.each do |arguments, (class_name, start)|
+        File.write(File.join(directory, arguments.last), MANUAL[/^```text\n(class #{class_name}\n.*?)^```$/m, 1])
+        command = [RbConfig.ruby, "-W0", "-I#{ROOT}/lib", "#{ROOT}/exe/ibex", *arguments]
+        output, = Open3.capture2e(*command, chdir: directory)
+
+        assert_includes output, MANUAL[/^```text\n(#{Regexp.escape(start)}.*?)^```$/m, 1].chomp, arguments.join(" ")
+      end
     end
   end
 
