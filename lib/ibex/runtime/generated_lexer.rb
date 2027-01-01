@@ -119,6 +119,7 @@ module Ibex
           unless ensure_lexer_data?(input)
             location = lexer_zero_width_location
             location[:ibex_lexer_start_state] = lexer_state
+            location[:source_line] = input.source_line(@lexer_line)
             location = attach_cst_trivia(location) if cst_enabled?
             return [nil, nil, location.freeze]
           end
@@ -312,6 +313,7 @@ module Ibex
         raise_lexer_encoding_error(input) if input.broken_utf8?
 
         location = lexer_zero_width_location
+        location[:source_line] = input.source_line(@lexer_line)
         location[:ibex_cst_unmatched_text] = input.buffer.dup.freeze
         location.freeze
         excerpt = input.buffer.slice(0, 16)

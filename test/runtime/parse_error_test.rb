@@ -83,6 +83,14 @@ class RuntimeParseErrorTest < Minitest::Test
     assert_match(/x IN\n  \^/, error.message)
   end
 
+  def test_the_caret_is_below_the_column_in_any_line
+    { "\tx\ty" => "\t \t^", "x \xFFy" => "   ^", "x" => "   ^", "" => nil, nil => nil }.each do |line, caret|
+      error = Ibex::ParseError.new(token_name: "A", location: { line: 1, column: 4, source_line: line })
+
+      assert_equal [line, caret].compact.reject(&:empty?), error.message.lines.drop(1).map(&:chomp)
+    end
+  end
+
   def test_string_keyed_hash_locations_are_supported
     location = { "file" => "string.expr", "line" => 8, "column" => 2 }
     error = assert_raises(Ibex::ParseError) do

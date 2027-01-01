@@ -35,6 +35,10 @@ module Ibex
       # @rbs () -> String
       def diagnostic_message: () -> String
 
+      # A generated lexer is still inside a construct, such as a string, if the input ends in another state.
+      # @rbs () -> String?
+      def unfinished_state: () -> String?
+
       # @rbs (Symbol key) -> runtime_value
       def location_value: (Symbol key) -> runtime_value
     end

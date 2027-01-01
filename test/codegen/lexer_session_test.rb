@@ -110,7 +110,34 @@ class LexerSessionTest < Minitest::Test
 
     assert_equal([[:WORD, "a"], [:WORD, "b"]], Array.new(2) { lexer.next_token.first(2) })
     error = assert_raises(Ibex::Runtime::ParseError) { lexer.next_token }
-    assert_equal '(input):1:5: no lexer rule matches "!" in state INITIAL', error.message
+    assert_equal "(input):1:5: no lexer rule matches \"!\" in state INITIAL\na--b!\n    ^", error.message
+  end
+
+  def test_an_error_at_the_end_of_the_input_names_the_lexer_state_and_shows_the_line
+    parser = build(<<~GRAMMAR, :Quoted)
+      class Quoted
+      pragma extended
+      token TEXT
+      lexer
+        skip /\\s+/
+        on "'" { push_state :STRING; skip }
+        state STRING do
+          on "'" { pop_state; emit :TEXT }
+          skip /[^']+/
+        end
+      end
+      rule
+      start: TEXT TEXT
+      end
+    GRAMMAR
+
+    { "'a' 'b" => "1:7: unexpected $eof in lexer state STRING; expected TEXT (nil)\n'a' 'b\n      ^",
+      "'a'" => "1:4: unexpected $eof; expected TEXT (nil)\n'a'\n   ^",
+      "'a'\n" => "2:1: unexpected $eof; expected TEXT (nil)" }.each do |text, message|
+      [text, StringIO.new(text)].each do |source|
+        assert_equal "(input):#{message}", assert_raises(Ibex::Runtime::ParseError) { parser.parse(source) }.message
+      end
+    end
   end
 
   def test_unusable_inputs_are_rejected

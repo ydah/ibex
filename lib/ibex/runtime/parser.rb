@@ -96,14 +96,22 @@ module Ibex
       # @rbs () -> String
       def diagnostic_message
         expected = @expected_tokens.empty? ? "" : "; expected #{@expected_tokens.join(', ')}"
-        default = "unexpected #{@token_name || @token_id}#{expected} (#{@token_value.inspect})"
+        default = "unexpected #{@token_name || @token_id}#{unfinished_state}#{expected} (#{@token_value.inspect})"
         identifier = @error_id ? "[#{@error_id}] " : ""
         message = "#{location_label}: #{identifier}#{@detail || default}"
-        source_line = location_value(:source_line)
-        column = location_value(:column)
-        message += "\n#{source_line}\n#{' ' * [column.to_i - 1, 0].max}^" if source_line
+        source_line = location_value(:source_line).to_s
+        width = [location_value(:column).to_i - 1, 0].max
+        margin = source_line.each_char.take(width).map { |character| character == "\t" ? "\t" : " " }.join.ljust(width)
+        message += "\n#{source_line}\n#{margin}^" unless source_line.empty?
         message += "\ndid you mean #{@suggestions.join(' or ')}?" unless @suggestions.empty?
         message
+      end
+
+      # A generated lexer is still inside a construct, such as a string, if the input ends in another state.
+      # @rbs () -> String?
+      def unfinished_state
+        state = location_value(:ibex_lexer_start_state) if @token_id&.zero?
+        " in lexer state #{state}" if state && state != :INITIAL
       end
 
       # @rbs (Symbol key) -> runtime_value
