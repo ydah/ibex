@@ -24,6 +24,7 @@
     "warning.unemitted_terminal": "the lexer never emits terminal %{symbol}",
     "warning.unknown_lexer_state": "the action selects unknown lexer state %{symbol}",
     "warning.unselected_lexer_rule": "the lexer never selects this rule; %{symbol} matches the same text first",
+    "warning.silent_lexer_rule": "the action of this on rule calls neither emit nor skip",
     "warning.missing_value": "%{symbol} is always nil; no symbol before the action has that position",
     "warning.empty_language": "start symbol %{symbol} derives no terminal sentence",
     "warning.unreduced_production": "the parser never reduces this rule of %{symbol}; the resolution of conflicts always selects another action",
@@ -37,6 +38,7 @@
     "conflict.reduce_reduce_rule": "reduce/reduce conflict on %{tokens}; the parser reduces the earlier rule at line %{line} instead of this rule",
     "conflict.treated_as_error": "%{detail}; conflict treated as error",
     "conflict.count": "%{count} %{kind} conflict%{plural}",
+    "note.explain": "note: `%{command}` explains each conflict",
     "note.ielr": "note: --algorithm=ielr avoids %{avoided}; consider --algorithm=ielr --ielr-strategy=direct"
   }
 }

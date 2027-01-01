@@ -560,6 +560,7 @@ Warnings about the generated lexer:
 | Message | Cause and correction |
 | --- | --- |
 | `the lexer never selects this rule; NAME (line N) matches the same text first` | An example is `IF "if"` after `ID /[a-z]+/`. For the same length, the earlier rule wins. Move the rule before the other one. |
+| `the action of this on rule calls neither emit nor skip` | An example is `on '"' { push_state :STRING }`. The parser stops with an error when the rule matches. Call `skip` if the text is not a token. |
 | `the lexer never emits terminal NAME` | A rule of the grammar uses the terminal, but no lexer rule has the name and no code mentions it. |
 | `the lexer action emits undeclared terminal NAME; did you mean OTHER?` | `emit` has a name that is similar to a terminal. An `emit` of a name that is not similar to one is accepted. |
 | `the action selects unknown lexer state NAME` | `push_state` or `lexer_state=` names a state that the `lexer` section does not have. The parser would raise `ArgumentError`. |

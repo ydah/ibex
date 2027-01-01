@@ -53,7 +53,21 @@ class LexerChecksTest < Minitest::Test
     assert_empty terminals(grammar(rules).sub("lexer", "convert\n NUMBER '1'\nend\nlexer"))
   end
 
+  def test_reports_an_on_rule_that_cannot_emit_or_skip
+    {
+      "push_state :INITIAL" => 1, "|t| @text << t; nil" => 1, "@text = +'' # skip" => 1,
+      "|t| size = t.size; @n += size" => 1,
+      "self.lexer_state = :INITIAL" => 1, "p = 1; puts.skip; :skip" => 0, "@list.skip(:emit)" => 1, "" => 1,
+      "skip" => 0, "emit :ID" => 0, "|t| t == 'a' ? emit(:ID) : nil" => 0, "finish" => 0, "self.finish" => 0,
+      "raise 'x'" => 0, "@text = \"\#{skip}\"" => 0, "yield_self(&:x)" => 0
+    }.each { |action, count| assert_equal count, silent(grammar("on /a/ { #{action}\n }")), action }
+
+    assert_equal 0, silent(grammar("NUMBER /a/ { |t| @n = t }\nskip /b/ { |t| @n = t }"))
+  end
+
   private
+
+  def silent(source) = warnings(source).count { |warning| warning[:type] == :silent_lexer_rule }
 
   def terminals(source)
     warnings(source).filter_map { |warning| warning[:symbol] if warning[:type] == :unemitted_terminal }

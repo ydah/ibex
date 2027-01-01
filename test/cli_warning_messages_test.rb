@@ -20,6 +20,7 @@ class CLIWarningMessagesTest < Minitest::Test
     y: Z
     end
   GRAMMAR
+  NOTE = "g.y:1:1: note: `ibex explain --unresolved g.y` explains each conflict\n"
 
   def test_warning_categories
     required = "a warning category is required"
@@ -49,21 +50,36 @@ class CLIWarningMessagesTest < Minitest::Test
     shift = "g.y:1:1: 1 shift/reduce conflicts; expected"
     reduce = "g.y:1:1: 1 reduce/reduce conflicts"
 
-    assert_equal [0, "#{shift} 0\n"], generate(SHIFT_REDUCE)
-    assert_equal [0, "#{shift} 2\n"], generate(expecting(SHIFT_REDUCE, "expect 2"))
+    assert_equal [0, "#{shift} 0\n#{NOTE}"], generate(SHIFT_REDUCE)
+    assert_equal [0, "#{shift} 2\n#{NOTE}"], generate(expecting(SHIFT_REDUCE, "expect 2"))
     assert_equal [0, ""], generate(expecting(SHIFT_REDUCE, "expect 1"))
-    assert_equal [0, "#{reduce}\n"], generate(REDUCE_REDUCE)
+    assert_equal [0, "#{reduce}\n#{NOTE}"], generate(REDUCE_REDUCE)
     assert_equal [0, ""], generate(expecting(REDUCE_REDUCE, "pragma extended\nexpect_rr 1"))
-    assert_equal [0, "#{reduce}; expected 2\n"], generate(expecting(REDUCE_REDUCE, "pragma extended\nexpect_rr 2"))
-    assert_equal [1, "#{reduce}; conflict treated as error\n"], generate(REDUCE_REDUCE, "--warnings=error")
+    assert_equal [0, "#{reduce}; expected 2\n#{NOTE}"],
+                 generate(expecting(REDUCE_REDUCE, "pragma extended\nexpect_rr 2"))
+    assert_equal [1, "#{reduce}; conflict treated as error\n#{NOTE}"], generate(REDUCE_REDUCE, "--warnings=error")
   end
 
   def test_a_wrong_count_is_an_error_when_the_grammar_says_so
     message = "g.y:1:1: 1 shift/reduce conflicts; expected 2\n"
     strict = "error_on_expect_mismatch\nexpect"
 
-    assert_equal [1, message], generate(expecting(SHIFT_REDUCE, "#{strict} 2"))
+    assert_equal [1, message + NOTE], generate(expecting(SHIFT_REDUCE, "#{strict} 2"))
     assert_equal [0, ""], generate(expecting(SHIFT_REDUCE, "#{strict} 1"))
+  end
+
+  def test_the_note_names_a_command_that_finds_the_same_conflicts
+    options = ["--algorithm=slr", "--mode=extended"]
+    errors = generate(MIXED, *options).last
+    command = errors[/`ibex (.*)`/, 1]
+
+    assert_equal "explain --unresolved #{options.join(' ')} g.y", command
+    output = StringIO.new
+    in_directory(MIXED) { Ibex::CLI.start(command.split, stdout: output, stderr: StringIO.new) }
+    expected = errors.scan(%r{(\d+) (?:shift|reduce)/reduce}).flatten.sum(&:to_i)
+    assert_equal expected, output.string[/Matched conflicts: (\d+)/, 1].to_i
+    assert_equal "g.y:1:1: 0 shift/reduce conflicts; expected 1\n",
+                 generate("class P\nexpect 1\nrule\ns: A\nend\n").last
   end
 
   def test_the_suggestion_counts_only_the_conflicts_that_ielr_avoids
@@ -81,13 +97,19 @@ class CLIWarningMessagesTest < Minitest::Test
   def expecting(source, declaration) = source.sub("rule\n", "#{declaration}\nrule\n")
 
   def generate(source, *options)
+    in_directory(source) do
+      errors = StringIO.new
+      status = Ibex::CLI.start([*options, "-o", "g.rb", "g.y"], stdout: StringIO.new, stderr: errors)
+      assert_equal status.zero?, File.exist?("g.rb")
+      [status, errors.string]
+    end
+  end
+
+  def in_directory(source)
     Dir.mktmpdir("ibex-warnings") do |directory|
       Dir.chdir(directory) do
         File.write("g.y", source)
-        errors = StringIO.new
-        status = Ibex::CLI.start([*options, "-o", "g.rb", "g.y"], stdout: StringIO.new, stderr: errors)
-        assert_equal status.zero?, File.exist?("g.rb")
-        [status, errors.string]
+        yield
       end
     end
   end

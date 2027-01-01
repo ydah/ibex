@@ -20,6 +20,10 @@ module Ibex
 
       ESCAPES: Hash[String, String]
 
+      OWN_CALL: Regexp
+
+      ASSIGNMENT: Regexp
+
       CONTEXT: Regexp
 
       # @rbs (IR::Grammar grammar) -> Array[source]
@@ -27,6 +31,13 @@ module Ibex
 
       # @rbs (IR::Grammar grammar, Array[source] actions) -> Array[IR::grammar_warning]
       def self.warnings: (IR::Grammar grammar, Array[source] actions) -> Array[IR::grammar_warning]
+
+      # An `on` action that calls no method of the parser cannot call `emit` or `skip`.
+      # @rbs (IR::Lexer lexer) -> Array[IR::grammar_warning]
+      def self.silent_rules: (IR::Lexer lexer) -> Array[IR::grammar_warning]
+
+      # @rbs (String action) -> bool
+      def self.calls_parser?: (String action) -> bool
 
       # An earlier rule that matches the whole text of a later one is at least as long on every input.
       # @rbs (IR::Lexer lexer) -> Array[IR::grammar_warning]

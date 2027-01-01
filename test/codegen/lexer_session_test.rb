@@ -96,7 +96,7 @@ class LexerSessionTest < Minitest::Test
 
   def test_mistakes_in_lexer_actions_are_reported
     error = assert_raises(Ibex::Runtime::ParseError) { @parser.parse("a ?") }
-    assert_equal "(input):1:3: on lexer rule did not emit or skip", error.message
+    assert_equal "(input):1:3: the action of an on rule called neither emit nor skip", error.message
     error = assert_raises(Ibex::Runtime::ParseError) { @parser.parse("^") }
     assert_match(/cannot pop the INITIAL/, error.message)
     assert_match(/unknown lexer state :MISSING/, assert_raises(ArgumentError) { @parser.parse("!") }.message)

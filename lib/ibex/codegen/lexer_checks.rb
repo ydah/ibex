@@ -17,6 +17,8 @@ module Ibex
       STATE = /(?<![.\w])(?:push_state(?: *\( *| +)|self\.lexer_state *= *):([A-Za-z_]\w*)/ #: Regexp
       FIXED_TEXT = /\A((?:\\[nrtfv\W]|[^\\\[\](){}.*+?|^$])+)(?:\\b)?\z/ #: Regexp
       ESCAPES = { '\n' => "\n", '\r' => "\r", '\t' => "\t", '\f' => "\f", '\v' => "\v" }.freeze #: Hash[String, String]
+      OWN_CALL = /\b(?:push_state|pop_state|self\.lexer_state)\b/ #: Regexp
+      ASSIGNMENT = %r{\A(?:[-+*/%|&^]|\*\*|\|\||&&|<<|>>)?=\z} #: Regexp
       CONTEXT = /\\[bBAzZGK]|(?<!\[)\^|\$|\(\?(?:[=!~(]|<[=!])/ #: Regexp
 
       # @rbs (IR::Grammar grammar) -> Array[source]
@@ -33,8 +35,31 @@ module Ibex
         return [] unless lexer
 
         unselected_rules(lexer) + unknown_states(lexer, actions) + undeclared_emissions(grammar) +
-          unemitted_terminals(grammar, lexer, actions)
+          unemitted_terminals(grammar, lexer, actions) + silent_rules(lexer)
       end
+
+      # An `on` action that calls no method of the parser cannot call `emit` or `skip`.
+      # @rbs (IR::Lexer lexer) -> Array[IR::grammar_warning]
+      def self.silent_rules(lexer)
+        silent = lexer.rules.select { |rule| rule.kind == :on && !calls_parser?(rule.action.to_s) }
+        silent.map { |rule| { type: :silent_lexer_rule, loc: rule.location } }
+      end
+      private_class_method :silent_rules
+
+      # @rbs (String action) -> bool
+      def self.calls_parser?(action)
+        code = action.sub(PARAMETER, "").gsub(OWN_CALL, "nil")
+        ignored = %i[on_sp on_comment on_ignored_nl on_embdoc_beg on_embdoc on_embdoc_end]
+        tokens = Object.const_get(:Ripper).__send__(:lex, code).reject { |token| ignored.include?(token[1]) }
+        locals = tokens.each_cons(2).filter_map { |name, operator| name[2] if operator[2].match?(ASSIGNMENT) }
+        locals << action[PARAMETER, 1]
+        [nil, *tokens].each_cons(2).any? do |before, token|
+          next token[2] == "self" if token[1] == :on_kw
+
+          token[1] == :on_ident && !locals.include?(token[2]) && !%i[on_period on_symbeg].include?(before&.at(1))
+        end
+      end
+      private_class_method :calls_parser?
 
       # An earlier rule that matches the whole text of a later one is at least as long on every input.
       # @rbs (IR::Lexer lexer) -> Array[IR::grammar_warning]

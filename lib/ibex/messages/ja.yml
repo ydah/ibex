@@ -24,6 +24,7 @@
     "warning.unemitted_terminal": "字句規則は終端記号 %{symbol} を一度も出しません",
     "warning.unknown_lexer_state": "アクションが未定義の字句状態を選びます: %{symbol}",
     "warning.unselected_lexer_rule": "この字句規則は選ばれません。%{symbol} が同じ文字列に先に一致します",
+    "warning.silent_lexer_rule": "この on 規則のアクションは emit も skip も呼びません",
     "warning.missing_value": "%{symbol} は常に nil です。アクションより前に、その位置の記号はありません",
     "warning.empty_language": "開始記号 %{symbol} は終端記号列を導出しません",
     "warning.unreduced_production": "%{symbol} のこの規則は還元されません。競合の解決で、常にほかの動作が選ばれます",
@@ -37,6 +38,7 @@
     "conflict.reduce_reduce_rule": "%{tokens} で reduce/reduce 競合があります。この規則ではなく、先に書かれた %{line} 行目の規則が還元されます",
     "conflict.treated_as_error": "%{detail}（競合をエラーとして扱いました）",
     "conflict.count": "%{kind} 競合 %{count} 件%{plural}",
+    "note.explain": "注記: `%{command}` で、各競合の説明を表示できます",
     "note.ielr": "注記: --algorithm=ielr により %{avoided} を回避できます。--algorithm=ielr --ielr-strategy=direct を検討してください"
   }
 }

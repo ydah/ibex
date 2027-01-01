@@ -26,6 +26,7 @@ module Ibex
       unemitted_terminal: "warning.unemitted_terminal",
       unknown_lexer_state: "warning.unknown_lexer_state",
       unselected_lexer_rule: "warning.unselected_lexer_rule",
+      silent_lexer_rule: "warning.silent_lexer_rule",
       missing_value: "warning.missing_value",
       empty_language: "warning.empty_language",
       unreduced_production: "warning.unreduced_production",
@@ -109,16 +110,18 @@ module Ibex
 
     # @rbs (IR::Automaton automaton, String input_path) -> void
     def report_conflicts(automaton, input_path)
-      messages = conflict_messages(automaton.conflict_summary, input_path) + loop_messages(automaton, input_path)
+      messages = conflict_messages(automaton.conflict_summary, input_path)
+      note = explanation_note(automaton.conflict_summary, input_path) if messages.any?
+      messages += loop_messages(automaton, input_path)
       if @options[:warnings]&.include?(:error) && messages.any?
         promoted = messages.map do |message|
           Messages.translate("conflict.treated_as_error", language: @language, detail: message)
         end
-        raise Ibex::Error, promoted.join("\n")
+        raise Ibex::Error, [*promoted, note].compact.join("\n")
       end
-      raise Ibex::Error, messages.fetch(0) if fatal_expect_mismatch?(automaton)
+      raise Ibex::Error, [messages.fetch(0), note].compact.join("\n") if fatal_expect_mismatch?(automaton)
 
-      messages.each { |message| @stderr.puts(message) }
+      [*messages, note].compact.each { |message| @stderr.puts(message) }
       report_unreduced_productions(automaton, input_path)
     end
 
@@ -132,6 +135,17 @@ module Ibex
       LALR::UnreducedProductions.warnings(automaton).each do |warning|
         @stderr.puts(format_grammar_warning(warning, input_path))
       end
+    end
+
+    # @rbs (IR::conflict_summary summary, String input_path) -> String?
+    def explanation_note(summary, input_path)
+      return if @options[:from] || (summary[:sr] + summary[:rr]).zero?
+
+      options = %i[algorithm mode].filter_map do |name|
+        "--#{name}=#{@options[name]} " if @configuration_explicit_options[name]
+      end
+      command = "ibex explain --unresolved #{options.join}#{input_path}"
+      "#{input_path}:1:1: #{Messages.translate('note.explain', language: @language, command: command)}"
     end
 
     # racc ignores the directive when the grammar has no shift/reduce conflict.

@@ -229,7 +229,7 @@ class CLIGenerationDocumentsTest < Minitest::Test
       status, output, errors = run_cli("--ielr-report", "g.y")
       report = JSON.parse(output)
       assert_equal 0, status
-      assert_equal "g.y:1:1: 2 reduce/reduce conflicts\n", errors
+      assert_equal "g.y:1:1: 2 reduce/reduce conflicts", errors.lines.first.chomp
       assert_equal %w[lalr1 lr1], report.values_at("algorithm", "canonical_algorithm")
       refute report.fetch("truncated")
       grammar = automaton_of(INADEQUATE).grammar

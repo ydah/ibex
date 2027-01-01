@@ -41,6 +41,9 @@ module Ibex
     # @rbs (IR::Automaton automaton, String input_path) -> void
     def report_unreduced_productions: (IR::Automaton automaton, String input_path) -> void
 
+    # @rbs (IR::conflict_summary summary, String input_path) -> String?
+    def explanation_note: (IR::conflict_summary summary, String input_path) -> String?
+
     # racc ignores the directive when the grammar has no shift/reduce conflict.
     # @rbs (IR::Automaton automaton) -> bool
     def fatal_expect_mismatch?: (IR::Automaton automaton) -> bool

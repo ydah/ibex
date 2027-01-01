@@ -87,6 +87,7 @@ class SerializeRoundTripTest < Minitest::Test
   def generated(directory, input, *options)
     parser, report = %w[p.rb p.output].map { |name| File.join(directory, name) }
     messages = invoke(*options, "--warnings=all", "-v", "-O", report, "-o", parser, input).last
+    messages = messages.lines.grep_v(/: note: `ibex explain /).join # Only a grammar file has this note.
     [messages.gsub(/^\S+?(?=:\d+:\d+: )/, "INPUT"), File.read(report), File.read(parser)]
   end
 

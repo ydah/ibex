@@ -374,7 +374,7 @@ module Ibex
 
         location.freeze
         raise ParseError, "#{location.fetch(:file)}:#{location.fetch(:line)}:" \
-                          "#{location.fetch(:column)}: on lexer rule did not emit or skip"
+                          "#{location.fetch(:column)}: the action of an on rule called neither emit nor skip"
       ensure
         @lexer_lexeme = nil
       end
