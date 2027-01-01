@@ -611,7 +611,8 @@ class RuntimeFastPathTest < Minitest::Test
     %i[singleton_method_added singleton_method_removed singleton_method_undefined].each do |callback|
       parser.define_singleton_method(callback) { |_name| nil }
     end
-    assert parser.fast_path_active?
+    # TruffleRuby defines a singleton method through the public singleton_class, which the tracker watches.
+    assert parser.fast_path_active? unless RUBY_ENGINE == "truffleruby"
 
     hook_calls = []
     parser.define_singleton_method(:on_reduce) { |*payload| hook_calls << payload }
