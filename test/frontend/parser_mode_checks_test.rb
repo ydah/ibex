@@ -41,7 +41,7 @@ class ParserModeChecksTest < Minitest::Test
     "convert\nNUM '1' '2'\nend" => "3:9: expected a quoted Ruby conversion expression",
     "prechigh\nleft\npreclow" => "3:1: expected at least one precedence symbol",
     "expect NUM" => "2:8: expected integer, got NUM",
-    "type NUM Integer" => "2:10: expected a quoted string, got Integer"
+    "type NUM Integer" => "2:10: expected a quoted string, got Integer; put it in quotes"
   }.freeze
 
   def test_each_extension_needs_the_extended_mode

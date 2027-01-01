@@ -116,6 +116,7 @@ module Ibex
         else
           failures += 1
           @stdout.puts("not ok #{index + 1} - #{label} (#{grammar_test_failure(result)})")
+          @stdout.puts(result.error_message.to_s.lines.map { |line| "# #{line}" }) if result.actual == :reject
         end
       end
       @stdout.puts("#{results.length} tests, #{failures} failures")

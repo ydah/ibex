@@ -170,11 +170,17 @@ module Ibex
       return [] unless precedence_applies?(conflict)
 
       symbol = conflict.fetch(:symbol) #: String
-      associativities = extended? ? %w[left right nonassoc %precedence] : %w[left right nonassoc]
-      levels = associativities.map { |associativity| [associativity, symbol] }
+      grammar = @grammar #: IR::Grammar
+      declared = grammar.symbol(symbol)&.precedence
       other = undeclared_rule_terminal(conflict)
+      # A second level for a declared symbol has no effect, so only the terminal of the rule can get one.
+      subject = declared ? other : symbol
+      return [] unless subject
+
+      associativities = extended? ? %w[left right nonassoc %precedence] : %w[left right nonassoc]
+      levels = associativities.map { |associativity| [associativity, subject] }
       # One `right` level for both terminals shifts, as the parser does without a declaration.
-      levels << ["right", other, symbol] if other
+      levels << ["right", other, symbol] if other && !declared
       levels.map do |associativity, *symbols|
         source = edits.insert_lowest_level("  #{associativity} #{symbols.join(' ')}\n")
         candidate(
@@ -185,7 +191,7 @@ module Ibex
       end
     end
 
-    # The terminal that gives the reduced rule its precedence, when neither side of the conflict has a level yet.
+    # The terminal that gives the reduced rule its precedence, if it has no level yet.
     # @rbs (IR::conflict conflict) -> String?
     def undeclared_rule_terminal(conflict)
       grammar = @grammar #: IR::Grammar
@@ -194,9 +200,7 @@ module Ibex
       return if production.precedence_override
 
       terminal = production.rhs.reverse.filter_map { |id| grammar.symbol_by_id(id) }.find(&:terminal?)
-      return if terminal.nil? || terminal.precedence || terminal.name == value.fetch(:symbol)
-
-      terminal.name unless grammar.symbol(value.fetch(:symbol))&.precedence
+      terminal.name unless terminal.nil? || terminal.precedence || terminal.name == value.fetch(:symbol)
     end
 
     # A grammar cannot give the reserved `$eof` a precedence.

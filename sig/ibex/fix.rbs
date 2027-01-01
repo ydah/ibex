@@ -54,7 +54,7 @@ module Ibex
     # @rbs (IR::conflict conflict) -> Array[candidate]
     def precedence_declaration_candidates: (IR::conflict conflict) -> Array[candidate]
 
-    # The terminal that gives the reduced rule its precedence, when neither side of the conflict has a level yet.
+    # The terminal that gives the reduced rule its precedence, if it has no level yet.
     # @rbs (IR::conflict conflict) -> String?
     def undeclared_rule_terminal: (IR::conflict conflict) -> String?
 

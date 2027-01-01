@@ -122,6 +122,19 @@ class FixTest < Minitest::Test
     end
   end
 
+  def test_a_rule_without_precedence_gets_a_level_below_the_declared_operators
+    source = "class Unary\nprechigh\n  left '*'\n  left '+'\npreclow\nrule\n" \
+             "e: e '+' e | e '*' e | MINUS e | N\nend\n"
+    fixer = new_fixer(*build(source), source: source)
+    report = fixer.run
+    proposal = report.fetch(:proposals).fetch(0)
+
+    assert_equal "declare left precedence for MINUS", proposal.fetch(:description)
+    assert_equal 2, proposal.dig(:side_effects, :removed_conflicts)
+    assert_includes fixer.sources.fetch("FX001"), "  left '+'\n  left MINUS\npreclow\n"
+    refute_includes report.to_s, "precedence for '+'"
+  end
+
   def test_repairs_that_remove_several_conflicts_expect_the_rest
     source = "class Operators\nrule\ne: e P e | e Q e | e R e | N\nend\n"
     fixer = new_fixer(*build(source), source: source, conflict_index: 1)

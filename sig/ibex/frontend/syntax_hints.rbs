@@ -6,7 +6,8 @@ module Ibex
     module SyntaxHints
       NOTATIONS: Hash[String, String]
 
-      COMMA: String
+      # The expected and the actual token.
+      MISPLACED: Hash[[ String, String ], String]
 
       DECLARATIONS: Array[String]
 

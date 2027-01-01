@@ -53,6 +53,16 @@ class CLIGrammarTestsTest < Minitest::Test
     end
   end
 
+  def test_a_rejected_input_shows_the_syntax_error
+    source = "class P\npragma extended\ntoken A\nlexer\nA /a/\nend\n%test accept \"aa\"\nrule\ns: A\nend\n"
+    with_grammar(source) do |path|
+      _status, output = run_tests(path)
+
+      assert_equal "not ok 1 - accept #{path}:7 (parser rejected the input)\n" \
+                   "# (input):1:2: unexpected A; expected $eof (\"a\")\n# aa\n#  ^\n1 tests, 1 failures\n", output
+    end
+  end
+
   def test_an_exception_of_the_parser_is_reported_and_the_next_test_runs
     with_grammar(<<~GRAMMAR) do |path|
       class CLIRaisingTestParser
