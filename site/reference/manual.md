@@ -896,7 +896,7 @@ Ibex::RakeTask.new("calc.rb") do |task|
 end
 ```
 
-`rake calc.rb` generates the parser when the grammar is newer. Files that the grammar imports count as well.
+`rake calc.rb` generates the parser when the grammar is newer. Files that the grammar imports count as well. An error in the grammar makes only this task fail; the other tasks of the Rakefile still run.
 
 ### Generated files in a repository
 

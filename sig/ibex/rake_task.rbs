@@ -28,8 +28,10 @@ module Ibex
     # @rbs (String target) -> String
     def default_action_source_path: (String target) -> String
 
-    # @rbs (String source) -> Array[String]
-    def grammar_prerequisites: (String source) -> Array[String]
+    # An error in the grammar must not stop the other tasks of the Rakefile. Without the list of fragments, a file task
+    # could find the parser up to date, so an ordinary task runs the generator, which reports the error.
+    # @rbs (String source) -> [Array[String], singleton(Rake::Task)]
+    def grammar_prerequisites: (String source) -> [ Array[String], singleton(Rake::Task) ]
 
     # @rbs () -> Symbol
     def configured_mode: () -> Symbol

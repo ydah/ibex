@@ -49,7 +49,7 @@ module Ibex
       reject_watch_option!
       target = @output || source.sub(/\.[^.]+\z/, ".rb")
       target = "#{source}.rb" if target == source
-      prerequisites = grammar_prerequisites(source)
+      prerequisites, task_class = grammar_prerequisites(source)
       action_target = configured_action_source(target)
       arguments = [*@options]
       arguments << (@action_source == true ? "--action-source" : "--action-source=#{action_target}") if action_target
@@ -59,10 +59,10 @@ module Ibex
       end
 
       if action_target
-        Rake::FileTask.define_task(action_target => prerequisites, &generate)
-        Rake::FileTask.define_task(target => [*prerequisites, action_target], &generate)
+        task_class.define_task(action_target => prerequisites, &generate)
+        task_class.define_task(target => [*prerequisites, action_target], &generate)
       else
-        Rake::FileTask.define_task(target => prerequisites, &generate)
+        task_class.define_task(target => prerequisites, &generate)
       end
 
       Rake::Task.define_task(@name => target) unless @name.to_s == target
@@ -98,10 +98,14 @@ module Ibex
       directory == "." ? replaced : File.join(directory, replaced)
     end
 
-    # @rbs (String source) -> Array[String]
+    # An error in the grammar must not stop the other tasks of the Rakefile. Without the list of fragments, a file task
+    # could find the parser up to date, so an ordinary task runs the generator, which reports the error.
+    # @rbs (String source) -> [Array[String], singleton(Rake::Task)]
     def grammar_prerequisites(source)
       dependencies = Frontend::Resolver.new(source, mode: configured_mode).dependencies
-      [source, *dependencies.drop(1)]
+      [[source, *dependencies.drop(1)], Rake::FileTask]
+    rescue Ibex::Error
+      [[source], Rake::Task]
     end
 
     # @rbs () -> Symbol

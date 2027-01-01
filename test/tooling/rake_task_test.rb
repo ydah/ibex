@@ -87,41 +87,49 @@ class RakeTaskTest < Minitest::Test
     end
   end
 
-  def test_invalid_grammar_fails_while_defining_the_task
+  def test_an_invalid_grammar_fails_only_the_task_that_generates_it
     Dir.mktmpdir do |directory|
       grammar = File.join(directory, "broken.y")
       output = File.join(directory, "broken.rb")
       File.write(grammar, "not a grammar")
+      ran = false
+      Rake::Task.define_task(:other) { ran = true }
+      Ibex::RakeTask.new(output) { |task| task.grammar = grammar }
 
-      error = assert_raises(Ibex::Error) do
-        Ibex::RakeTask.new(output) { |task| task.grammar = grammar }
+      Rake::Task[:other].invoke
+      assert ran
+      _output, message = capture_io do
+        error = assert_raises(RuntimeError) { Rake::Task[output].invoke }
+        assert_equal "parser generation failed for #{grammar}", error.message
       end
-      assert_match(/expected class/, error.message)
-      refute Rake::Task.task_defined?(output)
+      assert_match(/broken\.y:1:1: expected class/, message)
       refute File.exist?(output)
     end
   end
 
-  def test_broken_include_fails_definition_even_when_target_is_newer
+  def test_a_broken_include_fails_even_when_the_target_is_newer
     Dir.mktmpdir do |directory|
       grammar = File.join(directory, "root.y")
       output = File.join(directory, "parser.rb")
-      File.write(grammar, "class P\ninclude \"missing.y\"\nrule\nstart: TOKEN\nend\n")
+      File.write(grammar, "class P\npragma extended\ninclude \"missing.y\"\nrule\nstart: TOKEN\nend\n")
       File.write(output, "# stale output\n")
-      now = Time.now
-      File.utime(now - 20, now - 20, grammar)
-      File.utime(now, now, output)
-
-      error = assert_raises(Ibex::Error) do
-        Ibex::RakeTask.new(output) do |task|
-          task.grammar = grammar
-          task.options = ["--mode=extended"]
-        end
-      end
-
-      assert_match(/include file does not exist/, error.message)
-      refute Rake::Task.task_defined?(output)
+      File.utime(Time.now - 20, Time.now - 20, grammar)
+      Ibex::RakeTask.new(output) { |task| task.grammar = grammar }
+      _output, message = capture_io { assert_raises(RuntimeError) { Rake::Task[output].invoke } }
+      assert_match(/include file does not exist/, message)
       assert_equal "# stale output\n", File.read(output)
+    end
+  end
+
+  def test_another_task_can_create_the_grammar
+    Dir.mktmpdir do |directory|
+      grammar, output = %w[created.y created.rb].map { |name| File.join(directory, name) }
+      Rake::FileTask.define_task(grammar) { File.write(grammar, "class P\nrule\nstart: TOKEN\nend\n") }
+      Ibex::RakeTask.new(output) { |task| task.grammar = grammar }
+
+      Rake::Task[output].invoke
+
+      assert_includes File.read(output), "class P"
     end
   end
 
