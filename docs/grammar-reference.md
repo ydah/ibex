@@ -484,7 +484,8 @@ The versioned stream can be converted to grammar-test coverage with `ibex covera
 processes with `coverage merge`, and gated with `coverage check --min-states=PERCENT --min-productions=PERCENT`. State coverage
 counts the initial state plus committed shift, reduce-goto, and recovery destinations; production coverage counts committed
 reductions. `coverage check REPORT GRAMMAR` also lists each production that no parse reduced, with its source position; the
-grammar source or IR must be the one that generated the parser. Complete sessions and generated-parser metadata are required. Reports follow
+grammar source or IR must be the one that generated the parser. Generated-parser metadata is required. A parse that raises an exception also counts, but the last parse
+of a file must end with an `accept`, `reject`, or `error` event, because a later event could be missing. Reports follow
 `schema/runtime-coverage-v1.schema.json`; see [ADR 0010](decisions/0010-committed-runtime-observation.md).
 
 `ibex debug GRAMMAR [TOKEN...]` simulates shifts, reductions, gotos, accept, and error from a grammar source, Grammar IR, or

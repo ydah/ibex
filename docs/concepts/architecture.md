@@ -524,7 +524,8 @@ reported once, then replayed through the ordinary runtime so actions and hooks r
 push buffering, deterministic tie-breaking, fallback to yacc recovery, and no-policy compatibility are fixed by
 [ADR 0012](../decisions/0012-bounded-nonexecuting-analysis.md).
 
-`Coverage::Collector` accepts only contiguous, complete runtime-event sessions with generated parser metadata. It counts entries
+`Coverage::Collector` accepts only contiguous runtime-event sessions with generated parser metadata. An exception can end a
+session, but the last session must end with an `accept`, `reject`, or `error` event. The collector counts entries
 to the initial, shift, reduce-goto, and recovery states and counts committed reductions by production id. `Coverage::Report`
 publishes ascending sparse hit arrays under the versioned runtime-coverage schema. Merge requires identical full grammar digest,
 table format, and totals and uses checked addition. The coverage CLI only reads bounded JSON/JSON Lines and never loads generated

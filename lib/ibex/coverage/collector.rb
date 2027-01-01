@@ -17,6 +17,7 @@ module Ibex
       # @rbs @state_hits: Hash[Integer, Integer]
       # @rbs @production_hits: Hash[Integer, Integer]
       # @rbs @in_session: bool
+      # @rbs @last_event: String?
       # @rbs @expected_sequence: Integer
 
       # @rbs () -> void
@@ -30,6 +31,7 @@ module Ibex
         @state_hits = Hash.new(0)
         @production_hits = Hash.new(0)
         @in_session = false
+        @last_event = nil
         @expected_sequence = 1
       end
 
@@ -56,12 +58,16 @@ module Ibex
         else
           consume_session_event(event, event_data, sequence, source, line)
         end
+        @last_event = event unless event.start_with?("cst_")
         @event_count += 1
       end
 
+      # By default, `on_error` raises, so the `error` event can be the last one of a parse.
       # @rbs (source: String) -> Report
       def finish(source:)
-        invalid(source, 1, "event stream ended before accept or reject") if @in_session
+        if @in_session && @last_event != "error"
+          invalid(source, 1, "event stream ended before accept, reject, or error")
+        end
         invalid(source, 1, "event stream does not contain a parse session") if @sessions.zero?
         Report.new(
           grammar_digest: required_metadata(@grammar_digest),
@@ -79,9 +85,9 @@ module Ibex
 
       private
 
+      # An exception of the lexer or of an action can end the prior session without an event.
       # @rbs (Hash[String, json_value] data, json_value sequence, String source, Integer line) -> void
       def start_session(data, sequence, source, line)
-        invalid(source, line, "new start event before prior session ended") if @in_session
         invalid(source, line, "start event sequence must be 1") unless sequence == 1
 
         metadata, initial_state = session_metadata(data, source, line)

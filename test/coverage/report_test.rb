@@ -65,6 +65,16 @@ class CoverageReportTest < Minitest::Test
     end
   end
 
+  def test_a_parse_that_raises_ends_its_session
+    unknown = [[:INT, 1], [:UNKNOWN, 2]]
+    lexer_failure = Class.new(CoveredCalculator) { def next_token = raise(Ibex::ParseError, "no rule matches") }
+
+    assert_equal 2, collect_from(CoveredCalculator.new([[:INT, 1]]), CoveredCalculator.new(unknown)).sessions
+    assert_equal 2, collect_from(lexer_failure.new([]), CoveredCalculator.new(unknown)).sessions
+    error = assert_raises(Ibex::Error) { collect_from(lexer_failure.new([])) }
+    assert_match(/event stream ended before accept, reject, or error/, error.message)
+  end
+
   def test_recovery_destination_counts_as_a_state_hit
     documents = [
       event(1, "start", start_data),
@@ -152,6 +162,19 @@ class CoverageReportTest < Minitest::Test
   end
 
   private
+
+  def collect_from(*parsers)
+    Tempfile.create(["events", ".jsonl"]) do |file|
+      parsers.each do |parser|
+        Ibex::Runtime::EventJSONLTracer.attach(parser, io: file)
+        parser.do_parse
+      rescue Ibex::ParseError
+        next
+      end
+      file.flush
+      Ibex::Coverage::Collector.collect_file(file.path)
+    end
+  end
 
   def with_trace
     Tempfile.create(["events", ".jsonl"]) do |file|

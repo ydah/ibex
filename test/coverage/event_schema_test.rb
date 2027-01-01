@@ -90,8 +90,8 @@ class CoverageEventSchemaTest < Minitest::Test
     { [["cst_built", 1]] => "1:1: event appears outside a parse session",
       [["start", 1], ["accept", 2], ["shift", 3]] => "3:1: event appears outside a parse session",
       [["start", 1], ["accept", 2], ["cst_reuse", 1]] => "3:1: expected event sequence 3, got 1",
-      [["start", 1], ["cst_built", 2]] => "1:1: event stream ended before accept or reject",
-      [["start", 1], ["start", 1]] => "2:1: new start event before prior session ended",
+      [["start", 1], ["cst_built", 2]] => "1:1: event stream ended before accept, reject, or error",
+      [["start", 1], ["start", 1]] => "1:1: event stream ended before accept, reject, or error",
       [["start", 2]] => "1:1: start event sequence must be 1" }.each do |sequence, message|
       assert_equal "events:#{message}", assert_raises(Ibex::Error) { collect(stream(sequence)) }.message
     end

@@ -8,6 +8,8 @@ module Ibex
 
       @expected_sequence: Integer
 
+      @last_event: String?
+
       @in_session: bool
 
       @production_hits: Hash[Integer, Integer]
@@ -35,11 +37,13 @@ module Ibex
       # @rbs (Hash[String, json_value] document, source: String, line: Integer) -> void
       def consume: (Hash[String, json_value] document, source: String, line: Integer) -> void
 
+      # By default, `on_error` raises, so the `error` event can be the last one of a parse.
       # @rbs (source: String) -> Report
       def finish: (source: String) -> Report
 
       private
 
+      # An exception of the lexer or of an action can end the prior session without an event.
       # @rbs (Hash[String, json_value] data, json_value sequence, String source, Integer line) -> void
       def start_session: (Hash[String, json_value] data, json_value sequence, String source, Integer line) -> void
 
