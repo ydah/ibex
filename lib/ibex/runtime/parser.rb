@@ -1324,7 +1324,8 @@ module Ibex
         states = @state_stack
         values = @value_stack
         stack_limit = @resource_limits.max_stack_depth
-        remaining_tokens = COMPACT_TOKENS_PER_CALL
+        # Installing the tracker costs more than it saves for a shorter input.
+        remaining_tokens = @runtime_fast_path_tracker_installed ? COMPACT_TOKENS_PER_CALL : 100
         hooks_unchanged = @runtime_fast_path_tracker_installed && runtime_fast_path_hooks_eligible?
 
         until @yydebug || @runtime_observers || @repair_policy || @sync_recovery_context
@@ -1332,7 +1333,7 @@ module Ibex
           if @lookahead.equal?(NO_LOOKAHEAD)
             eager = eager_reductions[state]
             unless eager
-              return if remaining_tokens.zero?
+              return install_runtime_fast_path_tracker! if remaining_tokens.zero?
 
               remaining_tokens -= 1
               read_compatible_lookahead(display: !hooks_unchanged)
@@ -3251,14 +3252,13 @@ module Ibex
         install_location_stack(track_locations?(tables) ? [] : nil)
         # steep:ignore:end
         @runtime_fast_path = runtime_fast_path_eligible?(tables)
-        return unless @runtime_fast_path
-        return if @runtime_fast_path_tracker_installed
-
-        install_runtime_fast_path_tracker!
+        install_runtime_fast_path_tracker! if @runtime_fast_path
       end
 
       # @rbs (?Class? singleton) -> void
       def install_runtime_fast_path_tracker!(singleton = nil)
+        return if @runtime_fast_path_tracker_installed
+
         if singleton
           prepend_lookup = Module.instance_method(:prepend)
         elsif RUBY_ENGINE == "ruby"
@@ -3284,6 +3284,7 @@ module Ibex
         @runtime_fast_path_singleton_ancestors = nil
       rescue FrozenError, TypeError
         @runtime_fast_path = false
+        nil
       end
 
       # @rbs () -> void
