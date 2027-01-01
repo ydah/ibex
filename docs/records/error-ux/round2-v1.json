@@ -199,7 +199,7 @@
       },
       {
         "path": "lib/ibex/frontend/dsl.rb",
-        "sha256": "254e8c3718bdc2d9298470ebb4469968e240e017faa6ee6c30373cac76a6f518"
+        "sha256": "d336fbcb97d064b74ff5dc9637763bc21060ed1b84db16bfa7371fc86656c289"
       },
       {
         "path": "lib/ibex/frontend/formatter.rb",
