@@ -28,6 +28,18 @@ class ActionSyntaxTest < Minitest::Test
     GRAMMAR
   end
 
+  def test_reports_bison_notation_unless_the_action_can_match_a_pattern
+    {
+      "$$ = $1 + $12" => ["$$; write result", "$1; write val[0]", "$12; write val[11]"], "$$ ||= $1 + $1" =>
+        ["$$; write result", "$1; write val[0]"], "result = $$" => [], "result = '$1' # $$ = $1" => [],
+      "val[0] =~ /(a)/; $1" => [], "val[0].match(val[1]); $1" => [], "case val[0] when NAME then $1 end" => [],
+      "result = @$; $0; $~" => []
+    }.each do |action, expected|
+      assert_equal expected, bison_values("class P\nrule\ns: A { #{action}\n }\nend\n"), action
+    end
+    assert_equal ["$$; return it"], bison_values("class P\noptions no_result_var\nrule\ns: A { $$ = 1 }\nend\n")
+  end
+
   def test_accepts_locations_named_references_heredocs_and_early_returns
     assert_empty invalid_actions(<<~'GRAMMAR')
       class P
@@ -99,6 +111,10 @@ class ActionSyntaxTest < Minitest::Test
     syntax_warnings(source).map do |warning|
       { type: warning[:type], symbol: warning[:symbol], line: warning[:loc][:line] }
     end
+  end
+
+  def bison_values(source)
+    syntax_warnings(source).filter_map { |warning| warning[:symbol] if warning[:type] == :bison_value }
   end
 
   def invalid_actions(source)

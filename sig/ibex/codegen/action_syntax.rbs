@@ -4,8 +4,24 @@ module Ibex
   module Codegen
     # Finds semantic actions and user code that Ruby cannot parse, before the generated file is loaded.
     module ActionSyntax
+      BISON_VALUE: Regexp
+
+      # Ruby sets `$1` when one of these, or a constant that contains a pattern, matches in the same action.
+      MATCHER: Regexp
+
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]
       def self.warnings: (IR::Grammar grammar) -> Array[IR::grammar_warning]
+
+      # @rbs (Array[LexerChecks::source] sources, String result) -> Array[IR::grammar_warning]
+      def self.bison_values: (Array[LexerChecks::source] sources, String result) -> Array[IR::grammar_warning]
+
+      # In Ruby, `$$` is the process ID.
+      # @rbs (Array[untyped] tokens) -> bool
+      def self.assigned_process_id?: (Array[untyped] tokens) -> bool
+
+      # In Ruby, `$1` is a group of the last match.
+      # @rbs (Array[untyped] tokens) -> Array[Integer]
+      def self.unmatched_groups: (Array[untyped] tokens) -> Array[Integer]
 
       # The header can open a module that the footer closes, so only the whole code decides.
       # @rbs (IR::Grammar grammar) -> Array[IR::grammar_warning]

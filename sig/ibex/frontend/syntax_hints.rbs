@@ -6,6 +6,8 @@ module Ibex
     module SyntaxHints
       NOTATIONS: Hash[String, String]
 
+      COMMA: String
+
       DECLARATIONS: Array[String]
 
       ASSOCIATIONS: Array[String]

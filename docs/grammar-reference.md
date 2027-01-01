@@ -554,6 +554,7 @@ Warnings about Ruby code:
 | `the action is not valid Ruby` | Ruby cannot parse an action, a lexer action, or a `%printer`. |
 | `the code of the NAME block is not valid Ruby` | Ruby cannot parse the `header`, `inner`, or `footer` block. |
 | `val[N] is always nil; no symbol before the action has that position` | The rule has fewer symbols before the action. The first symbol is `val[0]`. |
+| `the action uses the Bison notation $1; write val[0]`, or `$$; write result` | In Ruby, `$1` is a group of the last pattern match, and `$$` is the process ID. An action that matches a pattern can use `$1`. |
 
 Warnings about the generated lexer:
 

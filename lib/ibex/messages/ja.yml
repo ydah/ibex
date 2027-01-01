@@ -26,6 +26,7 @@
     "warning.unselected_lexer_rule": "この字句規則は選ばれません。%{symbol} が同じ文字列に先に一致します",
     "warning.silent_lexer_rule": "この on 規則のアクションは emit も skip も呼びません",
     "warning.missing_value": "%{symbol} は常に nil です。アクションより前に、その位置の記号はありません",
+    "warning.bison_value": "アクションが Bison の書き方を使っています: %{symbol}",
     "warning.empty_language": "開始記号 %{symbol} は終端記号列を導出しません",
     "warning.unreduced_production": "%{symbol} のこの規則は還元されません。競合の解決で、常にほかの動作が選ばれます",
     "warning.lexer_redos": "字句パターンで過大なバックトラックが発生する可能性があります",

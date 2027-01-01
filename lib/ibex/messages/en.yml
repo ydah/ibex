@@ -26,6 +26,7 @@
     "warning.unselected_lexer_rule": "the lexer never selects this rule; %{symbol} matches the same text first",
     "warning.silent_lexer_rule": "the action of this on rule calls neither emit nor skip",
     "warning.missing_value": "%{symbol} is always nil; no symbol before the action has that position",
+    "warning.bison_value": "the action uses the Bison notation %{symbol}",
     "warning.empty_language": "start symbol %{symbol} derives no terminal sentence",
     "warning.unreduced_production": "the parser never reduces this rule of %{symbol}; the resolution of conflicts always selects another action",
     "warning.lexer_redos": "lexer pattern may exhibit excessive backtracking",

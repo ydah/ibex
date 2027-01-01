@@ -15,6 +15,7 @@ module Ibex
         "->" => "write `:` after the name of a rule", "//" => "start a comment with `#`",
         "----" => "write `----` at the start of the line"
       }.freeze #: Hash[String, String]
+      COMMA = "; separate the symbols with spaces" #: String
       DECLARATIONS = %w[
         token prechigh preclow options expect start convert rule pragma include import lexer display type parser
       ].freeze #: Array[String]
@@ -25,6 +26,8 @@ module Ibex
       def self.for_notation(rest, first: false)
         return "; run `ibex import bison` to convert a Bison grammar" if first && rest.start_with?("%")
         return for_character(rest[0].to_s) unless rest[0].to_s.ascii_only?
+
+        return "; write `---- #{Regexp.last_match(1)}`" if rest =~ /\A--?-?[ \t]*(header|inner|footer)\b/
 
         advice = NOTATIONS[rest[%r{\A(?:%[a-z]+|%%|%\{|->|//|----)}].to_s]
         advice ? "; #{advice}" : ""
@@ -44,7 +47,8 @@ module Ibex
         case expected
         when "a declaration or rule" then name == "//" ? for_notation(name) : for_declaration(name)
         when ASSOCIATIONS.join(" or ") then similar_name(name, ASSOCIATIONS)
-        when "rule", "a grammar symbol" then name == ":" ? "; write `rule` before the first rule" : ""
+        when "rule", "a grammar symbol" then { ":" => "; write `rule` before the first rule", "," => COMMA }[name].to_s
+        when ":" then name == "::" ? "; #{NOTATIONS.fetch('->')}" : ""
         when /\Aa precedence symbol or (?:preclow|prechigh)\z/
           name == ":" ? "; write `#{expected.split.last}` before `rule`" : ""
         else ""

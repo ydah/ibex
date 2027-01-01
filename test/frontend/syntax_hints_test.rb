@@ -14,6 +14,11 @@ class SyntaxHintsTest < Minitest::Test
       "rule\ns: A\n ---- inner" => "4:2: unexpected character \"-\"; write `----` at the start of the line",
       "// note\nrule\ns: A" =>
         "2:1: expected a declaration or rule, got //; start a comment with `#`",
+      "rule\ns: A\nend\n-- inner" => "5:1: unexpected character \"-\"; write `---- inner`",
+      "rule\ns: A\nend\n---footer" => "5:1: unexpected character \"-\"; write `---- footer`",
+      "rule\ns ::= A" => "3:3: expected :, got ::; write `:` after the name of a rule",
+      "token A, B\nrule\ns: A" => "2:8: expected rule, got ,; separate the symbols with spaces",
+      "rule\ns: A, B" => "3:5: expected a grammar symbol, got ,; separate the symbols with spaces",
       "%unknown A\nrule\ns: A" => "2:1: unexpected character \"%\""
     }.each { |body, message| assert_syntax_error message, "class P\n#{body}\nend\n" }
   end

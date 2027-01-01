@@ -28,6 +28,7 @@ module Ibex
       unselected_lexer_rule: "warning.unselected_lexer_rule",
       silent_lexer_rule: "warning.silent_lexer_rule",
       missing_value: "warning.missing_value",
+      bison_value: "warning.bison_value",
       empty_language: "warning.empty_language",
       unreduced_production: "warning.unreduced_production",
       lexer_redos: "warning.lexer_redos"
