@@ -14,6 +14,10 @@ module Ibex
       empty_green_trivia = [] # @type var empty_green_trivia: Array[CST::GreenTrivia]
       EMPTY_GREEN_TRIVIA = empty_green_trivia.freeze #: Array[CST::GreenTrivia]
 
+      # A literal character, a class escape, or a bracket expression without nested brackets.
+      LEXER_START = /\\(?:[dhswDHSWfnrtv]|(?=\W).)|\[(?!\^?\])(?:\\[^cCM]|\[:\^?[a-z]+:\]|&(?!&)|[^\[\]\\&])+\]
+                    |[^\\\[\](){}.*+?|^$]/mx #: Regexp
+
       # @rbs @lexer_input: LexerInput?
       # @rbs @lexer_file: String
       # @rbs @lexer_states: Array[String]
@@ -21,7 +25,7 @@ module Ibex
       # @rbs @lexer_column: Integer
       # @rbs @lexer_byte_column: Integer
       # @rbs @lexer_byte_offset: Integer
-      # @rbs @lexer_first_bytes: Hash[Symbol, Array[Integer?]]
+      # @rbs @lexer_first_bytes: Hash[Symbol, Array[Regexp?]]
       # @rbs @lexer_candidates: Hash[Symbol, Hash[Integer?, Array[Hash[Symbol, untyped]]]]
       # @rbs @lexer_lexeme: String?
       # @rbs @lexer_emission: Object | Array[Object?]
@@ -266,26 +270,46 @@ module Ibex
       # @rbs (LexerInput input) -> Array[Hash[Symbol, untyped]]
       def lexer_candidates(input)
         rules = lexer_rules
-        return rules if rules.length < 8 || @lexer_byte_offset < 64
+        return rules if rules.length < 3 || @lexer_byte_offset < 128
 
         state = lexer_state
-        byte = input.peek(1).getbyte(0)
+        byte = input.peek(1).getbyte(0) || 0
         candidates = @lexer_candidates.fetch(state) { @lexer_candidates[state] = {} }
         candidates[byte] ||= begin
-          firsts = @lexer_first_bytes[state] ||= rules.map { |rule| lexer_first_byte(rule.fetch(:regexp)) }
-          possible = rules.select.with_index { |_rule, index| firsts[index].nil? || firsts[index] == byte }
+          starts = @lexer_first_bytes[state] ||= rules.map { |rule| lexer_rule_start(rule.fetch(:regexp)) }
+          possible = rules.select.with_index { |_rule, index| lexer_start_possible?(starts[index], byte) }
           possible.empty? ? rules : possible
         end
       end
 
-      # The byte that starts every match of the pattern, if its first character is fixed.
-      # @rbs (Regexp pattern) -> Integer?
-      def lexer_first_byte(pattern)
-        source = pattern.source
-        return if pattern.options.anybits?(Regexp::IGNORECASE | Regexp::EXTENDED) || !source.ascii_only?
-        return if source.gsub(/\\./m, "").include?("|")
+      # @rbs (Regexp? start, Integer byte) -> bool
+      def lexer_start_possible?(start, byte)
+        return true unless start
+        return start.match?(byte.chr) if byte < 128
 
-        source[/\A\\A\(\?:(?:\\(?=\W))?((?<=\\).|[^\\\[\](){}.*+?|^$])(?![?*{])/m, 1]&.ord
+        # The byte does not tell the character, but a literal character is ASCII.
+        start.source.match?(/\[|\\[a-z]/i)
+      end
+
+      # A pattern for the characters that can start a match, if the start of the rule is simple enough to tell.
+      # A quantifier after a comment applies to the text before the comment.
+      # @rbs (Regexp pattern) -> Regexp?
+      def lexer_rule_start(pattern)
+        source = pattern.source
+        return if pattern.options.anybits?(Regexp::IGNORECASE | Regexp::EXTENDED) || pattern.fixed_encoding?
+        return if !source.ascii_only? || !source.start_with?("\\A(?:") || source.include?("(?#")
+
+        body = source[5...-1] || ""
+        start = body[/\A(?:#{LEXER_START}[?*][?+]?)*#{LEXER_START}(?![?*{])/mo]
+        Regexp.new(start.scan(/#{LEXER_START}/mo).join("|")) if start && !alternative_starts?(body)
+      end
+
+      # Whether the pattern has a `|` outside of its groups.
+      # @rbs (String body) -> bool
+      def alternative_starts?(body)
+        rest = body.gsub(/\\./m, "").gsub(/\[(?:\[:\^?[a-z]+:\]|[^\[\]])*\]/, "")
+        nil while rest.gsub!(/\([^()]*\)/, "")
+        rest.match?(/[|()\[\]]/)
       end
 
       # Skipping no text without an action changes nothing, so the lexer would repeat it forever.

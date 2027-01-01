@@ -11,6 +11,9 @@ module Ibex
       # @type var empty_green_trivia: Array[CST::GreenTrivia]
       EMPTY_GREEN_TRIVIA: Array[CST::GreenTrivia]
 
+      # A literal character, a class escape, or a bracket expression without nested brackets.
+      LEXER_START: Regexp
+
       @lexer_input: LexerInput?
 
       @lexer_file: String
@@ -25,7 +28,7 @@ module Ibex
 
       @lexer_byte_offset: Integer
 
-      @lexer_first_bytes: Hash[Symbol, Array[Integer?]]
+      @lexer_first_bytes: Hash[Symbol, Array[Regexp?]]
 
       @lexer_candidates: Hash[Symbol, Hash[Integer?, Array[Hash[Symbol, untyped]]]]
 
@@ -112,9 +115,17 @@ module Ibex
       # @rbs (LexerInput input) -> Array[Hash[Symbol, untyped]]
       def lexer_candidates: (LexerInput input) -> Array[Hash[Symbol, untyped]]
 
-      # The byte that starts every match of the pattern, if its first character is fixed.
-      # @rbs (Regexp pattern) -> Integer?
-      def lexer_first_byte: (Regexp pattern) -> Integer?
+      # @rbs (Regexp? start, Integer byte) -> bool
+      def lexer_start_possible?: (Regexp? start, Integer byte) -> bool
+
+      # A pattern for the characters that can start a match, if the start of the rule is simple enough to tell.
+      # A quantifier after a comment applies to the text before the comment.
+      # @rbs (Regexp pattern) -> Regexp?
+      def lexer_rule_start: (Regexp pattern) -> Regexp?
+
+      # Whether the pattern has a `|` outside of its groups.
+      # @rbs (String body) -> bool
+      def alternative_starts?: (String body) -> bool
 
       # Skipping no text without an action changes nothing, so the lexer would repeat it forever.
       # @rbs (Hash[Symbol, untyped] rule) -> bool

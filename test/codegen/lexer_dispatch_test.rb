@@ -7,12 +7,13 @@ require "stringio"
 class LexerDispatchTest < Minitest::Test
   RULES = (%w[
     /if/ /i|\d/ /a?b/ /a*c/ /a{0,1}d/ /\+\+/ /\|/ /(?:e|f)/ /G/i /\n/ /\x68/ /é/ /j+/ /[jk]+/ /(?=l)l/ /\+\+m/ /a/
+    /[xy]z/ /-?\d{2}/ /\w(?#c)?~/ /[^a-z\d\s]q/ /[[:upper:]]-/ /[|)]{2}|=/
   ] + ["/ /"]).freeze
-  INPUT = "if i b ab aac ad d ++ ++m | e f g G \n h é jjk jj l a 7"
+  INPUT = "if i b ab aac ad d ++ ++m | e f g G \n h é jjk jj l a 7 yz -42 42 ~ éq G- |) ="
 
   def test_selects_the_rule_that_a_search_of_every_rule_selects
     patterns = RULES.map { |rule| pattern(rule) }
-    input = "#{'a' * 64}#{INPUT}" * 2
+    input = "#{'a' * 128}#{INPUT}" * 2
 
     assert_equal expected(patterns, input), tokens(input)
     assert_equal expected(patterns, input), tokens(StringIO.new(input))
@@ -21,10 +22,10 @@ class LexerDispatchTest < Minitest::Test
 
   def test_reports_text_that_no_rule_matches
     [["!", "no lexer rule matches"], ["\xFF", "input is not valid UTF-8"]].each do |text, message|
-      error = assert_raises(Ibex::Runtime::ParseError) { tokens("#{'a' * 64}#{text}") }
+      error = assert_raises(Ibex::Runtime::ParseError) { tokens("#{'a' * 128}#{text}") }
 
       assert_includes error.message, message
-      assert_includes error.message, "1:65"
+      assert_includes error.message, "1:129"
     end
   end
 
