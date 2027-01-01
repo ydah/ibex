@@ -13,9 +13,13 @@ Given a handwritten scanner:
 ```ruby
 def next_token
   @scanner.skip(/\s+/)
-  return false if @scanner.eos?
-  return [:NUMBER, Integer(text, 10)] if (text = @scanner.scan(/\d+/))
-  return [punctuation, nil] if (punctuation = @scanner.scan(/[()+]/))
+  if @scanner.eos?
+    false
+  elsif (text = @scanner.scan(/\d+/))
+    [:NUMBER, Integer(text, 10)]
+  elsif (text = @scanner.scan(/[()+]/))
+    [text, nil]
+  end
 end
 ```
 
