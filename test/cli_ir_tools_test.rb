@@ -46,7 +46,22 @@ class CLIIRToolsTest < Minitest::Test
       errors = StringIO.new
 
       assert_equal 1, run_cli(["validate-ir", path], stderr: errors)
-      assert_match(/\(ir\):1:1:/, errors.string)
+      assert_match(/\A#{Regexp.escape(path)}:1:1: \$ is missing required field "class_name"\n\z/, errors.string)
+    end
+  end
+
+  def test_commands_that_read_ir_name_a_file_that_is_not_ir
+    Dir.mktmpdir do |directory|
+      path = File.join(directory, "grammar.y")
+      File.write(path, "class P\nrule\ns: A\nend\n")
+      valid = fixture_path("grammar.json")
+      [["validate-ir", path], ["compare", valid, path], ["--from=grammar-ir", path], ["--from=automaton-ir", path],
+       ["samples", "--from=grammar-ir", path], ["errors", "--list", "--from=grammar-ir", path]].each do |arguments|
+        errors = StringIO.new
+
+        assert_equal 1, run_cli(arguments, stderr: errors), arguments.inspect
+        assert_match(/\A#{Regexp.escape(path)}:1:1: expected an IR document; /, errors.string, arguments.inspect)
+      end
     end
   end
 

@@ -5,6 +5,19 @@ require_relative "../ir"
 module Ibex
   # CLI validation and structural comparison for current IR documents.
   module CLIIRTools
+    # Reads an IR document, and names its file in an error.
+    # @rbs (String path, ?String source) -> (IR::Grammar | IR::Automaton | IR::Lexer)
+    def self.read_ir(path, source = File.binread(path))
+      unless source.lstrip.start_with?("{")
+        raise Ibex::Error, "#{path}:1:1: expected an IR document; `ibex --emit=grammar-ir` or " \
+                           "`--emit=automaton-ir` writes one from a grammar"
+      end
+
+      IR::Validator.validate(source)
+    rescue Ibex::Error => e
+      raise e.class, e.message.sub(/\A\(ir\):/) { "#{path}:" }
+    end
+
     private
 
     # @rbs (Array[String] arguments) -> Integer
@@ -16,8 +29,8 @@ module Ibex
 
       raise Ibex::Error, "(cli):1:1: compare requires exactly two IR files" unless arguments.length == 2
 
-      before = IR::Validator.validate(File.read(arguments.fetch(0)))
-      after = IR::Validator.validate(File.read(arguments.fetch(1)))
+      before = CLIIRTools.read_ir(arguments.fetch(0))
+      after = CLIIRTools.read_ir(arguments.fetch(1))
       compatible = (before.is_a?(IR::Grammar) && after.is_a?(IR::Grammar)) ||
                    (before.is_a?(IR::Automaton) && after.is_a?(IR::Automaton)) ||
                    (before.is_a?(IR::Lexer) && after.is_a?(IR::Lexer))

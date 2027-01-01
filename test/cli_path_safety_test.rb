@@ -30,7 +30,7 @@ class CLIPathSafetyTest < Minitest::Test
       status = Ibex::CLI.start(["--from=grammar-ir", path], stdout: StringIO.new, stderr: errors)
 
       assert_equal 1, status
-      assert_match(/\(ir\):1:1:/, errors.string)
+      assert_match(/broken\.json:1:1: \$ is missing/, errors.string)
     end
   end
 

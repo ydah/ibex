@@ -97,7 +97,7 @@ module Ibex
     # @rbs (String input_path) -> IR::Automaton
     def automaton_from_ir_for_messages(input_path)
       report_status("reading #{input_path}")
-      value = IR::Validator.validate(File.read(input_path))
+      value = CLIIRTools.read_ir(input_path)
       expected = @options[:from] == "grammar-ir" ? IR::Grammar : IR::Automaton
       raise Ibex::Error, "#{input_path}:1:1: expected #{@options[:from]} input" unless value.is_a?(expected)
       if value.is_a?(IR::Automaton) && @options[:messages_algorithm_explicit]

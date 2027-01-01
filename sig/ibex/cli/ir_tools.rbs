@@ -3,6 +3,10 @@
 module Ibex
   # CLI validation and structural comparison for current IR documents.
   module CLIIRTools
+    # Reads an IR document, and names its file in an error.
+    # @rbs (String path, ?String source) -> (IR::Grammar | IR::Automaton | IR::Lexer)
+    def self.read_ir: (String path, ?String source) -> (IR::Grammar | IR::Automaton | IR::Lexer)
+
     private
 
     # @rbs (Array[String] arguments) -> Integer

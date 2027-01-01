@@ -101,7 +101,7 @@ module Ibex
       end
       raise Ibex::Error, "(cli):1:1: --algorithm cannot be combined with Automaton IR analysis input" if explicit
 
-      value = IR::Validator.validate(source)
+      value = CLIIRTools.read_ir(path, source)
       return value if value.is_a?(IR::Automaton)
 
       raise Ibex::Error, "#{path}:1:1: verify requires Automaton IR"
@@ -109,7 +109,7 @@ module Ibex
 
     # @rbs (IR::Automaton automaton, String path) -> void
     def verify_supplied_grammar!(automaton, path)
-      value = IR::Validator.validate(File.binread(path))
+      value = CLIIRTools.read_ir(path)
       raise Ibex::Error, "#{path}:1:1: --grammar requires Grammar IR" unless value.is_a?(IR::Grammar)
       return if IR::Serialize.dump(value) == IR::Serialize.dump(automaton.grammar)
 

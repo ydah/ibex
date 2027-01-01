@@ -135,7 +135,7 @@ module Ibex
     def load_equiv_automaton(path, algorithm, explicit:)
       source = File.binread(path)
       if source.lstrip.start_with?("{")
-        value = IR::Validator.validate(source)
+        value = CLIIRTools.read_ir(path, source)
         if value.is_a?(IR::Automaton)
           raise Ibex::Error, "(cli):1:1: --algorithm cannot be combined with Automaton IR analysis input" if explicit
 

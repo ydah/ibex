@@ -101,7 +101,7 @@ module Ibex
     def grammar_for_samples(path)
       return normalize_grammar_path(path) unless @options[:from]
 
-      value = IR::Validator.validate(File.read(path))
+      value = CLIIRTools.read_ir(path)
       expected = @options[:from] == "grammar-ir" ? IR::Grammar : IR::Automaton
       raise Ibex::Error, "#{path}:1:1: expected #{@options[:from]} input" unless value.is_a?(expected)
 

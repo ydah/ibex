@@ -112,7 +112,7 @@ module Ibex
 
     # @rbs (String path) -> Configuration::Input
     def load_grammar_ir_configuration(path)
-      value = IR::Validator.validate(File.binread(path))
+      value = CLIIRTools.read_ir(path)
       raise Ibex::Error, "#{path}:1:1: expected grammar-ir input" unless value.is_a?(IR::Grammar)
 
       Configuration::Inspector.from_grammar_ir(value, path: path)

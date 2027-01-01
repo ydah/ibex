@@ -229,7 +229,7 @@ module Ibex
 
         raise Ibex::Error, "(cli):1:1: validate-ir requires exactly one IR file" unless arguments.length == 1
 
-        value = IR::Validator.validate(File.read(arguments.fetch(0)))
+        value = CLIIRTools.read_ir(arguments.fetch(0))
         kind = if value.is_a?(IR::Grammar)
                  "grammar"
                elsif value.is_a?(IR::Lexer)
@@ -931,7 +931,7 @@ module Ibex
       source = File.binread(path)
       input = record_generation_input(path, source)
       validate_generation_paths!(path, source_paths: [input.path])
-      value = IR::Validator.validate(source)
+      value = CLIIRTools.read_ir(path, source)
       expected = @options[:from] == "grammar-ir" ? IR::Grammar : IR::Automaton
       raise Ibex::Error, "#{path}:1:1: expected #{@options[:from]} input" unless value.is_a?(expected)
 
