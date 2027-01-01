@@ -75,7 +75,7 @@
       },
       {
         "path": "lib/ibex/codegen/lexer_checks.rb",
-        "sha256": "f4255d733d6e7dc004613645ccdde9f0a76e7667347b4582c5e41b1506ed042b"
+        "sha256": "047468ce4e660a2bf978d3b81357d1909de6dfa256bbe468f52bd5abf8c1c8a1"
       },
       {
         "path": "lib/ibex/codegen/mermaid.rb",
