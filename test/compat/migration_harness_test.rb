@@ -56,13 +56,20 @@ class MigrationHarnessCompatibilityTest < Minitest::Test
     assert_includes error, "difference chain"
   end
 
+  def test_the_harness_names_its_missing_argument
+    _output, error, status = run_harness(arguments: [], &:itself)
+
+    assert_equal 1, status.exitstatus
+    assert_match(/\Ausage: ruby .*harness\.rb GRAMMAR\n\z/, error)
+  end
+
   private
 
   def add_cases(source, cases)
     source.sub("CASES = [") { "CASES = [\n  #{cases.join(",\n  ")}," }
   end
 
-  def run_harness(ibex_grammar: GRAMMAR)
+  def run_harness(ibex_grammar: GRAMMAR, arguments: nil)
     Dir.mktmpdir("ibex-migration-harness-test-") do |directory|
       grammar = File.join(directory, "grammar.y")
       other = File.join(directory, "other.y")
@@ -72,7 +79,7 @@ class MigrationHarnessCompatibilityTest < Minitest::Test
       assert_equal 0, Ibex::CLI.start(["migrate-harness", "--samples=3", "-o", harness, grammar],
                                       stdout: StringIO.new, stderr: StringIO.new)
       File.write(harness, yield(File.read(harness)))
-      Open3.capture3({ "IBEX" => ibex_command(directory, other) }, RbConfig.ruby, harness, grammar)
+      Open3.capture3({ "IBEX" => ibex_command(directory, other) }, RbConfig.ruby, harness, *(arguments || [grammar]))
     end
   end
 

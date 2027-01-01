@@ -206,6 +206,7 @@ module Ibex
           end
 
           abort "add at least one reviewed entry to CASES before running the harness" if CASES.empty?
+          abort "usage: ruby #{$PROGRAM_NAME} GRAMMAR" if ARGV.empty?
           grammar = File.expand_path(ARGV.fetch(0))
           abort "grammar file does not exist: #{grammar}" unless File.file?(grammar)
           racc = ENV.fetch("RACC", "racc")

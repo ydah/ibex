@@ -16,7 +16,8 @@ copy racc's internal table arrays, internal method names, native runtime, or gen
    sentences of the grammar, and up to 20 inputs that the grammar rejects, in which the value of each token is its text. The
    rejected inputs compare how both parsers handle syntax errors. See [Known differences](#known-differences) for the results
    that can differ. A token that `convert` maps to a constant is written as `{ code: "Lexer::NUMBER" }` and evaluated in the
-   parser class. Add cases with real token values, and run it inside an isolation boundary appropriate for the grammar code.
+   parser class. Add cases with real token values, and run `ruby migration_harness.rb grammar.y` inside an isolation boundary
+   appropriate for the grammar code. The environment variables `RACC` and `IBEX` name other commands than `racc` and `ibex`.
 3. Run `ibex -o parser.rb grammar.y` in place of `racc -o parser.rb grammar.y`.
 4. Change the generated-file runtime dependency from deployment packaging only; application calls to `do_parse`, `yyparse`,
    `next_token`, `on_error`, `token_to_str`, `yyerror`, `yyerrok`, and `yyaccept` remain the same.
