@@ -175,6 +175,21 @@ module Ibex
           false
         end
 
+        # @rbs (*Module modules) -> self
+        def extend(*modules)
+          @runtime_fast_path = false
+          @runtime_fast_path_hooks_mutated = true
+          super
+        end
+
+        # The caller can prepend a hook to the returned class.
+        # @rbs () -> Class
+        def singleton_class
+          @runtime_fast_path = false
+          @runtime_fast_path_hooks_mutated = true
+          super
+        end
+
         private
 
         # @rbs (Symbol name) -> void
@@ -1056,8 +1071,8 @@ module Ibex
       # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
       # Direct comparisons avoid predicate-method dispatch inside the parser loop.
       # rubocop:disable Style/BitwisePredicate, Style/NumericPredicate
-      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
-      def drive_compact_fast_parser(tables)
+      # @rbs (Hash[Symbol, runtime_value] tables, ?Integer remaining_tokens) -> runtime_value
+      def drive_compact_fast_parser(tables, remaining_tokens = COMPACT_TOKENS_PER_CALL)
         actions = tables.fetch(:actions)
         gotos = tables.fetch(:gotos)
         productions = tables.fetch(:productions)
@@ -1086,7 +1101,6 @@ module Ibex
         shift_base = Ibex::Tables::CompactActions::SHIFT_BASE
         reduce_base = Ibex::Tables::CompactActions::REDUCE_BASE
 
-        remaining_tokens = COMPACT_TOKENS_PER_CALL
         while @runtime_fast_path
           state = states[-1]
           unread = @lookahead.equal?(NO_LOOKAHEAD)
@@ -1455,10 +1469,21 @@ module Ibex
         @push_status = :active
       end
 
+      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
+      def drive_compact_push_lookahead(tables)
+        return unless compact_fast_driver_eligible?(tables)
+
+        outcome = drive_compact_fast_parser(tables, 0)
+        return [:accepted, @value_stack.last] if outcome.equal?(COMPACT_ACCEPTED)
+
+        outcome.is_a?(Array) ? outcome : CONTINUE_OUTCOME
+      end
+
       # @rbs () -> runtime_value
       def run_push_lookahead
+        outcome = drive_compact_push_lookahead(parser_tables)
         loop do
-          outcome = perform(action_for_current_state)
+          outcome ||= perform(action_for_current_state)
           return :need_more if outcome.first == :repair_pending
 
           case outcome.first
@@ -1469,6 +1494,7 @@ module Ibex
             finish_push_session
             return [:rejected, outcome.fetch(1)]
           end
+          outcome = nil
           next unless @lookahead.equal?(NO_LOOKAHEAD)
 
           repair_buffer = @repair_input_buffer

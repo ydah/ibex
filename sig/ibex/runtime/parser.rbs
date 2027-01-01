@@ -78,6 +78,13 @@ module Ibex
         # @rbs (Ibex::Runtime::Parser parser, UnboundMethod lookup) -> bool
         def self.effective_for?: (Ibex::Runtime::Parser parser, UnboundMethod lookup) -> bool
 
+        # @rbs (*Module modules) -> self
+        def extend: (*Module modules) -> self
+
+        # The caller can prepend a hook to the returned class.
+        # @rbs () -> Class
+        def singleton_class: () -> Class
+
         private
 
         # @rbs (Symbol name) -> void
@@ -500,8 +507,8 @@ module Ibex
       # rubocop:disable Metrics/MethodLength, Metrics/PerceivedComplexity
       # Direct comparisons avoid predicate-method dispatch inside the parser loop.
       # rubocop:disable Style/BitwisePredicate, Style/NumericPredicate
-      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
-      def drive_compact_fast_parser: (Hash[Symbol, runtime_value] tables) -> runtime_value
+      # @rbs (Hash[Symbol, runtime_value] tables, ?Integer remaining_tokens) -> runtime_value
+      def drive_compact_fast_parser: (Hash[Symbol, runtime_value] tables, ?Integer remaining_tokens) -> runtime_value
 
       # Run compact-table steps that the fast driver cannot take because the parser has locations or hooks.
       # Every step commits the same state and calls the same hooks as the generic driver. Returning nil hands the
@@ -522,6 +529,9 @@ module Ibex
 
       # @rbs () -> void
       def start_push_session: () -> void
+
+      # @rbs (Hash[Symbol, runtime_value] tables) -> runtime_value
+      def drive_compact_push_lookahead: (Hash[Symbol, runtime_value] tables) -> runtime_value
 
       # @rbs () -> runtime_value
       def run_push_lookahead: () -> runtime_value
