@@ -92,11 +92,11 @@
       "diagnostic_count": 1,
       "tree": {
         "kind": "source_file",
-        "flags": 20,
+        "flags": 21,
         "children": [
           {
             "kind": "start",
-            "flags": 4,
+            "flags": 5,
             "children": [
               {
                 "kind": "NUM",
@@ -121,7 +121,7 @@
               },
               {
                 "kind": "NUM",
-                "flags": 4,
+                "flags": 5,
                 "text": "2",
                 "expected_kind": null,
                 "leading": [
@@ -319,23 +319,23 @@
       "diagnostic_count": 1,
       "tree": {
         "kind": "source_file",
-        "flags": 20,
+        "flags": 21,
         "children": [
           {
             "kind": "program",
-            "flags": 4,
+            "flags": 5,
             "children": [
               {
                 "kind": "statements",
-                "flags": 4,
+                "flags": 5,
                 "children": [
                   {
                     "kind": "statements",
-                    "flags": 4,
+                    "flags": 5,
                     "children": [
                       {
                         "kind": "statement",
-                        "flags": 4,
+                        "flags": 5,
                         "children": [
                           {
                             "kind": "ITEM",
@@ -347,7 +347,7 @@
                           },
                           {
                             "kind": "SEMI",
-                            "flags": 4,
+                            "flags": 5,
                             "text": ";",
                             "expected_kind": null,
                             "leading": [

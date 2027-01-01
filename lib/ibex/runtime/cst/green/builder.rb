@@ -63,6 +63,9 @@ module Ibex
           value
         end
 
+        # @rbs (Integer count) -> Array[child]
+        def pop(count) = stack.pop(count)
+
         # @rbs (Integer expected_kind) -> GreenToken
         def missing(expected_kind)
           value = @cache.intern_token_fields(

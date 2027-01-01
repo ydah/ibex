@@ -16,6 +16,7 @@ module Ibex
       #   private def token_to_str: (Object?) -> String
       #   private def trace: (String) -> void
       #   private def continue_recovery: () -> ([ :continue ] | [ :done, nil ])
+      #   private def discard_green_elements: () -> void
       #   private def reject_recovery_eof: () -> [:done, nil]
       #   private def finish_recovery: (Object?, Object?, Object?, Object?, Integer, Array[Object?],
       #     Hash[String, Object?]?, String, Array[Proc]?) -> [:continue]
@@ -84,6 +85,7 @@ module Ibex
         token_data = @sync_recovery_token_data
         observers = @sync_recovery_observers
         clear_sync_recovery
+        discard_green_elements
         @recovery_shifts = Parser::RECOVERY_SHIFTS
         trace("recover: synchronized before #{token_to_str(@lookahead)} in state #{@state_stack.last}") if @yydebug
         value_stack = context.fetch(:value_stack) #: Array[Object?]

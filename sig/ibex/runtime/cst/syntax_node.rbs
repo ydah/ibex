@@ -167,6 +167,14 @@ module Ibex
         # @rbs () -> Hash[Symbol, Object?]
         def to_h: () -> Hash[Symbol, Object?]
 
+        # The instance variables hold the whole tree, so the default text is too long for a large input.
+        # @rbs () -> String
+        def inspect: () -> String
+
+        # Write the tree with one element on each line.
+        # @rbs (untyped printer) -> void
+        def pretty_print: (untyped printer) -> void
+
         # @rbs (Integer source_offset) -> element?
         def child_covering_offset: (Integer source_offset) -> element?
 

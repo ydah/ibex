@@ -62,6 +62,10 @@ therefore appear at several positions without sharing Red coordinates.
 `root.to_source` reconstructs the consumed bytes exactly. Early `yyaccept`
 marks `root.incomplete_input?` and reconstructs the consumed prefix.
 
+In a console, `pp root` prints the tree with one element on each line, and `p` prints the name, the byte range, and the
+start of the source text of one element. `root.find(kind: "ID")` enumerates the elements with a name that `pp` shows: a
+token, a rule, or the name in `@node`.
+
 ## Trivia and coordinates
 
 Select trivia ownership while generating:
@@ -111,8 +115,9 @@ trivia, while AST values are semantic-action results.
 Lexical failure, yacc recovery, panic discard, and bounded repair all produce a
 tree. Inspect `diagnostics`, `contains_error?`, error nodes, missing tokens, and
 Green flags. Inserted tokens are zero-width `missing_token` values. Discarded
-input remains under error nodes or `skipped_tokens` trivia. An unrecoverable
-parse uses `synthetic_root`.
+input remains under error nodes or `skipped_tokens` trivia; this includes the input before the synchronization token of
+`%recover sync:` that the parser removed from its stack. `contains_error?` is true for the nodes around skipped input.
+An unrecoverable parse uses `synthetic_root`.
 
 ## Persistent editing and diffing
 

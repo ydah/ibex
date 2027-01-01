@@ -768,6 +768,10 @@ module Ibex
       # @rbs () -> void
       def discard_green_lookahead: () -> void
 
+      # Synchronization removed states, so the input of their elements was skipped before the synchronization token.
+      # @rbs () -> void
+      def discard_green_elements: () -> void
+
       # @rbs (?report: bool) -> runtime_value
       def recover: (?report: bool) -> runtime_value
 

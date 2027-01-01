@@ -146,6 +146,12 @@ module Ibex
         # @rbs () -> Hash[Symbol, Object?]
         def to_h = deconstruct_keys(nil)
 
+        # @rbs () -> String
+        def inspect
+          start = @offset + @green.leading_width
+          "#<#{self.class} #{kind_name} #{start}...#{start + text.bytesize} #{text.inspect}>"
+        end
+
         private
 
         # @rbs () -> void

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require "pp"
 require "ibex/runtime/cst"
 
 class CSTRedTest < Minitest::Test
@@ -67,6 +68,28 @@ class CSTRedTest < Minitest::Test
     assert_equal middle, root.covering(2...3)
     assert_equal [middle], root.find(kind: 3).to_a
     assert_empty root.each_error.to_a
+  end
+
+  def test_elements_are_found_by_the_name_that_they_show
+    root = syntax_root
+    root.descendants.each { |element| assert_includes root.find(kind: element.kind_name).to_a, element }
+
+    error = assert_raises(KeyError) { root.find(kind: "unknown") }
+    assert_equal "unknown syntax kind: unknown", error.message
+  end
+
+  def test_inspect_is_short_and_pretty_print_shows_the_tree
+    root = syntax_root
+    expression = root.child_at(0)
+    token = root.first_token
+
+    assert_equal "#<Ibex::Runtime::CST::SyntaxToken #{token.kind_name} 1...2 \"1\">", token.inspect
+    assert_equal "#<Ibex::Runtime::CST::SyntaxNode #{expression.kind_name} 1...5 \"1+ 2\">", expression.inspect
+    lines = PP.pp(root, +"").lines(chomp: true)
+    assert_equal root.descendants.count + 1, lines.length
+    assert_equal [root.kind_name, "  #{expression.kind_name}", "    #{token.kind_name} \"1\""], lines.take(3)
+    assert_includes PP.pp({ tree: root }, +""), "#{root.kind_name}\n"
+    refute_includes [root].inspect, "@green"
   end
 
   def test_walk_and_cursor_have_deterministic_enter_leave_order

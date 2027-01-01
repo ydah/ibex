@@ -53,6 +53,10 @@ module Ibex
         # @rbs (String | Symbol name) -> Integer
         def fetch: (String | Symbol name) -> Integer
 
+        # A rule and a node can have the same name.
+        # @rbs (String | Symbol name) -> Array[Integer]
+        def ids: (String | Symbol name) -> Array[Integer]
+
         # @rbs (Integer kind) -> bool
         def terminal?: (Integer kind) -> bool
 

@@ -63,6 +63,13 @@ module Ibex
           @named[key] || @trivia[key] || @synthetic.fetch(key)
         end
 
+        # A rule and a node can have the same name.
+        # @rbs (String | Symbol name) -> Array[Integer]
+        def ids(name)
+          values = @names.each_index.select { |kind| @names[kind] == name.to_s }
+          values.empty? ? raise(KeyError, "unknown syntax kind: #{name}") : values
+        end
+
         # @rbs (Integer kind) -> bool
         def terminal?(kind) = within?(@terminal_range, kind)
 

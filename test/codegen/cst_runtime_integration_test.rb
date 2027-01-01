@@ -154,6 +154,22 @@ class CSTRuntimeIntegrationTest < Minitest::Test # rubocop:disable Metrics/Class
     assert_operator result.diagnostics.length, :>=, 1
   end
 
+  def test_synchronization_removes_the_same_elements_from_the_tree_as_from_the_values
+    source = RECOVERY_SOURCE.sub("token ITEM BAD SEMI", "token ITEM BAD SEMI EQ").sub("BAD 'x'", "BAD 'x'\n  EQ '='")
+                            .sub("statement: ITEM SEMI", "statement: name EQ name SEMI | name SEMI\nname: ITEM | BAD")
+    parser = generate(source, mode: :extended).new
+    parser.define_singleton_method(:on_error) { |*| nil }
+    input = "x = ; i;"
+    root = parser.parse_with_syntax(input).syntax_root
+    name = root.find(kind: "name").first
+
+    assert_equal "source_file", root.kind_name
+    assert_equal ["BAD"], name.children.map(&:kind_name)
+    assert_equal input, root.to_source
+    assert_equal " = ", root.find(kind: "SEMI").first.leading_trivia.map(&:text).join
+    assert_predicate root, :contains_error?
+  end
+
   def test_format_five_cst_tables_require_regeneration
     parser_class = generate(BALANCED_SOURCE)
     current = parser_class.parser_tables

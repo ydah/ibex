@@ -2251,7 +2251,7 @@ module Ibex
         else
           leading = @green_pending_skipped + location_leading
           @green_pending_skipped.clear
-          flags = CST::Flags::CONTAINS_SKIPPED
+          flags = CST::Flags::CONTAINS_SKIPPED | CST::Flags::CONTAINS_ERROR
         end
         flags |= CST::Flags::CONTAINS_ERROR if repair == :replace || token_id == ERROR_TOKEN
         kind = token_id.negative? ? kinds.fetch(:lexical_error_token) : token_id
@@ -2327,11 +2327,13 @@ module Ibex
         eof_leading = incomplete ? empty_trivia : green_location_trivia(@lookahead_location, :leading_trivia)
         if @green_pending_skipped.empty?
           leading = eof_leading
+          flags = 0
         else
           leading = @green_pending_skipped + eof_leading
           @green_pending_skipped.clear
+          flags = CST::Flags::CONTAINS_SKIPPED | CST::Flags::CONTAINS_ERROR
         end
-        eof = builder.make_token(EOF_TOKEN, "", leading: leading)
+        eof = builder.make_token(EOF_TOKEN, "", leading: leading, flags: flags)
         @green_token_states << green_lexer_state(@lookahead_location)
         green = if builder.size == 1
                   builder.finish_source_file(eof, incomplete: incomplete)
@@ -2559,6 +2561,21 @@ module Ibex
         @green_pending_skipped << CST::GreenTrivia.new(
           kind: kinds.fetch(:skipped_tokens), text: token.to_source
         )
+      end
+
+      # Synchronization removed states, so the input of their elements was skipped before the synchronization token.
+      # @rbs () -> void
+      def discard_green_elements
+        builder = @green_builder
+        kinds = @green_kinds
+        return unless builder && kinds
+
+        count = builder.size - @state_stack.length + 1
+        @green_memo_stack.pop(count)
+        skipped = builder.pop(count).reject { |element| element.full_width.zero? }.map do |element|
+          CST::GreenTrivia.new(kind: kinds.fetch(:skipped_tokens), text: element.to_source)
+        end
+        @green_pending_skipped.unshift(*skipped)
       end
 
       # @rbs (?report: bool) -> runtime_value

@@ -102,6 +102,9 @@ module Ibex
         # @rbs () -> Hash[Symbol, Object?]
         def to_h: () -> Hash[Symbol, Object?]
 
+        # @rbs () -> String
+        def inspect: () -> String
+
         private
 
         # @rbs () -> void

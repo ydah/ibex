@@ -317,9 +317,9 @@ module Ibex
 
         # @rbs (kind: Integer | String | Symbol) -> Enumerator[element, void]
         def find(kind:)
-          expected = kind.is_a?(Integer) ? kind : @kinds.fetch(kind)
+          expected = kind.is_a?(Integer) ? [kind] : @kinds.ids(kind)
           Enumerator.new do |yielder|
-            descendants.each { |element| yielder << element if element.kind == expected }
+            descendants.each { |element| yielder << element if expected.include?(element.kind) }
           end
         end
 
@@ -384,6 +384,33 @@ module Ibex
 
         # @rbs () -> Hash[Symbol, Object?]
         def to_h = deconstruct_keys(nil)
+
+        # The instance variables hold the whole tree, so the default text is too long for a large input.
+        # @rbs () -> String
+        def inspect
+          start = @offset + @green.leading_width
+          finish = @offset + @green.full_width - @green.trailing_width
+          text = @source_text.text.byteslice(start...finish).to_s.scrub
+          text = "#{text[0, 40]}..." if text.length > 40
+          "#<#{self.class} #{kind_name} #{start}...#{finish} #{text.inspect}>"
+        end
+
+        # Write the tree with one element on each line.
+        # @rbs (untyped printer) -> void
+        def pretty_print(printer)
+          depth = 0
+          walk do |event, element|
+            next depth -= 1 if event == :leave
+
+            unless depth.zero?
+              printer.current_group.break
+              printer.breakable
+            end
+            text = " #{element.text.inspect}" if element.is_a?(SyntaxToken)
+            printer.text("#{'  ' * depth}#{element.kind_name}#{text}")
+            depth += 1
+          end
+        end
 
         protected
 

@@ -19,6 +19,8 @@ module Ibex
 
       private def continue_recovery: () -> ([ :continue ] | [ :done, nil ])
 
+      private def discard_green_elements: () -> void
+
       private def reject_recovery_eof: () -> [ :done, nil ]
 
       private def finish_recovery: (Object?, Object?, Object?, Object?, Integer, Array[Object?], Hash[String, Object?]?, String, Array[Proc]?) -> [ :continue ]

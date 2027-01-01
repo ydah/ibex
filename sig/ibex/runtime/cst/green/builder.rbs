@@ -40,6 +40,9 @@ module Ibex
         # @rbs (GreenNode value) -> GreenNode
         def subtree: (GreenNode value) -> GreenNode
 
+        # @rbs (Integer count) -> Array[child]
+        def pop: (Integer count) -> Array[child]
+
         # @rbs (Integer expected_kind) -> GreenToken
         def missing: (Integer expected_kind) -> GreenToken
 
