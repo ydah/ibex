@@ -43,7 +43,7 @@
       },
       {
         "path": "lib/ibex/codegen/action_syntax.rb",
-        "sha256": "396d6e10fc183075325bbb3a7ac0ef9aeb8c90c06f838d640d2bff3c6d5f48cd"
+        "sha256": "462046f7f358197778df1de2c10da3192221545ef032ec0e3531973f2b54abec"
       },
       {
         "path": "lib/ibex/codegen/ambiguity.rb",
@@ -279,7 +279,7 @@
       },
       {
         "path": "lib/ibex/frontend/syntax_hints.rb",
-        "sha256": "31b1f6effe58444579aee482c2ddd9e3039b8ddc4ffafe6f753fdff72d44fb84"
+        "sha256": "71cda2956d1f4619931148dcae3d36cd19732b0a653ea3fbb0e54e3ced6f8374"
       },
       {
         "path": "lib/ibex/frontend/token_adapter.rb",
@@ -735,7 +735,7 @@
       },
       {
         "path": "lib/ibex/runtime/parser.rb",
-        "sha256": "af48437d52da3712bd0fdd04cc913d4ad9e7419144cbd4dd269ae0362331a84d"
+        "sha256": "3a005e6227aa541002e576b8bc052315642750506a89a5f4523688f5dfa390e5"
       },
       {
         "path": "lib/ibex/runtime/parser_sync_recovery.rb",
@@ -1081,7 +1081,7 @@
         "diagnostics": [
           {
             "phase": "parser",
-            "message": "(h003-stateful-string):1:7: unexpected $eof; expected STRING_END (nil)",
+            "message": "(h003-stateful-string):1:7: unexpected $eof in lexer state STRING; expected STRING_END (nil)\n\"hello\n      ^",
             "token": "$eof",
             "expected_tokens": {
               "availability": "available",
@@ -1161,7 +1161,7 @@
         "diagnostics": [
           {
             "phase": "parser",
-            "message": "(h003-delimiters):1:19: unexpected $eof; expected '(', ')', ',' (nil)",
+            "message": "(h003-delimiters):1:19: unexpected $eof; expected '(', ')', ',' (nil)\nouter(inner(a,b),c\n                  ^",
             "token": "$eof",
             "expected_tokens": {
               "availability": "available",
@@ -1446,7 +1446,7 @@
         "diagnostics": [
           {
             "phase": "lexer",
-            "message": "(h003-delimiters):1:7: no lexer rule matches \"$)\" in state INITIAL",
+            "message": "(h003-delimiters):1:7: no lexer rule matches \"$)\" in state INITIAL\nouter($)\n      ^",
             "token": "lexer input",
             "expected_tokens": {
               "availability": "not-available",
