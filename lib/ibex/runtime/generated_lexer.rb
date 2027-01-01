@@ -273,7 +273,7 @@ module Ibex
         return rules if rules.length < 3 || @lexer_byte_offset < 128
 
         state = lexer_state
-        byte = input.peek(1).getbyte(0) || 0
+        byte = input.first_byte || 0
         candidates = @lexer_candidates.fetch(state) { @lexer_candidates[state] = {} }
         candidates[byte] ||= begin
           starts = @lexer_first_bytes[state] ||= rules.map { |rule| lexer_rule_start(rule.fetch(:regexp)) }

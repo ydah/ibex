@@ -74,6 +74,9 @@ module Ibex
       # @rbs (Integer bytesize) -> String
       def peek(bytesize) = @scanner.peek(bytesize)
 
+      # @rbs () -> Integer?
+      def first_byte = @scanner.string.getbyte(@scanner.pos)
+
       # Read until at least one byte is added or EOF is observed.
       # @rbs () -> bool
       def read_more?
@@ -82,10 +85,9 @@ module Ibex
         buffer_bytesize > before
       end
 
+      # Consume the text that `peek` returned for the current position.
       # @rbs (String prefix) -> void
       def consume(prefix)
-        raise ArgumentError, "lexer input prefix does not match the buffer" unless peek(prefix.bytesize) == prefix
-
         @scanner.pos += prefix.bytesize
         discard_consumed_text unless prefix.ascii_only? || @scanner.string.encoding == Encoding::UTF_8
       end

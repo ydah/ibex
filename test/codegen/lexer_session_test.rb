@@ -167,7 +167,6 @@ class LexerSessionTest < Minitest::Test
     assert input.read_more?
     assert_equal ["abc", [3]], [input.buffer, sizes]
     input.consume("ab")
-    assert_raises(ArgumentError) { input.consume("x") }
     assert input.read_more?
     assert_equal "cdef", input.buffer
     assert input.read_more?

@@ -38,10 +38,14 @@ module Ibex
       # @rbs (Integer bytesize) -> String
       def peek: (Integer bytesize) -> String
 
+      # @rbs () -> Integer?
+      def first_byte: () -> Integer?
+
       # Read until at least one byte is added or EOF is observed.
       # @rbs () -> bool
       def read_more?: () -> bool
 
+      # Consume the text that `peek` returned for the current position.
       # @rbs (String prefix) -> void
       def consume: (String prefix) -> void
 
