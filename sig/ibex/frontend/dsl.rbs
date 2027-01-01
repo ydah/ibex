@@ -118,6 +118,14 @@ module Ibex
 
         private
 
+        # The generated parser contains the class name as it is.
+        # @rbs (Object value) -> String
+        def constant_path: (Object value) -> String
+
+        # The generated parser writes a name as a literal, such as `'+'`, or as a symbol without quotes.
+        # @rbs (Object value) -> String
+        def symbol_name: (Object value) -> String
+
         # @rbs (Object value, String feature) -> String
         def metadata_value: (Object value, String feature) -> String
       end

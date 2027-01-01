@@ -24,7 +24,7 @@ module Ibex
 
         # @rbs (class_name: Object, superclass: Object?, file: String) -> void
         def initialize(class_name:, superclass:, file:)
-          @class_name = class_name.to_s
+          @class_name = constant_path(class_name)
           @superclass = superclass&.to_s
           @file = file
           @line = 1
@@ -35,7 +35,7 @@ module Ibex
 
         # @rbs (*Object names) -> void
         def token(*names)
-          @declarations << AST::Tokens.new(names: names.map(&:to_s), loc: next_location)
+          @declarations << AST::Tokens.new(names: names.map { |name| symbol_name(name) }, loc: next_location)
         end
 
         # @rbs (*Object names) -> void
@@ -147,7 +147,7 @@ module Ibex
 
         # @rbs (Object name, ?as: Object?) -> AST::SymbolReference
         def ref(name, as: nil)
-          AST::SymbolReference.new(name: name.to_s, named_reference: as&.to_s, loc: next_location)
+          AST::SymbolReference.new(name: symbol_name(name), named_reference: as&.to_s, loc: next_location)
         end
 
         # @rbs (Object name, *Object arguments, ?as: Object?) -> AST::ParameterizedReference
@@ -205,6 +205,24 @@ module Ibex
         end
 
         private
+
+        # The generated parser contains the class name as it is.
+        # @rbs (Object value) -> String
+        def constant_path(value)
+          name = value.to_s
+          return name if name.match?(/\A[[:upper:]][[:word:]]*(?:::[[:upper:]][[:word:]]*)*\z/)
+
+          raise ArgumentError, "class name #{name.inspect} must be a Ruby constant"
+        end
+
+        # The generated parser writes a name as a literal, such as `'+'`, or as a symbol without quotes.
+        # @rbs (Object value) -> String
+        def symbol_name(value)
+          name = value.to_s
+          return name if name.match?(/\A(?:(['"]).+\1|[[:alpha:]_][[:word:]]*)\z/m) || name.to_sym.inspect == ":#{name}"
+
+          raise ArgumentError, "symbol name #{name.inspect} must be an identifier or a quoted literal such as \"'+'\""
+        end
 
         # @rbs (Object value, String feature) -> String
         def metadata_value(value, feature)

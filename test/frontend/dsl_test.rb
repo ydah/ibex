@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require "ripper"
 
 class FrontendDSLTest < Minitest::Test
   def test_text_and_dsl_frontends_produce_semantically_equal_ir
@@ -156,7 +157,35 @@ class FrontendDSLTest < Minitest::Test
     assert_equal " result = :converted ", ast.rules.first.alternatives.first.action.code
   end
 
+  def test_names_that_ruby_cannot_read_are_rejected
+    [nil, "", "'+", "''", "1", "a b"].each do |name|
+      error = assert_raises(ArgumentError, name.inspect) { grammar_of(name) }
+      assert_includes error.message, %(symbol name #{name.to_s.inspect} must be an identifier or a quoted literal)
+      assert_raises(ArgumentError, name.inspect) { Ibex::Frontend::DSL.grammar(class_name: "P") { |g| g.token(name) } }
+    end
+    ["calc", "My Parser", "A::b", "::A", nil].each do |name|
+      error = assert_raises(ArgumentError, name.inspect) { grammar_of(:A, class_name: name) }
+      assert_equal "class name #{name.to_s.inspect} must be a Ruby constant", error.message
+    end
+  end
+
+  def test_names_that_ruby_can_read_generate_a_valid_parser
+    [:NUM, "'+'", '"a b"', :+, "É", :A1].each do |name|
+      grammar = Ibex::Normalizer.new(grammar_of(name, class_name: "My::Parser")).normalize
+      source = Ibex::Codegen::Ruby.new(Ibex::LALR::Builder.new(grammar).build).generate
+      assert valid_ruby?(source), name.inspect
+    end
+  end
+
   private
+
+  def grammar_of(name, class_name: "P")
+    Ibex::Frontend::DSL.grammar(class_name: class_name) { |grammar| grammar.rule(:start) { |rule| rule.alt(name) } }
+  end
+
+  def valid_ruby?(source)
+    !Ripper.sexp(source).nil?
+  end
 
   def without_locations(value)
     case value

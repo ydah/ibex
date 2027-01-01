@@ -827,6 +827,8 @@ end
 grammar_ir = Ibex::Normalizer.new(ast).normalize
 ```
 
+A literal token keeps its quotes, as in `"'+'"`. An invalid class or symbol name raises `ArgumentError`.
+
 The builder also provides `options`, `expect`, `expect_rr`, `parser`, `start`, `convert`, `display`, `type`, `user_code`,
 `ref(as:)`, `optional`, `star`, `plus`, `group(as:)`, `separated_list(as:)`, and `inline`. The levels of `precedence` are `left`,
 `right`, `nonassoc`, and `precedence`. `rule(name, parameters: [:X], inline: true)` defines a parameterized or an inline rule, and
