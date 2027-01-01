@@ -25,6 +25,18 @@ class CLIFixTest < Minitest::Test
     assert_includes output.string, "Usage: ibex fix"
   end
 
+  def test_fix_reports_a_grammar_without_a_matching_conflict
+    with_grammar do |path|
+      File.write(path, "class P\nrule\ns: A\nend\n")
+      { [] => "", ["--state=0"] => " at the requested place" }.each do |options, place|
+        errors = StringIO.new
+
+        assert_equal 1, Ibex::CLI.start(["fix", *options, path], stdout: StringIO.new, stderr: errors)
+        assert_equal "(fix):1:1: the grammar has no unresolved conflict#{place}\n", errors.string
+      end
+    end
+  end
+
   def test_fix_reports_safe_proposals_and_matches_schema
     with_grammar do |path|
       output = StringIO.new

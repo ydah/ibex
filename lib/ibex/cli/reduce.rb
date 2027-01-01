@@ -171,7 +171,7 @@ module Ibex
       else raise Ibex::Error, "(reduce):1:1: unknown reduction mode #{mode.inspect}"
       end
     rescue JSON::ParserError => e
-      raise Ibex::Error, "(reduce):1:1: invalid token JSON: #{e.message}"
+      raise Ibex::Error, "(reduce):1:1: invalid token JSON; use --mode=lines or --mode=bytes for text: #{e.message}"
     end
 
     # @rbs (Array[String] command, Array[String | Integer] candidate, Symbol mode) -> bool

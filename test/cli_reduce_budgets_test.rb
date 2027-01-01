@@ -146,6 +146,17 @@ class CLIReduceBudgetsTest < Minitest::Test
     end
   end
 
+  def test_reduce_names_the_modes_for_an_input_that_is_not_json
+    Dir.mktmpdir("ibex-reduce-text") do |directory|
+      input = File.join(directory, "program.txt")
+      File.write(input, "1 + 2\n")
+      errors = StringIO.new
+
+      assert_equal 1, Ibex::CLI.start(["reduce", "--command=false", input], stdout: StringIO.new, stderr: errors)
+      assert_includes errors.string, "(reduce):1:1: invalid token JSON; use --mode=lines or --mode=bytes for text: "
+    end
+  end
+
   def test_reduce_accepts_an_input_and_an_output_as_large_as_their_limits
     Dir.mktmpdir("ibex-reduce-limits") do |directory|
       input = File.join(directory, "tokens.json")

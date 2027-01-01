@@ -129,7 +129,8 @@ module Ibex
           return [state, index, conflict]
         end
       end
-      raise Ibex::Error, "(fix):1:1: no unresolved conflict matches the requested target"
+      target = " at the requested place" if @requested_state || @requested_conflict_index
+      raise Ibex::Error, "(fix):1:1: the grammar has no unresolved conflict#{target}"
     rescue IndexError
       raise Ibex::Error, "(fix):1:1: requested state does not exist"
     end
