@@ -9,9 +9,6 @@ require_relative "inadequacy"
 require_relative "item_lookaheads"
 require_relative "split_stability"
 
-# The methods follow the paper's matrix definitions directly.
-# rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
-
 module Ibex
   module LALR
     module IELR
@@ -70,27 +67,26 @@ module Ibex
 
         # @rbs (Integer state_id) -> Array[Inadequacy]
         def build_inadequacies(state_id)
-          @grammar.terminals.filter_map do |terminal|
-            contributions = contributions_for(state_id, terminal.id)
+          reductions = @items.fetch(state_id).filter_map do |(production_id, dot), lookaheads|
+            [production_id, lookaheads] if dot == rhs_for(production_id).length
+          end.sort_by(&:first)
+          reductions.flat_map { |_production_id, lookaheads| lookaheads.to_a }.uniq.sort.filter_map do |token_id|
+            contributions = contributions_for(state_id, token_id, reductions)
             next if contributions.length < 2
 
-            inadequacy = Inadequacy.new(state: state_id, token: terminal.id, contributions: contributions, id: @next_id)
+            inadequacy = Inadequacy.new(state: state_id, token: token_id, contributions: contributions, id: @next_id)
             @next_id += 1
             inadequacy
           end
         end
 
-        # @rbs (Integer state_id, Integer token_id) -> Array[[Symbol, Integer?]]
-        def contributions_for(state_id, token_id)
-          reductions = @items.fetch(state_id).filter_map do |(production_id, dot), lookaheads|
-            next unless dot == rhs_for(production_id).length && lookaheads.include?(token_id)
-
-            production_id
-          end.sort
-          contributions = reductions.select(&:negative?).map { |production_id| [:accept, production_id] }
-          symbol = @grammar.symbol_by_id(token_id)
-          contributions << [:shift, nil] if symbol&.terminal? && @transitions.fetch(state_id).key?(token_id)
-          contributions.concat(reductions.reject(&:negative?).map { |production_id| [:reduce, production_id] })
+        # @rbs (Integer state_id, Integer token_id, Array[[Integer, Set[Integer]]] reductions) ->
+        #   Array[[Symbol, Integer?]]
+        def contributions_for(state_id, token_id, reductions)
+          active = reductions.filter_map { |production_id, lookaheads| production_id if lookaheads.include?(token_id) }
+          contributions = active.select(&:negative?).map { |production_id| [:accept, production_id] }
+          contributions << [:shift, nil] if @transitions.fetch(state_id).key?(token_id)
+          contributions.concat(active.reject(&:negative?).map { |production_id| [:reduce, production_id] })
           contributions
         end
 
@@ -209,5 +205,3 @@ module Ibex
   end
 end
 # steep:ignore:end
-
-# rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity

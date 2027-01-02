@@ -28,9 +28,7 @@ module Ibex
     # @rbs () -> Hash[Integer, Array[Integer]]
     def dependency_graph: () -> Hash[Integer, Array[Integer]]
 
-    # @rbs () -> Hash[Integer, Set[Integer]]
-    def reachability: () -> Hash[Integer, Set[Integer]]
-
+    # Mutually recursive nonterminals reach the same nonterminals.
     # @rbs () -> Array[Array[Integer]]
     def recursion_components: () -> Array[Array[Integer]]
 

@@ -31,8 +31,7 @@ module Ibex
 
       # @rbs (Integer | String | Symbol | IR::GrammarSymbol symbol) -> bool
       def nullable?(symbol)
-        id = symbol_id(symbol)
-        @nullable_bits.anybits?(bit(id))
+        nullable_id?(symbol_id(symbol))
       end
 
       # @rbs (Integer | String | Symbol | IR::GrammarSymbol symbol) -> Array[String]
@@ -172,12 +171,18 @@ module Ibex
 
       # @rbs (Integer id) -> bool
       def nullable_id?(id)
-        @nullable_bits.anybits?(bit(id))
+        @nullable_bits[id] == 1
       end
 
       # @rbs (Integer bits) -> Array[String]
       def terminal_names(bits)
-        @grammar.terminals.filter_map { |terminal| terminal.name if bits.anybits?(bit(terminal.id)) }
+        names = [] #: Array[String]
+        until bits.zero?
+          lowest = bits & -bits
+          names << required_symbol_by_id(lowest.bit_length - 1).name
+          bits ^= lowest
+        end
+        names
       end
 
       # @rbs (Integer | String | Symbol | IR::GrammarSymbol symbol) -> Integer

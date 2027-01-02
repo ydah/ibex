@@ -87,38 +87,16 @@ module Ibex
       end
     end
 
-    # @rbs () -> Hash[Integer, Set[Integer]]
-    def reachability
-      @reachability ||= dependency_graph.to_h do |source, _targets|
-        found = Set[source]
-        queue = [source]
-        cursor = 0
-        while cursor < queue.length
-          dependency_graph.fetch(queue.fetch(cursor)).each do |target|
-            next if found.include?(target)
-
-            found << target
-            queue << target
-          end
-          cursor += 1
-        end
-        [source, found]
-      end
-    end
-
+    # Mutually recursive nonterminals reach the same nonterminals.
     # @rbs () -> Array[Array[Integer]]
     def recursion_components
-      remaining = dependency_graph.keys.sort
-      components = [] #: Array[Array[Integer]]
-      until remaining.empty?
-        source = remaining.fetch(0)
-        component = remaining.select do |candidate|
-          reachability.fetch(source).include?(candidate) && reachability.fetch(candidate).include?(source)
-        end
-        components << component
-        remaining -= component
+      @recursion_components ||= begin
+        ids = dependency_graph.keys
+        positions = ids.each_with_index.to_h
+        edges = dependency_graph.values.map { |targets| targets.map { |id| positions.fetch(id) } }
+        reachable = Analysis::Digraph.closure(ids.each_index.map { |index| 1 << index }, edges)
+        ids.group_by { |id| reachable.fetch(positions.fetch(id)) }.values
       end
-      components
     end
 
     # @rbs () -> Array[Integer]

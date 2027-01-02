@@ -15,6 +15,17 @@ class IELRDirectTest < Minitest::Test
     assert_equal [7, 7, 4, 0], Ibex::Analysis::Digraph.closure([1, 2, 4, 0], [[1], [0, 2], [3], []])
   end
 
+  def test_only_tokens_that_two_actions_share_are_inadequacies
+    { "s: a 'x' | b 'y'" => 0, "s: a 'x' | b 'x' | b 'y'" => 1, "s: a 'x' | a 'y' | b 'x' | b 'y' | 't' 'x'" => 2 }
+      .each do |start, count|
+        builder = Ibex::LALR::Builder.new(grammar("class P\nrule\n#{start}\na: 't'\nb: 't'\nend\n"),
+                                          algorithm: :ielr, ielr_strategy: :direct, profile: true)
+        builder.build
+
+        assert_equal count, builder.metrics.ielr_inadequacies, start
+      end
+  end
+
   def test_direct_ielr_preserves_canonical_actions
     source = <<~GRAMMAR
       class P
