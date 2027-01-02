@@ -9,11 +9,14 @@ module Ibex
       # @rbs (Frontend::SourceDocument document, Frontend::Location start,
       #   Frontend::Location? finish) -> Array[Frontend::Token]
       def tokens_between(document, start, finish)
-        document.tokens.select do |token|
-          after = !location_before?(token.location, start)
-          before = finish.nil? || location_before?(token.location, finish)
-          after && before
-        end
+        finish_index = finish ? token_index(document, finish) : document.tokens.length
+        document.tokens[token_index(document, start)...finish_index] || []
+      end
+
+      # The index of the first token at or after the location. The tokens are in source order.
+      # @rbs (Frontend::SourceDocument document, Frontend::Location location) -> Integer
+      def token_index(document, location)
+        document.tokens.bsearch_index { |token| !location_before?(token.location, location) } || document.tokens.length
       end
 
       # @rbs (Frontend::SourceDocument document, Frontend::Location location, String value) -> Frontend::Token?
@@ -34,10 +37,7 @@ module Ibex
 
       # @rbs (Frontend::SourceDocument document, Frontend::Token lhs_token) -> Array[Frontend::Token]
       def parameter_tokens(document, lhs_token)
-        start_index = document.tokens.index(lhs_token)
-        return [] unless start_index
-
-        tail = document.tokens.drop(start_index + 1)
+        tail = tokens_between(document, lhs_token.location, nil).drop(1)
         return [] unless tail.first&.type == :"("
 
         tail.take_while { |token| token.type != :")" }.select { |token| token.type == :identifier }

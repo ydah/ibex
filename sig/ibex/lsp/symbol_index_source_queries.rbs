@@ -10,6 +10,10 @@ module Ibex
       #   Frontend::Location? finish) -> Array[Frontend::Token]
       def tokens_between: (Frontend::SourceDocument document, Frontend::Location start, Frontend::Location? finish) -> Array[Frontend::Token]
 
+      # The index of the first token at or after the location. The tokens are in source order.
+      # @rbs (Frontend::SourceDocument document, Frontend::Location location) -> Integer
+      def token_index: (Frontend::SourceDocument document, Frontend::Location location) -> Integer
+
       # @rbs (Frontend::SourceDocument document, Frontend::Location location, String value) -> Frontend::Token?
       def token_at: (Frontend::SourceDocument document, Frontend::Location location, String value) -> Frontend::Token?
 
