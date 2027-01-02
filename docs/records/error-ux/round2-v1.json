@@ -39,7 +39,7 @@
       },
       {
         "path": "lib/ibex/codegen/action_source.rb",
-        "sha256": "14fdb71504bc6ce4e93aaf21053c2cc17188bbc9d3ef406cfb1c809393fbbaac"
+        "sha256": "322af438393c7e32f7fa42c99557ff0b026960a5a692d70f5658aed9a710ce50"
       },
       {
         "path": "lib/ibex/codegen/action_syntax.rb",
@@ -91,7 +91,7 @@
       },
       {
         "path": "lib/ibex/codegen/rbs.rb",
-        "sha256": "cd6056368831e1c29ee56e544f153924fcaad39bc03eb28a6c1b222535ad7283"
+        "sha256": "a7ba283e86e31dd30e70060bffc11f7358fd709112612f0d4dfb337d890d8bef"
       },
       {
         "path": "lib/ibex/codegen/report.rb",
