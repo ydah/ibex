@@ -194,7 +194,8 @@ no user-code sections; the current generated parser API is not that profile.
   its identity. Runtime errors, `expected_tokens`, and text, graph, and HTML reports prefer that label.
 - Extended mode accepts `type SYMBOL "RBS type"` to describe the symbol's semantic value. Display labels and type spellings
   must be non-empty quoted values on the declaration line. Type spellings are copied as opaque RBS and should be checked with
-  normal RBS validation. A type declared for an eliminated `%inline` rule is retained on its composition-plan result; a display
+  normal RBS validation. The generated RBS derives the types of EBNF items from them: with `type NUM "Integer"`, `NUM*` is
+  `Array[Integer]` and `NUM?` is `Integer?`. A type declared for an eliminated `%inline` rule is retained on its composition-plan result; a display
   label for an eliminated inline rule is rejected because no runtime or diagnostic symbol remains to consume it.
 - Extended roots accept one `%recover sync: TOKEN ...` declaration. Every name must be a unique declared terminal other than
   `error`. When explicit yacc recovery cannot shift `error`, the runtime discards through the first listed synchronization

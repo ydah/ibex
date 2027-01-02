@@ -13,6 +13,10 @@ module Ibex
 
       @superclass: String
 
+      @semantic_types: Hash[Integer, String]
+
+      @productions_by_lhs: Hash[Integer, Array[IR::Production]]
+
       @grammar: IR::Grammar
 
       @automaton: IR::Automaton
@@ -99,6 +103,19 @@ module Ibex
 
       # @rbs (Integer symbol_id) -> String
       def semantic_type: (Integer symbol_id) -> String
+
+      # The values of `X*`, `X+`, `X?`, separated lists, and groups have a known shape.
+      # @rbs (Integer symbol_id) -> String?
+      def inferred_ebnf_type: (Integer symbol_id) -> String?
+
+      # @rbs (Symbol kind, Integer item, wrapper: bool) -> String?
+      def ebnf_item_type: (Symbol kind, Integer item, wrapper: bool) -> String?
+
+      # @rbs (String type) -> String
+      def optional_type: (String type) -> String
+
+      # @rbs (Array[Array[Integer]] alternatives) -> String
+      def group_type: (Array[Array[Integer]] alternatives) -> String
 
       # @rbs (Integer symbol_id) -> String?
       def inferred_ast_type: (Integer symbol_id) -> String?

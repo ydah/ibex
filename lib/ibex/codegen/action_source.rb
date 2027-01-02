@@ -35,7 +35,9 @@ module Ibex
         modules, class_name = class_parts
         modules.each { |name| lines << "module #{name}" }
         lines << "class #{class_name}"
-        append_ast(lines)
+        ast_lines = [] #: Array[String]
+        append_ast(ast_lines)
+        lines.concat(ast_lines.map { |line| annotate_empty_array(line) })
         append_value_printers(lines)
         append_actions(lines)
         lines << "end"
@@ -85,7 +87,15 @@ module Ibex
       # @rbs (Array[String] lines, IR::Production production) -> void
       def append_action(lines, production)
         location = production.action&.location || production.origin.fetch(:loc) #: IR::location
-        append_method(lines, location, @method_source.compiled_action_method_source(production))
+        source = @method_source.compiled_action_method_source(production)
+        source = annotate_empty_array(source) if production.origin[:kind].to_s.end_with?("_expansion")
+        append_method(lines, location, source)
+      end
+
+      # Steep reports an empty array without a type, and users cannot annotate the code that Ibex writes.
+      # @rbs (String source) -> String
+      def annotate_empty_array(source)
+        source.sub(/ \[\] ?$/, " [] #: Array[untyped]")
       end
 
       # @rbs (Array[String] lines, IR::location location, String source) -> void

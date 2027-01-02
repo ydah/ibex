@@ -13,6 +13,8 @@ module Ibex
 
       # @rbs @automaton: IR::Automaton
       # @rbs @grammar: IR::Grammar
+      # @rbs @productions_by_lhs: Hash[Integer, Array[IR::Production]]
+      # @rbs @semantic_types: Hash[Integer, String]
       # @rbs @superclass: String
       # @rbs @omit_action_call: bool
       # @rbs @generated_action_abi: GeneratedActionABI::Cache
@@ -21,6 +23,8 @@ module Ibex
       def initialize(automaton, superclass: nil, omit_action_call: nil)
         @automaton = automaton
         @grammar = automaton.grammar
+        @productions_by_lhs = @grammar.productions.group_by(&:lhs)
+        @semantic_types = {}
         @superclass = superclass || @grammar.superclass || "Ibex::Runtime::Parser"
         @omit_action_call = omit_action_call.nil? ? @grammar.options[:omit_action_call] : omit_action_call
         @generated_action_abi = GeneratedActionABI::Cache.new
@@ -356,13 +360,62 @@ module Ibex
 
       # @rbs (Integer symbol_id) -> String
       def semantic_type(symbol_id)
+        return @semantic_types.fetch(symbol_id) if @semantic_types.key?(symbol_id)
+
         symbol = @grammar.symbol_by_id(symbol_id) || raise(Ibex::Error, "missing grammar symbol id #{symbol_id}")
-        symbol.semantic_type || inferred_ast_type(symbol_id) || "untyped"
+        # An edited IR file can contain groups that refer to each other.
+        @semantic_types[symbol_id] = "untyped"
+        @semantic_types[symbol_id] =
+          symbol.semantic_type || inferred_ast_type(symbol_id) || inferred_ebnf_type(symbol_id) || "untyped"
+      end
+
+      # The values of `X*`, `X+`, `X?`, separated lists, and groups have a known shape.
+      # @rbs (Integer symbol_id) -> String?
+      def inferred_ebnf_type(symbol_id)
+        productions = @productions_by_lhs.fetch(symbol_id, [])
+        kinds = productions.map { |production| production.origin[:kind] }.uniq
+        return if kinds.length != 1 || productions.any? { |production| composed_action?(production) }
+        return group_type(productions.map(&:rhs)) if kinds == [:group_expansion]
+
+        item = productions.flat_map { |production| production.rhs - [symbol_id] }.last
+        # A separated list that may be empty wraps the nonempty list.
+        ebnf_item_type(kinds.fetch(0), item, wrapper: productions.fetch(0).rhs.empty?) if item
+      end
+
+      # @rbs (Symbol kind, Integer item, wrapper: bool) -> String?
+      def ebnf_item_type(kind, item, wrapper:)
+        case kind
+        when :optional_expansion then optional_type(semantic_type(item))
+        when :star_expansion, :plus_expansion then "Array[#{semantic_type(item)}]"
+        when :separated_list_expansion then wrapper ? semantic_type(item) : "Array[#{semantic_type(item)}]"
+        end
+      end
+
+      # @rbs (String type) -> String
+      def optional_type(type)
+        return type if type == "untyped"
+
+        type.match?(/\A[\w:]+\z/) ? "#{type}?" : "(#{type})?"
+      end
+
+      # @rbs (Array[Array[Integer]] alternatives) -> String
+      def group_type(alternatives)
+        types = alternatives.map do |symbol_ids|
+          members = symbol_ids.map { |symbol_id| semantic_type(symbol_id) }
+          next members.first || "nil" if members.length < 2
+
+          "[#{members.join(', ')}]"
+        end.uniq
+        return "untyped" if types.include?("untyped")
+
+        return types.fetch(0) if types.length == 1
+
+        "(#{types.map { |type| type.include?('->') ? "(#{type})" : type }.join(' | ')})"
       end
 
       # @rbs (Integer symbol_id) -> String?
       def inferred_ast_type(symbol_id)
-        productions = @grammar.productions.select { |production| production.lhs == symbol_id }
+        productions = @productions_by_lhs.fetch(symbol_id, [])
         return if productions.empty? || productions.any? { |production| production.node.nil? }
 
         names = productions.map { |production| production.node&.fetch(:name) }.compact.uniq
