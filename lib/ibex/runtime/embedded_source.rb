@@ -16,6 +16,7 @@ module Ibex
         cst/green/node.rb
         cst/green/cache.rb
         cst/green/builder.rb
+        ../location.rb
         cst/source_text.rb
         cst/syntax_token.rb
         cst/syntax_node.rb

@@ -76,6 +76,19 @@ class RuntimeGemPackagingTest < Minitest::Test # rubocop:disable Metrics/ClassLe
     assert_includes runtime.files, "sig/ibex/tables/compact_productions.rbs"
   end
 
+  def test_each_gem_loads_files_of_the_other_gem_by_name
+    [GENERATOR_GEMSPEC, RUNTIME_GEMSPEC].each do |gemspec|
+      files = Gem::Specification.load(gemspec).files.grep(/\.rb\z/)
+      outside = files.flat_map do |file|
+        targets = File.read(File.join(ROOT, file)).scan(/^\s*require_relative\s+["']([^"']+)["']/).flatten
+        targets.map { |target| File.expand_path("#{target}.rb", "/#{File.dirname(file)}").delete_prefix("/") }
+               .reject { |target| files.include?(target) }.map { |target| "#{file}: #{target}" }
+      end
+
+      assert_empty outside, "require_relative fails in an installed gem; use require"
+    end
+  end
+
   def test_runtime_gemspec_builds
     Dir.mktmpdir("ibex-runtime-package") do |directory|
       output = File.join(directory, "ibex-runtime.gem")
@@ -126,6 +139,28 @@ class RuntimeGemPackagingTest < Minitest::Test # rubocop:disable Metrics/ClassLe
       )
 
       assert status.success?, stderr
+    end
+  end
+
+  def test_syntax_trees_have_locations_with_runtime_files_only
+    script = <<~RUBY
+      load File.expand_path("parser.rb", Dir.pwd)
+      source = Ibex::Runtime::CST::SourceText.new("1\n+ 2")
+      root = EmbeddedSyntaxParser.syntax_session(source, execution_profile: :trusted_application_code).result.syntax_root
+      abort "wrong token location" unless root.tokens.to_a[1].location.line == 2
+      root => { kind:, location: }
+      abort "wrong node location" unless location.end_line == 2
+    RUBY
+    with_runtime_tree do |directory|
+      [[false, ["-I", File.join(directory, "lib")]], [true, []]].each do |embedded, options|
+        source = generated_parser(embedded: embedded, grammar_source: SYNTAX_SOURCE)
+        File.binwrite(File.join(directory, "parser.rb"), source)
+        _stdout, stderr, status = Open3.capture3(
+          ISOLATED_ENV, RbConfig.ruby, "-W0", "--disable-gems", *options, "-e", script, chdir: directory
+        )
+
+        assert status.success?, stderr
+      end
     end
   end
 

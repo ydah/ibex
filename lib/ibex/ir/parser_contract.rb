@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
-require_relative "../location"
+require "ibex/location"
 require_relative "../configuration"
 
 module Ibex

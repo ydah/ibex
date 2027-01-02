@@ -3,7 +3,7 @@
 
 require "json"
 require_relative "error"
-require_relative "location"
+require "ibex/location"
 
 module Ibex
   # Typed, provenance-preserving effective configuration.

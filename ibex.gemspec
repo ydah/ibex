@@ -36,7 +36,7 @@ Gem::Specification.new do |spec|
     ]
   end
   spec.files = package_files.reject do |path|
-    path == "lib/ibex/runtime.rb" ||
+    ["lib/ibex/runtime.rb", "lib/ibex/location.rb", "sig/ibex/location.rbs"].include?(path) ||
       path.start_with?("lib/ibex/runtime/", "sig/ibex/runtime") ||
       path.start_with?("lib/ibex/tables/compact", "sig/ibex/tables/compact")
   end.uniq.sort

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 # rbs_inline: enabled
 
+require_relative "../../location"
+
 module Ibex
   module Runtime
     module CST

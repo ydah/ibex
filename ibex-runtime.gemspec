@@ -21,6 +21,7 @@ Gem::Specification.new do |spec|
 
   source_files = [
     "lib/ibex/runtime.rb",
+    "lib/ibex/location.rb",
     "lib/ibex/tables/compact.rb",
     "lib/ibex/tables/compact_actions.rb",
     "lib/ibex/tables/compact_productions.rb",
@@ -28,6 +29,7 @@ Gem::Specification.new do |spec|
   ]
   signature_files = [
     "sig/ibex/runtime.rbs",
+    "sig/ibex/location.rbs",
     "sig/ibex/tables/compact.rbs",
     "sig/ibex/tables/compact_actions.rbs",
     "sig/ibex/tables/compact_productions.rbs",

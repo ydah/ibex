@@ -3,7 +3,7 @@
 
 require "json"
 require_relative "../error"
-require_relative "../runtime/event"
+require "ibex/runtime/event"
 require_relative "runtime_event_validator"
 
 module Ibex
