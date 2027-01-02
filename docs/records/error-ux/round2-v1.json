@@ -23,7 +23,7 @@
       },
       {
         "path": "lib/ibex/analysis/sets.rb",
-        "sha256": "23356c106d47467f1d52f4d2bad4e8e29caf8a55b74fb245e6307b8275fc5027"
+        "sha256": "605423a29d1521872fc7546057ebf31a9e25ef053733ae9f5a241b52a27b728b"
       },
       {
         "path": "lib/ibex/artifact_set.rb",
@@ -407,7 +407,7 @@
       },
       {
         "path": "lib/ibex/lalr/counterexample.rb",
-        "sha256": "7dab4f35880dd2518a9d8be2ceb2c66a84630388196ca372540bc2071c0922ed"
+        "sha256": "ca9beabd23b575b1bb95c11a09335d726864763734d062331f3c1fc092ae423a"
       },
       {
         "path": "lib/ibex/lalr/default_reductions.rb",
@@ -427,7 +427,7 @@
       },
       {
         "path": "lib/ibex/lalr/ielr/annotator.rb",
-        "sha256": "ce7fb248613fd647db4bfecd621beddf1fcec05a3a7d022ef4392a3ec2e06fad"
+        "sha256": "166180ffe4dc077b13e313cbaebdb80c53a98f40797ba9c69095fd107cddf362"
       },
       {
         "path": "lib/ibex/lalr/ielr/bits.rb",
@@ -507,7 +507,7 @@
       },
       {
         "path": "lib/ibex/normalize/diagnostics.rb",
-        "sha256": "94c36bf65229149c90b7a9a67999ad0c07bf92f76f182db24ed530a37a09023b"
+        "sha256": "643b21f772fccc7861682bdbb5cd8dc9df1212645c6e5686670a86939f57acef"
       },
       {
         "path": "lib/ibex/normalize/errors.rb",
