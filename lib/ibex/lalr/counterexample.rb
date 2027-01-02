@@ -14,7 +14,6 @@ module Ibex
         @grammar = automaton.grammar
         @max_tokens = max_tokens
         @max_configurations = max_configurations
-        @shortest_yields = compute_shortest_yields
         @prefix_spaces = {} #: Hash[[Array[Integer], bool], ConflictSearch::PrefixSpace]
         @conflict_paths = ConflictPaths.new(automaton, max_nodes: max_configurations)
       end
@@ -65,6 +64,7 @@ module Ibex
       def reachability_example(state, conflict, outcome)
         path = shortest_state_path(state.id, conflict)
         lookahead = @grammar.symbol(conflict[:symbol])
+        @shortest_yields ||= compute_shortest_yields
         terminal_ids = path.flat_map { |symbol_id| @shortest_yields[symbol_id] || [] }
         terminal_ids << lookahead.id if lookahead
         { state: state.id, type: conflict[:type], symbol_path: names(path), sentence: names(terminal_ids),
@@ -102,8 +102,9 @@ module Ibex
         loop do
           changed = false
           @grammar.productions.each do |production|
-            candidate = production.rhs.flat_map { |id| yields[id] || [] }
             next unless production.rhs.all? { |id| yields.key?(id) }
+
+            candidate = production.rhs.flat_map { |id| yields.fetch(id) }
             next unless better_yield?(candidate, yields[production.lhs])
 
             yields[production.lhs] = candidate

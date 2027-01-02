@@ -100,15 +100,16 @@ module Ibex
       # @type self: Normalizer
       start_names = @start_names #: Array[String]
       productions = @productions #: Array[IR::Production]
-      starts = start_names.map { |name| required_symbol(name).id }
-      reachable = starts.to_h { |id| [id, true] } #: Hash[Integer, true]
-      loop do
-        before = reachable.length
-        productions.select { |production| reachable.key?(production.lhs) }.each do |production|
-          production.rhs.each { |id| reachable[id] = true }
-        end
-        return reachable if reachable.length == before
+      productions_by_lhs = productions.group_by(&:lhs)
+      reachable = {} #: Hash[Integer, true]
+      pending = start_names.map { |name| required_symbol(name).id }
+      while (id = pending.pop)
+        next if reachable.key?(id)
+
+        reachable[id] = true
+        productions_by_lhs.fetch(id, []).each { |production| pending.concat(production.rhs) }
       end
+      reachable
     end
 
     # @rbs () -> void
