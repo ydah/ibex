@@ -38,8 +38,8 @@ files:
   sig/ibex/runtime/event.rbs: 64228884896c57933093f9998acb58f3b0e36545df8eb246755a20a4835c88cb
   sig/ibex/runtime/event_jsonl_tracer.rbs: 047d7261153b2d884899aba020512bdaa9a8311f2b5ebb27ab1511ca5a23d4df
   sig/ibex/runtime/event_sanitizer.rbs: 017ae8291974c6c1ce2ef576590e34bd8b2045c12471fa493306d604e26d694f
-  sig/ibex/runtime/observation.rbs: f50769824a4e68e182877396ad1c5888785952b7da311d93907fbedf113cbf2a
-  sig/ibex/runtime/parser.rbs: 2cb21a64370c881c0ae454364bfa97d46d25b571a11e05100852bbea4f734e71
+  sig/ibex/runtime/observation.rbs: 492b460218123c682c3153c3b2a7f1475b49439590333091cdcd50ab27c0d777
+  sig/ibex/runtime/parser.rbs: 47c3d03f5e6449fc8624db60d54899219b624f3e89585e06222090666eca1936
   sig/ibex/runtime/parser_sync_recovery.rbs: ceb72ebe2aaf57041999b4c20a0c34ee1d115768d24fdc907463be16e3655680
   sig/ibex/runtime/resource_limits.rbs: 7b74d816b3b0c953a9ca2a92e775ab6be774876812f791041602739bf04e5c97
   sig/ibex/runtime/table_format.rbs: 74b32eb9849e69eccd8552c8202ef9999ea8b069757703f50be99718640b4ba4

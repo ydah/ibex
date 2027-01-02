@@ -23,8 +23,9 @@ module Ibex
         # @rbs @mutex: Mutex
 
         # @rbs (Class parser_class, SourceText source_text, ?resource_limits: ResourceLimits?,
-        #   ?blender: bool, ?event_observer: Proc?) -> void
-        def initialize(parser_class, source_text, resource_limits: nil, blender: true, event_observer: nil)
+        #   ?blender: bool, ?event_observer: Proc?, ?observe_steps: bool) -> void
+        def initialize(parser_class, source_text, resource_limits: nil, blender: true, event_observer: nil,
+                       observe_steps: true)
           unless source_text.is_a?(SourceText)
             raise ArgumentError, "incremental_session requires an Ibex::Runtime::CST::SourceText"
           end
@@ -32,7 +33,7 @@ module Ibex
           @resource_limits = resource_limits || ResourceLimits.new #: ResourceLimits
           @parser = parser_class.__send__(:new, resource_limits: @resource_limits) #: Parser
           validate_parser!
-          @parser.observe { |event| event_observer.call(event, @parser) } if event_observer
+          @parser.observe(steps: observe_steps) { |event| event_observer.call(event, @parser) } if event_observer
           @cache = NodeCache.new #: NodeCache
           @source_text = source_text
           @last_relex_result = nil #: RelexResult?

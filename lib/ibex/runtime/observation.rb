@@ -26,8 +26,9 @@ module Ibex
         end
       end
 
-      # @rbs () { (Event) -> void } -> Subscription
-      def observe(&observer)
+      # Without steps, the observer gets no shift and reduce events, and the parser does not build them for it.
+      # @rbs (?steps: bool) { (Event) -> void } -> Subscription
+      def observe(steps: true, &observer)
         __send__(:ensure_runtime_initialized!)
         raise ArgumentError, "observe requires a block" unless observer
 
@@ -37,6 +38,10 @@ module Ibex
           subscription = Subscription.__send__(:new)
           @runtime_observers ||= {} #: Hash[Subscription, Proc]
           @runtime_observers[subscription] = observer
+          if steps
+            @runtime_step_observers ||= {} #: Hash[Subscription, Proc]
+            @runtime_step_observers[subscription] = observer
+          end
           subscription
         end
       end
@@ -51,6 +56,11 @@ module Ibex
 
           removed = !observers.delete(subscription).nil?
           @runtime_observers = nil if observers.empty?
+          step_observers = @runtime_step_observers
+          if step_observers
+            step_observers.delete(subscription)
+            @runtime_step_observers = nil if step_observers.empty?
+          end
           removed
         end
       end

@@ -247,7 +247,8 @@ module Ibex
           source_text,
           resource_limits: @resource_limits,
           blender: blender,
-          event_observer: event_observer
+          event_observer: event_observer,
+          observe_steps: !cancellation.nil?
         ) #: CST::IncrementalParseSession
         @result = snapshot(@incremental.result) #: SyntaxSessionResult
       rescue ResourceLimitError => e

@@ -32,8 +32,8 @@ module Ibex
         @resource_limits: ResourceLimits
 
         # @rbs (Class parser_class, SourceText source_text, ?resource_limits: ResourceLimits?,
-        #   ?blender: bool, ?event_observer: Proc?) -> void
-        def initialize: (Class parser_class, SourceText source_text, ?resource_limits: ResourceLimits?, ?blender: bool, ?event_observer: Proc?) -> void
+        #   ?blender: bool, ?event_observer: Proc?, ?observe_steps: bool) -> void
+        def initialize: (Class parser_class, SourceText source_text, ?resource_limits: ResourceLimits?, ?blender: bool, ?event_observer: Proc?, ?observe_steps: bool) -> void
 
         # Apply edits expressed against the current source and return syntax only.
         # @rbs (Array[TextEdit] edits) -> SyntaxResult

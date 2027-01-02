@@ -14,8 +14,9 @@ module Ibex
         private def self.allocate: () -> Subscription
       end
 
-      # @rbs () { (Event) -> void } -> Subscription
-      def observe: () { (Event) -> void } -> Subscription
+      # Without steps, the observer gets no shift and reduce events, and the parser does not build them for it.
+      # @rbs (?steps: bool) { (Event) -> void } -> Subscription
+      def observe: (?steps: bool) { (Event) -> void } -> Subscription
 
       # @rbs (Subscription subscription) -> bool
       def unobserve: (Subscription subscription) -> bool

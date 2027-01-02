@@ -197,9 +197,7 @@ module Ibex
 
         # @rbs (sanitized_value input) -> bool
         def primitive?(input)
-          core_type?(input, NilClass) ||
-            core_type?(input, TrueClass) ||
-            core_type?(input, FalseClass)
+          nil.equal?(input) || true.equal?(input) || false.equal?(input)
         end
 
         # @rbs (Integer input) -> json_value
@@ -221,7 +219,7 @@ module Ibex
 
         # @rbs (sanitized_value input, Module type) -> bool
         def core_type?(input, type)
-          core_call(Module, :===, type, input)
+          type === input # rubocop:disable Style/CaseEquality -- never calls a method of the input.
         end
 
         # @rbs (sanitized_value key) -> String
@@ -270,7 +268,7 @@ module Ibex
         # @rbs (Module owner, Symbol method_name, sanitized_value receiver, *sanitized_value, **sanitized_value)
         #   ?{ (*sanitized_value) -> sanitized_value } -> sanitized_value
         def core_call(owner, method_name, receiver, ...)
-          owner.instance_method(method_name).bind(receiver).call(...)
+          owner.instance_method(method_name).bind_call(receiver, ...)
         end
       end
     end

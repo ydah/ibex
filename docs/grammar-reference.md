@@ -460,6 +460,7 @@ called unless `yydebug` is true, and formatter failures are rendered by exceptio
 For external tooling, `observe { |event| ... }` registers an ordered observer and returns an opaque subscription accepted by
 `unobserve`. Events are immutable, sequence-numbered per parse session, and cover `start`, `shift`, `reduce`, `error`, `recover`,
 `discard`, `accept`, and `reject`. A `pragma cst` parser adds `cst_built`, `cst_reuse`, and `cst_fallback`. Semantic values and locations are bounded JSON summaries rather than live objects.
+`observe(steps: false) { |event| ... }` skips `shift` and `reduce` events, and the parser then spends no time to build them.
 `Ibex::Runtime::EventJSONLTracer.attach(parser, io:)` writes the versioned schema at
 `schema/runtime-event-v1.schema.json`; write and serialization failures propagate. See
 [ADR 0010](decisions/0010-committed-runtime-observation.md).

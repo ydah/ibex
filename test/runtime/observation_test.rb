@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "open3"
 require_relative "parser_test"
 
 # rubocop:disable Metrics/ClassLength -- event ordering assertions stay beside the shared parser fixture.
@@ -222,6 +223,39 @@ class RuntimeObservationTest < Minitest::Test
     refute_empty events
     assert_equal 1, events.first.sequence
     refute_includes events.map(&:type), :start
+  end
+
+  def test_an_observer_without_steps_gets_every_other_event
+    parser = RuntimeParserTest::Calculator.new([[:INT, 1], ["+", "+"], [:INT, 2]])
+    quiet = []
+    parser.observe(steps: false) { |event| quiet << event.type }
+    parser.stub(:runtime_token_data, ->(**) { raise "no one observes the steps" }) { assert_equal 3, parser.do_parse }
+    assert_equal %i[start accept], quiet
+
+    parser = RuntimeParserTest::Calculator.new([[:INT, 1]])
+    parser.observe(steps: false) { |event| quiet << event.type }
+    all = []
+    subscription = parser.observe { |event| all << event.type }
+    quiet.clear
+    parser.do_parse
+    assert_equal %i[start accept], quiet
+    assert_equal %i[start shift reduce reduce accept], all
+    assert parser.unobserve(subscription)
+    assert_nil parser.instance_variable_get(:@runtime_step_observers)
+  end
+
+  def test_events_have_their_data_in_another_ractor
+    skip "Ractor is unavailable" unless defined?(Ractor)
+
+    script = <<~RUBY
+      require "ibex/runtime"
+      reader = Ractor.new { Ibex::Runtime::EventSanitizer.data("token" => ["NUM", 1]) }
+      data = reader.respond_to?(:value) ? reader.value : reader.take
+      abort data.inspect unless data == { "token" => ["NUM", 1] }
+    RUBY
+    lib = File.expand_path("../../lib", __dir__)
+    _output, error, status = Open3.capture3(RbConfig.ruby, "-W0", "-I", lib, "-e", script)
+    assert_predicate status, :success?, error
   end
 
   def test_no_observer_uses_no_event_or_sanitizer_boundary

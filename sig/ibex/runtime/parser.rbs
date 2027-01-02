@@ -187,6 +187,8 @@ module Ibex
 
       @runtime_observers: Hash[Observation::Subscription, Proc]?
 
+      @runtime_step_observers: Hash[Observation::Subscription, Proc]?
+
       @runtime_event_sequence: Integer
 
       @runtime_lookahead_token_display: String?
@@ -199,7 +201,7 @@ module Ibex
 
       @repair_selected: bool
 
-      @semantic_locations: (Array[runtime_value] | Integer)?
+      @incremental_reused_descendants: Integer
 
       @semantic_error: bool
 
@@ -228,8 +230,6 @@ module Ibex
       @yydebug_output: IO
 
       @yydebug: bool
-
-      @incremental_reused_descendants: Integer
 
       @green_reused_right_edge: bool
 
@@ -284,6 +284,8 @@ module Ibex
       @semantic_result_location: LocationSpan?
 
       @semantic_location_names: Hash[Symbol, Integer]?
+
+      @semantic_locations: (Array[runtime_value] | Integer)?
 
       attr_reader syntax_parse_memo: CST::ParseMemo?
 

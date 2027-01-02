@@ -345,6 +345,7 @@ module Ibex
       # @rbs @driver_status: :idle | :pull | :push
       # @rbs @runtime_driver_thread: Thread?
       # @rbs @runtime_observers: Hash[Observation::Subscription, Proc]?
+      # @rbs @runtime_step_observers: Hash[Observation::Subscription, Proc]?
       # @rbs @runtime_event_sequence: Integer
       # @rbs @runtime_lookahead_token_display: String?
       # @rbs @runtime_observation_mutex: Mutex
@@ -836,6 +837,7 @@ module Ibex
         @driver_status = :idle unless preserve_existing && defined?(@driver_status)
         @runtime_driver_thread = nil unless preserve_existing && defined?(@runtime_driver_thread)
         @runtime_observers = nil unless preserve_existing && defined?(@runtime_observers)
+        @runtime_step_observers = nil unless preserve_existing && defined?(@runtime_step_observers)
         @runtime_event_sequence = 0 unless preserve_existing && defined?(@runtime_event_sequence)
         @runtime_lookahead_token_display = nil unless preserve_existing && defined?(@runtime_lookahead_token_display)
         @runtime_observation_mutex = Mutex.new unless preserve_existing && defined?(@runtime_observation_mutex)
@@ -1887,7 +1889,7 @@ module Ibex
         from_state = @state_stack.last
         token_display = token_to_str(token_id)
         trace("shift #{token_display}#{trace_value_suffix(value, token_id)} -> state #{next_state}") if @yydebug
-        event_observers = runtime_observer_snapshot if @runtime_observers
+        event_observers = @runtime_step_observers&.values
         event_data = if event_observers
                        runtime_token_data(
                          token_id: token_id,
@@ -1917,7 +1919,7 @@ module Ibex
         tables = parser_tables
         production = prefetched_production || tables.fetch(:productions).fetch(production_id)
         length = production.fetch(:length)
-        event_observers = runtime_observer_snapshot if @runtime_observers
+        event_observers = @runtime_step_observers&.values
         pre_state = @state_stack.last if event_observers
         values = @value_stack.last(length)
         locations = pop_reduction_locations(length)

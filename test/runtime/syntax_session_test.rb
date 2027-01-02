@@ -287,7 +287,9 @@ class SyntaxSessionTest < Minitest::Test # rubocop:disable Metrics/ClassLength
     parser_class = generate
     token = Ibex::Runtime::CancellationToken.new
     cancel_during_shift = false
+    shifts = 0
     parser_class.define_method(:on_shift) do |_token_id, _value, _state|
+      shifts += 1
       token.cancel! if cancel_during_shift
     end
     session = parser_class.syntax_session(
@@ -297,6 +299,7 @@ class SyntaxSessionTest < Minitest::Test # rubocop:disable Metrics/ClassLength
     )
     previous_result = session.result
     cancel_during_shift = true
+    shifts = 0
 
     assert_raises(Ibex::Runtime::SyntaxSessionCancelled) do
       session.apply_edits(
@@ -304,6 +307,7 @@ class SyntaxSessionTest < Minitest::Test # rubocop:disable Metrics/ClassLength
       )
     end
 
+    assert_equal 1, shifts
     assert_equal "1 + 2", session.source_text.text
     assert_same previous_result, session.result
   end

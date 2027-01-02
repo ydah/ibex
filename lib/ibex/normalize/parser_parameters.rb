@@ -12,10 +12,10 @@ module Ibex
       repair_search_results repair_selected resource_limits runtime_driver_thread runtime_event_sequence
       runtime_fast_path runtime_fast_path_hooks_mutated runtime_fast_path_singleton_ancestors
       runtime_fast_path_tracker_installed runtime_lookahead_token_display runtime_observation_mutex runtime_observers
-      runtime_parser_tables runtime_source semantic_error semantic_location_names semantic_locations
-      semantic_result_location state_stack sync_recovery_context sync_recovery_observers sync_recovery_token_data
-      syntax_diagnostics syntax_only syntax_parse_memo syntax_root trace_value_printer unknown_token_id
-      unknown_token_name value_stack vstack yydebug yydebug_output
+      runtime_parser_tables runtime_source runtime_step_observers semantic_error semantic_location_names
+      semantic_locations semantic_result_location state_stack sync_recovery_context sync_recovery_observers
+      sync_recovery_token_data syntax_diagnostics syntax_only syntax_parse_memo syntax_root trace_value_printer
+      unknown_token_id unknown_token_name value_stack vstack yydebug yydebug_output
     ].freeze #: Array[String]
     LEXER_STATE_NAMES = %w[
       lexer_byte_column lexer_byte_offset lexer_candidates lexer_column lexer_cst_trivia_kinds lexer_cst_trivia_policy

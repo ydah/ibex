@@ -246,7 +246,7 @@ module Ibex
         parser = @parser_class.__send__(:new, resource_limits: @resource_limits)
         captures = install_capture(parser)
         parser.repair_policy = @policy
-        parser.observe { |_event| cancellation_checkpoint! }
+        parser.observe { |_event| cancellation_checkpoint! } if @cancellation
         parsed = parser.__send__(:parse_syntax_with_cache, @source, CST::NodeCache.new)
         cancellation_checkpoint!
         diagnostics = immutable_diagnostics(parsed.diagnostics)
